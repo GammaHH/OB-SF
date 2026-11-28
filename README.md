@@ -8,7 +8,7 @@ updated: 2026-11-04 15:49
 
 1. 將專案資料夾開成 Obsidian Vault，啟用 Templater 和 Dataview，並在 Dataview 設定中啟用 JavaScript 查詢。
 2. 開啟 [黏液科技DB 搜尋介面 V4](<黏液科技DB 搜尋介面V4.md>)，選擇資料夾與取得方式後，依檔名、物品 ID 或別名搜尋，再展開配方。
-3. 編輯 Slimefun 條目可從 [Mini Parser](<模板放置處/!模板-Mini Parser.md>) 開始。生成或更新 Minecraft 原版 BIO 前，請先看 [BIO 產生流程](BIO產生流程.md)，產生並檢查預覽後再發布。
+3. 編輯 Slimefun 條目可從 [Mini Parser](<模板放置處/!模板-Mini Parser.md>) 開始。生成或更新 Minecraft 原版 BIO 前，請先看 [BIO 產生流程](BIO-相關介面/BIO產生流程.md)，產生並檢查預覽後再發布。
 
 一套以 **Obsidian** 為核心建立的 Slimefun 配方資料庫系統。
 

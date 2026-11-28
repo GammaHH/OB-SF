@@ -9,7 +9,7 @@ created: 2026-11-21 16:31:36
 首先，在 PowerShell 切換至專案根目錄：
 
 ```powershell
-Set-Location -LiteralPath 'C:\Users\Owner\.codex\worktrees\cee9\OB-SF'
+Set-Location -LiteralPath '<Vault 根目錄>'
 ```
 
 之後所有指令都可以使用相對路徑。
@@ -18,16 +18,16 @@ Set-Location -LiteralPath 'C:\Users\Owner\.codex\worktrees\cee9\OB-SF'
 
 | 功能 | 指令 | 說明 |
 |---|---|---|
-| 完整回歸測試 | `node scripts/ob-cli.cjs test` | 執行 OB-SF 全套測試 |
-| 準備 Slimefun 原始碼 | `node scripts/ob-cli.cjs prepare-source` | 準備鎖定 Commit 的原始碼 |
-| 讀取 Collection 設定 | `node scripts/ob-cli.cjs collections` | 檢查 Tag／Group 設定 |
-| BIO 盤點 | `node scripts/ob-cli.cjs inventory` | 執行盤點 |
-| BIO 盤點並寫報告 | `node scripts/ob-cli.cjs inventory --write` | 將盤點結果寫入報告 |
+| 完整回歸測試 | `node 'BIO engine/scripts/ob-cli.cjs' test` | 執行 OB-SF 全套測試 |
+| 準備 Slimefun 原始碼 | `node 'BIO engine/scripts/ob-cli.cjs' prepare-source` | 準備鎖定 Commit 的原始碼 |
+| 讀取 Collection 設定 | `node 'BIO engine/scripts/ob-cli.cjs' collections` | 檢查 Tag／Group 設定 |
+| BIO 盤點 | `node 'BIO engine/scripts/ob-cli.cjs' inventory` | 執行盤點 |
+| BIO 盤點並寫報告 | `node 'BIO engine/scripts/ob-cli.cjs' inventory --write` | 將盤點結果寫入報告 |
 
 ### 完整回歸測試
 
 ```powershell
-node scripts/ob-cli.cjs test
+node 'BIO engine/scripts/ob-cli.cjs' test
 ```
 
 這是你之前執行的完整測試入口。
@@ -35,7 +35,7 @@ node scripts/ob-cli.cjs test
 ### BIO 盤點
 
 ```powershell
-node scripts/ob-cli.cjs inventory --write
+node 'BIO engine/scripts/ob-cli.cjs' inventory --write
 ```
 
 用途是掃描正式 BIO 的身分與相關盤點資訊，不會將 Preview 發布成正式 BIO。
@@ -47,7 +47,7 @@ node scripts/ob-cli.cjs inventory --write
 ## 2. 準備原始碼
 
 ```powershell
-node scripts/ob-cli.cjs prepare-source
+node 'BIO engine/scripts/ob-cli.cjs' prepare-source
 ```
 
 依照你的操作手冊，這個入口會準備：
@@ -69,19 +69,19 @@ node scripts/ob-cli.cjs prepare-source
 **指令格式：**
 
 ```powershell
-node scripts/ob-cli.cjs parse --source=slimefun --source-root="<Slimefun 原始碼完整路徑>"
+node 'BIO engine/scripts/ob-cli.cjs' parse --source=slimefun --source-root="<Slimefun 原始碼完整路徑>"
 ```
 
 **實際範例：**
 
 ```powershell
-node scripts/ob-cli.cjs parse --source=slimefun --source-root="C:\Users\Owner\.codex\worktrees\cee9\OB-SF\參考資料\Slimefun4-source"
+node 'BIO engine/scripts/ob-cli.cjs' parse --source=slimefun --source-root="參考資料/Slimefun4-source"
 ```
 
 執行後會建立 Parser Run，包含：
 
 ```text
-review/
+開發資料/review/
 └── parser-runs/
     └── slimefun-<timestamp>/
         ├── Slimefun Recipe Manifest.md
@@ -110,19 +110,19 @@ review/
 ### SCAN
 
 ```powershell
-node scripts/ob-cli.cjs review scan --source=minecraft
+node 'BIO engine/scripts/ob-cli.cjs' review scan --source=minecraft
 ```
 
 ### NEXT
 
 ```powershell
-node scripts/ob-cli.cjs review next --source=minecraft
+node 'BIO engine/scripts/ob-cli.cjs' review next --source=minecraft
 ```
 
 ### RECALCULATE
 
 ```powershell
-node scripts/ob-cli.cjs review recalculate --source=minecraft
+node 'BIO engine/scripts/ob-cli.cjs' review recalculate --source=minecraft
 ```
 
 一般使用順序：
@@ -150,19 +150,19 @@ NEXT
 **通用格式：**
 
 ```powershell
-node scripts/ob-cli.cjs review <scan|start|next|recalculate|revoke> --normalized="<JSON 相對路徑>"
+node 'BIO engine/scripts/ob-cli.cjs' review <scan|start|next|recalculate|revoke> --normalized="<JSON 相對路徑>"
 ```
 
 ### SCAN
 
 ```powershell
-node scripts/ob-cli.cjs review scan --normalized="review/parser-runs/<批次資料夾>/<Normalized JSON 檔名>"
+node 'BIO engine/scripts/ob-cli.cjs' review scan --normalized="開發資料/review/parser-runs/<批次資料夾>/<Normalized JSON 檔名>"
 ```
 
 ### NEXT
 
 ```powershell
-node scripts/ob-cli.cjs review next --normalized="review/parser-runs/<批次資料夾>/<Normalized JSON 檔名>"
+node 'BIO engine/scripts/ob-cli.cjs' review next --normalized="開發資料/review/parser-runs/<批次資料夾>/<Normalized JSON 檔名>"
 ```
 
 ### START
@@ -170,14 +170,14 @@ node scripts/ob-cli.cjs review next --normalized="review/parser-runs/<批次資�
 指定一筆目標時可直接 START，先用 `--dry-run` 查看切換結果。
 
 ```powershell
-$Json = 'review/parser-runs/slimefun-preview-pilot-20261121-190853-110/Normalized Recipes.json'
-node scripts/ob-cli.cjs review start --normalized="$Json" --target=slimefun:CARBON --dry-run
+$Json = '開發資料/review/parser-runs/slimefun-preview-pilot-20261121-190853-110/Normalized Recipes.json'
+node 'BIO engine/scripts/ob-cli.cjs' review start --normalized="$Json" --target=slimefun:CARBON --dry-run
 ```
 
-目前審核含待保存內容、已有手動編輯，或來自另一份來源時，START 會擋下切換。請先在 Obsidian 儲存編輯，再明確用 `--backup-current` 備份現有 Review 文件和狀態。CLI 能檢查已儲存在磁碟的內容。備份位置會顯示在輸出，位於 `review/normalized-start-backups/`。重開同一來源和目標會沿用目前審核。
+目前審核含待保存內容、已有手動編輯，或來自另一份來源時，START 會擋下切換。請先在 Obsidian 儲存編輯，再明確用 `--backup-current` 備份現有 Review 文件和狀態。CLI 能檢查已儲存在磁碟的內容。備份位置會顯示在輸出，位於 `開發資料/review/normalized-start-backups/`。重開同一來源和目標會沿用目前審核。
 
 ```powershell
-node scripts/ob-cli.cjs review start --normalized="$Json" --target=slimefun:CARBON --backup-current
+node 'BIO engine/scripts/ob-cli.cjs' review start --normalized="$Json" --target=slimefun:CARBON --backup-current
 ```
 
 START 保留既有 Decision Registry。針對同一份來源，上一筆已 RECALCULATE 為 READY 且頁面與保存的決策一致時，可直接 START 下一筆。
@@ -187,7 +187,7 @@ START 保留既有 Decision Registry。針對同一份來源，上一筆已 RECA
 ### RECALCULATE
 
 ```powershell
-node scripts/ob-cli.cjs review recalculate --normalized="review/parser-runs/<批次資料夾>/<Normalized JSON 檔名>"
+node 'BIO engine/scripts/ob-cli.cjs' review recalculate --normalized="開發資料/review/parser-runs/<批次資料夾>/<Normalized JSON 檔名>"
 ```
 
 各審核操作應持續指定**同一份 Normalized JSON**。
@@ -216,13 +216,13 @@ Parser 的 `REVIEW` 仍記錄材料、設備或產量的來源不確定性。人
 **格式：**
 
 ```powershell
-node scripts/ob-cli.cjs preview --normalized="<JSON 相對路徑>"
+node 'BIO engine/scripts/ob-cli.cjs' preview --normalized="<JSON 相對路徑>"
 ```
 
 **範例：**
 
 ```powershell
-node scripts/ob-cli.cjs preview --normalized="review/parser-runs/<批次資料夾>/<Normalized JSON 檔名>"
+node 'BIO engine/scripts/ob-cli.cjs' preview --normalized="開發資料/review/parser-runs/<批次資料夾>/<Normalized JSON 檔名>"
 ```
 
 預設處理目前來源中已完成 Review 的目標。
@@ -230,7 +230,7 @@ node scripts/ob-cli.cjs preview --normalized="review/parser-runs/<批次資料�
 ### B. 正式產生 Preview
 
 ```powershell
-node scripts/ob-cli.cjs preview --normalized="review/parser-runs/<批次資料夾>/<Normalized JSON 檔名>" --write
+node 'BIO engine/scripts/ob-cli.cjs' preview --normalized="開發資料/review/parser-runs/<批次資料夾>/<Normalized JSON 檔名>" --write
 ```
 
 這裡的 `--write` 是**寫入 Preview**，不是發布正式 BIO。
@@ -240,7 +240,7 @@ node scripts/ob-cli.cjs preview --normalized="review/parser-runs/<批次資料�
 例如 Slimefun 的 Tin Can：
 
 ```powershell
-node scripts/ob-cli.cjs preview --normalized="review/parser-runs/<批次資料夾>/<Normalized JSON 檔名>" --target=slimefun:CAN --write
+node 'BIO engine/scripts/ob-cli.cjs' preview --normalized="開發資料/review/parser-runs/<批次資料夾>/<Normalized JSON 檔名>" --target=slimefun:CAN --write
 ```
 
 適合單筆驗證，避免第一次就生成大量候選。
@@ -254,19 +254,19 @@ node scripts/ob-cli.cjs preview --normalized="review/parser-runs/<批次資料�
 **指令格式：**
 
 ```powershell
-node scripts/ob-cli.cjs preview --normalized="<JSON 相對路徑>" --from-formal --target=<物品ID>
+node 'BIO engine/scripts/ob-cli.cjs' preview --normalized="<JSON 相對路徑>" --from-formal --target=<物品ID>
 ```
 
 ### A. 預演
 
 ```powershell
-node scripts/ob-cli.cjs preview --normalized="review/parser-runs/<批次資料夾>/<Normalized JSON 檔名>" --from-formal --target=slimefun:CAN
+node 'BIO engine/scripts/ob-cli.cjs' preview --normalized="開發資料/review/parser-runs/<批次資料夾>/<Normalized JSON 檔名>" --from-formal --target=slimefun:CAN
 ```
 
 ### B. 產生 Update Preview
 
 ```powershell
-node scripts/ob-cli.cjs preview --normalized="review/parser-runs/<批次資料夾>/<Normalized JSON 檔名>" --from-formal --target=slimefun:CAN --write
+node 'BIO engine/scripts/ob-cli.cjs' preview --normalized="開發資料/review/parser-runs/<批次資料夾>/<Normalized JSON 檔名>" --from-formal --target=slimefun:CAN --write
 ```
 
 主要行為：
@@ -299,31 +299,31 @@ node scripts/ob-cli.cjs preview --normalized="review/parser-runs/<批次資料�
 ### A. 只掃描正式 BIO
 
 ```powershell
-node scripts/ob-cli.cjs audit-preferred --scope=formal
+node 'BIO engine/scripts/ob-cli.cjs' audit-preferred --scope=formal
 ```
 
 也可以使用預設模式：
 
 ```powershell
-node scripts/ob-cli.cjs audit-preferred
+node 'BIO engine/scripts/ob-cli.cjs' audit-preferred
 ```
 
 ### B. 只掃描 Preview
 
 ```powershell
-node scripts/ob-cli.cjs audit-preferred --scope=preview
+node 'BIO engine/scripts/ob-cli.cjs' audit-preferred --scope=preview
 ```
 
 ### C. 同時掃描正式 BIO 與 Preview
 
 ```powershell
-node scripts/ob-cli.cjs audit-preferred --scope=all
+node 'BIO engine/scripts/ob-cli.cjs' audit-preferred --scope=all
 ```
 
 報告輸出格式：
 
 ```text
-review/BIO Preferred Audit-<scope>-<timestamp>.md
+開發資料/review/BIO Preferred Audit-<scope>-<timestamp>.md
 ```
 
 目前 Markdown 明細只列出**沒有有效 Preferred 的 BIO**，摘要則保留完整統計。
@@ -357,13 +357,13 @@ $Manifest = '@自動化BIO Preview/plugin/<批次資料夾>/BIO Publication.json
 **格式：**
 
 ```powershell
-node scripts/ob-cli.cjs scan-publication --manifest="<BIO Publication.json 路徑>"
+node 'BIO engine/scripts/ob-cli.cjs' scan-publication --manifest="<BIO Publication.json 路徑>"
 ```
 
 **範例：**
 
 ```powershell
-node scripts/ob-cli.cjs scan-publication --manifest="$Manifest"
+node 'BIO engine/scripts/ob-cli.cjs' scan-publication --manifest="$Manifest"
 ```
 
 檢查項目包含：
@@ -394,7 +394,7 @@ Publication SCAN `READY` 表示：
 ## 10. PUBLISH 預演
 
 ```powershell
-node scripts/ob-cli.cjs publish --manifest="$Manifest"
+node 'BIO engine/scripts/ob-cli.cjs' publish --manifest="$Manifest"
 ```
 
 不加 `--write`，代表預演。
@@ -404,7 +404,7 @@ node scripts/ob-cli.cjs publish --manifest="$Manifest"
 ## 11. 正式 PUBLISH
 
 ```powershell
-node scripts/ob-cli.cjs publish --manifest="$Manifest" --write
+node 'BIO engine/scripts/ob-cli.cjs' publish --manifest="$Manifest" --write
 ```
 
 這才會正式寫入 BIO 資料庫。
@@ -423,7 +423,7 @@ Status: COMPLETE
 ## 12. ARCHIVE 預演
 
 ```powershell
-node scripts/ob-cli.cjs archive-publication --manifest="$Manifest"
+node 'BIO engine/scripts/ob-cli.cjs' archive-publication --manifest="$Manifest"
 ```
 
 此階段會檢查封存條件。
@@ -433,7 +433,7 @@ node scripts/ob-cli.cjs archive-publication --manifest="$Manifest"
 ## 13. 正式 ARCHIVE
 
 ```powershell
-node scripts/ob-cli.cjs archive-publication --manifest="$Manifest" --write
+node 'BIO engine/scripts/ob-cli.cjs' archive-publication --manifest="$Manifest" --write
 ```
 
 正式封存已完成發布的 Preview Batch。
@@ -441,7 +441,7 @@ node scripts/ob-cli.cjs archive-publication --manifest="$Manifest" --write
 依目前流程，封存資料會放在：
 
 ```text
-review/bio-published-previews/
+開發資料/review/bio-published-previews/
 ```
 
 標準化來源快照仍留在參考資料中。
@@ -452,28 +452,28 @@ review/bio-published-previews/
 
 這是仍保留的舊版入口。
 
-與上面的 `scripts/ob-cli.cjs` 不同，以下直接使用：
+與上面的 `BIO engine/scripts/ob-cli.cjs` 不同，以下直接使用：
 
 ```text
-scripts/minecraft-bio-generator.cjs
+BIO engine/scripts/minecraft-bio-generator.cjs
 ```
 
 ## 14. Vanilla 單筆 Preview
 
 ```powershell
-node scripts/minecraft-bio-generator.cjs preview minecraft:piston
+node 'BIO engine/scripts/minecraft-bio-generator.cjs' preview minecraft:piston
 ```
 
 ## 15. Vanilla 單筆 Preview 預演
 
 ```powershell
-node scripts/minecraft-bio-generator.cjs preview minecraft:piston --dry-run
+node 'BIO engine/scripts/minecraft-bio-generator.cjs' preview minecraft:piston --dry-run
 ```
 
 ## 16. Vanilla 全量 Preview
 
 ```powershell
-node scripts/minecraft-bio-generator.cjs preview --all
+node 'BIO engine/scripts/minecraft-bio-generator.cjs' preview --all
 ```
 
 ⚠️ `--all` 處理範圍較大，建議先確認輸出目錄、待處理的目標與是否會產生大量候選。
@@ -481,13 +481,13 @@ node scripts/minecraft-bio-generator.cjs preview --all
 ## 17. 更新已存在的 Vanilla BIO
 
 ```powershell
-node scripts/minecraft-bio-generator.cjs preview minecraft:piston --update-existing
+node 'BIO engine/scripts/minecraft-bio-generator.cjs' preview minecraft:piston --update-existing
 ```
 
 也可以一次指定多個：
 
 ```powershell
-node scripts/minecraft-bio-generator.cjs preview minecraft:piston minecraft:stick --update-existing
+node 'BIO engine/scripts/minecraft-bio-generator.cjs' preview minecraft:piston minecraft:stick --update-existing
 ```
 
 根據你最新的測試結果，Vanilla 更新已經朝向與 Normalized Generator 一致的追加規則。
@@ -499,13 +499,13 @@ node scripts/minecraft-bio-generator.cjs preview minecraft:piston minecraft:stic
 **格式：**
 
 ```powershell
-node scripts/minecraft-bio-generator.cjs refresh-batch --manifest="<Manifest 路徑>" <Preview檔名> --write
+node 'BIO engine/scripts/minecraft-bio-generator.cjs' refresh-batch --manifest="<Manifest 路徑>" <Preview檔名> --write
 ```
 
 **範例：**
 
 ```powershell
-node scripts/minecraft-bio-generator.cjs refresh-batch --manifest="$Manifest" "Piston.update-preview.md" --write
+node 'BIO engine/scripts/minecraft-bio-generator.cjs' refresh-batch --manifest="$Manifest" "Piston.update-preview.md" --write
 ```
 
 這裡的檔名只是示意，必須改成 Manifest 中實際存在的 Preview 檔名。
@@ -513,7 +513,7 @@ node scripts/minecraft-bio-generator.cjs refresh-batch --manifest="$Manifest" "P
 如果要更新 Collection：
 
 ```powershell
-node scripts/minecraft-bio-generator.cjs refresh-batch --manifest="$Manifest" --collections --write
+node 'BIO engine/scripts/minecraft-bio-generator.cjs' refresh-batch --manifest="$Manifest" --collections --write
 ```
 
 不帶 `--write` 則是預演。
@@ -525,22 +525,22 @@ node scripts/minecraft-bio-generator.cjs refresh-batch --manifest="$Manifest" --
 如果需要直接操作傳統 Review CLI，入口為：
 
 ```text
-scripts/minecraft-review.cjs
+BIO engine/scripts/minecraft-review.cjs
 ```
 
 | 功能 | 指令 |
 |---|---|
-| 掃描缺少 BIO 的目標 | `node scripts/minecraft-review.cjs scan` |
-| 掃描所有目標 | `node scripts/minecraft-review.cjs scan --all` |
-| 下一筆審核 | `node scripts/minecraft-review.cjs next` |
-| 重新計算 | `node scripts/minecraft-review.cjs recalculate` |
-| 指定目標開始審核 | `node scripts/minecraft-review.cjs start minecraft:piston` |
-| 撤銷決策 | `node scripts/minecraft-review.cjs revoke <decision-id>` |
-| 重新開啟決策 | `node scripts/minecraft-review.cjs reopen <decision-id> --target=minecraft:piston` |
+| 掃描缺少 BIO 的目標 | `node 'BIO engine/scripts/minecraft-review.cjs' scan` |
+| 掃描所有目標 | `node 'BIO engine/scripts/minecraft-review.cjs' scan --all` |
+| 下一筆審核 | `node 'BIO engine/scripts/minecraft-review.cjs' next` |
+| 重新計算 | `node 'BIO engine/scripts/minecraft-review.cjs' recalculate` |
+| 指定目標開始審核 | `node 'BIO engine/scripts/minecraft-review.cjs' start minecraft:piston` |
+| 撤銷決策 | `node 'BIO engine/scripts/minecraft-review.cjs' revoke <decision-id>` |
+| 重新開啟決策 | `node 'BIO engine/scripts/minecraft-review.cjs' reopen <decision-id> --target=minecraft:piston` |
 
 這些是先前 `minecraft-review.cjs` 的既有指令。
 
-目前你已經有通用 OB-CLI，所以**日常操作優先使用 `scripts/ob-cli.cjs`，避免混用不同 Review 工作區與來源設定**。
+目前你已經有通用 OB-CLI，所以**日常操作優先使用 `BIO engine/scripts/ob-cli.cjs`，避免混用不同 Review 工作區與來源設定**。
 
 ---
 
@@ -610,16 +610,16 @@ archive-publication
 
 ```powershell
 # 盤點正式 BIO
-node scripts/ob-cli.cjs inventory --write
+node 'BIO engine/scripts/ob-cli.cjs' inventory --write
 
 # 稽核正式 BIO 的 Preferred
-node scripts/ob-cli.cjs audit-preferred --scope=formal
+node 'BIO engine/scripts/ob-cli.cjs' audit-preferred --scope=formal
 
 # 稽核所有正式與候選 BIO
-node scripts/ob-cli.cjs audit-preferred --scope=all
+node 'BIO engine/scripts/ob-cli.cjs' audit-preferred --scope=all
 
 # 完整回歸測試
-node scripts/ob-cli.cjs test
+node 'BIO engine/scripts/ob-cli.cjs' test
 ```
 
 ---

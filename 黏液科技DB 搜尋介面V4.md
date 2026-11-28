@@ -30,15 +30,15 @@ updated: 2026-11-20 23:09:13
 // ============================================================
 
 const readerModule = { exports: {} };
-const readerSource = await app.vault.adapter.read("BIO相關模組/搜尋介面模塊/bio_reader_v4.js");
+const readerSource = await app.vault.adapter.read("BIO engine/BIO 相關模組/搜尋介面模塊/bio_reader_v4.js");
 new Function("module", readerSource)(readerModule);
 const bioReaderV4 = readerModule.exports;
 const reportModule = { exports: {} };
-const reportSource = await app.vault.adapter.read("BIO相關模組/搜尋介面模塊/bio_report_v4.js");
+const reportSource = await app.vault.adapter.read("BIO engine/BIO 相關模組/搜尋介面模塊/bio_report_v4.js");
 new Function("module", reportSource)(reportModule);
 const bioReportsV4 = reportModule.exports;
 const reloadModule = { exports: {} };
-const reloadSource = await app.vault.adapter.read("BIO相關模組/搜尋介面模塊/bio_reload_v4.js");
+const reloadSource = await app.vault.adapter.read("BIO engine/BIO 相關模組/搜尋介面模塊/bio_reload_v4.js");
 new Function("module", reloadSource)(reloadModule);
 const bioReloadV4 = reloadModule.exports;
 let reloadBusy = false;

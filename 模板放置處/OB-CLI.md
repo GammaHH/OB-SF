@@ -5,7 +5,7 @@ const action = await tp.system.suggester(
     ['準備鎖定版本的 Slimefun 原始碼', 'Slimefun Java Parser V1', 'Minecraft Review', 'Normalized JSON Review', 'Normalized JSON → BIO Preview', 'BIO 盤點', 'BIO Preferred 稽核', '集中 SCAN／PUBLISH／ARCHIVE', '完整回歸測試'],
     ['prepare-source','parse','minecraft-review','normalized-review','preview','inventory','audit-preferred','publication','test'], false, 'OB-CLI：只複製具日誌的 PowerShell 前景指令');
 if (!action) return;
-let args = ['scripts/ob-cli.cjs'];
+let args = ['BIO engine/scripts/ob-cli.cjs'];
 if (action === 'prepare-source') args.push('prepare-source');
 else if (action === 'parse') {
     const source = await tp.system.prompt('Slimefun4 Git checkout 完整路徑（需鎖定 5374034c8713248909e60e6855c6f745fd7ca676）：');
@@ -50,7 +50,7 @@ else if (action === 'publication') {
     }
 }
 const helper = { exports: {} };
-new Function('module', await app.vault.adapter.read('BIO相關模組/搜尋介面模塊/foreground_command.js'))(helper);
+new Function('module', await app.vault.adapter.read('BIO engine/BIO 相關模組/搜尋介面模塊/foreground_command.js'))(helper);
 await navigator.clipboard.writeText(helper.exports.foregroundCommand(root,args,action));
 new Notice('已複製完整 PowerShell 前景指令；請手動執行，完成後查看 stdout／stderr 與相關報告。',12000);
 %>
