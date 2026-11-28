@@ -571,7 +571,7 @@ const environmentDict = {
 async function loadBiomeDict() {
 
     const dictPath =
-        "參考資料/biome ID-中文.md";
+        "列表整理/biome ID-中文.md";
 
     const file =
         app.vault.getAbstractFileByPath(
@@ -915,7 +915,7 @@ aliases: ${JSON.stringify([...itemAliases, itemId])}
 # 合成/取得
 
 ### 常規
-- [[biome ID-中文|生態域對應表]]
+- [[列表整理/biome ID-中文|生態域對應表]]
 ${recipeOutput}
 
 > [!note] GEO 供應量

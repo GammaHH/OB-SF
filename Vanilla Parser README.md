@@ -29,10 +29,10 @@ BIO Generator Preview
 
 ## Modules
 
-執行用 JavaScript 統一放在 `BIO相關模組/`，包含 `MC解析器模塊/` 與 `搜尋介面模塊/`；`模板放置處/` 只保留實際要由 Templater 執行的 Markdown 模板。Templater 的 User Scripts folder 仍是 `BIO engine`。模組已移出模板搜尋範圍，避免出現在插入模板選單。
+執行用 JavaScript 統一放在 `BIO engine/BIO 相關模組/`，包含 `MC解析器模塊/` 與 `搜尋介面模塊/`；`模板放置處/` 只保留實際要由 Templater 執行的 Markdown 模板。Templater 的 User Scripts folder 仍是 `BIO engine`。模組已移出模板搜尋範圍，避免出現在插入模板選單。
 
 ```text
-BIO相關模組/MC解析器模塊/
+BIO engine/BIO 相關模組/MC解析器模塊/
 ├─ index.js
 ├─ pipeline.js
 ├─ shared.js
@@ -62,7 +62,7 @@ BIO相關模組/MC解析器模塊/
 ## In-memory API
 
 ```js
-const vanilla = require("./BIO相關模組/MC解析器模塊");
+const vanilla = require("./BIO engine/BIO 相關模組/MC解析器模塊");
 
 const pipeline = vanilla.createVanillaPipeline({
     tagEntries: [
@@ -338,13 +338,13 @@ Review Parser 將通過驗證且被勾選的候選，以及唯一候選的 `AUTO
 產生或合併 piston review：
 
 ```powershell
-node scripts/minecraft-base-material-review.cjs generate minecraft:piston
+node 'BIO engine/scripts/minecraft-base-material-review.cjs' generate minecraft:piston
 ```
 
 在 Obsidian 勾選後重新計算：
 
 ```powershell
-node scripts/minecraft-base-material-review.cjs recalculate minecraft:piston
+node 'BIO engine/scripts/minecraft-base-material-review.cjs' recalculate minecraft:piston
 ```
 
 不寫入 review 的預覽可加 `--dry-run`。兩個命令都只讀 raw recipe/tag JSON 並建立 in-memory registry，不讀三個大型 generated/debug artifacts，也不建立 BIO。
@@ -354,22 +354,22 @@ node scripts/minecraft-base-material-review.cjs recalculate minecraft:piston
 日常操作優先使用單一 orchestration CLI；底層兩支 CLI 保留給診斷與分階段測試。正式流程不要求使用者事先知道 target：
 
 ```powershell
-node scripts/minecraft-review.cjs scan
-node scripts/minecraft-review.cjs next
+node 'BIO engine/scripts/minecraft-review.cjs' scan
+node 'BIO engine/scripts/minecraft-review.cjs' next
 ```
 
 `scan` 以 in-memory Normalized Registry 與 BIO Scanner 建立 generation-planning scope：預設掃描 Registry 中尚無正式 MC BIO 的 result items，並保留目前已開啟的開發 Review target。只有 dependency planning 實際遇到 route cycle、multiple recipe、tag 或 alternative 的 target 才進入 `BIO Review Queue.md`；合法 branch 本身不會被 Raw Parser 分類為錯誤。
 
 全量 scan 使用固定小批次隔離 process（預設 25 targets／batch、每個 worker 1 GiB V8 heap）；每批結束即釋放 dependency graph。若某批失敗會自動二分定位到具體 target，不以提高單一 process heap 掩蓋不受控的 graph 累積。診斷時可用 `--scan-batch-size=N`（1–100）調整批次，不改變結果順序。
 
-`next` 取得下一個 `PENDING` target，並載入根目錄固定工作檔 `BIO Base Material Review.md`／`BIO Recipe Review.md`。Queue targets 使用穩定 item ID 排序；切換 target 前，上一個 target 的完整 Review snapshot 會寫入 `BIO Review Decisions.json`，因此 Checkbox、Locked decisions 與人工備註不會因根目錄工作檔切換而遺失。
+`next` 取得下一個 `PENDING` target，並載入 `BIO-相關介面/` 的固定工作檔 `BIO Base Material Review.md`／`BIO Recipe Review.md`。Queue targets 使用穩定 item ID 排序；切換 target 前，上一個 target 的完整 Review snapshot 會寫入 `BIO Review Decisions.json`，因此 Checkbox、Locked decisions 與人工備註不會因共用工作檔切換而遺失。
 
 `BIO Review Decisions.json` 是機器讀寫的唯一 source-of-truth。Registry 以 target ID 為 key，保存 `sourceFingerprint`、結構化 `lockedBaseDecisions`／`lockedAmbiguityDecisions`，以及可無損還原人工備註的完整 Base／Recipe Review snapshot。每次更新先寫入並驗證 temporary JSON，再保留上一版為 `BIO Review Decisions.json.previous`，最後才替換正式檔案。`BIO Review Decisions.md` 只是 Obsidian 可讀的小型 target 摘要，不再包含大型 JSON；既有 `Minecraft Reviews/minecraft__*/` 只作一次性 migration source，之後不再建立新的 target 資料夾。
 
-舊版大型 Markdown Registry 必須先遷移；命令會先在 `review/registry-migration-backups/` 建立 timestamped 完整備份、驗證 JSON round-trip，成功後才把根目錄 Markdown 改成小型摘要：
+舊版大型 Markdown Registry 必須先遷移；命令會先在 `開發資料/review/registry-migration-backups/` 建立 timestamped 完整備份、驗證 JSON round-trip，成功後才把根目錄 Markdown 改成小型摘要：
 
 ```powershell
-node scripts/minecraft-review.cjs migrate-registry
+node 'BIO engine/scripts/minecraft-review.cjs' migrate-registry
 ```
 
 遷移期間請停用會在每次編輯時重寫 frontmatter 的 Obsidian 外掛；確認 JSON、備份與 target 數量後，才恢復 `scan`／`next`／`recalculate`。JSON 不應由 Obsidian 日期外掛處理。
@@ -377,7 +377,7 @@ node scripts/minecraft-review.cjs migrate-registry
 既有 target folders 可一次匯入並做完整 snapshot round-trip 驗證：
 
 ```powershell
-node scripts/minecraft-review.cjs migrate-legacy
+node 'BIO engine/scripts/minecraft-review.cjs' migrate-legacy
 ```
 
 此命令遇到 Registry 同 target、不同內容時會整批停止，不覆蓋既有決策；驗證成功也不會刪除 legacy files，刪除或封存必須另行人工確認。
@@ -385,7 +385,7 @@ node scripts/minecraft-review.cjs migrate-legacy
 每次在 Obsidian 完成目前階段的勾選後，統一執行：
 
 ```powershell
-node scripts/minecraft-review.cjs recalculate
+node 'BIO engine/scripts/minecraft-review.cjs' recalculate
 ```
 
 `recalculate` 從 Queue 的 `IN_REVIEW` entry 取得 target，不需再次輸入 item ID。若 Base Material 尚未解除 route-level cycle，流程停在 `BASE_MATERIAL`；Base 通過後但仍有 recipe／tag／alternative 未選，停在 `RECIPE_AMBIGUITY`；所有條件通過才標記 `READY` 並通知下一個 pending target。
@@ -399,9 +399,9 @@ Multiple Recipe group 會額外提供 `External acquisition：採掘／掉落／
 完成的 Base／Recipe／Tag／Alternative selection 會移出可編輯 Checkbox 區，轉為無 Checkbox 的 `LOCKED` 摘要與隱藏穩定 marker。若 source identity 失效會明確報錯；要刻意修改時必須執行：
 
 ```powershell
-node scripts/minecraft-review.cjs reopen <decision-id>
-node scripts/minecraft-review.cjs reopen minecraft:redstone --target=minecraft:piston
-node scripts/minecraft-review.cjs reopen '#minecraft:planks' --target=minecraft:piston
+node 'BIO engine/scripts/minecraft-review.cjs' reopen <decision-id>
+node 'BIO engine/scripts/minecraft-review.cjs' reopen minecraft:redstone --target=minecraft:piston
+node 'BIO engine/scripts/minecraft-review.cjs' reopen '#minecraft:planks' --target=minecraft:piston
 ```
 
 `reopen` 同時撤銷對應的 Global Decision，不只是移除目前 Markdown 的 locked block。Decision Registry 會保留 `ACTIVE → SUPERSEDED` revocation history，使其他 target 的舊 snapshots 不會立刻把已撤銷的 Base／Recipe／Alternative decision 套回；同一 target 完成新選擇後，舊 revocation 轉為 `SUPERSEDED`。Tag reopen 會清空 Mapping Draft 的 Representative Item ID，並重新產生該 Tag 的人工選擇。
@@ -409,23 +409,23 @@ node scripts/minecraft-review.cjs reopen '#minecraft:planks' --target=minecraft:
 若只要撤銷 Global Decision 並重建整體 Queue，使用 `revoke`。它會清除所有 snapshots 中仍會套用的 locked blocks，保留 revocation history，並在同一個 foreground process 內自動執行完整 `scan`：
 
 ```powershell
-node scripts/minecraft-review.cjs revoke minecraft:exposed_chiseled_copper
-node scripts/minecraft-review.cjs revoke recipe-group-xxxxxxxxxxxxxxxx
-node scripts/minecraft-review.cjs revoke '#minecraft:planks'
+node 'BIO engine/scripts/minecraft-review.cjs' revoke minecraft:exposed_chiseled_copper
+node 'BIO engine/scripts/minecraft-review.cjs' revoke recipe-group-xxxxxxxxxxxxxxxx
+node 'BIO engine/scripts/minecraft-review.cjs' revoke '#minecraft:planks'
 ```
 
-不需要再另外執行 `scan`；下一步直接執行 `node scripts/minecraft-review.cjs next`。
+不需要再另外執行 `scan`；下一步直接執行 `node 'BIO engine/scripts/minecraft-review.cjs' next`。
 
 未指定 `--target` 時只重開目前 Queue 的 `IN_REVIEW` target；要重開已標記 `READY` 的舊 target，必須明確指定 target。Queue 會把原本的 `IN_REVIEW` 放回 `PENDING`，並將指定 target 切換為新的 `IN_REVIEW`，避免把決策套到錯誤的 Review 檔案。
 
 指定 target 的舊介面仍保留作單項診斷：
 
 ```powershell
-node scripts/minecraft-review.cjs start minecraft:piston
-node scripts/minecraft-review.cjs recalculate minecraft:piston
+node 'BIO engine/scripts/minecraft-review.cjs' start minecraft:piston
+node 'BIO engine/scripts/minecraft-review.cjs' recalculate minecraft:piston
 ```
 
-Queue state 存在 ignored `review/minecraft-review-queue.json`；Obsidian 摘要為 `BIO Review Queue.md`，其中 Current Review 固定連到根目錄兩份工作檔。所有命令只做 Planning／Review，不會啟動 BIO Generator。`--dry-run` 不會切換根目錄工作檔；若要求的 target 不是目前 active target，會明確停止而不覆寫內容。
+Queue state 存在 ignored `開發資料/review/minecraft-review-queue.json`；Obsidian 摘要為 `BIO Review Queue.md`，其中 Current Review 固定連到根目錄兩份工作檔。所有命令只做 Planning／Review，不會啟動 BIO Generator。`--dry-run` 不會切換根目錄工作檔；若要求的 target 不是目前 active target，會明確停止而不覆寫內容。
 
 ## Route-aware Recipe Ambiguity Review
 
@@ -451,19 +451,19 @@ Review 採逐層收斂。若上游 recipe 尚未選擇，不會展開各 recipe 
 產生或合併 Review：
 
 ```powershell
-node scripts/minecraft-recipe-review.cjs generate minecraft:piston
+node 'BIO engine/scripts/minecraft-recipe-review.cjs' generate minecraft:piston
 ```
 
 讀取人工選擇並重新計算：
 
 ```powershell
-node scripts/minecraft-recipe-review.cjs recalculate minecraft:piston
+node 'BIO engine/scripts/minecraft-recipe-review.cjs' recalculate minecraft:piston
 ```
 
 完整分析但不寫 Markdown：
 
 ```powershell
-node scripts/minecraft-recipe-review.cjs recalculate minecraft:piston --dry-run
+node 'BIO engine/scripts/minecraft-recipe-review.cjs' recalculate minecraft:piston --dry-run
 ```
 
 CLI 先讀取並驗證 `BIO Base Material Review.md`，將勾選結果作為 traversal boundaries。Base material 以下的 recipes 與 ambiguities 不會展開。
@@ -522,9 +522,9 @@ Tag 索引 BIO（例如 `PLANKS`／任意木材）會使用獨立格式，尚未
 Phase 1 Generator 只輸出至 `MC-自動化BIO/preview/`，不建立或覆寫正式 `MC-物品資料庫/`。每次執行建立 timestamped fresh directory；`Minecraft Normalized Recipes.json`、`Minecraft Tag Registry.json` 與舊 Manifest 不再作為輸入。
 
 ```powershell
-node scripts/minecraft-bio-generator.cjs preview minecraft:piston
-node scripts/minecraft-bio-generator.cjs preview minecraft:piston --dry-run
-node scripts/minecraft-bio-generator.cjs preview minecraft:stick minecraft:soul_campfire minecraft:suspicious_stew minecraft:red_wool minecraft:painting minecraft:iron_ingot minecraft:piston minecraft:wooden_pickaxe minecraft:stone_pickaxe --update-existing
+node 'BIO engine/scripts/minecraft-bio-generator.cjs' preview minecraft:piston
+node 'BIO engine/scripts/minecraft-bio-generator.cjs' preview minecraft:piston --dry-run
+node 'BIO engine/scripts/minecraft-bio-generator.cjs' preview minecraft:stick minecraft:soul_campfire minecraft:suspicious_stew minecraft:red_wool minecraft:painting minecraft:iron_ingot minecraft:piston minecraft:wooden_pickaxe minecraft:stone_pickaxe --update-existing
 ```
 
 Generator 直接使用同一個 Node process 內的 Normalized Item Registry，並讀取 JSON Decision Registry、Tag Mapping Draft、現有 BIO Scanner 與 `zh_tw.json`。只有 `readyForBioGeneration: true` 的 target 可以產生 preview。
@@ -559,7 +559,7 @@ Normalized Registry 保留 Minecraft ID，不在 parser 階段套用中文。Gen
 
 ### 既有 BIO 追加更新預覽
 
-`node scripts/minecraft-bio-generator.cjs preview minecraft:piston --update-existing` 會在新時間戳 preview 目錄額外產生 `BIO Update Review.md`、`BIO Update Review.json` 及 `updates/*.update-preview.md`。加上 `--dry-run` 則僅輸出統計，不寫檔。它仍是預覽模式，沒有正式 BIO 寫回操作。
+`node 'BIO engine/scripts/minecraft-bio-generator.cjs' preview minecraft:piston --update-existing` 會在新時間戳 preview 目錄額外產生 `BIO Update Review.md`、`BIO Update Review.json` 及 `updates/*.update-preview.md`。加上 `--dry-run` 則僅輸出統計，不寫檔。它仍是預覽模式，沒有正式 BIO 寫回操作。
 
 共用純模組 `bio/bio_update.js` 的 `planBIOUpdate(existingText, generatedText, options)` 在原有 `# 合成/取得` 內合併路線。同一三級取得方式與五級提供科技共用標題，不另建「追加候選」區段，也不把路線放到用途／產物後面。缺少的外部取得、preferred、NOTE、Preview 標籤及標準 YAML 欄位會補入；標準逐行 aliases 清單合併缺少值。允許四種管理標籤重建、刪除 YAML output、依 Mapping 修正機器分類與收緊配方間過多空行；其餘既有欄位、人工文字、圖片與 preferred 不刪改。
 
@@ -577,15 +577,15 @@ Normalized Registry 保留 Minecraft ID，不在 parser 階段套用中文。Gen
 
 更新候選會為既有未標明來源的機器路線補上五級標題：與本次 Vanilla 路線相符者標 `Minecraft 原版`；有唯一設備 BIO 可參考者標其來源資料夾；其餘標「其他」。獨立的 `- [[來源 BIO]]` 引用也會依唯一找到的 SF 檔案補來源資料夾標題，保留原三級分類，不套用 Machine Mapping。既有明確的五級標題不改寫。保留圖片、人工 YAML（output 除外）、preferred 及舊配方，管理標籤依新規則重建並加上 `#更新需人工解析`。衝突數值不自動取代；套用 REVIEW 仍需人工解析。
 
-每次正式寫回前，`scripts/lib/bio-apply.cjs` 會檢查原檔與候選的 SHA-256，並建立 `refs/obsf/bio-checkpoints/<timestamp>-<uuid>` Git 還原點。還原點使用獨立暫存 index 和 commit-tree 保存這一份 BIO 的當下內容；不移動分支、不修改使用者暫存區、不將其他未提交檔案一起提交。此 ref 是本機還原點，不會隨一般分支 push 自動上傳。沒有 Git、Git identity 不完整、位於 main/master、原檔過期或還原點驗證失敗時停止，不寫回。
+每次正式寫回前，`BIO engine/scripts/lib/bio-apply.cjs` 會檢查原檔與候選的 SHA-256，並建立 `refs/obsf/bio-checkpoints/<timestamp>-<uuid>` Git 還原點。還原點使用獨立暫存 index 和 commit-tree 保存這一份 BIO 的當下內容；不移動分支、不修改使用者暫存區、不將其他未提交檔案一起提交。此 ref 是本機還原點，不會隨一般分支 push 自動上傳。沒有 Git、Git identity 不完整、位於 main/master、原檔過期或還原點驗證失敗時停止，不寫回。
 
-Git 還原點建立成功後，再透過 `app.vault.process` 二次驗證原文並寫入；寫後驗證內容雜湊。成功時顯示 ref，並在 `BIO-輸出報告/BIO Apply-<timestamp>.json` 記錄來源、原檔 hash、候選 hash 與 checkpoint。原檔被其他插件修改時不自動重試或回滾。需要復原時，以報告中的 ref 和 sourcePath 執行 `git restore --source <ref> --worktree -- <sourcePath>`，只復原該份 BIO。
+Git 還原點建立成功後，再透過 `app.vault.process` 二次驗證原文並寫入；寫後驗證內容雜湊。成功時顯示 ref，並在 `BIO-相關介面/BIO-輸出報告/BIO Apply-<timestamp>.json` 記錄來源、原檔 hash、候選 hash 與 checkpoint。原檔被其他插件修改時不自動重試或回滾。需要復原時，以報告中的 ref 和 sourcePath 執行 `git restore --source <ref> --worktree -- <sourcePath>`，只復原該份 BIO。
 
 舊版 Templater 入口僅支援既有 Minecraft Item BIO。Templater Script folder 維持 `BIO engine`。套用後可重新執行 MC-BIO盤點。
 
 ### 盤點使用方式
 
-Templater User Script folder 維持 `BIO engine`，執行模板 `模板放置處/MC-BIO盤點.md`。`tp.user.bio_inventory(tp)` 每次重新取得 Vault 的 Markdown 檔案清單與 metadata cache，不讀取所有 BIO 正文。輸出時間戳摘要與 JSON 至 `BIO-輸出報告`，不修改 BIO。
+Templater User Script folder 維持 `BIO engine`，執行模板 `模板放置處/MC-BIO盤點.md`。`tp.user.bio_inventory(tp)` 每次重新取得 Vault 的 Markdown 檔案清單與 metadata cache，不讀取所有 BIO 正文。輸出時間戳摘要與 JSON 至 `BIO-相關介面/BIO-輸出報告`，不修改 BIO。
 
 盤點以 Item／Tag／衍生群組的 identity 區分，排除 preview 目錄與 `.preview.md`。查詢回傳 `PRESENT`、`MISSING`、`CONFLICT`、`INVALID` 或 `UNCONFIRMED`；cache 未就緒或身份資料不完整時，不能把查不到直接當成可新增。舊 `PLANKS` 等只有 uppercase ID、沒有 `minecraft_tag` 的集合 BIO 會列為需補 identity，不猜成普通物品。檔案存在與人工驗收分開；沒有待檢查標籤也不代表已驗收。
 
@@ -635,7 +635,7 @@ Mini Parser 另讀取同檔的 Machine Dictionary 與 Provider Headings，每次
 
 更新預覽可依明確的 Slimefun／SF provider，或唯一且 type 為 sf-* 的設備 BIO，辨識其他科技路線。這些路線以 OTHER_SOURCE_PRESERVED 記錄，保留而不要求存在於 Vanilla JSON。這只是來源辨識，並非宣告所有配方數值已驗收；無法確認來源者仍需審核。
 
-在 Obsidian 開啟 `黏液科技DB 搜尋介面V4.md`，以 DataviewJS 執行搜尋介面。頁面從 Vault 讀取 `BIO相關模組/搜尋介面模塊/bio_reader_v4.js`，沿用 V3 的搜尋、資料夾範圍、材料統計與設備需求介面。
+在 Obsidian 開啟 `黏液科技DB 搜尋介面V4.md`，以 DataviewJS 執行搜尋介面。頁面從 Vault 讀取 `BIO engine/BIO 相關模組/搜尋介面模塊/bio_reader_v4.js`，沿用 V3 的搜尋、資料夾範圍、材料統計與設備需求介面。
 
 - 取得路線下拉同時顯示外部取得和機器配方；葉節點也可切換到另一條配方。
 - 首次開啟預設納入所有取得小節，選取後可用原有的小節篩選縮小範圍。
@@ -667,7 +667,7 @@ Templater 設定與操作：
 2. Script files folder location 設為 `BIO engine`，重新整理 User script functions，確認可偵測 `export_report_v4`。
 3. 在 V4 完成一次分析。
 4. 點選分析標題旁、複製按鈕右邊的「📤 匯出其他格式」。也可以手動執行 `Templater: Open insert template modal`，選擇 `V4-輸出製作報告`。
-5. 選 Markdown、JSON 或 PDF。檔案寫入 `BIO-輸出報告/`，每次使用新的時間戳檔名。
+5. 選 Markdown、JSON 或 PDF。檔案寫入 `BIO-相關介面/BIO-輸出報告/`，每次使用新的時間戳檔名。
 
 輸出腳本為 `BIO engine/export_report_v4.js`，模板呼叫 `tp.user.export_report_v4(tp)`。PDF 透過桌面 Obsidian 的 Electron 隱藏列印視窗產生，列印版使用縮排依賴樹與可列印 Checklist。若目前 Obsidian 無法建立列印視窗，腳本會回報錯誤，可改選 JSON。PDF 的真實桌面輸出仍需手動驗證。
 
@@ -709,13 +709,13 @@ Obsidian Templater 正式全量 regression 使用 `OB-SF Vanilla Parser V1.3.md`
 Dependency CLI dry-run：
 
 ```powershell
-node scripts/minecraft-vanilla-dependency-plan.cjs minecraft:piston
+node 'BIO engine/scripts/minecraft-vanilla-dependency-plan.cjs' minecraft:piston
 ```
 
 Route selection preview 與人工 base boundary：
 
 ```powershell
-node scripts/minecraft-vanilla-dependency-plan.cjs minecraft:piston --base-route-policy=first-acyclic --base-items=minecraft:cobblestone
+node 'BIO engine/scripts/minecraft-vanilla-dependency-plan.cjs' minecraft:piston --base-route-policy=first-acyclic --base-items=minecraft:cobblestone
 ```
 
 CLI 不建立或覆寫 BIO，並對 tree、lists、warnings 設有輸出上限。

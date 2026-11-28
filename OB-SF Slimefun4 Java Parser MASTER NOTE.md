@@ -28,7 +28,7 @@ created: 2026-11-21 16:26:44
 ### 目前最近一次 Preview 錯誤
 
 ```powershell
-node scripts/ob-cli.cjs preview --normalized="$Json" --target=slimefun:CARBON
+node 'BIO engine/scripts/ob-cli.cjs' preview --normalized="$Json" --target=slimefun:CARBON
 # ERROR: 目標尚未完成目前來源的 Review：slimefun:CARBON
 ```
 
@@ -65,10 +65,10 @@ Normalized Review（共用 Decision Registry；各來源 fingerprint）
 ### 2.1 來源與程式
 
 - 官方 repo：`Slimefun/Slimefun4`，鎖定 experimental commit `5374034c8713248909e60e6855c6f745fd7ca676`。
-- Checkout：`參考資料/Slimefun4-source`。`scripts/slimefun-parser.cjs` 應先檢查 commit 與工作樹乾淨。
-- AST helper：`scripts/java/SlimefunAst.java`；透過 `JavacTask.parse()` 只解析語法樹，記錄 class、field、constructor、expression、registration、source file／line、control-flow context。
-- Parser：`BIO相關模組/Slimefun解析器模塊/slimefun_parser.js`（以使用者本機實際路徑／版本為準）。
-- 主要 CLI：`scripts/ob-cli.cjs`。
+- Checkout：`參考資料/Slimefun4-source`。`BIO engine/scripts/slimefun-parser.cjs` 應先檢查 commit 與工作樹乾淨。
+- AST helper：`BIO engine/scripts/java/SlimefunAst.java`；透過 `JavacTask.parse()` 只解析語法樹，記錄 class、field、constructor、expression、registration、source file／line、control-flow context。
+- Parser：`BIO engine/BIO 相關模組/Slimefun解析器模塊/slimefun_parser.js`（以使用者本機實際路徑／版本為準）。
+- 主要 CLI：`BIO engine/scripts/ob-cli.cjs`。
 
 ### 2.2 V1 的安全設計
 
@@ -122,8 +122,8 @@ V1 共 547 個 `.register` 原始語法呼叫，421 個未能取得 ID；145 REV
 
 原始比較基準：
 
-- V1：`review/parser-runs/slimefun-2026-11-21T10-02-20-889Z/`
-- V1.1（Hook 修正前）：`review/parser-runs/slimefun-v11-20261121-182933-318/`
+- V1：`開發資料/review/parser-runs/slimefun-2026-11-21T10-02-20-889Z/`
+- V1.1（Hook 修正前）：`開發資料/review/parser-runs/slimefun-v11-20261121-182933-318/`
 
 | V1 的 122 條 | 數量 | 具體解讀 |
 |---|---:|---|
@@ -173,7 +173,7 @@ V1 共 547 個 `.register` 原始語法呼叫，421 個未能取得 ID；145 REV
 
 三個樣本使用者已於最新 Normalized JSON 輸出材料清單：
 
-`review/parser-runs/slimefun-preview-pilot-20261121-190853-110/Normalized Recipes.json`
+`開發資料/review/parser-runs/slimefun-preview-pilot-20261121-190853-110/Normalized Recipes.json`
 
 | Item | RecipeType | Inputs | Output | Parser 狀態 | 驗收用途 |
 |---|---|---|---:|---|---|
@@ -204,14 +204,14 @@ BATTERY 的來源九格基準：
 **以下是 Codex 回報已新增的最新版 Normalized CLI 介面，尚待實際 START 驗收：**
 
 ```powershell
-Set-Location -LiteralPath 'C:\Users\Owner\.codex\worktrees\cee9\OB-SF'
-$Json = 'review/parser-runs/slimefun-preview-pilot-20261121-190853-110/Normalized Recipes.json'
+Set-Location -LiteralPath '<Vault 根目錄>'
+$Json = '開發資料/review/parser-runs/slimefun-preview-pilot-20261121-190853-110/Normalized Recipes.json'
 
 # 只檢查，不啟用；也不會讓 Review READY
-node scripts/ob-cli.cjs review start "--normalized=$Json" --target=slimefun:CARBON --dry-run
+node 'BIO engine/scripts/ob-cli.cjs' review start "--normalized=$Json" --target=slimefun:CARBON --dry-run
 
 # 確認 Obsidian 已儲存當前編輯後：實際啟用，先備份共用 Review 文件與狀態
-node scripts/ob-cli.cjs review start "--normalized=$Json" --target=slimefun:CARBON --backup-current
+node 'BIO engine/scripts/ob-cli.cjs' review start "--normalized=$Json" --target=slimefun:CARBON --backup-current
 ```
 
 啟用成功後，在 Obsidian 打開**共用入口** `BIO Recipe Review.md`（不是正式 `碳.md`），檢查 `Target: slimefun:CARBON`、配方與材料、產量、Machine、名稱與目的地並完成勾選。若 `START` 阻擋切換，**先看錯誤與備份策略，不要手動刪除 Review 或 Registry**。
@@ -219,11 +219,11 @@ node scripts/ob-cli.cjs review start "--normalized=$Json" --target=slimefun:CARB
 完成人工內容後：
 
 ```powershell
-node scripts/ob-cli.cjs review recalculate "--normalized=$Json"
+node 'BIO engine/scripts/ob-cli.cjs' review recalculate "--normalized=$Json"
 # 上述若 READY，先 Preview 預演（不寫正式 BIO）
-node scripts/ob-cli.cjs preview "--normalized=$Json" --target=slimefun:CARBON
+node 'BIO engine/scripts/ob-cli.cjs' preview "--normalized=$Json" --target=slimefun:CARBON
 # 確認計畫安全後，才生成 Preview；仍不發布正式 BIO
-node scripts/ob-cli.cjs preview "--normalized=$Json" --target=slimefun:CARBON --write
+node 'BIO engine/scripts/ob-cli.cjs' preview "--normalized=$Json" --target=slimefun:CARBON --write
 ```
 
 若 `recalculate` 不 READY：檢查它列出的**未完成欄位／Mapping／fingerprint**，不要直接跳過 Review gate。若已人工完成但仍報「來源 Review 未完成」，檢查 `normalizedTargets` 中 CARBON 是否為 **同一來源 fingerprint** 的已核准決策。`review scan` 會從現有狀態或第一筆 PENDING 進入，**不支援直接用 `--target` 指定**，故 pilot 優先使用 START。
@@ -283,24 +283,24 @@ node scripts/ob-cli.cjs preview "--normalized=$Json" --target=slimefun:CARBON --
 
 ```powershell
 # Parser（固定來源，前景執行；新批次另立 output）
-node scripts/ob-cli.cjs parse --source=slimefun --source-root='參考資料/Slimefun4-source'
+node 'BIO engine/scripts/ob-cli.cjs' parse --source=slimefun --source-root='參考資料/Slimefun4-source'
 
 # 指定物品審核：先預演，實際啟用時備份現有 Review
-$Json = 'review/parser-runs/slimefun-preview-pilot-20261121-190853-110/Normalized Recipes.json'
-node scripts/ob-cli.cjs review start "--normalized=$Json" --target=slimefun:CARBON --dry-run
-node scripts/ob-cli.cjs review start "--normalized=$Json" --target=slimefun:CARBON --backup-current
-node scripts/ob-cli.cjs review recalculate "--normalized=$Json"
+$Json = '開發資料/review/parser-runs/slimefun-preview-pilot-20261121-190853-110/Normalized Recipes.json'
+node 'BIO engine/scripts/ob-cli.cjs' review start "--normalized=$Json" --target=slimefun:CARBON --dry-run
+node 'BIO engine/scripts/ob-cli.cjs' review start "--normalized=$Json" --target=slimefun:CARBON --backup-current
+node 'BIO engine/scripts/ob-cli.cjs' review recalculate "--normalized=$Json"
 
 # READY 後，先預演 → 寫 Preview（不能直接發布）
-node scripts/ob-cli.cjs preview "--normalized=$Json" --target=slimefun:CARBON
-node scripts/ob-cli.cjs preview "--normalized=$Json" --target=slimefun:CARBON --write
+node 'BIO engine/scripts/ob-cli.cjs' preview "--normalized=$Json" --target=slimefun:CARBON
+node 'BIO engine/scripts/ob-cli.cjs' preview "--normalized=$Json" --target=slimefun:CARBON --write
 
 # 下一個 pilot：每次仍先確認 Review／草稿保護
-node scripts/ob-cli.cjs review start "--normalized=$Json" --target=slimefun:STEEL_INGOT --dry-run
-node scripts/ob-cli.cjs review start "--normalized=$Json" --target=slimefun:BATTERY --dry-run
+node 'BIO engine/scripts/ob-cli.cjs' review start "--normalized=$Json" --target=slimefun:STEEL_INGOT --dry-run
+node 'BIO engine/scripts/ob-cli.cjs' review start "--normalized=$Json" --target=slimefun:BATTERY --dry-run
 
 # 測試
-node scripts/ob-cli.cjs test
+node 'BIO engine/scripts/ob-cli.cjs' test
 ```
 
 **安全註記：**`--backup-current` 前先在 Obsidian 儲存檔案。`review` 與 `preview` 的 `--normalized` 必須指向同一份 JSON；Registry 決策附來源 fingerprint，不要換來源後沿用舊 READY。正式發布仍使用同一個 Publication Manifest，且須 SCAN READY 和使用者明確執行 PUBLISH。

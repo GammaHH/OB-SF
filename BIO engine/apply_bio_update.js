@@ -20,22 +20,22 @@ module.exports = async function apply_bio_update(tp) {
             ['scan-publication','publish','write'], false, '只複製前景 PowerShell 指令，不在 Obsidian 內執行');
         if (!action) return '';
         const helper = { exports: {} };
-        new Function('module', await app.vault.adapter.read('BIO相關模組/搜尋介面模塊/foreground_command.js'))(helper);
+        new Function('module', await app.vault.adapter.read('BIO engine/BIO 相關模組/搜尋介面模塊/foreground_command.js'))(helper);
         await navigator.clipboard.writeText(helper.exports.foregroundCommand(root,
-            ['scripts/ob-cli.cjs',action==='write'?'publish':action,'--manifest='+manifest.path,...(action==='write'?['--write']:[])], 'bio-publication'));
+            ['BIO engine/scripts/ob-cli.cjs',action==='write'?'publish':action,'--manifest='+manifest.path,...(action==='write'?['--write']:[])], 'bio-publication'));
         new Notice('已複製 PowerShell 前景指令；執行後請檢查日誌與發布收據。',12000);
         return '';
     }
-    const modulePath = path.join(root, "scripts", "lib", "bio-apply.cjs");
+    const modulePath = path.join(root, "BIO engine", "scripts", "lib", "bio-apply.cjs");
     const nodeRequire = require("node:module").createRequire(modulePath);
     delete nodeRequire.cache[nodeRequire.resolve(modulePath)];
     for (const dependency of [
-        path.join(root, "BIO相關模組", "MC解析器模塊", "bio", "bio_update.js"),
-        path.join(root, "BIO相關模組", "MC解析器模塊", "bio", "bio_tags.js"),
-        path.join(root, "BIO相關模組", "MC解析器模塊", "bio", "machine_recipe_mapping.js"),
-        path.join(root, "BIO相關模組", "MC解析器模塊", "bio", "bio_output.js"),
-        path.join(root, "BIO相關模組", "MC解析器模塊", "bio", "bio_scanner.js"),
-        path.join(root, "BIO相關模組", "搜尋介面模塊", "bio_reader_v4.js")
+        path.join(root, "BIO engine", "BIO 相關模組", "MC解析器模塊", "bio", "bio_update.js"),
+        path.join(root, "BIO engine", "BIO 相關模組", "MC解析器模塊", "bio", "bio_tags.js"),
+        path.join(root, "BIO engine", "BIO 相關模組", "MC解析器模塊", "bio", "machine_recipe_mapping.js"),
+        path.join(root, "BIO engine", "BIO 相關模組", "MC解析器模塊", "bio", "bio_output.js"),
+        path.join(root, "BIO engine", "BIO 相關模組", "MC解析器模塊", "bio", "bio_scanner.js"),
+        path.join(root, "BIO engine", "BIO 相關模組", "搜尋介面模塊", "bio_reader_v4.js")
     ]) delete nodeRequire.cache[nodeRequire.resolve(dependency)];
     const { applyReviewedBIO, BIO_UPDATE_MERGE_VERSION } = nodeRequire(modulePath);
     const manifests = app.vault.getFiles().filter(file => file.name === "BIO Update Review.json")
@@ -89,9 +89,9 @@ module.exports = async function apply_bio_update(tp) {
         } });
     new Notice("已套用 " + result.sourcePath + "；Git 還原點：" + result.ref, 20000);
     try {
-        if (!app.vault.getAbstractFileByPath("BIO-輸出報告")) await app.vault.createFolder("BIO-輸出報告");
+        if (!app.vault.getAbstractFileByPath("BIO-相關介面/BIO-輸出報告")) await app.vault.createFolder("BIO-相關介面/BIO-輸出報告");
         const stamp = new Date().toISOString().replace(/[:.]/g, "-");
-        await app.vault.create("BIO-輸出報告/BIO Apply-" + stamp + ".json", JSON.stringify(result, null, 2));
+        await app.vault.create("BIO-相關介面/BIO-輸出報告/BIO Apply-" + stamp + ".json", JSON.stringify(result, null, 2));
     } catch (error) {
         new Notice("BIO 已套用且 Git 還原點已建立，但套用報告未寫入：" + error.message, 20000);
     }

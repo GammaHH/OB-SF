@@ -14,7 +14,7 @@ const CONFIG = { referenceFolder: "參考資料", recipeMappingFile: null };
 let recipeMappingText, MACHINE_DICT, formalRoots, isFormalPath, providers;
 try {
     const sharedModule = { exports: {} };
-    const sharedSource = await app.vault.adapter.read("BIO相關模組/MC解析器模塊/bio/machine_recipe_mapping.js");
+    const sharedSource = await app.vault.adapter.read("BIO engine/BIO 相關模組/MC解析器模塊/bio/machine_recipe_mapping.js");
     new Function("module", "exports", sharedSource)(sharedModule, sharedModule.exports);
     CONFIG.recipeMappingFile = sharedModule.exports.RECIPE_MAPPING_FILE;
     recipeMappingText = await app.vault.adapter.read(CONFIG.recipeMappingFile);
@@ -619,7 +619,7 @@ while (true) {
 if (!confirmed) return;
 // 使用獨立路徑，不覆蓋其他同 ID Preview，交由集中 SCAN 報告重複。
 const workspaceModule = { exports: {} };
-new Function('module', await app.vault.adapter.read('BIO相關模組/搜尋介面模塊/bio_workspace.js'))(workspaceModule);
+new Function('module', await app.vault.adapter.read('BIO engine/BIO 相關模組/搜尋介面模塊/bio_workspace.js'))(workspaceModule);
 const previewRoot = workspaceModule.exports.miniPreviewRoot;
 try {
     for (const folder of [workspaceModule.exports.previewRoot, previewRoot]) {

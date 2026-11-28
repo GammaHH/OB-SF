@@ -40,24 +40,25 @@ Machine Dictionary 轉換設備 ID，Provider Headings 提供五級插件標題�
 
 `provider_id` 留空時，英文 `heading` 會轉成小寫，空格和標點會合併成單個連字號，例如 `Fluffy Machines` → `fluffy-machines`。中文標題請手動填 ID。已填的 ID 優先使用，適合之後可能改名的標題。
 
-本表對照目前 Vault 第一層的 `SF-`／`MC-` 資料夾。Mini Parser 的配方來源選單只顯示已啟用的列。預覽輸出與尚未確認插件歸屬的資料夾以停用列保留，供後續核對。
+本表對照 Vault 的科技資料夾與子資料夾。Mini Parser 的配方來源選單只顯示已啟用的列。預覽輸出與尚未確認插件歸屬的資料夾以停用列保留，供後續核對。
 
 <!-- obsf:provider-headings:start -->
 
 | provider_folder | provider_id     | heading         | enabled |
 | --------------- | --------------- | --------------- | ------- |
 | MC-物品資料庫        | minecraft       | Minecraft 原版    | true    |
-| SF-基礎機器(原版)     | slimefun4       | Slimefun4       | true    |
-| SF-科技元件(原版)     | slimefun4       | Slimefun4       | true    |
-| SF-工具(原版)       | slimefun4       | Slimefun4       | true    |
-| SF-魔法資源(原版)     | slimefun4       | Slimefun4       | true    |
-| SF-礦物資源(原版)     | slimefun4       | Slimefun4       | true    |
-| SF-武器(原版)       | slimefun4       | Slimefun4       | true    |
-| SF-食物(原版)       | slimefun4       | Slimefun4       | true    |
-| SF-實用物品(原版)     | slimefun4       | Slimefun4       | true    |
-| SF-雜項(原版)       | slimefun4       | Slimefun4       | true    |
-| SF-魔法工具(原版)     | slimefun4       | Slimefun4       | true    |
-| SF-魔法裝備(原版)     | slimefun4       | Slimefun4       | true    |
+| SF5-原版科技 | slimefun5 | SF5-原版科技 | true |
+| SF5-原版科技/SF-基礎機器 | slimefun4 | Slimefun4 | true |
+| SF5-原版科技/SF-科技組件 | slimefun4 | Slimefun4 | true |
+| SF5-原版科技/SF-工具 | slimefun4 | Slimefun4 | true |
+| SF5-原版科技/SF-魔法物品 | slimefun4 | Slimefun4 | true |
+| SF5-原版科技/SF-資源 | slimefun4 | Slimefun4 | true |
+| SF5-原版科技/SF-武器 | slimefun4 | Slimefun4 | true |
+| SF5-原版科技/SF-食品 | slimefun4 | Slimefun4 | true |
+| SF5-原版科技/SF-實用物品 | slimefun4 | Slimefun4 | true |
+| SF5-原版科技/SF-雜項 | slimefun4 | Slimefun4 | true |
+| SF5-原版科技/SF-魔法工具 | slimefun4 | Slimefun4 | true |
+| SF5-原版科技/SF-魔法裝備 | slimefun4 | Slimefun4 | true |
 | SF-海曼科技院        | hayman          | 海曼科技院           | true    |
 | SF-Fluffy機器     | fluffy-machines | Fluffy Machines | true    |
 | SF-農耕工藝         | farming         | SF-農耕工藝         | true    |
@@ -76,43 +77,37 @@ Mini Parser 和集中 SCAN 只從啟用的正式目錄解析正式材料。子�
 | folder | recursive | enabled |
 | --- | --- | --- |
 | MC-物品資料庫 | true | true |
-| SF-科技元件(原版) | true | true |
-| SF-基礎機器(原版) | true | true |
+| SF5-原版科技 | true | true |
 | SF-海曼科技院 | true | true |
-| SF-工具(原版) | true | true |
-| SF-武器(原版) | true | true |
-| SF-食物(原版) | true | true |
-| SF-實用物品(原版) | true | true |
-| SF-雜項(原版) | true | true |
-| SF-礦物資源(原版) | true | true |
-| SF-魔法工具(原版) | true | true |
-| SF-魔法裝備(原版) | true | true |
-| SF-魔法資源(原版) | true | true |
 | SF-Fluffy機器 | true | true |
 | SF-農耕工藝 | true | true |
 <!-- obsf:formal-bio-roots:end -->
 
-### BIO Folder Routing
+## 新 BIO 自動歸類（BIO Folder Routing）
 
-Java 使用 ItemGroup，YAML 使用物品 ID 前綴。找不到白名單中的目的地時，Mini Parser 會詢問正式資料夾。
+Mini Parser 讀取下表，為新 BIO 選擇正式目的地。新增分類或更改目的地時，直接在表中新增或修改一列。每個 `mode` 和 `selector` 的組合只啟用一列。
+
+- `mode` 填 `java` 或 `yaml`。Java 的 `selector` 填 ItemGroup，例如 `resources`。YAML 填物品 ID 第一個底線前的部分，例如 `HM_FOO` 填 `HM`。
+- `folder` 填 Vault 相對路徑，例如 `SF5-原版科技/SF-資源`。目的地須已存在，並落在上方 **Formal BIO Roots** 允許的範圍內。
+- `enabled` 填 `true` 啟用，填 `false` 停用。找不到啟用規則或目的地時，Mini Parser 會讓你手動選資料夾。
 
 <!-- obsf:bio-folder-routing:start -->
 
 | mode | selector | folder | enabled |
 | --- | --- | --- | --- |
-| java | tools | SF-工具(原版) | true |
-| java | weapons | SF-武器(原版) | true |
-| java | basicMachines | SF-基礎機器(原版) | true |
-| java | usefulItems | SF-實用物品(原版) | true |
-| java | resources | SF-礦物資源(原版) | true |
-| java | food | SF-食物(原版) | true |
-| java | armor | SF-裝備(原版) | true |
-| java | magicalArmor | SF-魔法裝備(原版) | true |
-| java | magicalResources | SF-魔法資源(原版) | true |
-| java | technicalComponents | SF-科技元件(原版) | true |
-| java | technicalGadgets | SF-科技工具(原版) | true |
-| java | magicalGadgets | SF-魔法工具(原版) | true |
-| java | misc | SF-雜項(原版) | true |
+| java | tools | SF5-原版科技/SF-工具 | true |
+| java | weapons | SF5-原版科技/SF-武器 | true |
+| java | basicMachines | SF5-原版科技/SF-基礎機器 | true |
+| java | usefulItems | SF5-原版科技/SF-實用物品 | true |
+| java | resources | SF5-原版科技/SF-資源 | true |
+| java | food | SF5-原版科技/SF-食品 | true |
+| java | armor | SF5-原版科技/SF-盔甲 | true |
+| java | magicalArmor | SF5-原版科技/SF-魔法裝備 | true |
+| java | magicalResources | SF5-原版科技/SF-魔法物品 | true |
+| java | technicalComponents | SF5-原版科技/SF-科技組件 | true |
+| java | technicalGadgets | SF5-原版科技/SF-科技工具 | true |
+| java | magicalGadgets | SF5-原版科技/SF-魔法工具 | true |
+| java | misc | SF5-原版科技/SF-雜項 | true |
 | yaml | HM | SF-海曼科技院 | true |
 | yaml | SF | SF-黏液科技 | true |
 | yaml | SC | SF-科技院 | true |

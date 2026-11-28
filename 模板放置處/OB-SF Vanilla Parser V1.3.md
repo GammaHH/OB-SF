@@ -15,7 +15,7 @@ const CONFIG = {
 
 
     outputFolder:
-        "MC-自動化實作",
+        "開發資料/MC-自動化實作",
 
     normalizedFile:
         "Minecraft Normalized Recipes.json",
@@ -36,7 +36,7 @@ const path = require("path");
 const minecraftParserPath =
     path.join(
         app.vault.adapter.basePath,
-        "BIO相關模組",
+        "BIO engine", "BIO 相關模組",
         "MC解析器模塊"
     );
 

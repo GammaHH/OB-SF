@@ -78,14 +78,20 @@ async function renderReviewForm(app, dv, providerId) {
         if (!file || typeof app.vault.process !== 'function') throw new Error('此介面需要 Obsidian 的 Vault.process');
         let opened = readDraft(await app.vault.read(file));
         const mappingModule = { exports: {} };
-        const mappingCode = await app.vault.adapter.read('BIO相關模組/MC解析器模塊/bio/machine_recipe_mapping.js');
+        const mappingCode = await app.vault.adapter.read('BIO engine/BIO 相關模組/MC解析器模塊/bio/machine_recipe_mapping.js');
         new Function('module', mappingCode)(mappingModule);
         const mapping = await app.vault.adapter.read(mappingModule.exports.RECIPE_MAPPING_FILE);
         const roots = mappingModule.exports.formalRoots(mapping);
         const providers = mappingModule.exports.providerRecords(mapping);
         const belongs = folder => [...providers].some(([path, provider]) =>
             provider.id === providerId && (folder === path || folder.startsWith(path + '/')));
-        const choices = roots.map(root => root.folder);
+        const rootFolders = roots.map(root => root.folder);
+        const providerRoots = rootFolders.filter(belongs);
+        const subfolders = app.vault.getAllLoadedFiles()
+            .filter(file => Array.isArray(file.children) && roots.some(root =>
+                root.recursive && file.path.startsWith(root.folder + '/')))
+            .map(file => file.path);
+        const choices = [...new Set([...rootFolders, ...subfolders])];
         choices.sort((a, b) => Number(belongs(b)) - Number(belongs(a)) || a.localeCompare(b, 'zh-TW'));
 
         const labeled = (label, kind, attr) => {
@@ -106,7 +112,7 @@ async function renderReviewForm(app, dv, providerId) {
         const obtainment = labeled(fieldLabels.obtainment, 'input', { type: 'text' });
         const showExternal = () => { obtainment.disabled = route.value !== externalRoute; };
         name.value = opened.fields.name;
-        folder.value = opened.fields.folder;
+        folder.value = opened.fields.folder || (providerRoots.length === 1 ? providerRoots[0] : '');
         route.value = opened.route;
         obtainment.value = opened.fields.obtainment;
         route.addEventListener('change', showExternal);

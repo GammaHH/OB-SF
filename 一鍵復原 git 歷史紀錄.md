@@ -10,7 +10,7 @@ BIO 發布還原點包含該批發布前的實際內容，與一般 commit 歷�
 const root = app.vault.adapter.basePath;
 const { spawnSync } = require('node:child_process');
 const helper = { exports: {} };
-new Function('module', await app.vault.adapter.read('BIO相關模組/搜尋介面模塊/bio_recovery_v4.js'))(helper);
+new Function('module', await app.vault.adapter.read('BIO engine/BIO 相關模組/搜尋介面模塊/bio_recovery_v4.js'))(helper);
 const container = dv.el('div', '');
 const refresh = document.createElement('button');
 refresh.textContent = '🔄 重讀 Git 歷史與發布收據';
@@ -61,9 +61,9 @@ async function render() {
         const title = document.createElement('h2'); title.textContent = 'BIO 發布還原點'; results.appendChild(title);
         const rows = [];
         let listing;
-        try { listing = await app.vault.adapter.list('review/bio-publications'); }
+        try { listing = await app.vault.adapter.list('開發資料/review/bio-publications'); }
         catch (error) {
-            if (await app.vault.adapter.exists('review/bio-publications')) throw error;
+            if (await app.vault.adapter.exists('開發資料/review/bio-publications')) throw error;
             listing = { files: [] };
         }
         for (const file of listing.files.filter(file => file.endsWith('.json')).sort().reverse().slice(0, 100)) {
