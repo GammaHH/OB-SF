@@ -536,8 +536,13 @@ function preferredRecipe(recipes, stage) {
     return (matches.length === 1 ? matches[0] : null) || recipes.find(recipe => recipe.preferred) || recipes[0];
 }
 
-function chooseRecipe(pagePath, recipes, routeChoices, ingredientChoices, { isChoiceAllowed = () => true, stage } = {}) {
-    const recipe = recipes.find(value => value.key === routeChoices.get(pagePath)) || preferredRecipe(recipes, stage);
+function chooseRecipe(pagePath, recipes, routeChoices, ingredientChoices,
+    { isChoiceAllowed = () => true, stage, stageRouteWouldCycle = () => false } = {}) {
+    const manual = recipes.find(value => value.key === routeChoices.get(pagePath));
+    const staged = manual ? null : preferredRecipe(recipes, stage);
+    const universal = staged && preferredRecipe(recipes);
+    const stageFallback = Boolean(staged && universal !== staged && stageRouteWouldCycle(staged));
+    const recipe = manual || (stageFallback ? universal : staged);
     if (!recipe) return null;
     let blocked = false;
     const ingredients = recipe.ingredients.map((ingredient, index) => {
@@ -561,7 +566,8 @@ function chooseRecipe(pagePath, recipes, routeChoices, ingredientChoices, { isCh
             ...(selected.name !== preferred.name ? { cycleFallback: { from: preferred.name, to: selected.name } } : {})
         };
     });
-    return blocked ? null : { ...recipe, ingredients };
+    return blocked ? null : { ...recipe, ingredients,
+        ...(stageFallback ? { stageFallback: { from: staged.key, to: recipe.key } } : {}) };
 }
 
 function recipeLabel(recipe, options = {}) {

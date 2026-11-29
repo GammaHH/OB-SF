@@ -101,9 +101,11 @@ function renderNormalizedBaseReview(target, results = []) {
     const rows = ['---', 'type: bio-base-material-review', 'source_adapter: normalized', '---', '', '# BIO Base Material Review', '',
         '目前目標：`' + target + '`。', '', '從 [[BIO Recipe Review]] 重新計算，檢查已選配方的末端材料、設備和循環。', ''];
     if (!results.length) rows.push('待選擇並重新計算。');
-    for (const { stage, recipeId, gaps, witness, terminals } of results) {
+    for (const { stage, recipeId, gaps, witness, terminals, fallbacks = [] } of results) {
         rows.push('## ' + stageNames[stage], '', ...(recipeId ? ['配方：`' + recipeId + '`', ''] : []));
         if (witness) rows.push('- 循環：' + witness.cycle.map(note).join(' → '));
+        for (const fallback of fallbacks) rows.push('- 階段路線無法解決，回退通用預設：' + note(fallback.path) +
+            '（`' + fallback.recipeId + '` → ' + (fallback.fallbackRecipeId ? '`' + fallback.fallbackRecipeId + '`' : '既有通用預設') + '）');
         for (const gap of gaps) rows.push('- ' + ({ equipment: '設備待確認', material: '材料待確認', recipe: '取得配方待確認' }[gap.kind]) +
             '：' + gap.path.map(note).join(' → '));
         if (terminals.length) rows.push('- 已有外部取得路線：' + terminals.map(note).join('、'));

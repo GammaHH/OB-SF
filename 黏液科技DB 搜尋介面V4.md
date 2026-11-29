@@ -1593,7 +1593,17 @@ function dependencyWouldCycle(target, stack, index) {
     return bioReaderV4.dependencyWouldCycle(target.file.path, stack, path => isCollectionPath(path, index));
 }
 
-function chooseRecipe(page, parsed, index = null, stack = []) {
+function stageRouteWouldCycle(recipe, { index, trail }) {
+    if (recipe.external || recipe.tagRepresentative) return false;
+    const machine = recipe.machine && !bioReaderV4.isManualMachine(recipe.machine) ? resolveBio(recipe.machine, index) : null;
+    if (machine && (processingMachines.has(machine.file.path) || trail.includes(machine.file.path))) return true;
+    return recipe.ingredients.some(ingredient => (ingredient.choices?.length ? ingredient.choices : [ingredient]).every(choice => {
+        const target = resolveBio(choice.name, index);
+        return Boolean(target) && dependencyWouldCycle(target, trail, index);
+    }));
+}
+
+function chooseRecipe(page, parsed, index = null, stack = [], routeContext = index && { index, trail: [...stack, page.file.path] }) {
     const path = [...stack, page.file.path];
     const selected = bioReaderV4.chooseRecipe(
         page.file.path, getAllowedRecipes(parsed), recipeChoices, ingredientChoices,
@@ -1601,8 +1611,10 @@ function chooseRecipe(page, parsed, index = null, stack = []) {
             if (!index) return true;
             const target = resolveBio(choice.name, index);
             return !target || !dependencyWouldCycle(target, path, index);
-        } }
+        }, stageRouteWouldCycle: recipe => Boolean(routeContext) && stageRouteWouldCycle(recipe, routeContext) }
     );
+    if (selected?.stageFallback) analysisWarnings.set('stage-fallback:' + page.file.path,
+        '階段 Preferred 遇到循環，改用通用預設：' + page.file.name);
     for (const ingredient of selected?.ingredients || []) if (ingredient.cycleFallback) {
         analysisWarnings.set('tag-cycle-fallback:' + JSON.stringify([path, ingredient.selectionKey]),
             'Tag 代表材料遇到循環，改用另一個合法成員：' + ingredient.cycleFallback.from + ' → ' + ingredient.cycleFallback.to);
@@ -3186,7 +3198,7 @@ async function registerMachine(machineName, index, depth = 0, tutorialDepth = 0,
     try {
         const parsed = await parseResolvedBio(page, index);
         if (parsed.blockedByLimit) { entry.status = "未分析：" + parsed.blockedByLimit; return false; }
-        const recipe = chooseRecipe(page, parsed);
+        const recipe = chooseRecipe(page, parsed, null, [], { index, trail: nextTrail });
         if (!recipe) { entry.status = parsed.exclusionFailures ? "材料排除條件未確認" : "配方未確認"; return false; }
         if (recipe.external) { entry.status = recipe.sourceText; return true; }
         let complete = true;
@@ -3226,7 +3238,7 @@ async function expandMachineMaterial(page, requiredQty, index, stack = [], depth
     }
     const parsed = await parseResolvedBio(page, index);
     if (parsed.blockedByLimit) return false;
-    const recipe = chooseRecipe(page, parsed, index, stack);
+    const recipe = chooseRecipe(page, parsed, index, stack, { index, trail: [...dependencyTrail, page.file.path] });
     if (!recipe || recipe.external) {
         addLeafTo(machineLeafTotals, page.file.path, page.file.name, getBioType(page.type),
             requiredQty, page, recipe?.sourceText || "無配方 / 未允許取得方式");

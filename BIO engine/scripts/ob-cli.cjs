@@ -240,6 +240,8 @@ function review() {
         write(names.baseReview,renderNormalizedBaseReview(item.id, dependencies));
         for (const trace of dependencies) {
             if (trace.witness) console.log(stageNames[trace.stage] + ' Preferred 依賴循環：' + trace.witness.cycle.join(' → '));
+            for (const fallback of trace.fallbacks || [])
+                console.log(stageNames[trace.stage] + ' 回退通用預設：' + fallback.path + '（' + fallback.recipeId + ' → ' + (fallback.fallbackRecipeId || '既有通用預設') + '）');
             if (trace.gaps.length) console.log(stageNames[trace.stage] + '有 ' + trace.gaps.length + ' 項依賴待確認，見 ' + names.baseReview);
         }
         if (dependencies.some(trace => trace.witness)) { process.exitCode=3; return; }
