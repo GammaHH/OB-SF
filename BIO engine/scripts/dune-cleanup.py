@@ -25,10 +25,14 @@ def analyze(file, data):
     return parsed
 
 
+TEST_BATCHES = {'tests-pipeline': 'tests/minecraft-vanilla-pipeline/',
+                'tests-templater': 'tests/templater-characterization/'}
+
+
 def selected_module(file, batch):
     prefixes = {'slimefun': 'BIO engine/BIO 相關模組/Slimefun解析器模塊/',
                 'mc': 'BIO engine/BIO 相關模組/MC解析器模塊/',
-                'v4': 'BIO engine/BIO 相關模組/搜尋介面模塊/', 'cli': 'BIO engine/scripts/'}
+                'v4': 'BIO engine/BIO 相關模組/搜尋介面模塊/', 'cli': 'BIO engine/scripts/', **TEST_BATCHES}
     return batch == 'diff' or file.startswith(prefixes[batch])
 
 
@@ -36,7 +40,7 @@ def main():
     sys.stdout.reconfigure(encoding='utf-8')
     sys.stderr.reconfigure(encoding='utf-8')
     parser = argparse.ArgumentParser()
-    parser.add_argument('--batch', choices=['diff', 'slimefun', 'mc', 'v4', 'cli'], required=True)
+    parser.add_argument('--batch', choices=['diff', 'slimefun', 'mc', 'v4', 'cli', *TEST_BATCHES], required=True)
     parser.add_argument('--logs', required=True)
     args = parser.parse_args()
     logs = (ROOT / args.logs).resolve()
@@ -112,7 +116,7 @@ def main():
         for item in plan:
             if analyze(item['file'], (ROOT / item['file']).read_bytes())['semanticHash'] != item['semanticHash']:
                 raise ValueError('寫入後語意驗證失敗：' + item['file'])
-        tests = sorted((ROOT / '開發資料/tests').rglob('*.test.cjs'))
+        tests = sorted((ROOT / 'tests').rglob('*.test.cjs'))
         if not tests:
             raise ValueError('找不到原有回歸測試')
         subprocess.run(['node', '--test', '--test-concurrency=1', *map(str, tests)], cwd=ROOT, check=True)

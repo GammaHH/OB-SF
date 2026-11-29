@@ -1,0 +1,49 @@
+# OB-SF 專案 Agent 規範
+
+## 目錄責任
+
+| 目錄 | 性質 | Git | dune 註解治理 |
+| --- | --- | --- | --- |
+| `tests/` | 正式回歸測試與測試 fixture | 追蹤 | 受治理，規則與業務程式碼相同 |
+| `開發資料/` | 本地開發資源：日誌、審查狀態、備份、探索性腳本 | 忽略 | 整個目錄排除 |
+| `參考資料/`、`@自動化BIO Preview/`、`.obsidian/plugins/`、`node_modules/` | 外部原始碼、生成產物、第三方依賴 | 依 `.gitignore` | 排除 |
+
+`tests/` 內容：
+
+- `tests/minecraft-vanilla-pipeline/`：BIO 管線、V4、審查與發布的 Node 測試
+- `tests/templater-characterization/`：Mini Parser 與 checked-in BIO 的特徵測試
+- `tests/dune-init/`：註解治理與 Hook 契約的 Python unittest
+- `tests/fixtures/`：具有測試語意的原始碼樣本，保留原始格式，不做註解清理
+
+## 依賴邊界
+
+- 正式業務程式碼與 `tests/` 不得 `require`／`import`／執行 `開發資料/` 內的可執行程式碼。
+- 業務程式碼可把 `開發資料/logs`、`開發資料/review`、`開發資料/backups` 當成資料位置讀寫；這不是程式碼依賴。
+- 測試只從 `tests/` 內的檔案取得程式碼與 fixture。
+
+目前限制：專案只有 `@babel/parser`（供註解檢查使用），沒有安裝 ESLint 或其他 Lint，現有工具**無法自動強制**此依賴邊界。依賴邊界由審查確認；不得為此自製掃描器或新增 Lint，除非使用者另行要求。
+
+## 正式回歸與驗收
+
+正式回歸只從受治理且納入 Git 的 `tests/` 執行：
+
+```powershell
+node --test (Get-ChildItem -LiteralPath 'tests' -Recurse -File -Filter '*.test.cjs' | Sort-Object FullName).FullName
+python -X utf8 -m unittest discover -s "tests/dune-init" -p "test_*.py" -v
+```
+
+- 兩者都完成、ExitCode 0、無失敗，才可宣告回歸通過；回報實際測試數、ExitCode 與日誌路徑。
+- `開發資料/` 內的探索性測試或腳本不得作為正式驗收依據。
+- 依使用者的全域執行規範，Agent 提供前景指令，由使用者執行並回傳輸出。
+
+## 禁止規避
+
+- 不得以移動檔案到排除目錄、改名、改變測試入口或縮小測試清單來避開治理或回歸。
+- 不得弱化 assertion、刪除失敗測試或把未完成的程序視為成功。
+- 不得為通過檢查而放寬 dune 規則或排除範圍；調整治理範圍須由使用者明確要求。
+
+## 註解治理
+
+- 檢查器：`BIO engine/scripts/dune-comments.py`，掛在 Claude Code 與 Codex 的 `Stop`／`SubagentStop`，以及 Git `pre-commit`。
+- 不支援的語言（目前為 Java、PowerShell）會列為 `SKIPPED`，不得宣稱已完成檢查。
+- 重大修改追加到 `百科全書開發日誌/<YYYY-MM-DD>.md`。

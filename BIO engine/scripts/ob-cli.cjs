@@ -276,8 +276,8 @@ function main() {
         console.log('Slimefun pinned source: '+destination+' @ '+commit); return;
     }
     if(command==='test') {
-        const testRoot=path.join(root,'開發資料/tests/minecraft-vanilla-pipeline');
-        if(!fs.existsSync(testRoot)) throw new Error('缺少本機測試目錄：開發資料/tests/minecraft-vanilla-pipeline');
+        const testRoot=path.join(root,'tests/minecraft-vanilla-pipeline');
+        if(!fs.existsSync(testRoot)) throw new Error('缺少測試目錄：tests/minecraft-vanilla-pipeline');
         const files=fs.readdirSync(testRoot).filter(name=>name.endsWith('.test.cjs')).sort().map(name=>path.join(testRoot,name));
         const run=spawnSync(process.execPath,['--test','--test-concurrency=1',...files],{stdio:'inherit',windowsHide:true});
         if(run.error || run.signal || run.status===null) throw new Error(run.error?.message || '測試程序未完成');

@@ -16,7 +16,7 @@ MESSAGE = '禁止用注释解释临时补丁或提醒下一个 Agent，请通过
 JS = {'.js', '.cjs', '.mjs', '.jsx', '.ts', '.cts', '.mts', '.tsx'}
 SOURCES = JS | {'.py', '.go', '.java', '.ps1'}
 JS_UNSUPPORTED = None
-EXCLUDED_ROOTS = ('參考資料', '@自動化BIO Preview', '開發資料/logs', '開發資料/review', '.obsidian/plugins')
+EXCLUDED_ROOTS = ('參考資料', '@自動化BIO Preview', '開發資料', '開發資料/logs', '開發資料/review', '.obsidian/plugins')
 
 
 def in_scope(file):

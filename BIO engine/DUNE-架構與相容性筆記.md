@@ -2950,3 +2950,277 @@ Windows 驗證共 15 項通過，包含直接執行四個已安裝設定的命�
 ````text
 // A rescan of the same source must not erase the current unsaved choices.
 ````
+
+## 批次 tests-pipeline
+
+### tests/minecraft-vanilla-pipeline/bio-generator.test.cjs
+
+原行號 627
+
+````text
+// A configured filename or an ordinary same-name item is not a Tag identity.
+````
+
+原行號 634
+
+````text
+// Formal links use the stored path, even when filename is blank or the BIO was renamed.
+````
+
+### tests/minecraft-vanilla-pipeline/bio-publication.test.cjs
+
+原行號 35
+
+````text
+// Central validation now verifies equipment as well as materials.
+````
+
+原行號 502
+
+````text
+// Changing equipment after a READY scan invalidates the publication snapshot.
+````
+
+### tests/minecraft-vanilla-pipeline/bio-reader-v4.test.cjs
+
+原行號 263
+
+````text
+// No Tag BIO was supplied: the generator writes visible alternatives,
+````
+
+原行號 264
+
+````text
+// with the reviewed representative first, rather than obsf:choices metadata.
+````
+
+原行號 411
+
+````text
+// Minimal DOM/vault adapters exercise the actual DataviewJS entry point in Node.
+````
+
+原行號 460
+
+````text
+// JSON is a YAML subset; fixtures isolate refresh behavior from YAML parsing.
+````
+
+原行號 768
+
+````text
+// Trigger the actual leaf route dropdown's event handler.
+````
+
+### tests/minecraft-vanilla-pipeline/normalized-pipeline.test.cjs
+
+原行號 608
+
+````text
+// 中期路線 recycle 形成 CAN → 回收材料 → CAN 循環；中期只是建議，回退通用預設 recipe-can。
+````
+
+原行號 627
+
+````text
+// 水桶 → 壓縮機（設備）→ 發射器 → 鵝卵石；鵝卵石的前期路線又需要壓縮機。
+````
+
+原行號 687
+
+````text
+// 階段路線 recipe-can 需要罐頭自身而形成循環；保留的通用預設（外部取得）可解決，因此回退。
+````
+
+原行號 847
+
+````text
+// 1. Missing/duplicate tag members must not merge
+````
+
+原行號 875
+
+````text
+// 3. Different qty, output, or seconds must not merge
+````
+
+原行號 893
+
+````text
+// 4. Conflicting stage/preferred selections inside the same group must not silently merge
+````
+
+原行號 913
+
+````text
+// 2, 5, 6, 7, 9. Different machines stay separate; full Preview -> Scan -> Publish -> Archive -> Repeat -> Tag update -> V4 choice
+````
+
+原行號 942
+
+````text
+// 7. V4 parses 擇一材料 and requires qty 16 of single selected leaf (no mixing)
+````
+
+原行號 954
+
+````text
+// 5. Scan -> Publish -> Archive
+````
+
+原行號 982
+
+````text
+// 9. Repeating Generator produces no extra/duplicate routes
+````
+
+原行號 989
+
+````text
+// 6. Tag member addition triggers change detection instead of silent overwrite
+````
+
+原行號 1003
+
+````text
+// 8. Legacy single-string sourceRecipeId remains backward-compatible
+````
+
+### tests/minecraft-vanilla-pipeline/recipe-review.test.cjs
+
+原行號 221
+
+````text
+// shared was already generated through left, but right still owns its edge.
+````
+
+### tests/minecraft-vanilla-pipeline/slimefun-parser.test.cjs
+
+原行號 234
+
+````text
+// Use a normal Bukkit material so the fixture isolates the copy-and-amount overload.
+````
+
+### tests/minecraft-vanilla-pipeline/vanilla-pipeline.test.cjs
+
+原行號 112
+
+````text
+// All candidates remain branches; none is auto-selected.
+````
+
+## 批次 tests-templater
+
+### tests/templater-characterization/slimefun-parsers.test.cjs
+
+原行號 12
+
+````text
+// d23e607 淘汰了 Java／YAML Regex 模板；同一功能（單一 SF 物品從「參考資料」
+````
+
+原行號 13
+
+````text
+// 頂層 Java／YAML 原始碼解析出 BIO）現由 Mini Parser 提供。刻意的契約變更：
+````
+
+原行號 14
+
+````text
+// - 只建立 @自動化BIO Preview/mini 下的 Preview，不寫正式 BIO（publish_target 記錄目的地）
+````
+
+原行號 15
+
+````text
+// - 產量寫在每條路線的 [output:: N]
+````
+
+原行號 16
+
+````text
+// - 設備名稱來自 Recipe Mapping Draft 的 Machine Dictionary，材料只連結正式 BIO
+````
+
+原行號 17
+
+````text
+// 預期值取自 參考資料/SlimefunItemSetup.java、ResearchSetup.java、items.yml、researches.yml
+````
+
+原行號 18
+
+````text
+// 與 checked-in BIO，而不是 Mini Parser 目前的輸出。
+````
+
+原行號 43
+
+````text
+// b78b5dd（SF5 localization review）把 ENHANCED_CRAFTING_TABLE 改名為「進階工作台」，
+````
+
+原行號 44
+
+````text
+// checked-in BIO 仍連到已不存在的 [[強化工作台]]。原始碼的 RecipeType 是 ENHANCED_CRAFTING_TABLE。
+````
+
+原行號 78
+
+````text
+// 舊測試記錄的 BOWL 原始 ID 與 [[碗]] 差異，依 ID 正規化後是同一物品（MC-物品資料庫/碗.md id: BOWL）。
+````
+
+### tests/templater-characterization/templater-harness.cjs
+
+原行號 70
+
+````text
+// Keep the raw value. Obsidian also tolerates several non-JSON YAML forms.
+````
+
+原行號 251
+
+````text
+// Mini Parser（取代 d23e607 淘汰的 Java／YAML Regex 模板）。
+````
+
+原行號 252
+
+````text
+// hiddenPaths：把 checked-in BIO 從 Vault 視圖隱藏，模擬「尚未發布」狀態；
+````
+
+原行號 253
+
+````text
+// 內容仍保留在 snapshot 作為獨立比對基準。任何未預期的 prompt／suggester
+````
+
+原行號 254
+
+````text
+// （例如材料候選不唯一）一律拋錯，不替使用者猜選項。
+````
+
+原行號 367
+
+````text
+// 把 Wikilink 解析成目標 BIO 的 frontmatter id；原始 ID 保持原樣。
+````
+
+原行號 368
+
+````text
+// 這讓「連到正式 BIO」與「保留原始 ID」兩種寫法以同一個物品身分比對。
+````
+
+原行號 402
+
+````text
+// Mini Parser 契約：產量改寫在每條路線的 [output:: N]；舊 BIO 只有 frontmatter output。
+````

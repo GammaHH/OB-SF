@@ -13,8 +13,9 @@
 /MC-自動化BIO/
 /BIO-輸出報告/
 /@自動化BIO Preview/
+__pycache__/
+*.pyc
 
-/tests/
 /開發資料/
 /BIO-相關介面/BIO-輸出報告/
 /BIO-相關介面/BIO Review Queue.md

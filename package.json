@@ -7,7 +7,7 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "dune:inventory": "python \"BIO engine/scripts/dune-comments.py\" --inventory",
     "dune:check": "python \"BIO engine/scripts/dune-comments.py\"",
-    "dune:test-hooks": "python -m unittest discover -s \"開發資料/tests/dune-init\" -p \"test_*.py\" -v",
+    "dune:test-hooks": "python -m unittest discover -s \"tests/dune-init\" -p \"test_*.py\" -v",
     "dune:install-hooks": "python \"BIO engine/scripts/dune-hooks.py\" --install"
   },
   "keywords": [],
