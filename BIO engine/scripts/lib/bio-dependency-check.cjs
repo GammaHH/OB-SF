@@ -113,8 +113,9 @@ function inspectStageRoutes(start, stage, load, provisional, mayFallBack) {
     let witness = null;
     if (!ready) {
         const raw = cycleFrom(start);
-        if (raw) witness = { equipment: raw.equipment,
-            cycle: raw.cycle.map(routeOwner).filter((value, index, all) => index === 0 || value !== all[index - 1]) };
+        if (raw) witness = { equipment: raw.equipment, cycle: raw.cycle
+            .filter((value, index) => !(index > 0 && value !== routeOwner(value) && routeOwner(value) === raw.cycle[index - 1]))
+            .map(routeOwner) };
     }
     return { hasOverride, recipeId, gaps, terminals, fallbacks, ready, witness };
 }

@@ -1613,6 +1613,8 @@ function chooseRecipe(page, parsed, index = null, stack = [], routeContext = ind
             return !target || !dependencyWouldCycle(target, path, index);
         }, stageRouteWouldCycle: recipe => Boolean(routeContext) && stageRouteWouldCycle(recipe, routeContext) }
     );
+    if (bioReaderV4.isPendingAcquisition(selected)) analysisWarnings.set('pending-acquisition:' + page.file.path,
+        '取得方式待人工確認，不是已確認的取得終點：' + page.file.name);
     if (selected?.stageFallback) analysisWarnings.set('stage-fallback:' + page.file.path,
         '階段 Preferred 遇到循環，改用通用預設：' + page.file.name);
     for (const ingredient of selected?.ingredients || []) if (ingredient.cycleFallback) {

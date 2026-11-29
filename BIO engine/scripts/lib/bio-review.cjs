@@ -293,6 +293,10 @@ function reviewCandidates(plan, mapping, onIssue) {
         }
         const selected = preferred[0] || parsed.recipes[0];
         const selectedGroups = [];
+        if (reader.isPendingAcquisition(selected)) {
+            issue(file, 'PENDING_ACQUISITION', '外部取得方式待人工確認：' + selected.sourceText);
+            selectedGroups.push([]);
+        }
         if (selected && !selected.external && !selected.tagRepresentative && !reader.isManualMachine(selected.machine)) {
             const machine = resolve(selected.machine);
             if (!machine) {
@@ -379,6 +383,8 @@ function reviewCandidates(plan, mapping, onIssue) {
             groups.push({ kind: 'equipment', references: [{ target: machine && !reader.isTagBIO(nodes.get(machine)?.metadata)
                 ? machine : null, label: recipe.machine }] });
         }
+        if (reader.isPendingAcquisition(recipe))
+            groups.push({ kind: 'acquisition', references: [{ target: null, label: recipe.sourceText }] });
         return { groups, recipeId: recipe.sourceRecipeId, override: recipe !== reader.preferredRecipe(recipes) };
     }
     if ([...parsedNodes.values()].some(value => value.recipes.some(route => route.preferredStages?.length))) {

@@ -37,6 +37,7 @@ function inspectNormalizedReview(source, index, decisions, target) {
         return matches?.size === 1 ? [...matches][0] : null;
     };
     const reference = (label, target = resolve(label)) => ({ target, label });
+    const pendingAcquisition = text => ({ kind: 'acquisition', references: [{ target: null, label: text }] });
     function routes(id) {
         if (!parsed.has(id)) {
             const doc = documents.get(id);
@@ -61,7 +62,8 @@ function inspectNormalizedReview(source, index, decisions, target) {
             !overlay.decision.stageRecipeIds?.[stage];
         if (overlay && !useFormal) {
             const { item, decision } = overlay;
-            if (decision.external) return { groups: [] };
+            if (decision.external) return { groups: reader.isPendingAcquisition({ external: true, sourceText: decision.obtainment })
+                ? [pendingAcquisition(decision.obtainment)] : [] };
             const chosen = decision.stageRecipeIds?.[stage] || decision.recipeId;
             const recipe = item.recipes.find(route => route.recipeId === chosen);
             if (!recipe) return null;
@@ -89,24 +91,58 @@ function inspectNormalizedReview(source, index, decisions, target) {
         });
         if (!route.external && !route.tagRepresentative && !reader.isManualMachine(route.machine))
             groups.push({ kind: 'equipment', references: [reference(route.machine)] });
+        if (reader.isPendingAcquisition(route)) groups.push(pendingAcquisition(route.sourceText));
         return { recipeId: route.sourceRecipeId, override: route !== reader.preferredRecipe(options) ||
             Boolean(keepStage && overlay?.decision.preferredUpdate?.mode === 'replace'), groups };
     }
+    const sourceIds = new Set(source.items.map(item => item.id));
+    function cycleEntry(id) {
+        const frontmatter = documents.get(id)?.frontmatter;
+        const itemId = !documents.has(id) ? id : frontmatter?.type?.startsWith('sf-') ? 'slimefun:' + frontmatter.id :
+            frontmatter?.minecraft_id || null;
+        if (itemId && sourceIds.has(itemId)) return { entry: 'normalized', itemId };
+        if (frontmatter?.type?.startsWith('mc-') && frontmatter.minecraft_id) return { entry: 'minecraft', itemId };
+        return { entry: 'manual', itemId };
+    }
+    function cycleNode(id, stage) {
+        const externals = (documents.has(id) ? routes(id) : []).filter(route => route.external);
+        const effective = load(id, stage);
+        return { path: id, ...cycleEntry(id), base: documents.get(id)?.frontmatter?.base_material === 'true',
+            externals: externals.map(route => route.sourceText),
+            legalExternal: externals.some(route => !reader.isPendingAcquisition(route)),
+            effectiveRecipeId: effective?.recipeId,
+            effectiveExternal: Boolean(effective && effective.groups.every(group => group.kind === 'acquisition')) };
+    }
     return strategies.map(stage => ({ stage, ...inspectPreferredDependencies(match('item', target) || target, stage, load,
-        { provisional: true }) })).filter(result => !result.stage || result.hasOverride);
+        { provisional: true }) })).filter(result => !result.stage || result.hasOverride)
+        .map(trace => trace.witness ? { ...trace,
+            cycleNodes: [...new Set(trace.witness.cycle)].map(id => cycleNode(id, trace.stage)) } : trace);
 }
+
+const cycleEntryGuide = {
+    normalized: itemId => 'Normalized Review（[[BIO Recipe Review]]，目標 `' + itemId + '`）：調整通用／階段 Preferred，或指定人工確認的外部取得',
+    minecraft: itemId => 'MC Update（`review start ' + itemId + ' --source=minecraft`）：在 Additional External Base Materials 勾選 `' + itemId +
+        '` 設為 BASE；產生 Update Preview 後填寫實際取得方式。要改 Preferred 時在 Preview 移動 `<!-- preferred -->`，由 PUB-REVIEW 的 PREFERRED_CHANGE_REVIEW 確認',
+    manual: () => '目前沒有對應的審查入口；請在該 BIO 的 Preview 中人工調整，再經 PUB-REVIEW'
+};
 
 function renderNormalizedBaseReview(target, results = []) {
     const note = value => /\.md$/i.test(value) ? '[[' + value + ']]' : '`' + value.replaceAll('`', '') + '`';
     const rows = ['---', 'type: bio-base-material-review', 'source_adapter: normalized', '---', '', '# BIO Base Material Review', '',
         '目前目標：`' + target + '`。', '', '從 [[BIO Recipe Review]] 重新計算，檢查已選配方的末端材料、設備和循環。', ''];
     if (!results.length) rows.push('待選擇並重新計算。');
-    for (const { stage, recipeId, gaps, witness, terminals, fallbacks = [] } of results) {
+    for (const { stage, recipeId, gaps, witness, terminals, fallbacks = [], cycleNodes = [] } of results) {
         rows.push('## ' + stageNames[stage], '', ...(recipeId ? ['配方：`' + recipeId + '`', ''] : []));
         if (witness) rows.push('- 循環：' + witness.cycle.map(note).join(' → '));
+        for (const node of cycleNodes) rows.push('\t- ' + note(node.path) + '：' + (node.base ? 'BASE' : '非 BASE') +
+            '；外部取得：' + (node.externals.length ? node.externals.join('、') + (node.legalExternal ? '' : '（取得方式待人工確認）') : '無') +
+            '；生效路線：' + (node.effectiveExternal ? '外部取得' : '加工配方' + (node.effectiveRecipeId ? ' `' + node.effectiveRecipeId + '`' : '')),
+            '\t\t- 處理入口：' + cycleEntryGuide[node.entry](node.itemId));
+        if (cycleNodes.length) rows.push('\t- 解除方式：讓循環中任一物品的生效 Preferred 指向經人工確認的外部取得；' +
+            '缺少取得方式時，先補上 BASE 與外部取得。既有 BIO 須經 Preview 與 PUB-REVIEW。BASE 標記本身不會解除循環。');
         for (const fallback of fallbacks) rows.push('- 階段路線無法解決，回退通用預設：' + note(fallback.path) +
             '（`' + fallback.recipeId + '` → ' + (fallback.fallbackRecipeId ? '`' + fallback.fallbackRecipeId + '`' : '既有通用預設') + '）');
-        for (const gap of gaps) rows.push('- ' + ({ equipment: '設備待確認', material: '材料待確認', recipe: '取得配方待確認' }[gap.kind]) +
+        for (const gap of gaps) rows.push('- ' + ({ equipment: '設備待確認', material: '材料待確認', recipe: '取得配方待確認', acquisition: '取得方式待確認' }[gap.kind]) +
             '：' + gap.path.map(note).join(' → '));
         if (terminals.length) rows.push('- 已有外部取得路線：' + terminals.map(note).join('、'));
         if (!gaps.length && !witness) rows.push('已展開，未發現未解依賴或循環。');

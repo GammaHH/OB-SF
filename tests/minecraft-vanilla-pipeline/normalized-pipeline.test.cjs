@@ -662,6 +662,62 @@ test('stage Preferred falls back per node and still reports cycles the universal
     assert.deepEqual(review.fallbacks, []);
 });
 
+test('BASE items whose effective Preferred routes process each other still block and are listed for review', t => {
+    const { inspectNormalizedReview } = require('../../BIO engine/scripts/lib/normalized-review-dependencies.cjs');
+    const { formalBIOIndex } = require('../../BIO engine/scripts/lib/formal-bio-index.cjs');
+    const f = fixture(t);
+    const bio = (id, other) => '---\ntype: sf-item\nid: ' + id + '\nbase_material: true\n---\n# 合成/取得\n### 外部取得\n' +
+        '- 採集：測試\n### 常規\n<!-- preferred -->\n- (Machine:: 無/手動)\n- [item:: [[SF-Test/' + other + ']]] (qty:: 1)\n- [output:: 1]\n';
+    f.write('SF-Test/甲.md', bio('ALPHA', '乙'));
+    f.write('SF-Test/乙.md', bio('BETA', '甲'));
+    const data = input();
+    data.items[0].recipes[0].ingredients = [{ kind: 'item', id: 'slimefun:ALPHA', qty: 1 }];
+    const registry = normalizedSource(data);
+    const [universal] = inspectNormalizedReview(registry, formalBIOIndex(f.root, mapping), decision(registry), 'slimefun:CAN');
+    assert.equal(universal.ready, false);
+    assert.deepEqual(universal.witness.cycle, ['SF-Test/甲.md', 'SF-Test/乙.md', 'SF-Test/甲.md']);
+    const node = (path, itemId) => ({ path, entry: 'manual', itemId, base: true, externals: ['採集：測試'], legalExternal: true,
+        effectiveRecipeId: undefined, effectiveExternal: false });
+    assert.deepEqual(universal.cycleNodes, [node('SF-Test/甲.md', 'slimefun:ALPHA'), node('SF-Test/乙.md', 'slimefun:BETA')]);
+    const { renderNormalizedBaseReview } = require('../../BIO engine/scripts/lib/normalized-review-dependencies.cjs');
+    assert.match(renderNormalizedBaseReview('slimefun:CAN', [universal]), /\t\t- 處理入口：目前沒有對應的審查入口/);
+    const vanilla = renderNormalizedBaseReview('minecraft:nether_wart', [{ ...universal, cycleNodes: [{
+        path: 'MC-物品資料庫/地獄疙瘩塊.md', entry: 'minecraft', itemId: 'minecraft:nether_wart_block', base: false,
+        externals: [], legalExternal: false, effectiveRecipeId: undefined, effectiveExternal: false }] }]);
+    assert.match(vanilla, /處理入口：MC Update（`review start minecraft:nether_wart_block --source=minecraft`）/);
+    assert.match(vanilla, /PREFERRED_CHANGE_REVIEW/);
+});
+
+test('placeholder external acquisition keeps BASE but is a gap in Review and blocks Publication SCAN', t => {
+    const { inspectNormalizedReview, renderNormalizedBaseReview } =
+        require('../../BIO engine/scripts/lib/normalized-review-dependencies.cjs');
+    const { formalBIOIndex } = require('../../BIO engine/scripts/lib/formal-bio-index.cjs');
+    const f = fixture(t);
+    f.write('SF-Test/待確認.md', '---\ntype: sf-item\nid: PENDING\nbase_material: true\n---\n# 合成/取得\n### 外部取得\n' +
+        '<!-- preferred -->\n- 外部取得：具體來源待人工確認。\n');
+    const data = input();
+    data.items[0].recipes[0].ingredients = [{ kind: 'item', id: 'slimefun:PENDING', qty: 1 }];
+    const registry = normalizedSource(data);
+    const decisions = decision(registry);
+    const [universal] = inspectNormalizedReview(registry, formalBIOIndex(f.root, mapping), decisions, 'slimefun:CAN');
+    assert.equal(universal.witness, null);
+    assert.deepEqual(universal.gaps, [{ kind: 'acquisition',
+        path: ['slimefun:CAN', 'SF-Test/待確認.md', '外部取得：具體來源待人工確認。'] }]);
+    assert.ok(!universal.terminals.includes('SF-Test/待確認.md'));
+    assert.match(renderNormalizedBaseReview('slimefun:CAN', [universal]), /取得方式待確認：`slimefun:CAN` → \[\[SF-Test\/待確認\.md\]\]/);
+
+    const batch = generateNormalizedBatch(f.root, data, decisions, { write: true, stamp: 'pending-acquisition' });
+    const preview = batch.previews[0];
+    f.write(preview, fs.readFileSync(path.join(f.root, preview), 'utf8').replace(/^#未人工檢查\r?\n/m, ''));
+    const scan = scanPublication(f.root, batch.manifest);
+    assert.equal(scan.status, 'BLOCKED');
+    const codes = scan.diagnostics.map(value => value.code);
+    assert.ok(scan.diagnostics.some(value => value.code === 'PENDING_ACQUISITION' && value.path === 'SF-Test/待確認.md'), JSON.stringify(scan.diagnostics));
+    assert.ok(codes.includes('DEPENDENCY_BLOCKED'), JSON.stringify(scan.diagnostics));
+    assert.ok(!codes.some(code => ['STAGE_DEPENDENCY_CYCLE', 'EQUIPMENT_DEPENDENCY_CYCLE'].includes(code)));
+    assert.ok(!scan.diagnostics.find(value => value.code === 'DEPENDENCY_BLOCKED').message.includes('→'));
+});
+
 test('preserved formal default allows every combination of optional stages and checks explicit source selections', t => {
     const { inspectNormalizedReview } = require('../../BIO engine/scripts/lib/normalized-review-dependencies.cjs');
     const f = fixture(t);
@@ -693,7 +749,15 @@ test('preserved formal default allows every combination of optional stages and c
         }
         const replaced = structuredClone(reviewed.decisions);
         replaced['slimefun:CAN'].preferredUpdate.mode = 'replace';
-        assert.ok(inspectNormalizedReview(registry, index, replaced, 'slimefun:CAN')[0].witness);
+        const universal = inspectNormalizedReview(registry, index, replaced, 'slimefun:CAN')[0];
+        assert.deepEqual(universal.witness.cycle, ['SF-Test/罐頭.md', 'SF-Test/罐頭.md']);
+        assert.deepEqual(universal.cycleNodes, [{ path: 'SF-Test/罐頭.md', entry: 'normalized', itemId: 'slimefun:CAN', base: false,
+            externals: ['商人交易'], legalExternal: true, effectiveRecipeId: 'recipe-can', effectiveExternal: false }]);
+        const report = require('../../BIO engine/scripts/lib/normalized-review-dependencies.cjs')
+            .renderNormalizedBaseReview('slimefun:CAN', [universal]);
+        assert.match(report, /\t- \[\[SF-Test\/罐頭\.md\]\]：非 BASE；外部取得：商人交易；生效路線：加工配方 `recipe-can`/);
+        assert.match(report, /\t\t- 處理入口：Normalized Review（\[\[BIO Recipe Review\]\]，目標 `slimefun:CAN`）/);
+        assert.match(report, /BASE 標記本身不會解除循環/);
     }
 });
 

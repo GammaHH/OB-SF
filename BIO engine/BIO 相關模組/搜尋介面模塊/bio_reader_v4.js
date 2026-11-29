@@ -531,6 +531,10 @@ function dependencyWouldCycle(targetPath, stack, isCollectionPath = () => false)
     return !stack.slice(previous + 1).some(value => !isCollectionPath(value));
 }
 
+function isPendingAcquisition(recipe) {
+    return Boolean(recipe?.external && /具體來源待人工確認|來源待補充/.test(recipe.sourceText || ""));
+}
+
 function preferredRecipe(recipes, stage) {
     const matches = stage ? recipes.filter(recipe => recipe.preferredStages?.includes(stage)) : [];
     return (matches.length === 1 ? matches[0] : null) || recipes.find(recipe => recipe.preferred) || recipes[0];
@@ -636,4 +640,4 @@ function isManualMachine(value) {
     return !value || ["無/手動", "手動/無", "無/從背包合成", "外部取得"].includes(String(value).trim());
 }
 
-module.exports = { parseBIO, sourceRouteKey, isTagBIO, isManualMachine, inferExceptSelfGroupId, resolveRecipeExclusions, allowedRecipes, providerAllowed, chooseRecipe, preferredRecipe, dependencyWouldCycle, ingredientKey, recipeLabel, recipeRouteGroups, recipeMenuOptions, formatRecipeNote, recipeNoteKey, readLink };
+module.exports = { parseBIO, sourceRouteKey, isTagBIO, isManualMachine, inferExceptSelfGroupId, resolveRecipeExclusions, allowedRecipes, providerAllowed, chooseRecipe, preferredRecipe, isPendingAcquisition, dependencyWouldCycle, ingredientKey, recipeLabel, recipeRouteGroups, recipeMenuOptions, formatRecipeNote, recipeNoteKey, readLink };

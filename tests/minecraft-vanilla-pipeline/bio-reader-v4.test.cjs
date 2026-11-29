@@ -57,6 +57,17 @@ test('a cycling stage Preferred falls back to the universal default but a manual
     assert.equal(manual.stageFallback, undefined);
 });
 
+test('placeholder external text is a pending acquisition while BASE and confirmed sources are kept', () => {
+    const generated = reader.parseBIO('### 外部取得\n<!-- preferred -->\n- 外部取得：具體來源待人工確認。\n', { base_material: true });
+    assert.equal(generated.recipes[0].external, true);
+    assert.equal(reader.isPendingAcquisition(reader.preferredRecipe(generated.recipes)), true);
+    const implicit = reader.parseBIO('### 常規\n- (Machine:: 工作台)\n- [item:: 材料] (qty:: 1)\n', { base_material: true });
+    assert.equal(reader.isPendingAcquisition(reader.preferredRecipe(implicit.recipes)), true);
+    const confirmed = reader.parseBIO('### 外部取得\n<!-- preferred -->\n- 採集：在緋紅森林採集\n', { base_material: true });
+    assert.equal(reader.isPendingAcquisition(reader.preferredRecipe(confirmed.recipes)), false);
+    assert.equal(reader.isPendingAcquisition(reader.parseBIO('### 常規\n- (Machine:: 工作台)\n- [item:: 材料] (qty:: 1)\n').recipes[0]), false);
+});
+
 test('V4 recognizes an mc-tag collection by type alone', () => {
     const parsed = reader.parseBIO("### Tag 代表材料\n- [item:: [[杉木材]]]\n<!-- preferred -->\n- [item:: [[橡木材]]]\n",
         { type: "mc-tag", id: "ANY_PLANKS" });
