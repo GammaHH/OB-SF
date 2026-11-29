@@ -70,7 +70,8 @@ function inspectNormalizedReview(source, index, decisions, target) {
             }));
             const machine = recipe.machineId || reader.readLink(recipe.machine).name;
             if (!reader.isManualMachine(machine)) groups.push({ kind: 'equipment', references: [reference(machine)] });
-            return { recipeId: chosen, override: chosen !== decision.recipeId, groups };
+            return { recipeId: chosen, override: Boolean(stage && decision.stageRecipeIds?.[stage]) ||
+                chosen !== decision.recipeId, groups };
         }
         const options = routes(id);
         const route = reader.preferredRecipe(options, stage);
