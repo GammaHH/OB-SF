@@ -814,7 +814,7 @@ else {
 // ====================================
 const folderDict = {
     "HM": "SF-海曼科技院",
-    "SF": "SF-黏液科技",
+    "SF": "SF5-原版/SF-資源",
     "SC": "SF-科技院",
     "GN": "SF-基因科技"
 };
@@ -840,12 +840,11 @@ let folderPaths =
 let selectedPath = "";
 
 
-// Slimefun4 原版 Java GEO
-// → 直接放 SF-黏液科技
+// Slimefun 原版 Java GEO 預設放在原版資源資料夾。
 if (sourceType === "java") {
 
     selectedPath =
-        "SF-黏液科技";
+        folderDict.SF;
 }
 
 

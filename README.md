@@ -19,6 +19,8 @@ updated: 2026-11-04 15:49
 
 目前的通用入口是 [[OB-CLI]] 模板與 [OB-CLI 操作手冊](OB-CLI%20操作手冊.md)。Minecraft 與 Slimefun Parser 透過標準化資料接入同一套 Review／Preview／集中發布流程；Slimefun V1 邊界與驗收狀態見 [MASTER NOTE](OB-SF%20Slimefun4%20Java%20Parser%20MASTER%20NOTE.md)。
 
+後續方向見 [V6～V7 開發規劃](V6～V7%20開發規劃.md)：先完善增量審核與 Preferred 決策保存，再規劃 GitHub Actions 候選 PR 與路線推薦，目前為規劃稿。
+
 ---
 
 ## 核心概念

@@ -1,7 +1,7 @@
-// ============================================================
-// Derived ingredient-group BIO mapping
-// Keeps OB-SF synthetic groups separate from Minecraft item tags.
-// ============================================================
+
+
+
+
 
 const MINECRAFT_COLORS = [
     "black", "blue", "brown", "cyan", "gray", "green", "light_blue",
@@ -38,8 +38,8 @@ function derivedAlternativeGroupId(ingredient) {
     return `obsf:color_family/${families[0]}`;
 }
 
-// A preview may only contain one recoloring route, whose input excludes its
-// output color. Global group membership must not be defined by that subset.
+
+
 function collectDerivedAlternativeGroups(models, itemRegistry) {
     const groups = new Map();
     function visit(ingredient, collectUsed) {

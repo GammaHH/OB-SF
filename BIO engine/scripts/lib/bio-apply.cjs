@@ -51,8 +51,8 @@ function addsOnlyLines(original, candidate) {
 }
 
 function preservesBIOContent(original, candidate, rules = [], onDifference) {
-    // Canonicalize only mapped Machine headers, excess recipe gaps, legacy
-    // YAML output and managed tags. Custom tags, images and prose must survive.
+    
+    
     const providers = new Map();
     for (const route of reader.parseBIO(candidate).recipes) {
         if (!route.machine || !route.provider) continue;
@@ -93,7 +93,7 @@ async function checkpoint(root, sourcePath, original) {
         if (sha256(saved) !== sha256(original)) throw new Error("Git 還原點內容驗證失敗");
         return { ref, commit, branch, sourcePath, sourceSHA256: sha256(original) };
     } finally {
-        // Only remove this invocation's uniquely created temporary index directory.
+        
         const temporaryRelative = path.relative(os.tmpdir(), temporary);
         if (!temporaryRelative.startsWith("..") && path.basename(temporary).startsWith("obsf-bio-git-index-")) {
             await fs.rm(temporary, { recursive: true, force: true });

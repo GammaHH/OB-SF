@@ -1,6 +1,6 @@
-// ============================================================
-// Minecraft Normalized Item Registry (in memory)
-// ============================================================
+
+
+
 
 class NormalizedItemRegistry {
 
@@ -107,8 +107,8 @@ class NormalizedItemRegistry {
     }
 
 
-    // 僅供 debug / generated artifact 使用。
-    // 正式 pipeline 不需要先 stringify 再讀回。
+    
+    
     toJSON() {
         return this.toArray();
     }

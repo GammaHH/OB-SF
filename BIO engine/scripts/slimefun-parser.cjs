@@ -1,8 +1,11 @@
 #!/usr/bin/env node
 const fs = require('node:fs');
 const path = require('node:path');
+const os = require('node:os');
+const { createHash } = require('node:crypto');
 const { spawnSync } = require('node:child_process');
-const { PINNED_COMMIT, normalizeSlimefunAST, renderManifest } = require('../BIO 相關模組/Slimefun解析器模塊/slimefun_parser');
+const { sourceProfiles, normalizeSlimefunAST, renderManifest } = require('../BIO 相關模組/Slimefun解析器模塊/slimefun_parser');
+const { readSF5ItemNames } = require('./lib/sf5-items-locale.cjs');
 const root = path.resolve(__dirname, '..', "..");
 const option = name => process.argv.find(value => value.startsWith('--' + name + '='))?.slice(name.length + 3);
 function git(sourceRoot, args) {
@@ -10,31 +13,177 @@ function git(sourceRoot, args) {
     if (run.error || run.signal || run.status !== 0) throw new Error(run.error?.message || run.stderr || 'Git 未完成');
     return run.stdout.trim();
 }
-function main() {
+function scanJava(sourceRoot, profile, provider, astPath) {
+    const runAST = directory => spawnSync(option('java') || 'java',
+        ['-Dfile.encoding=UTF-8', path.join(__dirname,'java','SlimefunAst.java'), directory, astPath],
+        { stdio: 'inherit', windowsHide: true });
+    if (provider === 'slimefun4') return runAST(path.join(sourceRoot, profile.sourcePrefix));
+
+    
+    const temporaryRoot = fs.realpathSync(os.tmpdir());
+    const snapshot = fs.mkdtempSync(path.join(temporaryRoot, 'obsf-sf5-java-'));
+    try {
+        const archive = path.join(snapshot, 'source.tar');
+        git(sourceRoot, ['archive', '--format=tar', '--output=' + archive, profile.commit, '--', profile.sourcePrefix]);
+        const unpack = spawnSync(process.platform === 'win32' ? 'tar.exe' : 'tar',
+            ['-xf', archive, '-C', snapshot], { stdio: 'inherit', windowsHide: true });
+        if (unpack.error || unpack.signal || unpack.status !== 0) throw new Error(unpack.error?.message || 'SF5 原始碼快照解壓失敗');
+        return runAST(path.join(snapshot, profile.sourcePrefix));
+    } finally {
+        const resolved = fs.realpathSync(snapshot);
+        if (resolved === snapshot && path.dirname(resolved) === temporaryRoot && path.basename(resolved).startsWith('obsf-sf5-java-'))
+            fs.rmSync(resolved, { recursive: true, force: true });
+    }
+}
+function checkedSource() {
     const sourceRoot = path.resolve(root, option('source-root') || '');
-    if (!option('source-root')) throw new Error('請提供 --source-root=<Slimefun4 Git checkout>');
-    if (git(sourceRoot, ['rev-parse','HEAD']) !== PINNED_COMMIT) throw new Error('來源不是鎖定 commit：' + PINNED_COMMIT);
-    if (git(sourceRoot, ['status','--porcelain','--untracked-files=normal'])) throw new Error('來源 checkout 有修改／未追蹤檔案，請使用乾淨的鎖定來源');
+    if (!option('source-root')) throw new Error('請提供 --source-root=<Slimefun Git 資料夾>');
+    const selected = option('source');
+    const provider = selected === 'slimefun' ? 'slimefun4' : selected || Object.keys(sourceProfiles).find(id => {
+        const probe = path.join(sourceRoot, sourceProfiles[id].sourcePrefix,
+            'io/github/thebusybiscuit', id, 'implementation/SlimefunItems.java');
+        return fs.existsSync(probe);
+    });
+    if (!Object.hasOwn(sourceProfiles, provider || '')) throw new Error('無法辨識來源資料夾。請指定 Slimefun4 或 Slimefun5 的 Git 根目錄');
+    const profile = sourceProfiles[provider];
+    const top = git(sourceRoot, ['rev-parse', '--show-toplevel']);
+    if (fs.realpathSync(top) !== fs.realpathSync(sourceRoot)) throw new Error('--source-root 必須是 Git 根目錄');
+    if (provider === 'slimefun4') {
+        if (git(sourceRoot, ['rev-parse','HEAD']) !== profile.commit) throw new Error('來源不是鎖定 commit：' + profile.commit);
+        if (git(sourceRoot, ['status','--porcelain','--untracked-files=normal'])) throw new Error('來源 checkout 有修改／未追蹤檔案，請使用乾淨的鎖定來源');
+    } else {
+        try { git(sourceRoot, ['cat-file', '-e', profile.commit + ':' + profile.sourcePrefix]); }
+        catch { throw new Error('此 Git 資料夾缺少 SF5 v5.3.3 固定來源：' + profile.commit); }
+    }
+    return { provider, profile, sourceRoot };
+}
+const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
+
+function loadTagDirectory(directory, prefix) {
+    const result = {};
+    if (!fs.existsSync(directory)) return result;
+    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+        if (!entry.isFile() || !entry.name.endsWith('.json')) continue;
+        const bytes = fs.readFileSync(path.join(directory, entry.name));
+        const parsed = JSON.parse(bytes.toString('utf8').replace(/^\uFEFF/, ''));
+        if (!Array.isArray(parsed?.values)) continue;
+        const key = entry.name.slice(0, -'.json'.length);
+        result[key] = { values: parsed.values, file: prefix + '/' + entry.name, sha256: sha256(bytes) };
+    }
+    return result;
+}
+
+function loadSF5ResourceTags(sourceRoot, commit) {
+    const result = {};
+    const list = spawnSync('git', ['-C', sourceRoot, 'ls-tree', '--name-only', commit, 'core/src/main/resources/tags/'],
+        { encoding: 'utf8', windowsHide: true });
+    if (list.error || list.signal || list.status !== 0) return result;
+    for (const file of list.stdout.split(/\r?\n/).map(line => line.trim()).filter(file => file.endsWith('.json'))) {
+        const show = spawnSync('git', ['-C', sourceRoot, 'show', commit + ':' + file], { windowsHide: true });
+        if (show.error || show.signal || show.status !== 0 || !show.stdout) continue;
+        const parsed = JSON.parse(show.stdout.toString('utf8').replace(/^\uFEFF/, ''));
+        if (!Array.isArray(parsed?.values)) continue;
+        const key = path.basename(file, '.json').toUpperCase();
+        result[key] = { values: parsed.values, file, commit, sha256: sha256(show.stdout) };
+    }
+    return result;
+}
+
+function loadExistingAST(relative) {
+    if (option('source-root') || option('source') || option('java'))
+        throw new Error('--from-run 已指定來源，請勿同時指定 --source-root、--source 或 --java');
+    const runsRoot = fs.realpathSync(path.join(root, '開發資料/review/parser-runs'));
+    const requested = path.resolve(root, relative);
+    const directory = fs.realpathSync(requested);
+    if (requested !== directory || path.dirname(directory) !== runsRoot)
+        throw new Error('--from-run 需指向 parser-runs 下的既有實際批次資料夾');
+    const previous = JSON.parse(fs.readFileSync(path.join(directory, 'Normalized Recipes.json'),'utf8'));
+    const provider = previous.provider_id;
+    const profile = Object.hasOwn(sourceProfiles, provider) ? sourceProfiles[provider] : null;
+    if (!profile || previous.source?.repository !== profile.repository || previous.source.commit !== profile.commit ||
+        previous.source.sourcePrefix !== profile.sourcePrefix)
+        throw new Error('舊批次的來源與 Parser 支援版本不符');
+    const bytes = fs.readFileSync(path.join(directory, 'Java AST.json'));
+    const ast = JSON.parse(bytes.toString('utf8'));
+    if (ast.schema !== 'OB-SF Java AST V1' || !Array.isArray(ast.classes) ||
+        ast.files !== previous.stats?.parsedJavaFiles || !Array.isArray(ast.registrations) ||
+        ast.registrations.length !== previous.stats?.registrations ||
+        (previous.astSHA256 && sha256(bytes) !== previous.astSHA256))
+        throw new Error('Java AST 與原批次紀錄不符');
+    return { provider, profile, bytes, ast, directory };
+}
+
+function main() {
+    const fromRun = option('from-run');
+    const input = fromRun ? loadExistingAST(fromRun) : checkedSource();
+    const { provider, profile } = input;
+    const localeOption = option('locale-file');
+    if (localeOption && provider !== 'slimefun5') throw new Error('--locale-file 目前支援 SF5 items.yml');
+    const defaultLocale = provider === 'slimefun5' && input.sourceRoot
+        ? path.join(input.sourceRoot, 'core/src/main/resources/languages/zh-TW/items.yml') : null;
+    const locale = localeOption ? path.resolve(root, localeOption) :
+        defaultLocale && fs.existsSync(defaultLocale) ? defaultLocale : null;
+    const localeBytes = locale ? fs.readFileSync(locale) : null;
+    const localizedNames = localeBytes ? readSF5ItemNames(localeBytes.toString('utf8')) : undefined;
+    const minecraftLanguage = option('minecraft-language');
+    if (minecraftLanguage && provider !== 'slimefun5') throw new Error('--minecraft-language 目前支援 SF5');
+    const materialBytes = minecraftLanguage ? fs.readFileSync(path.resolve(root, minecraftLanguage)) : null;
+    let modernMaterialIds, modernMaterialNames;
+    if (materialBytes) {
+        const language = JSON.parse(materialBytes.toString('utf8').replace(/^\uFEFF/, ''));
+        modernMaterialIds = new Set(Object.keys(language).flatMap(key => {
+            const match = /^(?:item|block)\.minecraft\.([a-z0-9_]+)$/.exec(key);
+            return match && typeof language[key] === 'string' ? ['minecraft:' + match[1]] : [];
+        }));
+        if (!modernMaterialIds.size) throw new Error('Minecraft 語系檔找不到原版物品或方塊 ID');
+        modernMaterialNames = new Map();
+        for (const id of modernMaterialIds) {
+            const key = id.slice('minecraft:'.length);
+            const label = [language['item.minecraft.' + key], language['block.minecraft.' + key]]
+                .find(value => typeof value === 'string' && value.trim());
+            if (label) modernMaterialNames.set(id, label);
+        }
+    }
     const stamp = new Date().toISOString().replace(/[:.]/g,'-');
-    const output = path.resolve(root, option('output') || '開發資料/review/parser-runs/slimefun-' + stamp);
+    const output = path.resolve(root, option('output') || '開發資料/review/parser-runs/' + (provider === 'slimefun5' ? 'slimefun5-' : 'slimefun-') + stamp);
     const relative = path.relative(root, output);
     if (!relative || relative.startsWith('..') || path.isAbsolute(relative)) throw new Error('輸出必須位於專案內的全新資料夾');
     if (fs.existsSync(output)) throw new Error('輸出已存在，拒絕覆寫：' + output);
     fs.mkdirSync(output, { recursive: true });
     const astPath = path.join(output, 'Java AST.json');
-    const run = spawnSync(option('java') || 'java', ['-Dfile.encoding=UTF-8', path.join(__dirname,'java','SlimefunAst.java'),
-        path.join(sourceRoot,'src/main/java'), astPath], { stdio: 'inherit', windowsHide: true });
-    if (run.error || run.signal || ![0,2].includes(run.status) || !fs.existsSync(astPath)) throw new Error(run.error?.message || 'Java AST 未完成或未產生 artifact');
-    const ast = JSON.parse(fs.readFileSync(astPath,'utf8'));
-    const registry = normalizeSlimefunAST(ast, { repository: 'Slimefun/Slimefun4', commit: PINNED_COMMIT,
-        sourcePrefix: 'src/main/java', branch: 'experimental' });
+    let bytes, ast;
+    if (fromRun) {
+        ({ bytes, ast } = input);
+        fs.writeFileSync(astPath, bytes, { flag: 'wx' });
+    } else {
+        const run = scanJava(input.sourceRoot, profile, provider, astPath);
+        if (run.error || run.signal || ![0,2].includes(run.status) || !fs.existsSync(astPath))
+            throw new Error(run.error?.message || 'Java AST 未完成或未產生 artifact');
+        bytes = fs.readFileSync(astPath);
+        ast = JSON.parse(bytes.toString('utf8'));
+    }
+    const minecraftTagsRoot = minecraftLanguage ? path.join(path.dirname(path.resolve(root, minecraftLanguage)), 'tags') : null;
+    const tagDefinitions = provider === 'slimefun5' ? {
+        vanillaBlocks: minecraftTagsRoot ? loadTagDirectory(path.join(minecraftTagsRoot, 'block'), 'tags/block') : {},
+        vanillaItems: minecraftTagsRoot ? loadTagDirectory(path.join(minecraftTagsRoot, 'item'), 'tags/item') : {},
+        slimefunTags: input.sourceRoot ? loadSF5ResourceTags(input.sourceRoot, profile.commit) : {}
+    } : undefined;
+    const registry = normalizeSlimefunAST(ast, profile, { localizedNames, modernMaterialIds, modernMaterialNames,
+        minecraftVersion: option('minecraft-version'), tagDefinitions });
+    if (localeBytes) registry.localizationSource = { locale: 'zh-TW', file: path.basename(locale), sha256: sha256(localeBytes) };
+    if (materialBytes) registry.materialSource = {
+        profile: 'modern-minecraft', file: path.basename(minecraftLanguage), sha256: sha256(materialBytes)
+    };
+    registry.astSHA256 = sha256(bytes);
     const json = path.join(output,'Normalized Recipes.json'), manifest = path.join(output,'Slimefun Recipe Manifest.md');
     fs.writeFileSync(json, JSON.stringify(registry,null,2) + '\n', { flag: 'wx' });
     fs.writeFileSync(manifest, renderManifest(registry), { flag: 'wx' });
     const fresh = JSON.parse(fs.readFileSync(json,'utf8'));
-    if (fresh.registryFingerprint !== registry.registryFingerprint || !fs.statSync(manifest).size) throw new Error('Parser artifact 校驗失敗');
-    console.log(JSON.stringify({ ...registry.stats, normalized: path.relative(root,json), manifest: path.relative(root,manifest),
-        sourceCommit: PINNED_COMMIT, sourceRecipesReviewed: false },null,2));
-    if (run.status === 2 || registry.diagnostics.some(value => value.status === 'ERROR')) process.exitCode = 2;
+    if (fresh.registryFingerprint !== registry.registryFingerprint || fresh.astSHA256 !== registry.astSHA256 ||
+        !fs.statSync(manifest).size) throw new Error('Parser artifact 校驗失敗');
+    console.log(JSON.stringify({ provider, ...registry.stats, normalized: path.relative(root,json), manifest: path.relative(root,manifest),
+        ...(fromRun ? { reusedAST: path.relative(root, input.directory) } : {}),
+        sourceCommit: profile.commit, sourceRecipesReviewed: false },null,2));
+    if (!registry.stats.recipes || registry.diagnostics.some(value => value.status === 'ERROR')) process.exitCode = 2;
 }
 try { main(); } catch(error) { console.error('ERROR: ' + error.message); process.exitCode=1; }

@@ -4,7 +4,9 @@ const { createHash } = require('node:crypto');
 const { parseFrontmatter } = require('../../BIO 相關模組/MC解析器模塊/bio/bio_scanner');
 const reader = require('../../BIO 相關模組/搜尋介面模塊/bio_reader_v4');
 const { previewRoots } = require('./bio-preview-paths.cjs');
-const { checkDependencies } = require('./bio-dependency-check.cjs');
+const { checkDependencies, inspectPreferredDependencies } = require('./bio-dependency-check.cjs');
+const { makeTagSnapshotLookup, verifyTagGroup } = require('./tag-recipe-convergence.cjs');
+const { routeKeys } = require('../../BIO 相關模組/MC解析器模塊/bio/bio_update');
 const stableHash = value => createHash('sha256').update(value).digest('hex');
 const key = value => String(value).replace(/\\/g, '/').replace(/\.md$/i, '').normalize('NFC').toLowerCase();
 
@@ -45,6 +47,26 @@ function readStandalonePreviews(root) {
 
 function explicitRoutes(text, metadata) {
     return reader.parseBIO(text, { ...metadata, base_material: false });
+}
+
+function preferredChanges(before, after, resolveName) {
+    const count = parsed => parsed.recipes.filter(route => route.preferred).length;
+    if ((count(before) !== 1 && !(count(before) === 0 && before.recipes.length === 1)) ||
+        (count(after) !== 1 && !(count(after) === 0 && after.recipes.length === 1)))
+        return [];
+    const identity = route => JSON.stringify([route.provider, route.section, route.external,
+        route.external ? route.sourceText : routeKeys(route, resolveName).exact,
+        [...(route.sourceRecipeIds || (route.sourceRecipeId ? [route.sourceRecipeId] : []))].sort()]);
+    return ['', 'early', 'mid', 'late'].flatMap(stage => {
+        const previous = reader.preferredRecipe(before.recipes, stage);
+        const current = reader.preferredRecipe(after.recipes, stage);
+        const wasExplicit = stage ? previous.preferredStages?.includes(stage) === true : previous.preferred;
+        const isExplicit = stage ? current.preferredStages?.includes(stage) === true : current.preferred;
+        if (identity(previous) === identity(current) && wasExplicit === isExplicit) return [];
+        return [{ stage: { '': '通用', early: '前期', mid: '中期', late: '後期' }[stage],
+            before: reader.recipeLabel(previous) + (wasExplicit ? '（已指定）' : '（未設標記）'),
+            after: reader.recipeLabel(current) + (isExplicit ? '（已指定）' : '（未設標記）') }];
+    });
 }
 
 function activeMarkdown(text) {
@@ -110,6 +132,14 @@ function reviewCandidates(plan, mapping, onIssue) {
     const pending = [...plan.entries.map(entry => entry.targetPath)];
     const visited = new Set(), dependencies = new Map(), equipmentEdges = new Set();
     const requiredMachines = new Set(), parsedNodes = new Map();
+    function materialChoices(ingredient, file, metadata) {
+        if (!ingredient.excludeSelf) return ingredient.choices?.length ? ingredient.choices : [ingredient];
+        const group = reader.inferExceptSelfGroupId(metadata);
+        const collectionNode = nodes.get(group && resolve(group));
+        const members = collectionNode && explicitRoutes(collectionNode.text, collectionNode.metadata).recipes
+            .find(value => value.tagRepresentative)?.ingredients[0]?.choices;
+        return (members || []).filter(choice => resolve(choice.name) !== file);
+    }
     for (let i = 0; i < pending.length; i++) {
         const file = pending[i];
         if (visited.has(file)) continue;
@@ -117,8 +147,18 @@ function reviewCandidates(plan, mapping, onIssue) {
         const node = nodes.get(file);
         if (!node) { issue(file, 'INVALID_IDENTITY', '缺少有效 BIO type 或 ID'); continue; }
         const { metadata, text, candidate } = node;
-        const parsed = candidate ? explicitRoutes(text, metadata) : reader.parseBIO(text, { ...metadata, base_material: metadata.base_material === 'true' });
+        const parsed = candidate ? explicitRoutes(text, { ...metadata, sourceRecipeRefs: candidate.sourceRecipeRefs })
+            : reader.parseBIO(text, { ...metadata, base_material: metadata.base_material === 'true' });
         parsedNodes.set(file, parsed);
+        if (candidate?.source && candidate.kind === 'item') {
+            const original = candidate.source.toString('utf8');
+            const previous = explicitRoutes(original, { ...parseFrontmatter(original), sourceRecipeRefs: candidate.priorSourceRecipeRefs });
+            const changes = preferredChanges(previous, parsed, name => resolve(name));
+            if (changes.length) issue(file, 'PREFERRED_CHANGE_REVIEW', '確認此更新及 Preferred 變更。需要調整時請先修改 Preview，再重新 SCAN', [file], {
+                sourcePath: candidate.sourcePath, changes,
+                previewPath: candidate.previewPath ? path.relative(plan.root, candidate.previewPath).split(path.sep).join('/') : undefined
+            });
+        }
         const preferred = parsed.recipes.filter(route => route.preferred);
         const collection = reader.isTagBIO(metadata);
         if (candidate) {
@@ -165,13 +205,16 @@ function reviewCandidates(plan, mapping, onIssue) {
                 const source = validSource ? sourceTexts.get(evidence) : '';
                 if (validSource && !sources.has(evidence)) sources.set(evidence, stableHash(source));
                 let normalizedCited = false;
+                let normalizedItem;
+                let normalizedRegistry;
                 if (normalizedDraft) {
                     try {
                         if (!normalizedSources.has(evidence)) normalizedSources.set(evidence,require('./normalized-source.cjs').normalizedSource(JSON.parse(source)));
-                        const registry = normalizedSources.get(evidence);
+                        const registry = normalizedRegistry = normalizedSources.get(evidence);
                         const itemId = metadata.type.startsWith('sf-') ? 'slimefun:' + metadata.id : metadata.minecraft_id;
+                        normalizedItem = registry.items.find(value => value.id === itemId);
                         if (!validSource || sources.get(evidence) !== candidate.draftMetadata.preview_registry_sha256 ||
-                            registry.provider_id !== provider?.id || !registry.items.some(value => value.id === itemId)) throw new Error('Normalized source hash／provider／物品身分不一致');
+                            registry.provider_id !== provider?.id || !normalizedItem) throw new Error('Normalized source hash／provider／物品身分不一致');
                         normalizedCited = true;
                     } catch (error) { issue(file, 'INVALID_NORMALIZED_SOURCE', error.message); }
                 }
@@ -185,8 +228,60 @@ function reviewCandidates(plan, mapping, onIssue) {
                 const priorRoutes = new Map();
                 if (normalizedDraft && candidate.source) {
                     const original = candidate.source.toString('utf8');
-                    const prior = explicitRoutes(original, parseFrontmatter(original));
+                    const prior = explicitRoutes(original, { ...parseFrontmatter(original), sourceRecipeRefs: candidate.priorSourceRecipeRefs });
                     for (const route of prior.recipes) priorRoutes.set(route.key, (priorRoutes.get(route.key) || 0) + 1);
+                }
+                if (normalizedCited) {
+                    const routes = parsed.recipes.filter(route => route.provider === provider.heading);
+                    const byId = new Map();
+                    for (const route of routes) {
+                        for (const id of route.sourceRecipeIds || (route.sourceRecipeId ? [route.sourceRecipeId] : []))
+                            byId.set(id, route);
+                    }
+                    const activeRecipes = new Map(normalizedItem.recipes.filter(recipe =>
+                        !['SPECIAL', 'UNSUPPORTED', 'ERROR'].includes(recipe.status) && recipe.recipeKind !== 'external')
+                        .map(recipe => [recipe.recipeId, recipe]));
+                    const snapshotFor = makeTagSnapshotLookup(plan.root, normalizedRegistry.minecraftVersion);
+                    const materialId = name => {
+                        const metadata = nodes.get(resolve(name))?.metadata;
+                        if (metadata?.type.startsWith('sf-')) return 'slimefun:' + metadata.id;
+                        if (metadata && metadata.type !== 'mc-tag' && !metadata.derived_group)
+                            return 'minecraft:' + String(metadata.minecraft_id || metadata.id).replace(/^minecraft:/i, '').toLowerCase();
+                        return /^minecraft:[a-z0-9_]+$/.test(name) ? name : null;
+                    };
+                    for (const route of routes.filter(value => value.sourceRecipeIds?.some(id => activeRecipes.has(id)))) {
+                        const group = route.sourceRecipeIds.map(id => activeRecipes.get(id));
+                        const proof = group.every(Boolean) && verifyTagGroup(group, snapshotFor);
+                        const correct = proof && route.output === group[0].output &&
+                            route.ingredients.length === group[0].ingredients.length &&
+                            route.ingredients.every((ingredient, index) => {
+                                const expected = group[0].ingredients[index];
+                                if (ingredient.qty !== expected.qty || ingredient.excludeSelf) return false;
+                                if (index !== proof.index) return !ingredient.choices && materialId(ingredient.name) === expected.id;
+                                const choices = ingredient.choices || [];
+                                const ids = new Set(choices.map(choice => materialId(choice.name)));
+                                return choices.length === proof.members.length && choices.every(choice => choice.qty === 1) &&
+                                    proof.members.every(id => ids.has(id));
+                            });
+                        if (!correct) issue(file, 'NORMALIZED_TAG_GROUP_MISMATCH', 'Tag 成員、投入數量或來源配方不符：' + route.sourceRecipeIds[0]);
+                    }
+                    const manualExternal = !byId.size && routes.some(route =>
+                        route.external && route.sourceText?.startsWith('外部取得：') && !priorRoutes.has(route.key));
+                    if (!manualExternal) {
+                        for (const recipe of normalizedItem.recipes) {
+                            if (['SPECIAL', 'UNSUPPORTED', 'ERROR'].includes(recipe.status) || recipe.recipeKind === 'external') continue;
+                            const route = byId.get(recipe.recipeId);
+                            if (!route || (recipe.machineId && recipe.machineId !== route.sourceMachineId)) {
+                                issue(file, 'NORMALIZED_RECIPE_IDENTITY_MISMATCH', '配方遺失或設備身分不符：' + recipe.recipeId);
+                            } else if (recipe.machineId && !reader.isManualMachine(route.machine)) {
+                                const machineMetadata = nodes.get(resolve(route.machine))?.metadata;
+                                const machineId = machineMetadata?.type.startsWith('sf-') ? 'slimefun:' + machineMetadata.id :
+                                    machineMetadata?.minecraft_id;
+                                if (machineId !== recipe.machineId)
+                                    issue(file, 'NORMALIZED_MACHINE_LINK_MISMATCH', '設備連結須對應 ' + recipe.machineId + '（' + recipe.recipeId + '）');
+                            }
+                        }
+                    }
                 }
                 if (parsed.recipes.some(route => {
                     const remaining = priorRoutes.get(route.key) || 0;
@@ -216,16 +311,8 @@ function reviewCandidates(plan, mapping, onIssue) {
         for (const route of (candidate ? parsed.recipes : [selected].filter(Boolean))) {
             if (candidate && (!route.section || (!route.external && !route.tagRepresentative && !route.machine))) issue(file, 'INVALID_RECIPE_SECTION', '配方須位於有效三級生產體系');
             for (const ingredient of route.ingredients) {
-                let alternatives = ingredient.choices?.length ? ingredient.choices : [ingredient];
-                if (ingredient.excludeSelf) {
-                    const group = reader.inferExceptSelfGroupId(metadata);
-                    const collectionFile = group && resolve(group);
-                    const collectionNode = nodes.get(collectionFile);
-                    const members = collectionNode && explicitRoutes(collectionNode.text, collectionNode.metadata).recipes
-                        .find(value => value.tagRepresentative)?.ingredients[0]?.choices;
-                    alternatives = (members || []).filter(choice => resolve(choice.name) !== file);
-                    if (!alternatives.length) issue(file, 'INVALID_EXCEPT_SELF', '集合不明或沒有合法成員');
-                }
+                const alternatives = materialChoices(ingredient, file, metadata);
+                if (ingredient.excludeSelf && !alternatives.length) issue(file, 'INVALID_EXCEPT_SELF', '集合不明或沒有合法成員');
                 const matches = [];
                 let hasRawId = false;
                 for (const choice of alternatives) {
@@ -271,6 +358,45 @@ function reviewCandidates(plan, mapping, onIssue) {
         issue(entry.targetPath, 'DEPENDENCY_BLOCKED', 'Preferred 依賴有循環或無有效材料／設備' +
             (witness ? '：' + witness.cycle.join(' → ') : ''), undefined,
             { previewPath: path.relative(plan.root, entry.previewPath).split(path.sep).join('/') });
+    }
+    function stageRoute(file, stage) {
+        const node = nodes.get(file);
+        if (!node) return null;
+        if (!parsedNodes.has(file)) parsedNodes.set(file, reader.parseBIO(node.text, { ...node.metadata,
+            base_material: !node.candidate && node.metadata.base_material === 'true' }));
+        const recipes = parsedNodes.get(file).recipes;
+        const recipe = reader.preferredRecipe(recipes, stage);
+        if (!recipe) return null;
+        const groups = recipe.ingredients.map(ingredient => {
+            const choices = materialChoices(ingredient, file, node.metadata);
+            return { kind: 'material', references: choices.length ? choices.map(choice => ({
+                target: resolve(choice.name), label: choice.name,
+                accepted: Boolean(node.candidate && choice.rawId && (aliases.get(key(choice.name))?.size ?? 0) < 2)
+            })) : [{ label: ingredient.name }] };
+        });
+        if (!recipe.external && !recipe.tagRepresentative && !reader.isManualMachine(recipe.machine)) {
+            const machine = resolve(recipe.machine);
+            groups.push({ kind: 'equipment', references: [{ target: machine && !reader.isTagBIO(nodes.get(machine)?.metadata)
+                ? machine : null, label: recipe.machine }] });
+        }
+        return { groups, recipeId: recipe.sourceRecipeId, override: recipe !== reader.preferredRecipe(recipes) };
+    }
+    if ([...parsedNodes.values()].some(value => value.recipes.some(route => route.preferredStages?.length))) {
+        for (const entry of plan.entries) for (const stage of ['early', 'mid', 'late']) {
+            const trace = inspectPreferredDependencies(entry.targetPath, stage, stageRoute);
+            if (!trace.hasOverride || trace.ready) continue;
+            const previewPath = path.relative(plan.root, entry.previewPath).split(path.sep).join('/');
+            const witness = trace.gaps.length && trace.witness
+                ? inspectPreferredDependencies(entry.targetPath, stage, stageRoute, { provisional: true }).witness : trace.witness;
+            const details = { stage, recipeId: trace.recipeId, previewPath };
+            if (witness) {
+                issue(entry.targetPath, 'STAGE_DEPENDENCY_CYCLE', stage + ' Preferred 依賴循環：' + witness.cycle.join(' → '),
+                    undefined, { ...details, cycle: witness.cycle, equipment: witness.equipment });
+            } else {
+                issue(entry.targetPath, 'STAGE_DEPENDENCY_INCOMPLETE', stage + ' Preferred 有材料或設備待確認：' +
+                    (trace.gaps[0]?.path.join(' → ') || entry.targetPath), undefined, { ...details, gaps: trace.gaps });
+            }
+        }
     }
     return { diagnostics, formal: [...formal, ...sources].sort(([a], [b]) => a.localeCompare(b)) };
 }

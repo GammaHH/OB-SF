@@ -20,6 +20,9 @@ public class SlimefunAst {
         if (tree instanceof IdentifierTree || tree instanceof MemberSelectTree)
             return obj("kind","ref","name",tree.toString());
         if (tree instanceof ParenthesizedTree t) return expr(t.getExpression());
+        if (tree instanceof ConditionalExpressionTree t)
+            return obj("kind","conditional","condition",expr(t.getCondition()),
+                "whenTrue",expr(t.getTrueExpression()),"whenFalse",expr(t.getFalseExpression()),"raw",t.toString());
         if (tree instanceof TypeCastTree t) return obj("kind","cast","type",t.getType().toString(),"value",expr(t.getExpression()));
         if (tree instanceof NewClassTree t) return obj("kind","new","type",t.getIdentifier().toString(),
             "args",t.getArguments().stream().map(SlimefunAst::expr).toList(),"anonymous",t.getClassBody()!=null);
@@ -94,7 +97,9 @@ public class SlimefunAst {
         }
         if(paths.isEmpty()) throw new IOException("No Java sources found");
         var diagnostics=new DiagnosticCollector<JavaFileObject>();
-        List<Object> classes=new ArrayList<>(), registrations=new ArrayList<>(), errors=new ArrayList<>();
+        List<Object> classes=new ArrayList<>(), registrations=new ArrayList<>(), errors=new ArrayList<>(),
+            machineRecipeCalls=new ArrayList<>();
+        List<Object> machinePrograms=new ArrayList<>();
         try(StandardJavaFileManager manager=compiler.getStandardFileManager(diagnostics,Locale.ROOT,StandardCharsets.UTF_8)) {
             JavacTask task=(JavacTask)compiler.getTask(null,manager,diagnostics,List.of("-proc:none"),null,
                 manager.getJavaFileObjectsFromPaths(paths));
@@ -107,11 +112,75 @@ public class SlimefunAst {
                         long pos=positions.getStartPosition(unit,tree);
                         return obj("file",file,"line",pos<0?null:unit.getLineMap().getLineNumber(pos));
                     }
+                    Map<String,Object> span(Tree tree) {
+                        var result=location(tree);
+                        long start=positions.getStartPosition(unit,tree), end=positions.getEndPosition(unit,tree);
+                        if(start>=0 && end>start) {
+                            result.put("column",unit.getLineMap().getColumnNumber(start));
+                            result.put("endLine",unit.getLineMap().getLineNumber(end-1));
+                            result.put("endColumn",unit.getLineMap().getColumnNumber(end-1));
+                        }
+                        return result;
+                    }
+                    List<Object> recipeBlock(StatementTree tree) {
+                        if(tree==null) return List.of();
+                        if(tree instanceof BlockTree block) return block.getStatements().stream().map(this::recipeStatement).toList();
+                        return List.of(recipeStatement(tree));
+                    }
+                    Object recipeStatement(StatementTree tree) {
+                        if(tree instanceof IfTree t) return obj("kind","if","condition",expr(t.getCondition()),
+                            "whenTrue",recipeBlock(t.getThenStatement()),"whenFalse",recipeBlock(t.getElseStatement()),"source",span(t));
+                        if(tree instanceof VariableTree t) return obj("kind","variable","name",t.getName().toString(),
+                            "type",t.getType().toString(),"value",expr(t.getInitializer()),"source",span(t));
+                        if(tree instanceof EnhancedForLoopTree t) return obj("kind","foreach","variable",recipeStatement(t.getVariable()),
+                            "iterable",expr(t.getExpression()),"body",recipeBlock(t.getStatement()),"source",span(t));
+                        if(tree instanceof ForLoopTree t) return obj("kind","for","initializers",t.getInitializer().stream().map(this::recipeStatement).toList(),
+                            "condition",expr(t.getCondition()),"updates",t.getUpdate().stream().map(update ->
+                                update.getExpression() instanceof CompoundAssignmentTree change
+                                    ? obj("kind","compound","operator",change.getKind().name(),"target",expr(change.getVariable()),
+                                        "value",expr(change.getExpression()))
+                                    : expr(update.getExpression())).toList(),
+                            "body",recipeBlock(t.getStatement()),"source",span(t));
+                        if(tree instanceof ExpressionStatementTree t)
+                            return obj("kind","expression","expression",expr(t.getExpression()),"source",span(t.getExpression()));
+                        if(tree instanceof ReturnTree t) return obj("kind","return","value",expr(t.getExpression()),"source",span(t));
+                        return obj("kind","unsupported","syntax",tree.getKind().name(),"source",span(tree));
+                    }
+                    Object localReceiverOrigin(MemberSelectTree select, MethodInvocationTree invocation) {
+                        if (!(select.getExpression() instanceof IdentifierTree id)) return null;
+                        TreePath statementPath=getCurrentPath().getParentPath();
+                        if (statementPath==null || !(statementPath.getLeaf() instanceof ExpressionStatementTree stmt) ||
+                            stmt.getExpression()!=invocation || statementPath.getParentPath()==null ||
+                            !(statementPath.getParentPath().getLeaf() instanceof BlockTree block)) return null;
+                        var statements=block.getStatements();
+                        int index=statements.indexOf(stmt);
+                        // An adjacent declaration in the same block provides the
+                        // initializer without crossing reassignments or escapes.
+                        if (index<1 || !(statements.get(index-1) instanceof VariableTree declaration) ||
+                            !declaration.getName().contentEquals(id.getName()) || declaration.getInitializer()==null) return null;
+                        return obj("name",id.getName().toString(),"type",declaration.getType().toString(),
+                            "initializer",expr(declaration.getInitializer()),"source",location(declaration));
+                    }
                     public Void visitClass(ClassTree tree,Void unused) {
                         if(tree.getSimpleName().length()==0) return super.visitClass(tree,unused);
                         List<Object> fields=new ArrayList<>(), constructors=new ArrayList<>(), recipeOverrides=new ArrayList<>();
                         Map<String,Object> handlerMethods=new LinkedHashMap<>();
+                        List<Object> recipeMethods=new ArrayList<>();
+                        boolean recipeClass=tree.getMembers().stream().anyMatch(member ->
+                            member instanceof MethodTree method && (method.getName().contentEquals("registerDefaultRecipes") ||
+                                method.getName().contentEquals("getMachineIdentifier")));
                         for(Tree member:tree.getMembers()) {
+                            if(recipeClass && member instanceof MethodTree m && m.getReturnType()!=null) {
+                                String methodName=m.getName().toString();
+                                boolean privateMethod=m.getModifiers().getFlags().contains(javax.lang.model.element.Modifier.PRIVATE);
+                                if(m.getBody()!=null && (privateMethod || methodName.equals("registerDefaultRecipes") || methodName.equals("getMachineIdentifier"))) {
+                                    recipeMethods.add(obj("name",methodName,"private",privateMethod,"returnType",m.getReturnType().toString(),
+                                        "static",m.getModifiers().getFlags().contains(javax.lang.model.element.Modifier.STATIC),
+                                        "parameters",m.getParameters().stream().map(p->obj("name",p.getName().toString(),
+                                            "type",p.getType().toString(),"varargs",p.toString().contains("..."))).toList(),
+                                        "body",recipeBlock(m.getBody()),"source",span(m)));
+                                }
+                            }
                             if(member instanceof VariableTree v) fields.add(obj("name",v.getName().toString(),"type",String.valueOf(v.getType()),
                                 "modifiers",v.getModifiers().getFlags().toString(),"value",expr(v.getInitializer()),"source",location(v)));
                             if(member instanceof MethodTree m && m.getReturnType()==null) {
@@ -137,9 +206,28 @@ public class SlimefunAst {
                         classes.add(obj("name",tree.getSimpleName().toString(),"package",String.valueOf(unit.getPackageName()),
                             "extends",String.valueOf(tree.getExtendsClause()),"fields",fields,"constructors",constructors,
                             "recipeOverrides",recipeOverrides,"handlerMethods",handlerMethods,"source",location(tree)));
+                        if(recipeClass) machinePrograms.add(obj("owner",tree.getSimpleName().toString(),"source",span(tree),
+                            "imports",unit.getImports().stream().map(value->value.getQualifiedIdentifier().toString()).toList(),
+                            "methods",recipeMethods));
                         return super.visitClass(tree,unused);
                     }
                     public Void visitMethodInvocation(MethodInvocationTree tree,Void unused) {
+                        Tree select=tree.getMethodSelect();
+                        String called=select instanceof MemberSelectTree access ? access.getIdentifier().toString() : select.toString();
+                        if (List.of("registerRecipe", "registerMachineRecipe", "add").contains(called)) {
+                            String owner=null, method=null;
+                            for(TreePath p=getCurrentPath().getParentPath();p!=null;p=p.getParentPath()) {
+                                if(owner==null && p.getLeaf() instanceof ClassTree c) owner=c.getSimpleName().toString();
+                                if(method==null && p.getLeaf() instanceof MethodTree m) method=m.getName().toString();
+                                if(owner!=null && method!=null) break;
+                            }
+                            boolean listEntry = "registerDefaultRecipes".equals(method) && select.toString().equals("recipes.add");
+                            boolean registration = called.equals("registerMachineRecipe") ||
+                                (called.equals("registerRecipe") && !called.equals(method));
+                            if (owner!=null && method!=null && (listEntry || registration)) {
+                                machineRecipeCalls.add(obj("owner",owner,"method",method,"expression",expr(tree),"source",location(tree)));
+                            }
+                        }
                         if(tree.getMethodSelect() instanceof MemberSelectTree s && s.getIdentifier().contentEquals("register")) {
                             List<String> contexts=new ArrayList<>();
                             String owner=null, method=null;
@@ -151,8 +239,11 @@ public class SlimefunAst {
                                 if(owner==null && p.getLeaf() instanceof ClassTree c) owner=c.getSimpleName().toString();
                                 if(method==null && p.getLeaf() instanceof MethodTree m) method=m.getName().toString();
                             }
-                            registrations.add(obj("expression",expr(s.getExpression()),"source",location(tree),"contexts",contexts,
-                                "owner",owner,"method",method,"arguments",tree.getArguments().stream().map(SlimefunAst::expr).toList()));
+                            var registration=obj("expression",expr(s.getExpression()),"source",location(tree),"contexts",contexts,
+                                "owner",owner,"method",method,"arguments",tree.getArguments().stream().map(SlimefunAst::expr).toList());
+                            Object origin=localReceiverOrigin(s,tree);
+                            if(origin!=null) registration.put("receiverOrigin",origin);
+                            registrations.add(registration);
                         }
                         return super.visitMethodInvocation(tree,unused);
                     }
@@ -162,7 +253,8 @@ public class SlimefunAst {
         for(var d:diagnostics.getDiagnostics()) if(d.getKind()==Diagnostic.Kind.ERROR)
             errors.add(obj("status","ERROR","file",d.getSource()==null?null:root.relativize(Path.of(d.getSource().toUri())).toString().replace('\\','/'),
                 "line",d.getLineNumber(),"message",d.getMessage(Locale.ROOT)));
-        var result=obj("schema","OB-SF Java AST V1","files",paths.size(),"classes",classes,"registrations",registrations,"diagnostics",errors);
+        var result=obj("schema","OB-SF Java AST V1","files",paths.size(),"classes",classes,"registrations",registrations,
+            "machineRecipeCalls",machineRecipeCalls,"machinePrograms",machinePrograms,"diagnostics",errors);
         Files.createDirectories(output.getParent());
         try(var writer=Files.newBufferedWriter(output,StandardCharsets.UTF_8,StandardOpenOption.CREATE_NEW)) { writer.write(json(result)); }
         System.out.println("Java AST: files="+paths.size()+", registrations="+registrations.size()+", syntaxErrors="+errors.size()+", output="+output);

@@ -194,7 +194,7 @@ function verifyFormalAlternativeGroups(groupModels, bioRegistry, translations, k
             const expected = new Set(model.values), actual = new Set(ids);
             confirmed = !actual.has(null) && ids.length === actual.size && actual.size === expected.size &&
                 [...actual].every(id => expected.has(id));
-        } catch { /* Preserve exact inline alternatives when formal membership cannot be proved. */ }
+        } catch {   }
         if (confirmed) available.add(identity);
         else diagnostics.push({ [kind === "native" ? "tagId" : "groupId"]: identity,
             code: kind === "native" ? "FORMAL_TAG_MEMBERSHIP_UNCONFIRMED" : "FORMAL_GROUP_MEMBERSHIP_UNCONFIRMED", severity: "WARNING",
@@ -737,7 +737,7 @@ function preview(rawTargets) {
             }
             const sourcePath = model.existingBIO.path;
             const original = fs.readFileSync(safeVaultPath(sourcePath), "utf8");
-            // Update candidates must use formal names, never timestamped preview links.
+            
             const generated = vanilla.bio.renderBIOPreview(model, {
                 translations, bioRegistry, tagMappings: planning.tagMappings,
                 alternativeGroupMappings: planning.groupMappings, alternativeGroupValues, nativeTagValues,

@@ -1,7 +1,7 @@
-// ============================================================
-// Minecraft Base Material Review Markdown
-// Pure Node.js. Only the managed review section is parsed/updated.
-// ============================================================
+
+
+
+
 
 const crypto = require("node:crypto");
 

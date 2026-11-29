@@ -1,4 +1,4 @@
-// Generates commands only. The user executes them in foreground PowerShell.
+
 const psQuote = value => "'" + String(value).replaceAll("'", "''") + "'";
 function recoveryCommand(vaultRoot, receipt) {
     if (!/^[a-f0-9]{40,64}$/.test(receipt.commit || '')) throw new Error('還原點 commit 無效');

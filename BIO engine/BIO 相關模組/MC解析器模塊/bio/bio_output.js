@@ -1,5 +1,5 @@
-// Route output belongs in the recipe body. Remove only the legacy root YAML
-// field; never infer or migrate its value into any recipe.
+
+
 function normalizeBIOOutput(input) {
     const original = String(input);
     const frontmatter = original.match(/^\uFEFF?---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/);

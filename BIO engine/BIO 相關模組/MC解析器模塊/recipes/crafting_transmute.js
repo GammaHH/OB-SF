@@ -1,7 +1,7 @@
-// ============================================================
-// minecraft:crafting_transmute
-// A normal dependency recipe whose input components are copied to result.
-// ============================================================
+
+
+
+
 
 module.exports = {
 

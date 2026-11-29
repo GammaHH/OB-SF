@@ -1,0 +1,388 @@
+const { resolveRecipeHelpers } = require('./sf5_recipe_helpers');
+const { resolveStaticRecipeList, expandTagForeach } = require('./sf5_recipe_lists');
+
+
+
+const listRules = new Map([
+    ['Compressor', { sourceType: 'COMPRESSOR', ranges: [[42, 52]] }],
+    ['GrindStone', { sourceType: 'GRIND_STONE', ranges: [[43, 89], [99, 112]], distribute: true }],
+    ['OreCrusher', { sourceType: 'ORE_CRUSHER', ranges: [[57, 106]], distribute: true }]
+]);
+
+
+const containerRules = new Map([
+    ['CarbonPress', ['CARBON_PRESS', [[28, 34]]]],
+    ['ElectrifiedCrucible', ['ELECTRIFIED_CRUCIBLE', [[26, 30], [40, 41]]]],
+    ['FoodComposter', ['FOOD_COMPOSTER', [[25, 35]]]],
+    ['FoodFabricator', ['FOOD_FABRICATOR', [[24, 34]]]],
+    ['Freezer', ['FREEZER', [[51, 56]]]],
+    ['HeatedPressureChamber', ['HEATED_PRESSURE_CHAMBER', [[89, 96]]]],
+    ['Refinery', ['REFINERY', [[22, 22]]]],
+    ['ElectricIngotPulverizer', ['ELECTRIC_INGOT_PULVERIZER', [[59, 59]]]]
+]);
+
+const modernListRanges = new Map([['GrindStone', [[92, 96]]], ['OreCrusher', [[109, 110]]]]);
+const modernContainerRanges = new Map([['ElectrifiedCrucible', [[44, 46]]], ['ElectricIngotPulverizer', [[62, 62]]]]);
+const basePackage = 'io/github/thebusybiscuit/slimefun5/implementation/';
+const setupFile = basePackage + 'setup/SlimefunItemSetup.java';
+const postSetupFile = basePackage + 'setup/PostSetup.java';
+const allowedFluent = new Set(['setCapacity', 'setEnergyConsumption', 'setProcessingSpeed']);
+const containerFile = 'me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AContainer.java';
+const shortType = type => String(type || '').replace(/<.*>/, '').split('.').at(-1);
+const configuredContainer = machine => machine.configured?.setterOwner?.file === containerFile &&
+    ['setCapacity', 'setEnergyConsumption', 'setProcessingSpeed'].every(name =>
+        machine.configured.settings.some(setting => setting.name === name));
+
+function readMachines(registrations, identify, configured) {
+    const result = new Map();
+    for (const registration of registrations) {
+        if (registration.source?.file !== setupFile || registration.contexts?.length || registration.arguments?.length !== 1) continue;
+        let receiver = registration.expression;
+        const origin = registration.receiverOrigin;
+        if (receiver?.kind === 'ref' && origin?.name === receiver.name && origin.source?.file === setupFile &&
+            origin.source.line < registration.source.line) receiver = origin.initializer;
+        while (receiver?.kind === 'call' && allowedFluent.has(receiver.name) && receiver.args?.length === 1)
+            receiver = receiver.receiver;
+        let owner, stack;
+        if (receiver?.kind === 'new' && !receiver.anonymous) {
+            owner = receiver.type;
+            stack = receiver.args[1];
+        } else if (receiver?.kind === 'ref' && receiver.name === 'oreCrusher' && registration.source.line === 309) {
+            
+            owner = 'OreCrusher';
+            stack = { kind: 'ref', name: 'SlimefunItems.ORE_CRUSHER' };
+        }
+        if (!owner || !stack) continue;
+        let id;
+        try { id = identify(stack, registration.source); } catch { continue; }
+        if (!id) continue;
+        if (!result.has(owner)) result.set(owner, new Map());
+        result.get(owner).set(id, { id, source: registration.source,
+            configured: configured?.(registration.expression, registration.owner) });
+    }
+    return result;
+}
+
+function resolveSF5MachineRecipes(ast, registered, { evaluate, identify, add, atLeast117 = false,
+    configured, typeOf, substitute, versionBranch, resolveTag, registeredIds = new Set() }) {
+    const machines = readMachines(ast.registrations, identify, configured);
+    const calls = ast.machineRecipeCalls || [], covered = new Set(), failures = new Map(), multiOutput = [];
+    const helperDiagnostics = [], listPending = new Map();
+    const coverage = { helperCallsResolved: 0, helperCallsSkippedByVersion: 0, helperRecipesAdded: 0,
+        dustDispatchSources: 0, dustDispatchRecipesAdded: 0,
+        staticListRecipesAdded: 0, staticListPendingSections: 0, tagLoopRecipesAdded: 0, refineryRecipesAdded: 0 };
+    const distribute = (method, identifier) => calls.find(call => call.owner === 'PostSetup' &&
+        call.source?.file === postSetupFile && call.method === method &&
+        call.expression?.name === 'registerMachineRecipe' && call.expression.args[0]?.value === identifier);
+    const grinder = distribute('loadOreGrinderRecipes', 'ELECTRIC_ORE_GRINDER');
+    const smeltery = distribute('addSmelteryRecipe', 'ELECTRIC_SMELTERY');
+    function emit({ owner, sourceType, inputs, output, source, recipeKind = 'machine-default', extra = [], warnings = [],
+        targets, evidence, deduplicate = false }) {
+        if (!inputs?.length || inputs.some(item => item?.kind !== 'item') || output?.kind !== 'item') return false;
+        const instances = targets || machines.get(owner);
+        if (!instances?.size) return false;
+        for (const machine of instances.values()) add({ sourceType, machineId: machine.id, inputs,
+            output, source, recipeKind, additionalSources: [machine.source, ...extra], warnings, evidence, deduplicate });
+        return true;
+    }
+    for (const [owner, rule] of listRules) for (const [first, last] of [
+        ...rule.ranges, ...(atLeast117 ? modernListRanges.get(owner) || [] : [])
+    ]) {
+        const rows = calls.filter(call => call.owner === owner && call.source?.file === basePackage + 'items/multiblocks/' + owner + '.java' &&
+            call.method === 'registerDefaultRecipes' && call.expression?.name === 'add' && call.expression.args?.length === 1 &&
+            call.expression.receiver?.name === 'recipes' && call.source.line >= first && call.source.line <= last)
+            .sort((a, b) => a.source.line - b.source.line);
+        
+        if (rows.length % 2 || rows.some((row, index) => index % 2 && row.source.line !== rows[index - 1].source.line + 1)) continue;
+        for (let i = 0; i < rows.length; i += 2) {
+            const [inputRow, outputRow] = rows.slice(i, i + 2);
+            let input, output;
+            try {
+                input = evaluate(inputRow.expression.args[0], owner);
+                output = evaluate(outputRow.expression.args[0], owner);
+            } catch (error) {
+                failures.set(inputRow, error.message);
+                failures.set(outputRow, error.message);
+                continue;
+            }
+            if (emit({ owner, sourceType: rule.sourceType, inputs: [input], output, source: inputRow.source })) {
+                covered.add(inputRow);
+                covered.add(outputRow);
+            }
+            if (grinder && rule.distribute) emit({ owner: 'ElectricOreGrinder', sourceType: 'ELECTRIC_ORE_GRINDER',
+                inputs: [input], output, source: inputRow.source, recipeKind: 'machine-inherited', extra: [grinder.source] });
+        }
+    }
+    for (const call of calls) {
+        const rule = containerRules.get(call.owner);
+        if (!rule || call.source?.file !== basePackage + 'items/electric/machines/' + call.owner + '.java' ||
+            call.method !== 'registerDefaultRecipes' || call.expression?.name !== 'registerRecipe' || call.expression.receiver ||
+            call.expression.args?.length !== 3 || ![...rule[1], ...(atLeast117 ? modernContainerRanges.get(call.owner) || [] : [])].some(([first, last]) =>
+                call.source.line >= first && call.source.line <= last)) continue;
+        try {
+            const [time, inputExpr, outputExpr] = call.expression.args;
+            const seconds = evaluate(time, call.owner);
+            if (!Number.isSafeInteger(seconds) || seconds <= 0) continue;
+            const input = evaluate(inputExpr, call.owner);
+            const output = evaluate(outputExpr, call.owner);
+            if (Array.isArray(input) !== Array.isArray(output)) {
+                failures.set(call, '投入及產物不符合已驗證的設備 overload');
+                continue;
+            }
+            const inputs = Array.isArray(input) ? input : [input];
+            const outputs = Array.isArray(output) ? output : [output];
+            if (outputs.length !== 1) {
+                failures.set(call, '設備配方含多產物，V1 BIO 流程需確認完整產物組合');
+                const instances = machines.get(call.owner);
+                if (instances?.size && inputs.length && outputs.length > 1 &&
+                    [...inputs, ...outputs].every(stack => stack?.kind === 'item' && Number.isSafeInteger(stack.qty) && stack.qty > 0)) {
+                    const counts = stacks => stacks.map(({ id, qty }) => ({ id, qty }));
+                    multiOutput.push({ source: call.source, sourceType: rule[0],
+                        machines: [...instances.values()].map(({ id, source }) => ({ id, source })),
+                        inputs: counts(inputs), outputs: counts(outputs), seconds });
+                }
+            }
+            else if (call.owner === 'Refinery') {
+                const targets = [...(machines.get(call.owner)?.values() || [])].filter(configuredContainer);
+                if (targets.length && inputs.every(stack => stack?.kind === 'item') && outputs[0]?.kind === 'item') {
+                    for (const machine of targets) if (add({ sourceType: rule[0], machineId: machine.id, inputs,
+                        output: outputs[0], source: call.source, recipeKind: 'machine-default', additionalSources: [machine.source],
+                        warnings: ['僅適用於已啟用的原始碼設備實例。'], deduplicate: true,
+                        evidence: { registerSource: call.source, seconds, machine: machine.source } })) coverage.refineryRecipesAdded++;
+                    covered.add(call);
+                } else failures.set(call, '煉油機的設備實例或投入／產物未確認');
+            } else if (emit({ owner: call.owner, sourceType: rule[0], inputs,
+                output: outputs[0], source: call.source })) covered.add(call);
+            else failures.set(call, '找不到已確認的設備實例或材料堆疊');
+        } catch (error) { failures.set(call, error.message); }
+    }
+    for (const [itemId, recipe] of registered) {
+        const inputs = recipe.slots.filter(Boolean);
+        const output = { kind: 'item', id: itemId, qty: recipe.output };
+        if (smeltery && recipe.sourceType === 'SMELTERY' && inputs.length > 1)
+            emit({ owner: 'ElectricSmeltery', sourceType: 'ELECTRIC_SMELTERY', inputs, output, source: recipe.source,
+                recipeKind: 'machine-inherited', extra: [smeltery.source] });
+        if (recipe.sourceType === 'ENHANCED_CRAFTING_TABLE' && recipe.slots.length === 9 &&
+            inputs.every(item => item.qty === 1))
+            emit({ owner: 'EnhancedAutoCrafter', sourceType: 'ENHANCED_CRAFTING_TABLE', inputs, output, source: recipe.source,
+                recipeKind: 'machine-inherited',
+                extra: [{ file: basePackage + 'items/autocrafters/EnhancedAutoCrafter.java', line: 29 }],
+                warnings: ['設定自動合成機時，需先持有此物品作為樣本。'] });
+    }
+    const classes = new Map();
+    const programs = ast.machinePrograms || [];
+    for (const field of ast.classes) classes.set(field.name, classes.has(field.name) ? null : field);
+    const identifier = cls => {
+        const program = programs.find(value => value.owner === cls.name && value.source.file === cls.source.file);
+        const methods = (program?.methods || []).filter(method => method.name === 'getMachineIdentifier' &&
+            !method.static && method.returnType === 'String' && !method.parameters.length);
+        if (!methods.length) return undefined;
+        const statement = methods[0].body[0];
+        const value = statement?.value?.value;
+        return methods.length === 1 && methods[0].body.length === 1 && statement?.kind === 'return' &&
+            statement.value?.kind === 'literal' && typeof value === 'string' && /^[A-Z][A-Z0-9_]+$/.test(value) ? value : null;
+    };
+    function lineage(owner) {
+        const result = [];
+        let cls = classes.get(owner);
+        while (cls && !result.includes(cls)) {
+            result.push(cls);
+            if (cls.name === 'AContainer' && cls.source?.file === containerFile) return result;
+            if (cls.recipeOverrides?.includes('registerRecipe')) break;
+            cls = classes.get(shortType(cls.extends));
+        }
+        return [];
+    }
+    const qualifiedMachines = new Map();
+    for (const [owner, instances] of machines) {
+        const chain = lineage(owner);
+        if (!chain.length) continue;
+        const selected = new Map([...instances].filter(([, machine]) => configuredContainer(machine)));
+        if (selected.size) qualifiedMachines.set(owner, { chain, instances: selected });
+    }
+    for (const program of programs) {
+        const cls = classes.get(program.owner);
+        if (cls?.source?.file !== program.source.file || !program.source.file.startsWith(basePackage + 'items/')) continue;
+        const machineId = identifier(cls);
+        if (!machineId) continue;
+        const result = resolveRecipeHelpers(program, { evaluate: node => evaluate(node, program.owner),
+            typeOf: node => typeOf(node, program.owner), substitute, versionBranch });
+        const list = !result && resolveStaticRecipeList(program, cls, { evaluate, versionBranch, resolveTag, substitute });
+        const defaultMethod = !result && !list ? program.methods.find(method => method.name === 'registerDefaultRecipes' &&
+            method.returnType === 'void' && !method.static && !method.parameters.length) : null;
+        const tagLoops = [];
+        if (defaultMethod) {
+            const collectLoops = (block, guards = []) => {
+                for (const statement of block || []) {
+                    if (statement.kind === 'foreach') tagLoops.push({ statement, guards });
+                    else if (statement.kind === 'if') {
+                        const selected = versionBranch?.(statement.condition);
+                        if (selected != null) collectLoops(selected ? statement.whenTrue : statement.whenFalse,
+                            [...guards, { source: statement.source, condition: statement.condition, selected }]);
+                    }
+                }
+            };
+            collectLoops(defaultMethod.body);
+        }
+        if (!result && !list && !tagLoops.length) continue;
+        const targets = new Map();
+        for (const { chain, instances } of qualifiedMachines.values()) {
+            const index = chain.indexOf(cls);
+            if (index < 0) continue;
+            const preceding = chain.slice(0, index);
+            if (preceding.some(child => {
+                const declaration = programs.find(value => value.owner === child.name && value.source.file === child.source.file);
+                return declaration?.methods.some(method => method.name === 'registerDefaultRecipes') ||
+                    (identifier(child) !== undefined && identifier(child) !== machineId);
+            })) continue;
+            for (const [id, instance] of instances) targets.set(id, instance);
+        }
+        if (list) {
+            const call = calls.find(value => value.owner === program.owner && value.method === 'registerDefaultRecipes' &&
+                value.source.file === list.registerSource.file && value.source.line === list.registerSource.line &&
+                value.expression?.name === 'registerRecipe');
+            if (!call) continue;
+            if (!targets.size) list.pending.push({ source: call.source, message: '找不到適用的已核對設備實例' });
+            for (const route of list.routes) for (const machine of targets.values()) {
+                if (add({ sourceType: machineId, machineId: machine.id, inputs: route.inputs, output: route.output,
+                    source: route.source, recipeKind: 'machine-default',
+                    additionalSources: [machine.source, list.registerSource, route.outputSource, list.initializer],
+                    warnings: ['僅適用於已啟用的原始碼設備實例。'], deduplicate: true,
+                    evidence: { entry: list.entry, registerSource: list.registerSource, initializer: list.initializer,
+                        outputSource: route.outputSource, guards: route.guards, seconds: route.seconds, machine: machine.source }
+                })) coverage.staticListRecipesAdded++;
+            }
+            if (list.pending.length) {
+                listPending.set(call, list.pending);
+                coverage.staticListPendingSections += list.pending.length;
+                failures.set(call, '已分離靜態清單配方；尚有未確認來源：' + list.pending.map(row => row.message).join('；'));
+            } else if (list.routes.length) covered.add(call);
+            continue;
+        }
+        if (tagLoops.length) {
+            for (const { statement, guards } of tagLoops) {
+                const expanded = expandTagForeach(statement, { resolveTag, substitute, owner: program.owner });
+                const isDirectRegister = row => row.kind === 'expression' && row.expression?.kind === 'call' &&
+                    row.expression.name === 'registerRecipe' && !row.expression.receiver && row.expression.args?.length === 3;
+                if (!expanded || !statement.body.length || !statement.body.every(isDirectRegister)) continue;
+                statement.body.forEach((row, index) => {
+                    const call = calls.find(value => value.owner === program.owner && value.method === 'registerDefaultRecipes' &&
+                        value.source.file === row.source.file && value.source.line === row.source.line &&
+                        value.expression?.name === 'registerRecipe');
+                    if (!call) return;
+                    if (!expanded.resolved) {
+                        failures.set(call, '執行期 Tag 成員待確認：' + expanded.tag);
+                        return;
+                    }
+                    if (!targets.size) {
+                        failures.set(call, '找不到適用的已核對設備實例');
+                        return;
+                    }
+                    try {
+                        for (const { body: expandedBody } of expanded.expansions) {
+                            const [time, inputExpr, outputExpr] = expandedBody[index].expression.args;
+                            const seconds = evaluate(time, program.owner);
+                            if (!Number.isSafeInteger(seconds) || seconds <= 0) throw new Error('設備加工時間未確認');
+                            const input = evaluate(inputExpr, program.owner);
+                            const output = evaluate(outputExpr, program.owner);
+                            if (Array.isArray(input) !== Array.isArray(output)) throw new Error('投入及產物不符合已驗證的設備 overload');
+                            const inputs = Array.isArray(input) ? input : [input];
+                            const outputs = Array.isArray(output) ? output : [output];
+                            if (outputs.length !== 1) throw new Error('設備配方含多產物，V1 BIO 流程需確認完整產物組合');
+                            for (const machine of targets.values()) {
+                                if (add({ sourceType: machineId, machineId: machine.id, inputs, output: outputs[0],
+                                    source: row.source, recipeKind: 'machine-default', additionalSources: [machine.source],
+                                    warnings: ['僅適用於已啟用的原始碼設備實例。'], deduplicate: true,
+                                    evidence: { entry: defaultMethod.source, registerSource: row.source,
+                                        tag: expanded.resolved.evidence, guards, seconds, machine: machine.source }
+                                })) coverage.tagLoopRecipesAdded++;
+                            }
+                        }
+                        covered.add(call);
+                    } catch (error) { failures.set(call, error.message); }
+                });
+            }
+            continue;
+        }
+        const successfulSites = new Set();
+        const usedLeaves = new Set();
+        for (const route of result.routes) {
+            if (!targets.size) {
+                result.failures.push({ source: route.source, message: '找不到適用的已核對設備實例' });
+                continue;
+            }
+            const { source, registerSource, trail, entry, seconds, guards } = route;
+            for (const machine of targets.values()) {
+                const added = add({ sourceType: machineId, machineId: machine.id, inputs: route.inputs, output: route.output,
+                    source, recipeKind: 'machine-default', additionalSources: [machine.source, registerSource,
+                        ...trail.map(hop => hop.declaration)],
+                    warnings: ['僅適用於已啟用的原始碼設備實例。'], deduplicate: true,
+                    evidence: { entry, registerSource, trail, guards, seconds, machine: machine.source } });
+                if (added) coverage.helperRecipesAdded++;
+            }
+            successfulSites.add(source);
+            usedLeaves.add(registerSource.line);
+        }
+        coverage.helperCallsResolved += successfulSites.size;
+        coverage.helperCallsSkippedByVersion += result.skipped;
+        helperDiagnostics.push(...result.failures.map(failure => ({ ...failure, owner: program.owner })));
+        if (!result.failures.length && targets.size) {
+            for (const call of calls) if (call.owner === program.owner && call.source.file === program.source.file &&
+                call.expression?.name === 'registerRecipe' && usedLeaves.has(call.source.line)) covered.add(call);
+        }
+    }
+    const factory = distribute('addSmelteryRecipe', 'ELECTRIC_INGOT_FACTORY');
+    const pulverizer = distribute('addSmelteryRecipe', 'ELECTRIC_INGOT_PULVERIZER');
+    const makeshiftSource = { file: postSetupFile, line: 335 };
+    const dispatcher = calls.find(call => call.owner === 'PostSetup' && call.method === 'registerMachineRecipe' &&
+        call.source.file === postSetupFile && call.source.line === 352 && call.expression?.name === 'registerRecipe');
+    const dispatchArguments = (call, line, reverse) => {
+        if (call?.source.line !== line || call.expression.args.length !== 4) return false;
+        const [, seconds, input, output] = call.expression.args;
+        const dust = (reverse ? output : input)?.values;
+        const ingot = (reverse ? input : output)?.values;
+        return seconds?.kind === 'literal' && seconds.literalType === 'INT_LITERAL' && Number.isSafeInteger(seconds.value) &&
+            seconds.value > 0 && dust?.length === 1 && dust[0]?.kind === 'call' && dust[0].name === 'get' &&
+            dust[0].receiver?.name === 'ingredients' && dust[0].args.length === 1 && dust[0].args[0]?.value === 0 &&
+            ingot?.length === 1 && ingot[0]?.kind === 'unsupported' && ingot[0].raw === 'output[0]';
+    };
+    if (machines.get('Smeltery')?.has('slimefun:SMELTERY') && dispatcher &&
+        dispatchArguments(factory, 337, false) && dispatchArguments(pulverizer, 338, true)) {
+        const matchingContainers = id => new Map([...qualifiedMachines.values()]
+            .filter(({ chain }) => chain.map(identifier).find(value => value !== undefined) === id)
+            .flatMap(({ instances }) => [...instances]));
+        const routes = [
+            ['MAKESHIFT_SMELTERY', machines.get('MakeshiftSmeltery'), makeshiftSource, false, null],
+            ['ELECTRIC_INGOT_FACTORY', matchingContainers('ELECTRIC_INGOT_FACTORY'),
+                factory.source, false, factory.expression.args[1].value],
+            ['ELECTRIC_INGOT_PULVERIZER', matchingContainers('ELECTRIC_INGOT_PULVERIZER'),
+                pulverizer.source, true, pulverizer.expression.args[1].value]
+        ];
+        for (const [itemId, recipe] of registered) {
+            const inputs = recipe.slots.filter(Boolean);
+            const dust = inputs[0];
+            if (recipe.sourceType !== 'SMELTERY' || recipe.machineId !== 'slimefun:SMELTERY' || inputs.length !== 1 ||
+                recipe.slots[0] == null || !/^slimefun:[A-Z0-9_]+_DUST$/.test(dust.id) || !registeredIds.has(dust.id)) continue;
+            coverage.dustDispatchSources++;
+            const output = { kind: 'item', id: itemId, qty: recipe.output };
+            for (const [sourceType, targets, dispatch, reverse, seconds] of routes) for (const machine of targets?.values() || []) {
+                const added = add({ sourceType, machineId: machine.id, inputs: reverse ? [output] : [dust],
+                    output: reverse ? dust : output, source: recipe.source, recipeKind: 'machine-inherited',
+                    additionalSources: [machine.source, dispatch, { file: postSetupFile, line: 296 },
+                        { file: postSetupFile, line: 344 }, ...(seconds ? [dispatcher.source] : [])], deduplicate: true,
+                    warnings: ['適用於來源冶煉爐及目的設備啟用時的核心分派。'],
+                    evidence: { dispatch, originRecipeId: recipe.recipeId, sourceEnabled: 'slimefun:SMELTERY',
+                        targetMachine: machine.source, direction: reverse ? 'reverse' : 'forward', seconds } });
+                if (added) coverage.dustDispatchRecipesAdded++;
+            }
+        }
+        if (coverage.dustDispatchSources) {
+            const reason = '已分派可證明的核心單一粉末配方，其餘執行期來源仍待確認';
+            failures.set(factory, reason);
+            failures.set(pulverizer, reason);
+        }
+    }
+    return { covered, failures, multiOutput, helperDiagnostics, coverage, listPending };
+}
+
+module.exports = { resolveSF5MachineRecipes };

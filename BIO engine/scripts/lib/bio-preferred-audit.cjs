@@ -1,4 +1,5 @@
 const reader = require('../../BIO 相關模組/搜尋介面模塊/bio_reader_v4');
+const stageIssues = ['INVALID_STAGE_PREFERRED', 'MULTIPLE_STAGE_PREFERRED'];
 
 function isPreviewPath(file) {
     return file.startsWith('@自動化BIO Preview/') || file.startsWith('MC-自動化BIO/preview/') ||
@@ -24,13 +25,14 @@ function inspectPreferred(document) {
     if (preferred > 1 || parsed.preferredMarkers > 1) statuses.push('MULTIPLE_PREFERRED');
     if (parsed.preferredMarkers > preferred) statuses.push('INVALID_PREFERRED');
     if (options > 1 && !parsed.preferredMarkers) statuses.push('MISSING_PREFERRED');
+    for (const code of stageIssues) if (parsed.diagnostics.some(value => value.code === code)) statuses.push(code);
     if (parsed.diagnostics.length) statuses.push('PARSE_DIAGNOSTIC');
     const needsReview = statuses.length > 0;
     if (!needsReview) statuses.push(options === 1 && !preferred ? 'SINGLE_ROUTE' : 'VALID');
     return { path, id: metadata.minecraft_tag || metadata.derived_group || metadata.minecraft_id || metadata.id || null,
         providers: [...new Set([metadata.provider_id, ...parsed.recipes.map(route => route.provider)].filter(Boolean))],
         validRecipes, choices: collection ? choiceCount : null, preferred, markers: parsed.preferredMarkers,
-        statuses, needsReview, diagnostics: parsed.diagnostics };
+        stages: parsed.stagePreferred, statuses, needsReview, diagnostics: parsed.diagnostics };
 }
 
 function auditPreferred(documents) {
@@ -40,7 +42,7 @@ function auditPreferred(documents) {
         if (row) rows.push({ ...row, scope: document.scope || (isPreviewPath(document.path) ? 'preview' : 'formal') });
     }
     const counts = Object.fromEntries(['VALID', 'SINGLE_ROUTE', 'MISSING_PREFERRED', 'MULTIPLE_PREFERRED',
-        'INVALID_PREFERRED', 'NO_VALID_RECIPE', 'PARSE_DIAGNOSTIC', 'READ_ERROR'].map(status => [status, 0]));
+        'INVALID_PREFERRED', 'NO_VALID_RECIPE', 'PARSE_DIAGNOSTIC', 'READ_ERROR', ...stageIssues].map(status => [status, 0]));
     for (const row of rows) for (const status of row.statuses) counts[status]++;
     return { formal: rows.filter(row => row.scope === 'formal' && !row.statuses.includes('READ_ERROR')).length,
         preview: rows.filter(row => row.scope === 'preview' && !row.statuses.includes('READ_ERROR')).length,
@@ -51,6 +53,7 @@ function renderPreferredAudit(audit) {
     const cell = value => String(value ?? '—').replaceAll('|', '\\|').replace(/[\r\n]/g, ' ');
     const pathCell = value => /[\[\]|#]/.test(value) ? cell(value) : '[[' + value + ']]';
     const missing = audit.rows.filter(row => row.preferred === 0);
+    const stageErrors = audit.rows.filter(row => row.diagnostics?.some(value => stageIssues.includes(value.code)));
     return ['# BIO Preferred Audit', '', '- 正式 BIO 已讀取：' + audit.formal, '- Preview 已讀取：' + audit.preview,
         '- 掃描完整：' + (audit.complete ? '是' : '否'), '', '狀態可同時出現。Tag 以代表材料選項判定。Preferred 欄只計有效且明寫的標記。',
         '', ...Object.entries(audit.counts).map(([status, count]) => '- ' + status + '：' + count), '',
@@ -62,7 +65,11 @@ function renderPreferredAudit(audit) {
         ...missing.map(row => '| ' + [pathCell(row.path), cell(row.id), cell(row.providers.join('、') || null),
             cell(row.validRecipes), cell(row.choices), cell(row.preferred), row.statuses.join('、'), row.needsReview ? '需要' : '無',
             cell(row.detail || row.diagnostics?.map(value => value.code).join('、') || null)].join(' | ') + ' |')
-        ] : ['無。']), ''].join('\n');
+        ] : ['無。']),
+        ...(stageErrors.length ? ['', '## 階段 Preferred 待修正', '',
+            ...stageErrors.map(row => '- ' + pathCell(row.path) + ' — ' + row.diagnostics
+                .filter(value => stageIssues.includes(value.code)).map(value => cell(value.message)).join('；'))
+        ] : []), ''].join('\n');
 }
 
 module.exports = { isPreviewPath, inspectPreferred, auditPreferred, renderPreferredAudit };

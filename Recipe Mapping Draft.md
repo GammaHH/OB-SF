@@ -24,6 +24,23 @@ active_preview_manifest:
 | Minecraft 原版 | 切石機     |            | 切石加工    | true    |
 | Minecraft 原版 | 鍛造台     |            | 鍛造配方    | true    |
 | SF-基礎機器(原版)  | 冶煉爐     |            | 熔煉配方    | true    |
+| SF5-原版 | 壓縮機 | COMPRESSOR | 常規 | true |
+| SF5-原版 | 碳壓縮機 | CARBON_PRESS | 常規 | true |
+| SF5-原版 | 碳壓縮機 - II | CARBON_PRESS | 常規 | true |
+| SF5-原版 | 碳壓縮機 - III | CARBON_PRESS | 常規 | true |
+| SF5-原版 | 電動坩堝 | ELECTRIFIED_CRUCIBLE | 常規 | true |
+| SF5-原版 | 電動坩堝 - II | ELECTRIFIED_CRUCIBLE | 常規 | true |
+| SF5-原版 | 電動坩堝 - III | ELECTRIFIED_CRUCIBLE | 常規 | true |
+| SF5-原版 | 磨石 | GRIND_STONE | 常規 | true |
+| SF5-原版 | 礦物粉碎機 | ORE_CRUSHER | 常規 | true |
+| SF5-原版 | 電力礦石研磨機 | ELECTRIC_ORE_GRINDER | 常規 | true |
+| SF5-原版 | 電力礦石研磨機 II | ELECTRIC_ORE_GRINDER | 常規 | true |
+| SF5-原版 | 電力礦石研磨機 III | ELECTRIC_ORE_GRINDER | 常規 | true |
+| SF5-原版 | 進階工作台 | ENHANCED_CRAFTING_TABLE | 常規 | true |
+| SF5-原版 | 自動合成機 (強化) | ENHANCED_CRAFTING_TABLE | 常規 | true |
+| SF5-原版 | 冶煉爐 | SMELTERY | 熔煉配方 | true |
+| SF5-原版 | 電力冶煉廠 | ELECTRIC_SMELTERY | 熔煉配方 | true |
+| SF5-原版 | 電力冶煉廠 - II | ELECTRIC_SMELTERY | 熔煉配方 | true |
 
 新增其他設備前，先確認實際科技來源與用途，再增加對應列；不依設備名稱推測配方功能。
 
@@ -47,18 +64,18 @@ Machine Dictionary 轉換設備 ID，Provider Headings 提供五級插件標題�
 | provider_folder | provider_id     | heading         | enabled |
 | --------------- | --------------- | --------------- | ------- |
 | MC-物品資料庫        | minecraft       | Minecraft 原版    | true    |
-| SF5-原版科技 | slimefun5 | SF5-原版科技 | true |
-| SF5-原版科技/SF-基礎機器 | slimefun4 | Slimefun4 | true |
-| SF5-原版科技/SF-科技組件 | slimefun4 | Slimefun4 | true |
-| SF5-原版科技/SF-工具 | slimefun4 | Slimefun4 | true |
-| SF5-原版科技/SF-魔法物品 | slimefun4 | Slimefun4 | true |
-| SF5-原版科技/SF-資源 | slimefun4 | Slimefun4 | true |
-| SF5-原版科技/SF-武器 | slimefun4 | Slimefun4 | true |
-| SF5-原版科技/SF-食品 | slimefun4 | Slimefun4 | true |
-| SF5-原版科技/SF-實用物品 | slimefun4 | Slimefun4 | true |
-| SF5-原版科技/SF-雜項 | slimefun4 | Slimefun4 | true |
-| SF5-原版科技/SF-魔法工具 | slimefun4 | Slimefun4 | true |
-| SF5-原版科技/SF-魔法裝備 | slimefun4 | Slimefun4 | true |
+| SF5-原版 | slimefun5 | SF5-原版 | true |
+| SF5-原版/SF-基礎機器 | slimefun4 | Slimefun4 | true |
+| SF5-原版/SF-科技組件 | slimefun4 | Slimefun4 | true |
+| SF5-原版/SF-工具 | slimefun4 | Slimefun4 | true |
+| SF5-原版/SF-魔法物品 | slimefun4 | Slimefun4 | true |
+| SF5-原版/SF-資源 | slimefun4 | Slimefun4 | true |
+| SF5-原版/SF-武器 | slimefun4 | Slimefun4 | true |
+| SF5-原版/SF-食品 | slimefun4 | Slimefun4 | true |
+| SF5-原版/SF-實用物品 | slimefun4 | Slimefun4 | true |
+| SF5-原版/SF-雜項 | slimefun4 | Slimefun4 | true |
+| SF5-原版/SF-魔法工具 | slimefun4 | Slimefun4 | true |
+| SF5-原版/SF-魔法裝備 | slimefun4 | Slimefun4 | true |
 | SF-海曼科技院        | hayman          | 海曼科技院           | true    |
 | SF-Fluffy機器     | fluffy-machines | Fluffy Machines | true    |
 | SF-農耕工藝         | farming         | SF-農耕工藝         | true    |
@@ -77,7 +94,7 @@ Mini Parser 和集中 SCAN 只從啟用的正式目錄解析正式材料。子�
 | folder | recursive | enabled |
 | --- | --- | --- |
 | MC-物品資料庫 | true | true |
-| SF5-原版科技 | true | true |
+| SF5-原版 | true | true |
 | SF-海曼科技院 | true | true |
 | SF-Fluffy機器 | true | true |
 | SF-農耕工藝 | true | true |
@@ -88,26 +105,26 @@ Mini Parser 和集中 SCAN 只從啟用的正式目錄解析正式材料。子�
 Mini Parser 讀取下表，為新 BIO 選擇正式目的地。新增分類或更改目的地時，直接在表中新增或修改一列。每個 `mode` 和 `selector` 的組合只啟用一列。
 
 - `mode` 填 `java` 或 `yaml`。Java 的 `selector` 填 ItemGroup，例如 `resources`。YAML 填物品 ID 第一個底線前的部分，例如 `HM_FOO` 填 `HM`。
-- `folder` 填 Vault 相對路徑，例如 `SF5-原版科技/SF-資源`。目的地須已存在，並落在上方 **Formal BIO Roots** 允許的範圍內。
+- `folder` 填 Vault 相對路徑，例如 `SF5-原版/SF-資源`。目的地須已存在，並落在上方 **Formal BIO Roots** 允許的範圍內。
 - `enabled` 填 `true` 啟用，填 `false` 停用。找不到啟用規則或目的地時，Mini Parser 會讓你手動選資料夾。
 
 <!-- obsf:bio-folder-routing:start -->
 
 | mode | selector | folder | enabled |
 | --- | --- | --- | --- |
-| java | tools | SF5-原版科技/SF-工具 | true |
-| java | weapons | SF5-原版科技/SF-武器 | true |
-| java | basicMachines | SF5-原版科技/SF-基礎機器 | true |
-| java | usefulItems | SF5-原版科技/SF-實用物品 | true |
-| java | resources | SF5-原版科技/SF-資源 | true |
-| java | food | SF5-原版科技/SF-食品 | true |
-| java | armor | SF5-原版科技/SF-盔甲 | true |
-| java | magicalArmor | SF5-原版科技/SF-魔法裝備 | true |
-| java | magicalResources | SF5-原版科技/SF-魔法物品 | true |
-| java | technicalComponents | SF5-原版科技/SF-科技組件 | true |
-| java | technicalGadgets | SF5-原版科技/SF-科技工具 | true |
-| java | magicalGadgets | SF5-原版科技/SF-魔法工具 | true |
-| java | misc | SF5-原版科技/SF-雜項 | true |
+| java | tools | SF5-原版/SF-工具 | true |
+| java | weapons | SF5-原版/SF-武器 | true |
+| java | basicMachines | SF5-原版/SF-基礎機器 | true |
+| java | usefulItems | SF5-原版/SF-實用物品 | true |
+| java | resources | SF5-原版/SF-資源 | true |
+| java | food | SF5-原版/SF-食品 | true |
+| java | armor | SF5-原版/SF-盔甲 | true |
+| java | magicalArmor | SF5-原版/SF-魔法裝備 | true |
+| java | magicalResources | SF5-原版/SF-魔法物品 | true |
+| java | technicalComponents | SF5-原版/SF-科技組件 | true |
+| java | technicalGadgets | SF5-原版/SF-科技工具 | true |
+| java | magicalGadgets | SF5-原版/SF-魔法工具 | true |
+| java | misc | SF5-原版/SF-雜項 | true |
 | yaml | HM | SF-海曼科技院 | true |
 | yaml | SF | SF-黏液科技 | true |
 | yaml | SC | SF-科技院 | true |
@@ -129,8 +146,20 @@ Java 的 `RecipeType.ENHANCED_CRAFTING_TABLE`、YAML 的 `recipe_type: ENHANCED_
 | ARMOR_FORGE             | 護甲鍛造台   | true    |
 | SMELTERY                | 冶煉爐     | true    |
 | ORE_CRUSHER             | 碎礦機     | true    |
+| ELECTRIC_ORE_GRINDER    | 電力礦石研磨機 | true |
+| ELECTRIC_ORE_GRINDER_2  | 電力礦石研磨機 II | true |
+| ELECTRIC_ORE_GRINDER_3  | 電力礦石研磨機 III | true |
+| ELECTRIC_SMELTERY       | 電力冶煉廠 | true |
+| ELECTRIC_SMELTERY_2     | 電力冶煉廠 - II | true |
+| ENHANCED_AUTO_CRAFTER   | 自動合成機 (強化) | true |
 | ORE_WASHER              | 洗礦機     | true    |
 | COMPRESSOR              | 壓縮機     | true    |
+| CARBON_PRESS            | 碳壓縮機 | true |
+| CARBON_PRESS_2          | 碳壓縮機 - II | true |
+| CARBON_PRESS_3          | 碳壓縮機 - III | true |
+| ELECTRIFIED_CRUCIBLE    | 電動坩堝 | true |
+| ELECTRIFIED_CRUCIBLE_2  | 電動坩堝 - II | true |
+| ELECTRIFIED_CRUCIBLE_3  | 電動坩堝 - III | true |
 | JUICER                  | 榨汁機     | true    |
 | ANCIENT_ALTAR           | 遠古祭壇    | true    |
 | PRESSURE_CHAMBER        | 加壓艙     | true    |

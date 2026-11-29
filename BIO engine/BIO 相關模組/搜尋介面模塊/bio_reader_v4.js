@@ -1,5 +1,5 @@
-// Shared by the Obsidian V4 view and Node characterization tests.
-// All inputs are BIO text/metadata. No vault, filesystem, or DOM access.
+
+
 
 function readLink(value) {
     const match = String(value ?? "").trim().match(/^\[\[([^\]|]+)(?:\|([^\]]+))?\]\]$/);
@@ -48,21 +48,32 @@ function isTagBIO(metadata) {
         metadata.minecraft_tag || metadata.derived_group));
 }
 
-function parseBIO(text, metadata = {}) {
-    // Yield belongs to the selected route. Legacy document-level output is ignored.
+const preferredStages = Object.freeze(["early", "mid", "late"]);
+
+function sourceRouteKey(recipe) {
+    return hash(JSON.stringify([recipe.section, recipe.provider, recipe.machine, recipe.output,
+        recipe.ingredients.map(item => [item.name, item.qty, item.choices?.map(choice => [choice.name, choice.qty]) ?? null])]));
+}
+
+function parseBIO(text, metadata = {}, { onRecipe, onPreferred } = {}) {
+    
     const defaultOutput = 1;
     const recipes = [];
     const diagnostics = [];
     const tagMembers = [];
     const tagRows = [];
     const isTag = isTagBIO(metadata);
-    const body = String(text ?? "").replace(/^\uFEFF?---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/, "");
+    const document = String(text ?? "");
+    const front = document.match(/^\uFEFF?---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
+    const body = front ? document.slice(front[0].length) : document;
     const lines = body.split(/\r?\n/);
     let section = "";
     let provider = "";
     let current = null;
     let preferred = false;
     let preferredMarkers = 0;
+    const stageMarkers = Object.fromEntries(preferredStages.map(stage => [stage, 0]));
+    let pendingStages = [];
     let pendingChoices = null;
     let alternative = null;
     let alternativeIndent = 0;
@@ -70,6 +81,7 @@ function parseBIO(text, metadata = {}) {
     let codeLines = [];
     let pendingExceptSelf = false;
     let htmlComment = false;
+    let currentLine = 0;
 
     function warning(code, message) {
         diagnostics.push({ code, message });
@@ -85,10 +97,13 @@ function parseBIO(text, metadata = {}) {
     function route(properties) {
         const value = {
             section, provider, machine: "", output: defaultOutput, ingredients: [],
-            preferred, external: false, tagRepresentative: false, ...properties
+            preferred, external: false, tagRepresentative: false,
+            ...(pendingStages.length ? { preferredStages: [...new Set(pendingStages)] } : {}), ...properties
         };
         preferred = false;
+        pendingStages = [];
         recipes.push(value);
+        if (onRecipe) onRecipe(value, currentLine);
         return value;
     }
 
@@ -113,7 +128,8 @@ function parseBIO(text, metadata = {}) {
         });
     }
 
-    for (const line of lines) {
+    for (const [lineIndex, line] of lines.entries()) {
+        currentLine = lineIndex;
         if (htmlComment) { if (line.includes("-->")) htmlComment = false; continue; }
         const fence = line.match(/^\s*(`{3,}|~{3,})(.*)$/);
         if (fence) {
@@ -127,7 +143,7 @@ function parseBIO(text, metadata = {}) {
                         const components = JSON.parse(codeLines.join("\n"));
                         if (components && typeof components === "object") current.components = components;
                     } catch {
-                        // Ordinary explanatory code blocks are not route metadata.
+                        
                     }
                 }
                 codeFence = null;
@@ -137,6 +153,19 @@ function parseBIO(text, metadata = {}) {
         if (codeFence) { codeLines.push(line); continue; }
         if (line.trim() === "<!-- except self -->") {
             discardExclusion(); pendingExceptSelf = true; continue;
+        }
+        const sourceRoute = line.match(/^\s*<!-- obsf:source-(recipe|machine) ([A-Za-z0-9_.,:/-]+) -->\s*$/);
+        if (sourceRoute) {
+            if (current) {
+                if (sourceRoute[1] === "recipe") {
+                    const ids = sourceRoute[2].split(",").filter(Boolean);
+                    current.sourceRecipeId = ids[0];
+                    if (ids.length > 1) current.sourceRecipeIds = ids;
+                } else {
+                    current.sourceMachineId = sourceRoute[2];
+                }
+            }
+            continue;
         }
         if (line.includes("<!--") && !/^\s*<!-- (?:preferred|obsf:choices\s)/.test(line)) {
             discardExclusion(); htmlComment = !line.includes("-->"); continue;
@@ -152,12 +181,25 @@ function parseBIO(text, metadata = {}) {
             current = null;
             alternative = null;
             preferred = false;
+            pendingStages = [];
             pendingChoices = null;
             continue;
         }
         if (line.trim() === "<!-- preferred -->") {
+            if (onPreferred) onPreferred(currentLine);
             preferredMarkers++;
             preferred = true;
+            continue;
+        }
+        const stageMarker = line.match(/^\s*<!--\s*preferred\s*:\s*(.*?)\s*-->\s*$/);
+        if (stageMarker) {
+            const stage = stageMarker[1];
+            if (isTag || !preferredStages.includes(stage)) {
+                warning("INVALID_STAGE_PREFERRED", "無效的階段 Preferred：" + stage);
+            } else {
+                stageMarkers[stage]++;
+                pendingStages.push(stage);
+            }
             continue;
         }
         const choiceComment = line.match(/^\s*<!-- obsf:choices (.+) -->\s*$/);
@@ -292,6 +334,62 @@ function parseBIO(text, metadata = {}) {
     );
     const explicitPreferred = valid.filter(recipe => recipe.preferred && !recipe.tagRepresentative).length +
         tagRows.filter(member => member.preferred).length;
+    const stagePreferred = Object.fromEntries(preferredStages.map(stage => [stage,
+        valid.filter(recipe => recipe.preferredStages?.includes(stage)).length]));
+    for (const stage of preferredStages) {
+        if (stageMarkers[stage] > stagePreferred[stage])
+            warning("INVALID_STAGE_PREFERRED", stage + " 的 Preferred 標記未能對應到有效路線");
+        if (stageMarkers[stage] > 1)
+            warning("MULTIPLE_STAGE_PREFERRED", stage + " 有多個 Preferred 標記");
+    }
+    if (metadata.sourceRecipeRefs !== undefined) {
+        try {
+            const refs = metadata.sourceRecipeRefs;
+            if (!Array.isArray(refs) || !refs.length) throw new Error("索引沒有有效條目");
+            const byKey = new Map();
+            for (const recipe of valid) {
+                if (recipe.external || recipe.tagRepresentative) continue;
+                const key = sourceRouteKey(recipe);
+                if (!byKey.has(key)) byKey.set(key, []);
+                byKey.get(key).push(recipe);
+            }
+            const seen = new Set(), assignments = [];
+            for (const ref of refs) {
+                if (!Array.isArray(ref) || ref.length !== 4) throw new Error("索引條目格式不符");
+                const [key, index, rawId, machineId] = ref;
+                const ids = Array.isArray(rawId) ? rawId : [rawId];
+                const recipe = byKey.get(key)?.[index];
+                const validIds = ids.length > 0 && ids.every(id => typeof id === "string" && /^[A-Za-z0-9_-]+$/.test(id)) &&
+                    new Set(ids).size === ids.length;
+                const existingIds = recipe?.sourceRecipeIds || (recipe?.sourceRecipeId ? [recipe.sourceRecipeId] : null);
+                const matchesExisting = !existingIds || (existingIds.length === ids.length && existingIds.every((id, i) => id === ids[i]));
+                if (!recipe || seen.has(recipe) || !Number.isSafeInteger(index) || !validIds ||
+                    (machineId !== null && (typeof machineId !== "string" || !/^[a-z][a-z0-9_.-]*:[A-Za-z0-9_./-]+$/.test(machineId))) ||
+                    !matchesExisting || (recipe.sourceMachineId && recipe.sourceMachineId !== machineId)) {
+                    throw new Error(validIds
+                        ? "配方 " + ids[0] + " 找不到相符的分類、Provider、設備或材料" : "配方 ID 格式不符");
+                }
+                seen.add(recipe);
+                assignments.push([recipe, ids, machineId]);
+            }
+            for (const [recipe, ids, machineId] of assignments) {
+                recipe.sourceRecipeId = ids[0];
+                if (ids.length > 1) recipe.sourceRecipeIds = ids;
+                if (machineId) recipe.sourceMachineId = machineId;
+            }
+        } catch (error) {
+            warning("INVALID_SOURCE_RECIPE_REFS", "批次來源配方索引與正文配方不相符：" + error.message);
+        }
+    }
+    const sourceIds = new Set();
+    for (const recipe of valid) {
+        const ids = recipe.sourceRecipeIds || (recipe.sourceRecipeId ? [recipe.sourceRecipeId] : []);
+        for (const id of ids) {
+            const sourceId = JSON.stringify([recipe.provider, id]);
+            if (sourceIds.has(sourceId)) warning("DUPLICATE_SOURCE_RECIPE", "同一來源有重複 Recipe ID：" + id);
+            sourceIds.add(sourceId);
+        }
+    }
     if (metadata.base_material === true && !valid.some(recipe => recipe.external)) {
         valid.unshift({
             section: "外部取得", machine: "", output: 1, ingredients: [],
@@ -308,13 +406,15 @@ function parseBIO(text, metadata = {}) {
             section: recipe.section, machine: recipe.machine, output: recipe.output,
             ingredients: recipe.ingredients, sourceText: recipe.sourceText, components: recipe.components,
             notes: recipe.notes ?? [],
-            ...(recipe.provider ? { provider: recipe.provider } : {})
+            ...(recipe.provider ? { provider: recipe.provider } : {}),
+            ...(recipe.sourceRecipeId ? { sourceRecipeId: recipe.sourceRecipeId } : {}),
+            ...(recipe.sourceRecipeIds ? { sourceRecipeIds: recipe.sourceRecipeIds } : {})
         }));
         const ordinal = duplicates.get(identity) || 0;
         duplicates.set(identity, ordinal + 1);
         recipe.key = identity + "-" + ordinal;
     }
-    return { defaultOutput, recipes: valid, diagnostics, preferredMarkers, explicitPreferred };
+    return { defaultOutput, recipes: valid, diagnostics, preferredMarkers, explicitPreferred, stageMarkers, stagePreferred };
 }
 
 function exclusionItemIdentity(page) {
@@ -380,8 +480,8 @@ async function resolveRecipeExclusions(parsed, { owner, resolvePage, parsePage, 
                 if (memberId && groupId && inferExceptSelfGroupId(page) !== groupId) {
                     fail("EXCEPT_SELF_MEMBER_FAMILY_MISMATCH", "集合成員不屬於成品的顏色家族：" + candidate.name); break;
                 }
-                // Missing BIOs remain ordinary unresolved material choices; do
-                // not manufacture an identity from their translated labels.
+                
+                
                 const name = page?.file?.path?.replace(/\.md$/i, "") || candidate.name;
                 allowed.push({ ...candidate, name,
                     preferred: Boolean(representativePath && representativePath === page?.file?.path) ||
@@ -406,14 +506,15 @@ function allowedRecipes(parsed, sections, isRouteAllowed = () => true) {
 }
 
 function providerAllowed(provider, folders) {
-    if (!provider) return true; // Legacy BIOs have no provider metadata.
+    if (!provider) return true; 
     if (provider === "Minecraft 原版") return [...folders].some(folder => /^MC(?:-|$)/.test(folder));
-    const originalRoot = "SF5-原版科技";
+    const originalRoots = ["SF5-原版", "SF5-原版科技"];
+    const originalSelected = originalRoots.some(root => folders.has(root));
     const legacyOriginalFolder = /^SF-.*\(原版\)$/;
     if (provider === "Slimefun 原版" || provider === "Slimefun4")
-        return folders.has(originalRoot) || [...folders].some(folder => legacyOriginalFolder.test(folder));
-    if (folders.has(originalRoot) && (provider === "Slimefun5" || legacyOriginalFolder.test(provider) ||
-        provider.startsWith(originalRoot + "/"))) return true;
+        return originalSelected || [...folders].some(folder => legacyOriginalFolder.test(folder));
+    if (originalSelected && (provider === "Slimefun5" || legacyOriginalFolder.test(provider) ||
+        originalRoots.some(root => provider === root || provider.startsWith(root + "/")))) return true;
     return folders.has(provider);
 }
 
@@ -425,15 +526,18 @@ function dependencyWouldCycle(targetPath, stack, isCollectionPath = () => false)
     const previous = stack.lastIndexOf(targetPath);
     if (previous < 0) return false;
     if (!isCollectionPath(targetPath)) return true;
-    // Reusing a virtual collection after a new concrete item is not itself a
-    // recipe cycle. Tag-only loops still make no progress and remain blocked.
+    
+    
     return !stack.slice(previous + 1).some(value => !isCollectionPath(value));
 }
 
-function chooseRecipe(pagePath, recipes, routeChoices, ingredientChoices, { isChoiceAllowed = () => true } = {}) {
-    const recipe = recipes.find(value => value.key === routeChoices.get(pagePath)) ||
-        recipes.find(value => value.preferred) ||
-        recipes[0];
+function preferredRecipe(recipes, stage) {
+    const matches = stage ? recipes.filter(recipe => recipe.preferredStages?.includes(stage)) : [];
+    return (matches.length === 1 ? matches[0] : null) || recipes.find(recipe => recipe.preferred) || recipes[0];
+}
+
+function chooseRecipe(pagePath, recipes, routeChoices, ingredientChoices, { isChoiceAllowed = () => true, stage } = {}) {
+    const recipe = recipes.find(value => value.key === routeChoices.get(pagePath)) || preferredRecipe(recipes, stage);
     if (!recipe) return null;
     let blocked = false;
     const ingredients = recipe.ingredients.map((ingredient, index) => {
@@ -477,6 +581,30 @@ function recipeLabel(recipe, options = {}) {
         " ｜ " + materials + " ｜ output " + recipe.output + "/批" + effectLabel;
 }
 
+function recipeRouteGroups(recipes) {
+    const groups = new Map();
+    for (const recipe of recipes) {
+        const materials = recipe.ingredients.map(({ label, ...ingredient }) => JSON.stringify({
+            ...ingredient,
+            choices: ingredient.choices?.map(({ label, ...choice }) => choice)
+        })).sort();
+        const key = recipe.external || recipe.tagRepresentative
+            ? recipe.key
+            : JSON.stringify([recipe.provider, recipe.section, recipe.output, materials, recipe.notes]);
+        if (!groups.has(key)) {
+            const inputs = recipe.ingredients.map(ingredient => (ingredient.label || ingredient.name) + " ×" + ingredient.qty);
+            groups.set(key, {
+                key, provider: recipe.provider,
+                label: recipe.external || recipe.tagRepresentative ? recipeLabel(recipe, { compact: true })
+                    : (inputs.join(" + ") || recipe.section) + " → ×" + recipe.output,
+                recipes: []
+            });
+        }
+        groups.get(key).recipes.push(recipe);
+    }
+    return [...groups.values()];
+}
+
 function recipeMenuOptions(recipes) {
     const options = recipes.map(recipe => ({ value: recipe.key,
         group: recipe.provider || (recipe.external ? "外部取得" : recipe.tagRepresentative ? "Tag 材料" : "其他"),
@@ -502,4 +630,4 @@ function isManualMachine(value) {
     return !value || ["無/手動", "手動/無", "無/從背包合成", "外部取得"].includes(String(value).trim());
 }
 
-module.exports = { parseBIO, isTagBIO, isManualMachine, inferExceptSelfGroupId, resolveRecipeExclusions, allowedRecipes, providerAllowed, chooseRecipe, dependencyWouldCycle, ingredientKey, recipeLabel, recipeMenuOptions, formatRecipeNote, recipeNoteKey, readLink };
+module.exports = { parseBIO, sourceRouteKey, isTagBIO, isManualMachine, inferExceptSelfGroupId, resolveRecipeExclusions, allowedRecipes, providerAllowed, chooseRecipe, preferredRecipe, dependencyWouldCycle, ingredientKey, recipeLabel, recipeRouteGroups, recipeMenuOptions, formatRecipeNote, recipeNoteKey, readLink };

@@ -1,4 +1,4 @@
-// Pure, editable Machine -> recipe section mapping. Never reads or writes files.
+
 const RECIPE_MAPPING_FILE = "Recipe Mapping Draft.md";
 
 function formalRoots(mapping) {
@@ -59,8 +59,8 @@ function tableCells(line) {
     return cells;
 }
 
-// Dictionary and recipe classification are separate tables. This dictionary is
-// read by Mini Parser and must not decide which Markdown section owns a recipe.
+
+
 function parseMachineDictionary(markdown) {
     const text = String(markdown ?? ""), machines = new Map(), diagnostics = [];
     const start = "<!-- obsf:machine-dictionary:start -->", end = "<!-- obsf:machine-dictionary:end -->";
@@ -157,6 +157,7 @@ function normalizeMachineRecipeSections(input, options = {}) {
     let frontmatter = /^\uFEFF?---\r?\n/.test(text), lastMachine = -1, lastTarget = null;
     const bare = line => line.replace(/\r?\n$/, "");
     const blank = line => !bare(line).trim();
+    const preferredMarker = line => /^\s*<!-- preferred(?:\s*:\s*[^>]+?)? -->\s*$/.test(bare(line));
     const recipeRow = line => /^\s*(?:\*\*(?:合成所需|所需|批產量)|[-*]\s*\[(?:item|drop|GEO|output|note)\s*::|<!-- (?:obsf:choices|except self)|-\s*\*\*擇一材料)/i.test(bare(line));
     for (let index = 0; index < lines.length; index++) {
         const raw = lines[index], line = bare(raw);
@@ -173,7 +174,7 @@ function normalizeMachineRecipeSections(input, options = {}) {
             output.push(raw); continue;
         }
         if (fence) { output.push(raw); continue; }
-        if (line.includes("<!--") && line.trim() !== "<!-- preferred -->") {
+        if (line.includes("<!--") && !preferredMarker(line)) {
             comment = !line.includes("-->"); output.push(raw); continue;
         }
         const heading = line.match(/^(#{1,6})\s+(.+?)\s*$/);
@@ -195,23 +196,23 @@ function normalizeMachineRecipeSections(input, options = {}) {
             let start = output.length, sawH3 = false, sawH5 = false;
             while (start > 0) {
                 const previous = bare(output[start - 1]);
-                if (!previous.trim() || previous.trim() === "<!-- preferred -->") { start--; continue; }
+                if (!previous.trim() || preferredMarker(previous)) { start--; continue; }
                 if (/^#####\s/.test(previous) && !sawH5 && !sawH3) { sawH5 = true; start--; continue; }
                 if (/^###\s/.test(previous) && !sawH3) { sawH3 = true; start--; continue; }
                 break;
             }
             const suffix = output.slice(start);
-            const preferred = suffix.filter(value => bare(value).trim() === "<!-- preferred -->");
+            const preferred = suffix.filter(preferredMarker);
             const contiguous = lastMachine >= 0 &&
                 output.slice(lastMachine + 1, start).every(value => blank(value) || recipeRow(value));
             const sameGroup = contiguous && lastTarget?.section === result.section &&
                 lastTarget.provider === route.provider;
-            // Preserve blanks before a pre-existing heading; only replace its
-            // own section/provider run. Never cross prose, notes or metadata.
+            
+            
             let firstHeader = suffix.findIndex(value => /^#{3}(?:##)?\s/.test(bare(value)));
             const leading = firstHeader >= 0 ? suffix.slice(0, firstHeader).filter(blank).slice(0, 1) : [];
             output.splice(start);
-            // Consecutive routes share a tight list; heading spacing stays intact.
+            
             if (!sameGroup) {
                 output.push(...leading);
                 if (!leading.length && output.length && !blank(output.at(-1))) output.push(newline);
@@ -221,10 +222,10 @@ function normalizeMachineRecipeSections(input, options = {}) {
             output.push(...preferred);
             lastTarget = { section: result.section, provider: route.provider };
         } else {
-            // Only tighten excessive blank lines between recognized machine
-            // recipe rows. Manual prose and unrelated headings are untouched.
+            
+            
             let tail = output.length;
-            while (tail && (blank(output[tail - 1]) || bare(output[tail - 1]).trim() === "<!-- preferred -->")) tail--;
+            while (tail && (blank(output[tail - 1]) || preferredMarker(output[tail - 1]))) tail--;
             const gap = output.slice(tail);
             if (gap.some(blank) && lastMachine >= 0 &&
                 output.slice(lastMachine + 1, tail).every(value => blank(value) || recipeRow(value))) {

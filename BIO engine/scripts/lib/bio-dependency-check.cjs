@@ -1,4 +1,4 @@
-// All groups are required; one productive alternative satisfies each group.
+
 function checkDependencies(dependencies, equipmentEdges = new Set()) {
     const resolved = new Set();
     let previous;
@@ -33,4 +33,48 @@ function checkDependencies(dependencies, equipmentEdges = new Set()) {
     }
     return { resolved, cycleFrom };
 }
-module.exports = { checkDependencies };
+
+function inspectPreferredDependencies(start, stage, load, { provisional = false } = {}) {
+    const dependencies = new Map(), equipmentEdges = new Set(), gaps = [], terminals = [];
+    const pending = [start], parents = new Map([[start, null]]);
+    const unknown = Symbol('unresolved dependency');
+    dependencies.set(unknown, []);
+    let hasOverride = false, recipeId;
+    for (const id of pending) {
+        const node = load(id, stage);
+        const trail = () => {
+            const path = [];
+            for (let current = id; current != null; current = parents.get(current)) path.push(current);
+            return path.reverse();
+        };
+        if (!node) {
+            gaps.push({ kind: 'recipe', path: trail() });
+            dependencies.set(id, provisional ? [[unknown]] : [[]]);
+            continue;
+        }
+        if (id === start) recipeId = node.recipeId;
+        hasOverride ||= Boolean(node.override);
+        if (!node.groups.length) terminals.push(id);
+        const groups = [];
+        for (const { kind, references } of node.groups) {
+            const choices = [];
+            for (const { target, label, accepted } of references) {
+                if (target == null) {
+                    if (!accepted) gaps.push({ kind, path: [...trail(), label] });
+                    if (provisional || accepted) choices.push(unknown);
+                    continue;
+                }
+                choices.push(target);
+                if (kind === 'equipment') equipmentEdges.add(JSON.stringify([id, target]));
+                if (!parents.has(target)) { parents.set(target, id); pending.push(target); }
+            }
+            groups.push(choices);
+        }
+        dependencies.set(id, groups);
+    }
+    const { resolved, cycleFrom } = checkDependencies(dependencies, equipmentEdges);
+    const ready = resolved.has(start);
+    return { hasOverride, recipeId, gaps, terminals, ready, witness: ready ? null : cycleFrom(start) };
+}
+
+module.exports = { checkDependencies, inspectPreferredDependencies };

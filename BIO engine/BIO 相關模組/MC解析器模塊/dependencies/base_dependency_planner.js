@@ -1,11 +1,11 @@
-// ============================================================
-// Minecraft Route-aware Base Dependency Planner
-// Pure Node.js. Does not alter the Normalized Recipe V1 schema.
-//
-// Route safety is solved as a monotone fixed point instead of caching every
-// active DFS path. This keeps densely connected alternative families (for
-// example the 16 recolorable wool variants) bounded.
-// ============================================================
+
+
+
+
+
+
+
+
 
 function createBaseDependencyPlan(dependencyResult, options = {}) {
     const graph = dependencyResult?.graph;
@@ -37,10 +37,10 @@ function createBaseDependencyPlan(dependencyResult, options = {}) {
         return [];
     }
 
-    // --------------------------------------------------------
-    // Least fixed point: rank 0 is a terminal/base. Every later
-    // rank has at least one recipe whose dependencies already have ranks.
-    // --------------------------------------------------------
+    
+    
+    
+    
 
     function ingredientRankWith(ingredient, ranks) {
         if (ingredient?.kind === "item") {
@@ -99,9 +99,9 @@ function createBaseDependencyPlan(dependencyResult, options = {}) {
         return isTerminal(itemId) || safeRanks.has(itemId);
     }
 
-    // --------------------------------------------------------
-    // Bounded representative cycles for unsafe SCCs.
-    // --------------------------------------------------------
+    
+    
+    
 
     const unsafeItems = new Set(
         [...graph.keys()].filter(itemId => !itemSafe(itemId))
@@ -350,10 +350,10 @@ function createBaseDependencyPlan(dependencyResult, options = {}) {
         graph.has(itemId) && !blockedSet.has(itemId)
     );
 
-    // --------------------------------------------------------
-    // Deterministic preview. Rank always decreases, so preview
-    // cannot re-enter a recoloring/conversion SCC.
-    // --------------------------------------------------------
+    
+    
+    
+    
 
     const generationOrder = [];
     const generated = new Set();

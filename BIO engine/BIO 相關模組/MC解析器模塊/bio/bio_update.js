@@ -1,4 +1,4 @@
-// Additive update proposals only. No filesystem writes or Obsidian dependencies.
+
 const reader = require("../../搜尋介面模塊/bio_reader_v4");
 const { parseFrontmatter } = require("./bio_scanner");
 const { isManagedBIOtag, normalizeTag, parseTagList, rebuildManagedBIOtags } = require("./bio_tags");
@@ -32,9 +32,9 @@ function routeKeys(route, resolveName) {
     };
 }
 
-// Prove that an old concrete route is a legal instantiation of the incoming
-// Tag/alternative route. A display name such as 任意木材 is never evidence by
-// itself; callers must supply a verified member list for linked collections.
+
+
+
 function routeIsLegalSpecialization(existing, incoming, options = {}) {
     const name = value => options.resolveName?.(value) || value;
     if (name(existing.machine) !== name(incoming.machine) || Number(existing.output) !== Number(incoming.output) ||
@@ -43,7 +43,7 @@ function routeIsLegalSpecialization(existing, incoming, options = {}) {
         notes: (route.notes || []).filter(note => /^(?:效果：|成品資訊（)/.test(note)) }));
     if (variants(existing) !== variants(incoming)) return false;
     const members = ingredient => {
-        if (ingredient.excludeSelf) return null; // requires owner-scoped proof, not a global set
+        if (ingredient.excludeSelf) return null; 
         const choices = ingredient.choices || options.resolveIngredientChoices?.(ingredient);
         const values = choices?.length ? choices : [{ name: ingredient.name, qty: 1 }];
         const result = new Set();
@@ -70,7 +70,7 @@ function routeIsLegalSpecialization(existing, incoming, options = {}) {
     return candidates.every((_, index) => match(index, new Set()));
 }
 
-// Split generated machine routes without copying its frontmatter or unrelated sections.
+
 function generatedRoutes(markdown) {
     const lines = String(markdown).match(/[^\n]*\n|[^\n]+$/g) || [];
     const result = [];
@@ -129,8 +129,8 @@ function legacyReviewEnvelope(record, newline) {
         record.source + (/\r?\n$/.test(record.source) ? "" : newline) + fence + newline + LEGACY_REVIEW_END + newline;
 }
 
-// The metadata stores the exact original range. Publication guards must verify
-// source === original.slice(start,end), not merely trust a fenced code block.
+
+
 function extractLegacyRecipeReviews(text) {
     const result = [], source = String(text);
     const pattern = /^<!-- obsf:legacy-recipe-review:start (.+) -->\r?\n/gm;
@@ -294,8 +294,8 @@ function groupExisting(original, routes, oldKeys, newKeys, options, newline, dia
                 pending = null;
             } else if (scope && section && !["外部取得", "Tag 代表材料"].includes(section) &&
                 typeof options.classifyLinkedSource === "function") {
-                // Only stand-alone top-level link rows identify another source BIO.
-                // Ingredient/NOTE rows, embeds, prose and indented links are not routes.
+                
+                
                 const bareLink = line.match(/^[-*]\s+(\[\[[^\]\r\n]+\]\])\s*$/);
                 if (bareLink) {
                     if (!explicit) {

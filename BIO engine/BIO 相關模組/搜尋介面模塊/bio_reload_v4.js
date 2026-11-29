@@ -1,4 +1,4 @@
-// Explicit refresh reads the vault files, independently of the Dataview index.
+
 async function readCatalog({ files, readText, parseYaml, isBio }) {
     const pages = [];
     const sections = new Set();
