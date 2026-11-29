@@ -268,6 +268,7 @@ async function renderReviewForm(app, dv, providerId, loadNode = globalThis.requi
             control.value = opened.stageRecipeIds[stage] || '';
             return [stage, control];
         });
+        panel.createEl('p', { text: '前／中／後期皆可留空。留空保留既有階段設定，沒有時沿用通用預設；指定配方時獨立檢查該階段。保留既有通用預設時，本次來源審核配方不取代通用計算路線。' });
         const obtainment = labeled(fieldLabels.obtainment, 'input', { type: 'text' });
         const showExternal = () => {
             const external = route.value === externalRoute;

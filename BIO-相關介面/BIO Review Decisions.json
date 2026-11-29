@@ -13728,6 +13728,11 @@
       "obtainment": "從深板岩層中獲得",
       "recipeId": null,
       "reviewed": true,
+      "preferredUpdate": {
+        "mode": "replace",
+        "path": "MC-物品資料庫/紫水晶方塊.md",
+        "sha256": "5a75a4919d718a0cc8123cbb00b8dc9241bdd25141f25028a251d54c4b33ac4c"
+      },
       "sourcePath": "開發資料/review/parser-runs/slimefun5-2026-11-29T09-56-24-081Z/Normalized Recipes.json"
     },
     "minecraft:amethyst_shard": {
@@ -13739,6 +13744,11 @@
       "obtainment": "",
       "recipeId": "recipe-b0d4cbc673322677d7fd5e91",
       "reviewed": true,
+      "preferredUpdate": {
+        "mode": "preserve",
+        "path": "MC-物品資料庫/紫水晶碎片.md",
+        "sha256": "3896339a4d7be8938fedd08dc159eb75b5ac2483d1f60b49a64740971f70f8dd"
+      },
       "stageRecipeIds": {
         "early": "recipe-b0d4cbc673322677d7fd5e91",
         "mid": "recipe-f562c550b17874a3660b041b",
@@ -13878,6 +13888,22 @@
         "early": "recipe-1f08400fef1269d5fb0f4937",
         "mid": "recipe-79b818cc8f39699af15c5dd8",
         "late": "recipe-7d745e36a8c08dd9634f040a"
+      },
+      "sourcePath": "開發資料/review/parser-runs/slimefun5-2026-11-29T09-56-24-081Z/Normalized Recipes.json"
+    },
+    "minecraft:coal_block": {
+      "fingerprint": "sha256:31e8dd32b3285ba8f367f55dcba03efdaa05020c431de8b466ab4aa99ffb3adf",
+      "provider_id": "slimefun5",
+      "name": "煤炭方塊",
+      "folder": "MC-物品資料庫",
+      "external": false,
+      "obtainment": "",
+      "recipeId": "recipe-2752d052aba4c184a9377a01",
+      "reviewed": true,
+      "preferredUpdate": {
+        "mode": "preserve",
+        "path": "MC-物品資料庫/煤炭方塊.md",
+        "sha256": "08602a2be6ba2e7292368121c57ed4a42d6945b4702ecfd727cc1ae82f7469e0"
       },
       "sourcePath": "開發資料/review/parser-runs/slimefun5-2026-11-29T09-56-24-081Z/Normalized Recipes.json"
     }
