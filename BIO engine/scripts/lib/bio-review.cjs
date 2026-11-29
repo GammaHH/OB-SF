@@ -6,6 +6,7 @@ const reader = require('../../BIO 相關模組/搜尋介面模塊/bio_reader_v4'
 const { previewRoots } = require('./bio-preview-paths.cjs');
 const { checkDependencies, inspectPreferredDependencies } = require('./bio-dependency-check.cjs');
 const { makeTagSnapshotLookup, verifyTagGroup } = require('./tag-recipe-convergence.cjs');
+const { routeKeys } = require('../../BIO 相關模組/MC解析器模塊/bio/bio_update');
 const stableHash = value => createHash('sha256').update(value).digest('hex');
 const key = value => String(value).replace(/\\/g, '/').replace(/\.md$/i, '').normalize('NFC').toLowerCase();
 
@@ -46,6 +47,26 @@ function readStandalonePreviews(root) {
 
 function explicitRoutes(text, metadata) {
     return reader.parseBIO(text, { ...metadata, base_material: false });
+}
+
+function preferredChanges(before, after, resolveName) {
+    const count = parsed => parsed.recipes.filter(route => route.preferred).length;
+    if ((count(before) !== 1 && !(count(before) === 0 && before.recipes.length === 1)) ||
+        (count(after) !== 1 && !(count(after) === 0 && after.recipes.length === 1)))
+        return [];
+    const identity = route => JSON.stringify([route.provider, route.section, route.external,
+        route.external ? route.sourceText : routeKeys(route, resolveName).exact,
+        [...(route.sourceRecipeIds || (route.sourceRecipeId ? [route.sourceRecipeId] : []))].sort()]);
+    return ['', 'early', 'mid', 'late'].flatMap(stage => {
+        const previous = reader.preferredRecipe(before.recipes, stage);
+        const current = reader.preferredRecipe(after.recipes, stage);
+        const wasExplicit = stage ? previous.preferredStages?.includes(stage) === true : previous.preferred;
+        const isExplicit = stage ? current.preferredStages?.includes(stage) === true : current.preferred;
+        if (identity(previous) === identity(current) && wasExplicit === isExplicit) return [];
+        return [{ stage: { '': '通用', early: '前期', mid: '中期', late: '後期' }[stage],
+            before: reader.recipeLabel(previous) + (wasExplicit ? '（已指定）' : '（未設標記）'),
+            after: reader.recipeLabel(current) + (isExplicit ? '（已指定）' : '（未設標記）') }];
+    });
 }
 
 function activeMarkdown(text) {
@@ -129,6 +150,15 @@ function reviewCandidates(plan, mapping, onIssue) {
         const parsed = candidate ? explicitRoutes(text, { ...metadata, sourceRecipeRefs: candidate.sourceRecipeRefs })
             : reader.parseBIO(text, { ...metadata, base_material: metadata.base_material === 'true' });
         parsedNodes.set(file, parsed);
+        if (candidate?.source && candidate.kind === 'item') {
+            const original = candidate.source.toString('utf8');
+            const previous = explicitRoutes(original, { ...parseFrontmatter(original), sourceRecipeRefs: candidate.priorSourceRecipeRefs });
+            const changes = preferredChanges(previous, parsed, name => resolve(name));
+            if (changes.length) issue(file, 'PREFERRED_CHANGE_REVIEW', '確認此更新及 Preferred 變更。需要調整時請先修改 Preview，再重新 SCAN', [file], {
+                sourcePath: candidate.sourcePath, changes,
+                previewPath: candidate.previewPath ? path.relative(plan.root, candidate.previewPath).split(path.sep).join('/') : undefined
+            });
+        }
         const preferred = parsed.recipes.filter(route => route.preferred);
         const collection = reader.isTagBIO(metadata);
         if (candidate) {

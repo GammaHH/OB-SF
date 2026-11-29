@@ -686,7 +686,7 @@ function readPreviewApprovals(markdown) {
     return new Set([...checkedRows, ...markdown.matchAll(hiddenPreservationApproval)].map(match => match[1]));
 }
 
-const editableIssues = new Set(['PREVIEW_CONTENT_MISSING', 'YAML_DIFF', 'REVIEW_REQUIRED']);
+const editableIssues = new Set(['PREVIEW_CONTENT_MISSING', 'YAML_DIFF', 'REVIEW_REQUIRED', 'PREFERRED_CHANGE_REVIEW']);
 const identityFields = new Set(['id', 'minecraft_id', 'minecraft_tag', 'tag_identity', 'derived_group']);
 
 function setIssueApprovalKey(issue, entry, currentInput) {
@@ -702,9 +702,14 @@ function reviewSnapshot(plan, checked, onIssue) {
         checked = readPreviewApprovals(fs.existsSync(reportPath) ? fs.readFileSync(reportPath, 'utf8') : '');
     }
     const byTarget = new Map(plan.entries.map(entry => [entry.targetPath, entry]));
-    const { diagnostics, formal } = reviewCandidates(plan, plan.mapping, onIssue);
+    const { diagnostics, formal } = reviewCandidates(plan, plan.mapping, issue => {
+        const entry = issue.affectedPaths?.length === 1 && byTarget.get(issue.affectedPaths[0]);
+        setIssueApprovalKey(issue, entry, plan.currentInput);
+        onIssue?.(issue, entry, plan.currentInput);
+    });
     const awaitingReview = plan.entries.filter(entry => entry.status === 'REVIEW' && entry.approved !== true);
     for (const entry of awaitingReview) {
+        if (diagnostics.some(issue => issue.code === 'PREFERRED_CHANGE_REVIEW' && issue.affectedPaths?.includes(entry.targetPath))) continue;
         const issue = { path: slash(path.relative(plan.root, entry.previewPath)), affectedPaths: [entry.targetPath],
             sourcePath: entry.sourcePath, code: 'REVIEW_REQUIRED', message: '確認這筆更新採用目前的 Preview' };
         diagnostics.push(issue);
@@ -717,7 +722,7 @@ function reviewSnapshot(plan, checked, onIssue) {
         if (issue.approvalKey && checked.has(issue.approvalKey)) approvedIssues.push(issue);
         else issues.push(issue);
     }
-    const requiresReview = issue => issue.code === 'REVIEW_REQUIRED' || issue.code === 'RAW_ID_REVIEW';
+    const requiresReview = issue => ['REVIEW_REQUIRED', 'RAW_ID_REVIEW', 'PREFERRED_CHANGE_REVIEW'].includes(issue.code);
     const blockedPaths = new Set(issues.filter(issue => !requiresReview(issue)).flatMap(issue => issue.affectedPaths || [issue.path]));
     const awaitingPaths = new Set(issues.filter(requiresReview).flatMap(issue => issue.affectedPaths || [issue.path]));
     const counts = { READY: 0, REVIEW: 0, BLOCKED: 0 };
@@ -969,6 +974,10 @@ function scanPublication(root, manifestRelative, { lookupVanilla, issueLimit = P
                 const source = issue.sourcePath ? '（正式檔 ' + noteLink(issue.sourcePath, issue.sourceLine) + '）' : '';
                 lines.push('- ' + checkbox + '[' + issue.code + '] ' + noteLink(issue.previewPath || issue.path || '', issue.line) +
                     ' · ' + display(issue.message) + source + marker);
+                if (issue.code === 'PREFERRED_CHANGE_REVIEW') {
+                    for (const change of issue.changes)
+                        lines.push('  - ' + display(change.stage) + ' · 舊 ' + display(change.before) + ' → 新 ' + display(change.after));
+                }
                 if (issue.code === 'AMBIGUOUS_MATERIAL')
                     lines.push(...issue.matches.map(file => '  - 候選 BIO · ' + noteLink(file)));
                 if (issue.code === 'EQUIPMENT_DEPENDENCY_CYCLE' || issue.code === 'STAGE_DEPENDENCY_CYCLE')

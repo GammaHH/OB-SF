@@ -263,7 +263,7 @@ async function renderReviewForm(app, dv, providerId, loadNode = globalThis.requi
         addRouteOption(route, externalRoute, '人工確認的外部取得');
         const stages = Object.entries(stageLabels).map(([stage, label]) => {
             const control = labeled(label, 'select');
-            addRouteOption(control, '', '沿用通用預設');
+            addRouteOption(control, '', '留空');
             addRecipeOptions(control);
             control.value = opened.stageRecipeIds[stage] || '';
             return [stage, control];

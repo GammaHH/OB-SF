@@ -18,59 +18,26 @@ new Function('module', await app.vault.adapter.read('BIO engine/normalized_revie
 await helper.exports.renderReviewForm(app, dv, "slimefun5", typeof require === "function" ? require : undefined);
 ```
 
-<!-- obsf:normalized-item bWluZWNyYWZ0OmJvbmVfbWVhbA -->
-## minecraft:bone_meal
-- 中文名稱：骨粉
+<!-- obsf:normalized-item bWluZWNyYWZ0OmNvYWxfYmxvY2s -->
+## minecraft:coal_block
+- 中文名稱：煤炭方塊
 - 正式資料夾：MC-物品資料庫
 - 外部取得說明：
+- 通用預設處理：preserve
+- 既有正式 BIO：MC-物品資料庫/煤炭方塊.md
+- 既有 BIO SHA256：08602a2be6ba2e7292368121c57ed4a42d6945b4702ecfd727cc1ae82f7469e0
 - [ ] 改採人工確認的外部取得 <!-- obsf:normalized-external -->
-- [ ] `recipe-9fd2208f87bf8c506447bb45` GRIND_STONE → 4 <!-- obsf:normalized-recipe recipe-9fd2208f87bf8c506447bb45 -->
+- [ ] `recipe-2752d052aba4c184a9377a01` ELECTRIC_PRESS → 1 <!-- obsf:normalized-recipe recipe-2752d052aba4c184a9377a01 -->
   - 狀態：REVIEW；layout：unknown
-  - 設備：磨石（slimefun:GRIND_STONE）
-  - 材料：minecraft:bone ×1
-  - 來源：io/github/thebusybiscuit/slimefun5/implementation/items/multiblocks/GrindStone.java:46
-  - 提醒：
-- [ ] `recipe-cd564b1666dd00e82412e6dc` ELECTRIC_ORE_GRINDER → 4 <!-- obsf:normalized-recipe recipe-cd564b1666dd00e82412e6dc -->
+  - 設備：電動壓縮機（slimefun:ELECTRIC_PRESS）
+  - 材料：minecraft:coal ×9
+  - 來源：io/github/thebusybiscuit/slimefun5/implementation/items/electric/machines/ElectricPress.java:67
+  - 提醒：僅適用於已啟用的原始碼設備實例。
+- [ ] `recipe-9a5424fbc4d8ef28bace58b6` ELECTRIC_PRESS → 1 <!-- obsf:normalized-recipe recipe-9a5424fbc4d8ef28bace58b6 -->
   - 狀態：REVIEW；layout：unknown
-  - 設備：電動粉碎機（slimefun:ELECTRIC_ORE_GRINDER）
-  - 材料：minecraft:bone ×1
-  - 來源：io/github/thebusybiscuit/slimefun5/implementation/items/multiblocks/GrindStone.java:46
-  - 提醒：
-- [ ] `recipe-5ee24cfd99a8e4fddf419211` ELECTRIC_ORE_GRINDER → 4 <!-- obsf:normalized-recipe recipe-5ee24cfd99a8e4fddf419211 -->
-  - 狀態：REVIEW；layout：unknown
-  - 設備：電動粉碎機 (II)（slimefun:ELECTRIC_ORE_GRINDER_2）
-  - 材料：minecraft:bone ×1
-  - 來源：io/github/thebusybiscuit/slimefun5/implementation/items/multiblocks/GrindStone.java:46
-  - 提醒：
-- [ ] `recipe-3ea689f7415433b3bb0ac98f` ELECTRIC_ORE_GRINDER → 4 <!-- obsf:normalized-recipe recipe-3ea689f7415433b3bb0ac98f -->
-  - 狀態：REVIEW；layout：unknown
-  - 設備：電動粉碎機 (III)（slimefun:ELECTRIC_ORE_GRINDER_3）
-  - 材料：minecraft:bone ×1
-  - 來源：io/github/thebusybiscuit/slimefun5/implementation/items/multiblocks/GrindStone.java:46
-  - 提醒：
-- [ ] `recipe-019f47dba49ed05c73cefd1e` GRIND_STONE → 9 <!-- obsf:normalized-recipe recipe-019f47dba49ed05c73cefd1e -->
-  - 狀態：REVIEW；layout：unknown
-  - 設備：磨石（slimefun:GRIND_STONE）
-  - 材料：minecraft:bone_block ×1
-  - 來源：io/github/thebusybiscuit/slimefun5/implementation/items/multiblocks/GrindStone.java:49
-  - 提醒：
-- [ ] `recipe-8933eae651ff7cf46d2a98ae` ELECTRIC_ORE_GRINDER → 9 <!-- obsf:normalized-recipe recipe-8933eae651ff7cf46d2a98ae -->
-  - 狀態：REVIEW；layout：unknown
-  - 設備：電動粉碎機（slimefun:ELECTRIC_ORE_GRINDER）
-  - 材料：minecraft:bone_block ×1
-  - 來源：io/github/thebusybiscuit/slimefun5/implementation/items/multiblocks/GrindStone.java:49
-  - 提醒：
-- [ ] `recipe-9a319f46331f6e7d88aef032` ELECTRIC_ORE_GRINDER → 9 <!-- obsf:normalized-recipe recipe-9a319f46331f6e7d88aef032 -->
-  - 狀態：REVIEW；layout：unknown
-  - 設備：電動粉碎機 (II)（slimefun:ELECTRIC_ORE_GRINDER_2）
-  - 材料：minecraft:bone_block ×1
-  - 來源：io/github/thebusybiscuit/slimefun5/implementation/items/multiblocks/GrindStone.java:49
-  - 提醒：
-- [ ] `recipe-165c426956b39caca6d80020` ELECTRIC_ORE_GRINDER → 9 <!-- obsf:normalized-recipe recipe-165c426956b39caca6d80020 -->
-  - 狀態：REVIEW；layout：unknown
-  - 設備：電動粉碎機 (III)（slimefun:ELECTRIC_ORE_GRINDER_3）
-  - 材料：minecraft:bone_block ×1
-  - 來源：io/github/thebusybiscuit/slimefun5/implementation/items/multiblocks/GrindStone.java:49
-  - 提醒：
+  - 設備：電動壓縮機 - II（slimefun:ELECTRIC_PRESS_2）
+  - 材料：minecraft:coal ×9
+  - 來源：io/github/thebusybiscuit/slimefun5/implementation/items/electric/machines/ElectricPress.java:67
+  - 提醒：僅適用於已啟用的原始碼設備實例。
 <!-- obsf:normalized-item-end -->
 

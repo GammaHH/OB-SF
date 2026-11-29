@@ -5,7 +5,7 @@ source_adapter: normalized
 
 # BIO Base Material Review
 
-目前目標：`minecraft:bone_meal`。
+目前目標：`minecraft:coal_block`。
 
 從 [[BIO Recipe Review]] 重新計算，檢查已選配方的末端材料、設備和循環。
 

@@ -13787,6 +13787,99 @@
         "late": "recipe-fe7239e2aeb3a6abbbd8a87d"
       },
       "sourcePath": "開發資料/review/parser-runs/slimefun5-2026-11-29T09-56-24-081Z/Normalized Recipes.json"
+    },
+    "minecraft:bone_meal": {
+      "fingerprint": "sha256:31e8dd32b3285ba8f367f55dcba03efdaa05020c431de8b466ab4aa99ffb3adf",
+      "provider_id": "slimefun5",
+      "name": "骨粉",
+      "folder": "MC-物品資料庫",
+      "external": false,
+      "obtainment": "",
+      "recipeId": "recipe-165c426956b39caca6d80020",
+      "reviewed": true,
+      "preferredUpdate": {
+        "mode": "preserve",
+        "path": "MC-物品資料庫/骨粉.md",
+        "sha256": "f8f6f42ad916d75f1171a81ac87821142a16430e620bd13927e4fc83ced54576"
+      },
+      "stageRecipeIds": {
+        "early": "recipe-9fd2208f87bf8c506447bb45",
+        "mid": "recipe-5ee24cfd99a8e4fddf419211",
+        "late": "recipe-3ea689f7415433b3bb0ac98f"
+      },
+      "sourcePath": "開發資料/review/parser-runs/slimefun5-2026-11-29T09-56-24-081Z/Normalized Recipes.json"
+    },
+    "minecraft:bricks": {
+      "fingerprint": "sha256:31e8dd32b3285ba8f367f55dcba03efdaa05020c431de8b466ab4aa99ffb3adf",
+      "provider_id": "slimefun5",
+      "name": "紅磚",
+      "folder": "MC-物品資料庫",
+      "external": false,
+      "obtainment": "",
+      "recipeId": "recipe-d7d7c142c56804db2b89c8f9",
+      "reviewed": true,
+      "preferredUpdate": {
+        "mode": "preserve",
+        "path": "MC-物品資料庫/紅磚.md",
+        "sha256": "48ae010e0dc8d721be7872467c1b5501206bf9dae0fb856702887f4b228fdfca"
+      },
+      "stageRecipeIds": {
+        "early": "recipe-7729109aaab3694afa6ad393"
+      },
+      "sourcePath": "開發資料/review/parser-runs/slimefun5-2026-11-29T09-56-24-081Z/Normalized Recipes.json"
+    },
+    "minecraft:bucket": {
+      "fingerprint": "sha256:31e8dd32b3285ba8f367f55dcba03efdaa05020c431de8b466ab4aa99ffb3adf",
+      "provider_id": "slimefun5",
+      "name": "鐵桶",
+      "folder": "MC-物品資料庫",
+      "external": false,
+      "obtainment": "",
+      "recipeId": "recipe-6dda28af1ca1e823c010fad4",
+      "reviewed": true,
+      "preferredUpdate": {
+        "mode": "preserve",
+        "path": "MC-物品資料庫/鐵桶.md",
+        "sha256": "d53ced71c08aed11c13924ac58524e7bba02b7217935ef8014084fdf0a7e3fe0"
+      },
+      "sourcePath": "開發資料/review/parser-runs/slimefun5-2026-11-29T09-56-24-081Z/Normalized Recipes.json"
+    },
+    "minecraft:clay": {
+      "fingerprint": "sha256:31e8dd32b3285ba8f367f55dcba03efdaa05020c431de8b466ab4aa99ffb3adf",
+      "provider_id": "slimefun5",
+      "name": "黏土",
+      "folder": "MC-物品資料庫",
+      "external": false,
+      "obtainment": "",
+      "recipeId": "recipe-691c32c9852217ff75c70fc7",
+      "reviewed": true,
+      "preferredUpdate": {
+        "mode": "preserve",
+        "path": "MC-物品資料庫/黏土.md",
+        "sha256": "50c37a6926d7b6be828ed358a73e940add50f8c9ec0446a19dc02ebe9dda216a"
+      },
+      "sourcePath": "開發資料/review/parser-runs/slimefun5-2026-11-29T09-56-24-081Z/Normalized Recipes.json"
+    },
+    "minecraft:coal": {
+      "fingerprint": "sha256:31e8dd32b3285ba8f367f55dcba03efdaa05020c431de8b466ab4aa99ffb3adf",
+      "provider_id": "slimefun5",
+      "name": "煤炭",
+      "folder": "MC-物品資料庫",
+      "external": false,
+      "obtainment": "",
+      "recipeId": "recipe-7d745e36a8c08dd9634f040a",
+      "reviewed": true,
+      "preferredUpdate": {
+        "mode": "preserve",
+        "path": "MC-物品資料庫/煤炭.md",
+        "sha256": "58d62a41e99904465334993cf03c7f7bbfab823eee92f801b6882da96067376d"
+      },
+      "stageRecipeIds": {
+        "early": "recipe-1f08400fef1269d5fb0f4937",
+        "mid": "recipe-79b818cc8f39699af15c5dd8",
+        "late": "recipe-7d745e36a8c08dd9634f040a"
+      },
+      "sourcePath": "開發資料/review/parser-runs/slimefun5-2026-11-29T09-56-24-081Z/Normalized Recipes.json"
     }
   }
 }
