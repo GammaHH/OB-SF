@@ -1,7 +1,7 @@
-// ============================================================
-// Minecraft Item Tag → Tag BIO Mapping Draft
-// Tag identities are deliberately separate from Minecraft item IDs.
-// ============================================================
+
+
+
+
 
 function normalizeKnownMappings(knownMappings = {}) {
     if (knownMappings instanceof Map) return knownMappings;

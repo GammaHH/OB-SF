@@ -1,7 +1,7 @@
-// ============================================================
-// Minecraft BIO Frontmatter Scanner
-// Reads only a bounded file prefix; never loads BIO body content.
-// ============================================================
+
+
+
+
 
 const fs = require("node:fs");
 const path = require("node:path");
@@ -135,7 +135,7 @@ function parseFrontmatter(text) {
                 result.aliases = JSON.parse(rawValue);
                 continue;
             } catch {
-                // Keep raw YAML when it is not JSON-compatible.
+                
             }
         }
 
@@ -314,8 +314,8 @@ function scanMinecraftBIOs(
 
         entries.push(entry);
 
-        // Collections are navigable BIOs but never ordinary Minecraft item IDs.
-        // A Tag with legacy id PLANKS must not claim minecraft:planks.
+        
+        
         if (collection) continue;
 
 

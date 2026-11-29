@@ -1,7 +1,7 @@
-// ============================================================
-// Minecraft Branch-preserving Recursive Dependency Resolver
-// Pure Node.js: no filesystem, Obsidian, or BIO dependencies.
-// ============================================================
+
+
+
+
 
 function uniqueStrings(values) {
     return [...new Set(
@@ -441,8 +441,8 @@ function resolveDependencyGraph(
 module.exports = {
     resolveDependencyGraph,
 
-    // Public name used by pipeline callers. This resolver never chooses a
-    // recipe, tag candidate, or alternative automatically.
+    
+    
     resolveDependencies:
         resolveDependencyGraph
 };

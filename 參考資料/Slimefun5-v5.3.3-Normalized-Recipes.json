@@ -6,10 +6,10 @@
     "repository": "https://github.com/Slimefun5/Slimefun5",
     "ref": "v5.3.3",
     "commit": "3d284a62778991708f69274e4830c464e4aa8589",
-    "scope": "首批樣本的靜態路線。設備相容性及其他取得方式尚未全面盤點。"
+    "scope": "電池、碳、鋼錠的 SF5 核心 Java 來源盤點，涵蓋直接註冊、設備預設配方與啟動時分派的配方。伺服器啟用狀態及附加插件尚未驗收。"
   },
   "translationSource": {
-    "file": "配方翻譯對照.md",
+    "file": "SF5-翻譯計畫/配方翻譯對照.md",
     "locale": "zh-TW",
     "reviewIdsByItemId": {
       "slimefun:BATTERY": "663e4b1d45f58857ca88",
@@ -107,6 +107,99 @@
           },
           "warnings": [
             "保留原始九格位置。設備譯名依物品 ID 採「進階合成臺」。"
+          ]
+        },
+        {
+          "recipeId": "battery-enhanced-auto-crafter",
+          "sourceType": "ENHANCED_CRAFTING_TABLE",
+          "machineId": "slimefun:ENHANCED_AUTO_CRAFTER",
+          "machineName": "自動合成機 (強化)",
+          "recipeKind": "machine-inherited",
+          "layout": "shapeless",
+          "status": "REVIEW",
+          "output": 1,
+          "ingredients": [
+            {
+              "kind": "item",
+              "id": "minecraft:redstone",
+              "qty": 1,
+              "name": "紅石"
+            },
+            {
+              "kind": "item",
+              "id": "slimefun:ZINC_INGOT",
+              "qty": 2,
+              "name": "鋅錠"
+            },
+            {
+              "kind": "item",
+              "id": "slimefun:SULFATE",
+              "qty": 2,
+              "name": "硫酸鹽"
+            },
+            {
+              "kind": "item",
+              "id": "slimefun:COPPER_INGOT",
+              "qty": 2,
+              "name": "銅錠"
+            }
+          ],
+          "slots": [
+            null,
+            {
+              "id": "minecraft:redstone",
+              "qty": 1
+            },
+            null,
+            {
+              "id": "slimefun:ZINC_INGOT",
+              "qty": 1
+            },
+            {
+              "id": "slimefun:SULFATE",
+              "qty": 1
+            },
+            {
+              "id": "slimefun:COPPER_INGOT",
+              "qty": 1
+            },
+            {
+              "id": "slimefun:ZINC_INGOT",
+              "qty": 1
+            },
+            {
+              "id": "slimefun:SULFATE",
+              "qty": 1
+            },
+            {
+              "id": "slimefun:COPPER_INGOT",
+              "qty": 1
+            }
+          ],
+          "source": {
+            "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java",
+            "line": 431
+          },
+          "additionalSources": [
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java",
+              "line": 2703
+            },
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/items/autocrafters/EnhancedAutoCrafter.java",
+              "line": 29
+            },
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/items/autocrafters/SlimefunAutoCrafter.java",
+              "line": 89
+            },
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/items/autocrafters/SlimefunItemRecipe.java",
+              "line": 38
+            }
+          ],
+          "warnings": [
+            "自動合成機沿用進階工作台電池配方。設定機器時需先持有一顆電池作為樣本，樣本不計入每批消耗。"
           ]
         }
       ]
@@ -408,6 +501,398 @@
           "warnings": [
             "資料來自固定註冊配方，尚未經遊戲實測。"
           ]
+        },
+        {
+          "recipeId": "carbon-grind-stone-diamond",
+          "sourceType": "GRIND_STONE",
+          "machineId": "slimefun:GRIND_STONE",
+          "machineName": "磨石",
+          "recipeKind": "machine-default",
+          "layout": "unknown",
+          "status": "REVIEW",
+          "output": 4,
+          "ingredients": [
+            {
+              "kind": "item",
+              "id": "minecraft:diamond",
+              "qty": 1,
+              "name": "鑽石"
+            }
+          ],
+          "slots": [
+            {
+              "id": "minecraft:diamond",
+              "qty": 1
+            }
+          ],
+          "source": {
+            "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/items/multiblocks/GrindStone.java",
+            "line": 111
+          },
+          "additionalSources": [
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java",
+              "line": 305
+            }
+          ],
+          "warnings": [
+            "資料來自固定版本的磨石預設配方，尚未經遊戲實測。"
+          ]
+        },
+        {
+          "recipeId": "carbon-ore-crusher-compressed-carbon",
+          "sourceType": "ORE_CRUSHER",
+          "machineId": "slimefun:ORE_CRUSHER",
+          "machineName": "礦物粉碎機",
+          "recipeKind": "machine-default",
+          "layout": "shapeless",
+          "status": "REVIEW",
+          "output": 4,
+          "ingredients": [
+            {
+              "kind": "item",
+              "id": "slimefun:COMPRESSED_CARBON",
+              "qty": 1,
+              "name": "壓縮碳"
+            }
+          ],
+          "slots": [
+            {
+              "id": "slimefun:COMPRESSED_CARBON",
+              "qty": 1
+            }
+          ],
+          "source": {
+            "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/items/multiblocks/OreCrusher.java",
+            "line": 105
+          },
+          "additionalSources": [
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java",
+              "line": 308
+            }
+          ],
+          "warnings": [
+            "壓縮碳由碳製成。此路線可做回收，初次生產需選用可取得的獨立來源。"
+          ]
+        },
+        {
+          "recipeId": "carbon-electric-ore-grinder-1-diamond",
+          "sourceType": "ELECTRIC_ORE_GRINDER",
+          "machineId": "slimefun:ELECTRIC_ORE_GRINDER",
+          "machineName": "電力礦石研磨機",
+          "recipeKind": "machine-inherited",
+          "layout": "shapeless",
+          "status": "REVIEW",
+          "output": 4,
+          "ingredients": [
+            {
+              "kind": "item",
+              "id": "minecraft:diamond",
+              "qty": 1,
+              "name": "鑽石"
+            }
+          ],
+          "slots": [
+            {
+              "id": "minecraft:diamond",
+              "qty": 1
+            }
+          ],
+          "source": {
+            "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/items/multiblocks/GrindStone.java",
+            "line": 111
+          },
+          "additionalSources": [
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java",
+              "line": 249
+            },
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java",
+              "line": 290
+            },
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java",
+              "line": 349
+            },
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/items/electric/machines/ElectricOreGrinder.java",
+              "line": 24
+            },
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java",
+              "line": 1727
+            }
+          ],
+          "warnings": [
+            "啟動時由 PostSetup 複製磨石配方。"
+          ]
+        },
+        {
+          "recipeId": "carbon-electric-ore-grinder-1-compressed-carbon",
+          "sourceType": "ELECTRIC_ORE_GRINDER",
+          "machineId": "slimefun:ELECTRIC_ORE_GRINDER",
+          "machineName": "電力礦石研磨機",
+          "recipeKind": "machine-inherited",
+          "layout": "shapeless",
+          "status": "REVIEW",
+          "output": 4,
+          "ingredients": [
+            {
+              "kind": "item",
+              "id": "slimefun:COMPRESSED_CARBON",
+              "qty": 1,
+              "name": "壓縮碳"
+            }
+          ],
+          "slots": [
+            {
+              "id": "slimefun:COMPRESSED_CARBON",
+              "qty": 1
+            }
+          ],
+          "source": {
+            "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/items/multiblocks/OreCrusher.java",
+            "line": 105
+          },
+          "additionalSources": [
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java",
+              "line": 266
+            },
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java",
+              "line": 290
+            },
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java",
+              "line": 349
+            },
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/items/electric/machines/ElectricOreGrinder.java",
+              "line": 24
+            },
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java",
+              "line": 1727
+            }
+          ],
+          "warnings": [
+            "此設備沿用礦物粉碎機路線。壓縮碳回收在遞迴上可能回到碳，初次生產需選其他路線。"
+          ]
+        },
+        {
+          "recipeId": "carbon-electric-ore-grinder-2-diamond",
+          "sourceType": "ELECTRIC_ORE_GRINDER",
+          "machineId": "slimefun:ELECTRIC_ORE_GRINDER_2",
+          "machineName": "電力礦石研磨機 II",
+          "recipeKind": "machine-inherited",
+          "layout": "shapeless",
+          "status": "REVIEW",
+          "output": 4,
+          "ingredients": [
+            {
+              "kind": "item",
+              "id": "minecraft:diamond",
+              "qty": 1,
+              "name": "鑽石"
+            }
+          ],
+          "slots": [
+            {
+              "id": "minecraft:diamond",
+              "qty": 1
+            }
+          ],
+          "source": {
+            "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/items/multiblocks/GrindStone.java",
+            "line": 111
+          },
+          "additionalSources": [
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java",
+              "line": 249
+            },
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java",
+              "line": 290
+            },
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java",
+              "line": 349
+            },
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/items/electric/machines/ElectricOreGrinder.java",
+              "line": 24
+            },
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java",
+              "line": 1734
+            }
+          ],
+          "warnings": [
+            "啟動時由 PostSetup 複製磨石配方。"
+          ]
+        },
+        {
+          "recipeId": "carbon-electric-ore-grinder-2-compressed-carbon",
+          "sourceType": "ELECTRIC_ORE_GRINDER",
+          "machineId": "slimefun:ELECTRIC_ORE_GRINDER_2",
+          "machineName": "電力礦石研磨機 II",
+          "recipeKind": "machine-inherited",
+          "layout": "shapeless",
+          "status": "REVIEW",
+          "output": 4,
+          "ingredients": [
+            {
+              "kind": "item",
+              "id": "slimefun:COMPRESSED_CARBON",
+              "qty": 1,
+              "name": "壓縮碳"
+            }
+          ],
+          "slots": [
+            {
+              "id": "slimefun:COMPRESSED_CARBON",
+              "qty": 1
+            }
+          ],
+          "source": {
+            "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/items/multiblocks/OreCrusher.java",
+            "line": 105
+          },
+          "additionalSources": [
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java",
+              "line": 266
+            },
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java",
+              "line": 290
+            },
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java",
+              "line": 349
+            },
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/items/electric/machines/ElectricOreGrinder.java",
+              "line": 24
+            },
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java",
+              "line": 1734
+            }
+          ],
+          "warnings": [
+            "此設備沿用礦物粉碎機路線。壓縮碳回收在遞迴上可能回到碳，初次生產需選其他路線。"
+          ]
+        },
+        {
+          "recipeId": "carbon-electric-ore-grinder-3-diamond",
+          "sourceType": "ELECTRIC_ORE_GRINDER",
+          "machineId": "slimefun:ELECTRIC_ORE_GRINDER_3",
+          "machineName": "電力礦石研磨機 III",
+          "recipeKind": "machine-inherited",
+          "layout": "shapeless",
+          "status": "REVIEW",
+          "output": 4,
+          "ingredients": [
+            {
+              "kind": "item",
+              "id": "minecraft:diamond",
+              "qty": 1,
+              "name": "鑽石"
+            }
+          ],
+          "slots": [
+            {
+              "id": "minecraft:diamond",
+              "qty": 1
+            }
+          ],
+          "source": {
+            "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/items/multiblocks/GrindStone.java",
+            "line": 111
+          },
+          "additionalSources": [
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java",
+              "line": 249
+            },
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java",
+              "line": 290
+            },
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java",
+              "line": 349
+            },
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/items/electric/machines/ElectricOreGrinder.java",
+              "line": 24
+            },
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java",
+              "line": 1741
+            }
+          ],
+          "warnings": [
+            "啟動時由 PostSetup 複製磨石配方。"
+          ]
+        },
+        {
+          "recipeId": "carbon-electric-ore-grinder-3-compressed-carbon",
+          "sourceType": "ELECTRIC_ORE_GRINDER",
+          "machineId": "slimefun:ELECTRIC_ORE_GRINDER_3",
+          "machineName": "電力礦石研磨機 III",
+          "recipeKind": "machine-inherited",
+          "layout": "shapeless",
+          "status": "REVIEW",
+          "output": 4,
+          "ingredients": [
+            {
+              "kind": "item",
+              "id": "slimefun:COMPRESSED_CARBON",
+              "qty": 1,
+              "name": "壓縮碳"
+            }
+          ],
+          "slots": [
+            {
+              "id": "slimefun:COMPRESSED_CARBON",
+              "qty": 1
+            }
+          ],
+          "source": {
+            "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/items/multiblocks/OreCrusher.java",
+            "line": 105
+          },
+          "additionalSources": [
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java",
+              "line": 266
+            },
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java",
+              "line": 290
+            },
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java",
+              "line": 349
+            },
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/items/electric/machines/ElectricOreGrinder.java",
+              "line": 24
+            },
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java",
+              "line": 1741
+            }
+          ],
+          "warnings": [
+            "此設備沿用礦物粉碎機路線。壓縮碳回收在遞迴上可能回到碳，初次生產需選其他路線。"
+          ]
         }
       ]
     },
@@ -477,7 +962,153 @@
             }
           ],
           "warnings": [
-            "原始註冊陣列包含空格位，實際冶煉爐擺法及其他冶煉設備相容性待核對。"
+            "原始註冊陣列包含空格位。電力冶煉廠的各階路線另列。"
+          ]
+        },
+        {
+          "recipeId": "steel-ingot-electric-smeltery-1",
+          "sourceType": "ELECTRIC_SMELTERY",
+          "machineId": "slimefun:ELECTRIC_SMELTERY",
+          "machineName": "電力冶煉廠",
+          "recipeKind": "machine-inherited",
+          "layout": "shapeless",
+          "status": "REVIEW",
+          "output": 1,
+          "ingredients": [
+            {
+              "kind": "item",
+              "id": "slimefun:IRON_DUST",
+              "qty": 1,
+              "name": "鐵粉"
+            },
+            {
+              "kind": "item",
+              "id": "slimefun:CARBON",
+              "qty": 1,
+              "name": "碳"
+            },
+            {
+              "kind": "item",
+              "id": "minecraft:iron_ingot",
+              "qty": 1,
+              "name": "鐵錠"
+            }
+          ],
+          "slots": [
+            {
+              "id": "slimefun:IRON_DUST",
+              "qty": 1
+            },
+            {
+              "id": "slimefun:CARBON",
+              "qty": 1
+            },
+            {
+              "id": "minecraft:iron_ingot",
+              "qty": 1
+            }
+          ],
+          "source": {
+            "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java",
+            "line": 486
+          },
+          "additionalSources": [
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java",
+              "line": 293
+            },
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java",
+              "line": 340
+            },
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java",
+              "line": 349
+            },
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/items/electric/machines/ElectricSmeltery.java",
+              "line": 148
+            },
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java",
+              "line": 2622
+            }
+          ],
+          "warnings": [
+            "啟動時由 PostSetup 將冶煉爐的多材料配方註冊到同一機器類型的各階設備。"
+          ]
+        },
+        {
+          "recipeId": "steel-ingot-electric-smeltery-2",
+          "sourceType": "ELECTRIC_SMELTERY",
+          "machineId": "slimefun:ELECTRIC_SMELTERY_2",
+          "machineName": "電力冶煉廠 - II",
+          "recipeKind": "machine-inherited",
+          "layout": "shapeless",
+          "status": "REVIEW",
+          "output": 1,
+          "ingredients": [
+            {
+              "kind": "item",
+              "id": "slimefun:IRON_DUST",
+              "qty": 1,
+              "name": "鐵粉"
+            },
+            {
+              "kind": "item",
+              "id": "slimefun:CARBON",
+              "qty": 1,
+              "name": "碳"
+            },
+            {
+              "kind": "item",
+              "id": "minecraft:iron_ingot",
+              "qty": 1,
+              "name": "鐵錠"
+            }
+          ],
+          "slots": [
+            {
+              "id": "slimefun:IRON_DUST",
+              "qty": 1
+            },
+            {
+              "id": "slimefun:CARBON",
+              "qty": 1
+            },
+            {
+              "id": "minecraft:iron_ingot",
+              "qty": 1
+            }
+          ],
+          "source": {
+            "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java",
+            "line": 486
+          },
+          "additionalSources": [
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java",
+              "line": 293
+            },
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java",
+              "line": 340
+            },
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java",
+              "line": 349
+            },
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/items/electric/machines/ElectricSmeltery.java",
+              "line": 148
+            },
+            {
+              "file": "core/src/main/java/io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java",
+              "line": 2629
+            }
+          ],
+          "warnings": [
+            "啟動時由 PostSetup 將冶煉爐的多材料配方註冊到同一機器類型的各階設備。"
           ]
         }
       ]

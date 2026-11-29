@@ -1,7 +1,7 @@
-// ============================================================
-// Minecraft Vanilla BIO Generator V1 preview model + renderer
-// Pure module: no filesystem access and no Obsidian API dependency.
-// ============================================================
+
+
+
+
 
 const GENERATOR_SCHEMA_VERSION = 2;
 const { recipeIdentity } = require("../dependencies/recipe_review");
@@ -306,8 +306,8 @@ function sharedCollectionTagTarget(ingredient, context) {
 function tagBIOTarget(ingredient, context) {
     const tagPreviewTarget = context.tagPreviewTargets?.get(ingredient.id);
     if (tagPreviewTarget) return tagPreviewTarget;
-    // A mapping is a generation plan, not proof that its BIO already exists.
-    // Resolve formal Tag links by explicit identity, including renamed files.
+    
+    
     const matches = (context.bioRegistry?.entries ?? []).filter(entry =>
         entry.tag_identity === "minecraft:item_tag" &&
         String(entry.minecraft_tag ?? "").replace(/^#/, "") === ingredient.id &&
@@ -433,8 +433,8 @@ function renderIngredient(ingredient, context, indent = "\t") {
     return [`${indent}- 未知材料 (qty:: ${qty})`];
 }
 
-// Display supplemental normalized metadata without changing dependency fields.
-// Unknown metadata stays visible under its original key instead of being discarded.
+
+
 function renderRecipeNotes(meta = {}, context = {}, recipe = {}) {
     const lines = [];
     const text = value => (typeof value === "string" ? value : JSON.stringify(value))

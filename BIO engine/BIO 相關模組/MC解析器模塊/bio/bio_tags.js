@@ -25,8 +25,8 @@ function parseTagList(value) {
         .map(part => unquote(part.trim())).filter(Boolean);
 }
 
-// Only the four exact management tags may be removed. Preserve aliases,
-// custom tags, code examples, HTML metadata and every other original line.
+
+
 function stripManagedBIOtags(input, onTag) {
     const managed = value => {
         if (!isManagedBIOtag(value)) return false;

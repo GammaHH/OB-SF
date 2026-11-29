@@ -11,13 +11,16 @@
 // CONFIG
 // ============================================================
 
+const workspace = { exports: {} };
+new Function('module', await app.vault.adapter.read('BIO engine/BIO 相關模組/搜尋介面模塊/bio_workspace.js'))(workspace);
+const reportRoot = workspace.exports.reportRoot;
 const CONFIG = {
 
     folder:
         "選擇資料夾",
 
     reportPath:
-        "BIO 配方空行清理報告.md"
+        reportRoot + "/BIO 配方空行清理報告.md"
 
 };
 
@@ -489,6 +492,7 @@ const report = [
 
 const reportPath =
     CONFIG.reportPath.replace(/\\/g, "/");
+if (!app.vault.getAbstractFileByPath(reportRoot)) await app.vault.createFolder(reportRoot);
 
 
 const existing =

@@ -1,4 +1,4 @@
-// Pure report construction and analysis limits, shared by DataviewJS and Templater.
+
 const DEFAULT_LIMITS = Object.freeze({
     maxDepth: 200, maxNodes: 1000, maxMilliseconds: 30000, maxMermaidNodes: 200
 });
@@ -355,7 +355,7 @@ function buildCSV(snapshot) {
     function csv(rows) {
         return "\uFEFF" + rows.map(row => row.map(value => {
             let cell = String(value ?? "");
-            // Prevent spreadsheet formula execution from BIO names or notes.
+            
             if (/^[\s]*[=+@-]/.test(cell)) cell = "'" + cell;
             return '"' + cell.replaceAll('"', '""') + '"';
         }).join(",")).join("\r\n") + "\r\n";
@@ -386,7 +386,7 @@ function buildMarkdown(snapshot, options = {}) {
     tutorial(snapshot).forEach((step, index) =>
         lines.push((index + 1) + ". [ ] 【" + step.phase + "】" + step.text));
     lines.push("", "##### 【設備製作教程】", "");
-    // Keep dependency post-order even when technology categories interleave.
+    
     const groups = [];
     function addGroup(group, steps) {
         if (groups.at(-1)?.[0] !== group) groups.push([group, []]);

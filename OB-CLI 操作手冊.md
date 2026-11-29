@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-21 17:59:47
+updated: 2026-11-29 01:03:41
 created: 2026-11-21 16:31:36
 ---
 > **注意：** OB-CLI 模板會產生附有獨立日誌的 PowerShell 指令。以下是方便手動操作的精簡版本，並未實際執行。標示 `<...>` 的部分需要替換為真實路徑或 ID。
@@ -62,36 +62,60 @@ node 'BIO engine/scripts/ob-cli.cjs' prepare-source
 5374034c8713248909e60e6855c6f745fd7ca676
 ```
 
-既有來源資料夾不會直接被覆寫。
+既有來源資料夾不會直接被覆寫。這個指令準備的是 SF4。SF5 可直接指定你已有的 Git 資料夾。
 
 ## 3. 執行 Slimefun Parser
 
 **指令格式：**
 
 ```powershell
-node 'BIO engine/scripts/ob-cli.cjs' parse --source=slimefun --source-root="<Slimefun 原始碼完整路徑>"
+node 'BIO engine/scripts/ob-cli.cjs' parse --source-root="<Slimefun Git 根目錄>"
 ```
 
-**實際範例：**
+**SF5 範例**
 
 ```powershell
-node 'BIO engine/scripts/ob-cli.cjs' parse --source=slimefun --source-root="參考資料/Slimefun4-source"
+node 'BIO engine/scripts/ob-cli.cjs' parse --source-root="C:\Users\Owner\Desktop\遊戲相關\Slimefun5-zhTranslation"
 ```
+
+CLI 從 Git 讀取固定的 SF5 v5.3.3 commit `3d284a62778991708f69274e4830c464e4aa8589` 的 `core/src/main/java`。需要 Git、JDK 17 以上和 `tar`。可直接使用有翻譯修改的工作區。
+
+如果該工作區有 `core/src/main/resources/languages/zh-TW/items.yml`，CLI 會用同一個 SF5 ID 補物品、材料及設備名稱。也可用 `--locale-file="<items.yml 路徑>"` 指定語言檔。重用 AST 時加上此參數，以當次指定的語言檔補名稱。
+
+以現代 Minecraft 為目標時，可另加 `--minecraft-language="參考資料/Minecraft/zh_tw.json"`，請使用與目標版本相符的原版語系檔。Parser 以原版物品及方塊的同名鍵核對 `MaterialCompat.stack(XMaterial.…)`，並將檔案雜湊記錄在 `materialSource`。無法核對的材料、版本分支及舊版替代材質仍需檢查。
+
+可同時傳入 `--minecraft-version=1.21.11`（請代入目標伺服器版本），讓 Parser 展開已核對的 Minecraft 版本分支。多產物配方會把完整投入與所有產物記錄在 Manifest 與 JSON 的 `multiOutputMachineEvidence`，供審核。這些配方仍需等 BIO 流程支援同批多產物才能發布。
+
+**SF4 範例**
+
+```powershell
+node 'BIO engine/scripts/ob-cli.cjs' parse --source-root="參考資料/Slimefun4-source"
+```
+
+SF4 使用乾淨的固定版本 checkout。舊指令 `--source=slimefun` 仍指定 SF4，`--source=slimefun5` 可明確指定 SF5。
 
 執行後會建立 Parser Run，包含：
 
 ```text
 開發資料/review/
 └── parser-runs/
-    └── slimefun-<timestamp>/
+    └── slimefun-<timestamp>/ 或 slimefun5-<timestamp>/
         ├── Slimefun Recipe Manifest.md
-        ├── AST JSON
-        └── Normalized Recipes JSON
+        ├── Java AST.json
+        └── Normalized Recipes.json
 ```
 
 其中 AST 與 Normalized JSON 的實際檔名，以執行結果為準。
 
-**注意：Parser 成功退出不等於所有 Java 配方都解析成功。** 仍需要查看 Manifest 中的 REVIEW、SPECIAL、UNSUPPORTED 等診斷。
+Normalized JSON 收錄能解析的路線。SF5 的設備加工及動態配方呼叫會在 Manifest 列出待確認位置。先檢查 REVIEW、SPECIAL、UNSUPPORTED 等診斷，再指定該次 Run 的 `Normalized Recipes.json` 開始 Review。其他插件資料夾須有對應的 Parser。
+
+只更新標準化規則時，可用既有批次重用 Java AST。CLI 會另建一個批次，適合在修正解析器後比對新舊結果。
+
+```powershell
+node 'BIO engine/scripts/ob-cli.cjs' parse --from-run="開發資料/review/parser-runs/<批次資料夾>"
+```
+
+Git 忽略 `參考資料/Slimefun4-source/`、`參考資料/Slimefun5-source/`、`參考資料/OB-SF Normalized/` 和 `開發資料/`。已追蹤的 Minecraft 配方與 SF5 樣本 JSON 仍留在專案。
 
 ---
 
@@ -110,19 +134,19 @@ node 'BIO engine/scripts/ob-cli.cjs' parse --source=slimefun --source-root="參�
 ### SCAN
 
 ```powershell
-node 'BIO engine/scripts/ob-cli.cjs' review scan --source=minecraft
+node 'BIO engine/scripts/ob-cli.cjs' review scan
 ```
 
 ### NEXT
 
 ```powershell
-node 'BIO engine/scripts/ob-cli.cjs' review next --source=minecraft
+node 'BIO engine/scripts/ob-cli.cjs' review next
 ```
 
 ### RECALCULATE
 
 ```powershell
-node 'BIO engine/scripts/ob-cli.cjs' review recalculate --source=minecraft
+node 'BIO engine/scripts/ob-cli.cjs' review recalculate
 ```
 
 一般使用順序：
@@ -553,7 +577,7 @@ BIO engine/scripts/minecraft-review.cjs
 ```text
 prepare-source
        ↓
-parse --source=slimefun
+parse --source-root=<Slimefun Git 根目錄>
        ↓
 review scan --normalized=...
        ↓

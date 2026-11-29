@@ -7,18 +7,24 @@ const { providerRecords, parseMachineDictionary, parseMachineRecipeMappings, cla
 const { parseFrontmatter } = require('../../BIO 相關模組/MC解析器模塊/bio/bio_scanner');
 const reader = require('../../BIO 相關模組/搜尋介面模塊/bio_reader_v4');
 const { routeKeys } = require('../../BIO 相關模組/MC解析器模塊/bio/bio_update');
-const { normalizedSource } = require('./normalized-source.cjs');
+const { normalizedSource, validateStageRecipes } = require('./normalized-source.cjs');
+const { recipeRefs, stripRecipeSource, publishedRecipeRefs } = require('./normalized-recipe-refs.cjs');
+const { makeTagSnapshotLookup, tagGroupKey, verifyTagGroup } = require('./tag-recipe-convergence.cjs');
+const { formalPreferred, validatePreferredUpdate, replacePreferred } = require('./normalized-preferred.cjs');
 const sha = text => createHash('sha256').update(text).digest('hex');
 const scalar = value => JSON.stringify(String(value));
 function generateNormalizedBatch(root, input, decisions, { write = false, targets = null, fromFormal = false, stamp = new Date().toISOString().replace(/[:.]/g,'-') } = {}) {
     if (!/^[a-zA-Z0-9_-]+$/.test(stamp)) throw new Error('批次時間戳無效');
     if (fromFormal && !targets?.length) throw new Error('--from-formal 須明確指定 --target');
     const registry = normalizedSource(structuredClone(input));
+    const snapshotFor = makeTagSnapshotLookup(root, registry.minecraftVersion);
     const eligible = registry.items.filter(item => targets ? targets.includes(item.id) :
         decisions[item.id]?.reviewed && decisions[item.id].fingerprint === registry.fingerprint);
     if (!eligible.length || (targets && new Set(eligible.map(item=>item.id)).size !== new Set(targets).size)) throw new Error('沒有可產生的已審核目標，或指定 ID 不存在');
     const mapping = fs.readFileSync(path.join(root,'Recipe Mapping Draft.md'),'utf8');
-    const { inventory, documents, roots } = formalBIOIndex(root,mapping);
+    const formalIndex = formalBIOIndex(root,mapping);
+    const { inventory, documents, roots } = formalIndex;
+    const publishedRefs = publishedRecipeRefs(root);
     if (inventory.conflicts.length || inventory.diagnostics.length) throw new Error('正式 BIO 身分有衝突或無法確認，請先盤點修正');
     const providers = [...providerRecords(mapping).entries()].filter(([,value]) => value.id === registry.provider_id);
     if (!providers.length || new Set(providers.map(([,value])=>value.heading)).size !== 1) throw new Error('Provider Mapping 缺少或有歧義');
@@ -80,6 +86,8 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
         if (fromFormal && existing.presence !== 'PRESENT') throw new Error('--from-formal 需要唯一正式 BIO：' + item.id);
         const decision = fromFormal ? { name: existing.matches[0].name, folder: path.posix.dirname(existing.matches[0].path) } : decisions[item.id];
         if (!fromFormal && (!decision?.reviewed || decision.fingerprint !== registry.fingerprint)) throw new Error('目標尚未完成目前來源的 Review：' + item.id);
+        validateStageRecipes(item, decision.stageRecipeIds, decision.external);
+        const stageSelections = Object.entries(decision.stageRecipeIds || {});
         if (!roots.some(value=>value.folder===decision.folder || (value.recursive && decision.folder.startsWith(value.folder+'/'))) ||
             /[\\:*?"<>|\[\]#\r\n]/.test(decision.name) || !decision.name || /[. ]$/.test(decision.name) ||
             decision.folder.split('/').some(part=>!part || part.startsWith('.'))) throw new Error('正式名稱／資料夾無效');
@@ -92,27 +100,63 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
         if (currentDocs.has(target) && existing.presence !== 'PRESENT') throw new Error('正式目的地已被其他身分占用');
         const original = currentDocs.get(target)?.text;
         const originalMetadata = original ? parseFrontmatter(original) : null;
-        const originalParsed = original ? reader.parseBIO(original, parseFrontmatter(original)) : null;
+        const originalParsed = original ? reader.parseBIO(original, { ...originalMetadata, sourceRecipeRefs: publishedRefs.get(target) }) : null;
         if (originalParsed && (originalParsed.diagnostics.length || originalParsed.recipes.filter(value=>value.preferred).length!==1)) throw new Error('既有 BIO 須先確認唯一 Preferred：' + target);
-        const lines = [];
-        const seen = new Set(originalParsed?.recipes.map(routeKey));
-        function addRoute(block, recipeId) {
-            const parsed = reader.parseBIO(block.join('\n'));
+        if (decision.preferredUpdate) validatePreferredUpdate(decision.preferredUpdate, formalPreferred(formalIndex, item.id));
+        const selectedPreferred = route => route.provider === provider.heading && (decision.external
+            ? route.external && route.sourceText === '外部取得：' + decision.obtainment
+            : (route.sourceRecipeIds || [route.sourceRecipeId]).includes(decision.recipeId));
+        const switchPreferred = Boolean(original && decision.preferredUpdate?.mode === 'replace' &&
+            !originalParsed.recipes.some(route => route.preferred && selectedPreferred(route)));
+        const sections = new Map();
+        const headings = section => ['### ' + section, '', '##### ' + provider.heading, ''];
+        const routeIds = route => route.sourceRecipeIds?.length ? route.sourceRecipeIds : route.sourceRecipeId ? [route.sourceRecipeId] : [];
+        const existingRoutes = originalParsed?.recipes || [];
+        const sourceKey = (route, recipeId) => JSON.stringify([route.provider, recipeId]);
+        const seenSources = new Map();
+        for (const route of existingRoutes) {
+            for (const id of routeIds(route)) seenSources.set(sourceKey(route, id), route);
+        }
+        for (const [stage, id] of stageSelections) {
+            const selected = seenSources.get(sourceKey({ provider: provider.heading }, id));
+            const prior = existingRoutes.find(route => route.preferredStages?.includes(stage));
+            if (prior !== selected)
+                throw new Error('現有正式 BIO 的階段預設須在更新 Preview 中人工確認：' + stage + ' ' + target);
+        }
+        const seenUnidentified = new Set(existingRoutes.filter(route => !route.sourceRecipeId).map(routeKey));
+        function addRoute(section, block, recipeIdOrIds) {
+            const parsed = reader.parseBIO([...headings(section), ...block].join('\n'));
             if (parsed.diagnostics.length || parsed.recipes.length !== 1) throw new Error('候選取得路線無法唯一解析：' + item.id);
             const route = parsed.recipes[0];
-            const key = routeKey(route);
-            if (seen.has(key)) return;
-            seen.add(key);
-            // An unmatched route is a candidate. Without a stable upstream route key
-            // we cannot infer which old recipe, if any, it replaces.
+            const ids = Array.isArray(recipeIdOrIds) ? recipeIdOrIds : recipeIdOrIds ? [recipeIdOrIds] : [];
+            if (ids.length) {
+                const matched = ids.map(id => seenSources.get(sourceKey(route, id)));
+                const uniqueMatched = new Set(matched.filter(Boolean));
+                if (uniqueMatched.size > 1 || (uniqueMatched.size === 1 && matched.some(entry => !entry)))
+                    throw new Error('同一來源 Recipe ID 的配方內容已變更，請人工比對：' + ids[0]);
+                const existingRoute = matched[0];
+                if (existingRoute) {
+                    const existingIds = routeIds(existingRoute);
+                    const sameIds = existingIds.length === ids.length && existingIds.every((id, index) => id === ids[index]);
+                    if (!sameIds || routeKey(existingRoute) !== routeKey(route) ||
+                        (existingRoute.sourceMachineId && existingRoute.sourceMachineId !== route.sourceMachineId))
+                        throw new Error('同一來源 Recipe ID 的配方內容已變更，請人工比對：' + ids[0]);
+                    return;
+                }
+                for (const id of ids) seenSources.set(sourceKey(route, id), route);
+            } else {
+                const key = routeKey(route);
+                if (seenUnidentified.has(key)) return;
+                seenUnidentified.add(key);
+            }
             if (original) routeDifferences.push({ itemId: item.id, provider: registry.provider_id,
-                recipeId: recipeId ?? null, status: 'CANDIDATE_ADDITION', existingRoutesRetained: true });
-            lines.push(...block);
+                recipeId: ids.length > 1 ? ids : (ids[0] ?? null), status: 'CANDIDATE_ADDITION', existingRoutesRetained: true });
+            if (!sections.has(section)) sections.set(section, []);
+            sections.get(section).push(...block);
         }
         if (decision.external) {
             if (!decision.obtainment?.trim() || /[\r\n<>]/.test(decision.obtainment)) throw new Error('外部取得說明無效');
-            addRoute(['### 外部取得', '', '##### ' + provider.heading, '',
-                ...(!original ? ['<!-- preferred -->'] : []), '- 外部取得：' + decision.obtainment, '']);
+            addRoute('外部取得', [...(!original ? ['<!-- preferred -->'] : []), '- 外部取得：' + decision.obtainment]);
         } else {
             if (!fromFormal && !item.recipes.some(value=>value.recipeId===decision.recipeId)) throw new Error('已選配方不存在');
             for (const recipe of item.recipes) {
@@ -124,37 +168,81 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
                     throw new Error('尚有特殊／動態配方，須先人工補完：'+item.id);
                 }
                 if (!recipe.ingredients.length) throw new Error('非外部取得路線缺少材料，不能推定為 Base：'+item.id);
-                const machineId = recipe.sourceType?.replace(/^RecipeType\./,'');
+            }
+            const tagGroups = new Map();
+            const convergedFor = new Map();
+            for (const recipe of item.recipes) {
+                if (['SPECIAL','UNSUPPORTED','ERROR'].includes(recipe.status) || recipe.recipeKind==='external') continue;
+                const key = tagGroupKey(recipe);
+                if (!key) continue;
+                if (!tagGroups.has(key)) tagGroups.set(key, []);
+                tagGroups.get(key).push(recipe);
+            }
+            for (const group of tagGroups.values()) {
+                const proof = verifyTagGroup(group, snapshotFor);
+                if (!proof || inventory.get('tag', proof.id).presence !== 'MISSING') continue;
+                const { index: varyIndex, qty: varyQty, byMember } = proof;
+                const groupIds = new Set(group.map(r => r.recipeId));
+                const selectedIds = new Set([decision.recipeId, ...stageSelections.map(([, id]) => id)].filter(id => groupIds.has(id)));
+                if (selectedIds.size > 1) continue;
+                const orderedMembers = [...byMember.keys()].sort((a, b) => a.localeCompare(b));
+                const sorted = orderedMembers.map(id => byMember.get(id));
+                const stableIds = sorted.map(recipe => recipe.recipeId);
+                const prior = seenSources.get(sourceKey({ provider: provider.heading }, stableIds[0]));
+                const priorName = prior?.ingredients[varyIndex]?.name;
+                const selected = group.find(recipe => selectedIds.has(recipe.recipeId))?.ingredients[varyIndex].id ||
+                    orderedMembers.find(id => reader.readLink(reference(id).text).name === priorName);
+                const alternatives = (selected ? [selected, ...orderedMembers.filter(id => id !== selected)] : orderedMembers)
+                    .map(id => ({ kind: 'item', id, qty: 1 }));
+                const convergedIngredients = sorted[0].ingredients.map((ing, idx) => idx === varyIndex
+                    ? { kind: 'alternatives', qty: varyQty, alternatives }
+                    : ing);
+                const merged = { ...sorted[0], ingredients: convergedIngredients,
+                    sourceRecipeIds: stableIds };
+                for (const r of sorted) convergedFor.set(r.recipeId, r === sorted[0] ? merged : 'SKIP');
+            }
+            for (const rawRecipe of item.recipes) {
+                if (['SPECIAL','UNSUPPORTED','ERROR'].includes(rawRecipe.status) || rawRecipe.recipeKind==='external') continue;
+                const entry = convergedFor.get(rawRecipe.recipeId);
+                if (entry === 'SKIP') continue;
+                const recipe = entry || rawRecipe;
+                const ids = entry?.sourceRecipeIds || [rawRecipe.recipeId];
+                const machineId = recipe.machineId?.split(':').at(-1) || recipe.sourceType?.replace(/^RecipeType\./,'');
+                const machineLink = recipe.machineId ? reference(recipe.machineId).text : null;
                 const machine = reader.isManualMachine(recipe.machine) && recipe.machine ? recipe.machine :
-                    machineDictionary.machines.get(machineId) || (recipe.machineId ? reference(recipe.machineId).text : recipe.machine);
-                if (!machine || machine===recipe.machineId || /^[a-z]+:/.test(machine)) throw new Error('生產設備無法從共用 Mapping 確認：' + recipe.sourceType);
+                    machineLink?.startsWith('[[') ? machineLink :
+                    machineDictionary.machines.get(machineId) || recipe.machine || machineLink;
+                if (!machine || machine===recipe.machineId || /^[a-z]+:/.test(machine)) throw new Error('生產設備無法從共用 Mapping 確認：' + (recipe.machineId || recipe.sourceType));
                 const classified = classifyMachineRecipe({ machine, sourceType: recipe.sourceType, provider: provider.heading,
                     section: recipe.section || '常規' }, machineRules.rules);
                 if (classified.diagnostics.length) throw new Error('配方分類待確認：' + item.id);
-                addRoute(['### ' + classified.section,'','##### ' + provider.heading,'',
-                    ...(!original && recipe.recipeId===decision.recipeId?['<!-- preferred -->']:[]),
+                addRoute(classified.section, [
+                    ...(!original && ids.includes(decision.recipeId) ? ['<!-- preferred -->'] : []),
+                    ...stageSelections.filter(([, id]) => ids.includes(id))
+                        .map(([stage]) => '<!-- preferred: ' + stage + ' -->'),
                     '- **生產設備**：(Machine:: ' + (machine.startsWith('[[') || reader.isManualMachine(machine) ? machine : '[['+machine+']]') + ')',
                     ...recipe.ingredients.flatMap(value=>material(value)), '\t- [output:: ' + recipe.output + ']',
-                    '<!-- obsf:source-recipe ' + recipe.recipeId + ' -->',
-                    '<!-- obsf:source ' + JSON.stringify({ ...registry.source, ...recipe.source,
-                        file:recipe.source?.file || recipe.meta?.sourceFile || null, line:recipe.source?.line || null })
-                        .replaceAll('<','\\u003c').replaceAll('>','\\u003e') + ' -->',''], recipe.recipeId);
+                    '<!-- obsf:source-recipe ' + ids.join(',') + ' -->',
+                    ...(recipe.machineId ? ['<!-- obsf:source-machine ' + recipe.machineId + ' -->'] : [])],
+                    ids.length > 1 ? ids : ids[0]);
             }
         }
-        if (!lines.length) { unchanged.push(item.id); continue; }
+        if (!sections.size && !switchPreferred) { unchanged.push(item.id); continue; }
+        const lines = [...sections].flatMap(([section, block]) => [...headings(section), ...block, '']);
         const preview = '@自動化BIO Preview/plugin/' + decision.name + '--' + stamp + '-' + sha(item.id).slice(0, 12) + '.preview.md';
         const metadata = { preview_source:'plugin', preview_mode:'plugin', preview_evidence:evidence,
+            ...(decision.preferredUpdate ? { preview_formal_sha256: decision.preferredUpdate.sha256 } : {}),
             preview_recipe_provider: providerFolder || providers[0][0],
             preview_registry_sha256:sha(evidenceText), preview_manifest:manifestPath, publish_target:target };
         let text;
         if (original) {
-            // Append a new source block, preserving every original route and Preferred.
+            
             const rootHeading = original.match(/^# 合成\/取得\s*$/m);
             if (!rootHeading) throw new Error('既有 BIO 缺少合成/取得根標題');
             const rest = original.slice(rootHeading.index + rootHeading[0].length);
             const next = rest.search(/^#\s/m);
             const at = next < 0 ? original.length : rootHeading.index + rootHeading[0].length + next;
-            text = original.slice(0,at) + '\n' + lines.join('\n') + '\n' + original.slice(at);
+            text = lines.length ? original.slice(0,at) + '\n' + lines.join('\n') + '\n' + original.slice(at) : original;
             text = text.replace(/^(\uFEFF?---\r?\n[\s\S]*?)(\r?\n---)/, (_,body,end)=>body.replace(/^output:[^\r\n]*(?:\r?\n|$)/m, '')+'\n'+Object.entries(metadata).map(([key,value])=>key+': '+scalar(value)).join('\n')+end);
             text = text.replace(/\r?\n---(?:\r?\n|$)/, match=>match+'\n#未人工檢查\n#更新需人工解析\n');
         } else {
@@ -163,11 +251,18 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
                 ...(sf?{}:{minecraft_id:item.id}), provider_id:registry.provider_id, generated_by:'obsf-normalized-generator', ...metadata };
             text = '---\n'+Object.entries(fields).map(([key,value])=>key+': '+scalar(value)).join('\n')+'\n---\n\n#未人工檢查\n#需攻略補充\n\n# 合成/取得\n\n'+lines.join('\n')+'\n# 用途\n\n- \n\n# 產物\n\n- \n';
         }
-        if (reader.parseBIO(text,parseFrontmatter(text)).diagnostics.length) throw new Error('產生的 BIO 未通過配方解析');
-        artifacts.push({ path: preview, text, target });
+        const metadataForParse = { ...parseFrontmatter(text), sourceRecipeRefs: publishedRefs.get(target) };
+        if (switchPreferred) text = replacePreferred(text, metadataForParse, selectedPreferred);
+        const parsed = reader.parseBIO(text, metadataForParse);
+        if (parsed.diagnostics.length) throw new Error('產生的 BIO 未通過配方解析');
+        const refs = recipeRefs(parsed.recipes);
+        text = stripRecipeSource(text);
+        if (reader.parseBIO(text, { ...metadataForParse, sourceRecipeRefs: refs }).diagnostics.length) throw new Error('產生的 BIO 來源配方索引無效');
+        artifacts.push({ path: preview, text, target, refs });
     }
     const manifest = { schemaVersion:1, kind:'obsf-bio-publication', batchDirectory:batch, inputFingerprint:inputFingerprint(root),
-        normalizedSourceSHA256:sha(evidenceText), normalizedFingerprint:registry.fingerprint, entries:[] };
+        normalizedSourceSHA256:sha(evidenceText), normalizedFingerprint:registry.fingerprint, entries:[],
+        normalizedRecipeRefs: Object.fromEntries(artifacts.filter(value => value.refs).map(value => [value.target,value.refs])) };
     const outputs = artifacts.length ? [{path:evidence,text:evidenceText}, ...artifacts,
         {path:manifestPath,text:JSON.stringify(manifest,null,2)+'\n'}] : [];
     for (const output of outputs) if (fs.existsSync(path.join(root,output.path))) throw new Error('輸出已存在：'+output.path);

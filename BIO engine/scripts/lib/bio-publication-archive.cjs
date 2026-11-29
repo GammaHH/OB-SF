@@ -94,8 +94,8 @@ function archivePublication(root, manifestOption, write = false) {
             return move ? path.join(move.to, path.relative(move.from, file)) : file;
         });
         const compression = spawnSync(process.platform === 'win32' ? 'powershell.exe' : 'pwsh',
-            // The ZIP helper is a local unsigned .ps1. Scope this setting to
-            // this child only; never modify machine/user execution policy.
+            
+            
             ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', path.join(__dirname, 'bio-preview-zip.ps1'),
                 '-SourceFolder', staging, '-ArchiveFile', temporaryZip,
                 '-ExcludedEntry', batch + '/' + path.basename(lock)],

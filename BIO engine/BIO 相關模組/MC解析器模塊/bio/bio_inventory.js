@@ -1,4 +1,4 @@
-// Pure inventory index shared by Node and Obsidian adapters. No BIO body reads.
+
 function canonicalId(value, namespace = 'minecraft') {
     if (typeof value !== "string" || !value.trim()) return null;
     const id = value.trim().replace(/^#/, "");
@@ -41,7 +41,7 @@ function buildBIOInventory(documents, options = {}) {
             id = /^[A-Za-z0-9_.:-]+$/.test(fm.id || "") ? "custom:" + fm.id.toLowerCase() : null;
         } else {
             id = fm.type.startsWith('sf-') ? canonicalId(fm.id, 'slimefun') : canonicalId(fm.minecraft_id || fm.id);
-            // Legacy Tag BIOs such as PLANKS need an explicit tag identity.
+            
             if (fm.type.startsWith('mc-') && !fm.minecraft_id && legacyTagIds.has(String(fm.id || "").toUpperCase())) {
                 diagnostics.push({ code: "LEGACY_TAG_ID_REQUIRES_IDENTITY", path: filePath, bioId: fm.id });
                 continue;

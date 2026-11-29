@@ -1,0 +1,42 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python",
+            "timeout": 60,
+            "args": [
+              "-X",
+              "utf8",
+              "${CLAUDE_PROJECT_DIR}/BIO engine/scripts/dune-comments.py",
+              "--agent",
+              "claude"
+            ],
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python",
+            "timeout": 60,
+            "args": [
+              "-X",
+              "utf8",
+              "${CLAUDE_PROJECT_DIR}/BIO engine/scripts/dune-comments.py",
+              "--agent",
+              "claude"
+            ],
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}

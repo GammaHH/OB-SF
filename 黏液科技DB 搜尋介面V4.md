@@ -789,6 +789,22 @@ recipeControls.appendChild(
     recipeClearButton
 );
 
+let preferredStage = "";
+const stageLabel = document.createElement("label");
+stageLabel.textContent = "預設配方階段 ";
+const stageSelect = document.createElement("select");
+for (const [value, text] of [["", "通用"], ["early", "前期"], ["mid", "中期"], ["late", "後期"]]) {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = text;
+    stageSelect.appendChild(option);
+}
+stageSelect.addEventListener("change", async () => {
+    preferredStage = stageSelect.value;
+    await recalculateCurrentAnalysis();
+});
+stageLabel.appendChild(stageSelect);
+recipeControls.appendChild(stageLabel);
 
 let recipeContainer =
     document.createElement("div");
@@ -1581,7 +1597,7 @@ function chooseRecipe(page, parsed, index = null, stack = []) {
     const path = [...stack, page.file.path];
     const selected = bioReaderV4.chooseRecipe(
         page.file.path, getAllowedRecipes(parsed), recipeChoices, ingredientChoices,
-        { isChoiceAllowed: choice => {
+        { stage: preferredStage, isChoiceAllowed: choice => {
             if (!index) return true;
             const target = resolveBio(choice.name, index);
             return !target || !dependencyWouldCycle(target, path, index);
@@ -1983,12 +1999,41 @@ function renderRecipeControls(node, parent) {
         parent.appendChild(row);
     }
     if (node.recipeOptions?.length > 1) {
-        addSelect(
-            "取得路線",
-            bioReaderV4.recipeMenuOptions(node.recipeOptions),
-            node.selectedRecipeKey,
-            value => recipeChoices.set(node.page.file.path, value)
-        );
+        const path = node.page.file.path;
+        const groups = bioReaderV4.recipeRouteGroups(node.recipeOptions);
+        const currentGroup = groups.find(group => group.recipes.some(recipe => recipe.key === node.selectedRecipeKey));
+        if (currentGroup && groups.some(group => group.recipes.length > 1 &&
+            ((group.provider && group.provider !== "Minecraft 原版") || group.recipes.every(recipe => recipe.sourceRecipeId)))) {
+            if (groups.length > 1) {
+                addSelect("材料路線", groups.map(group => ({
+                    value: group.key, group: group.provider, label: group.label
+                })), currentGroup.key, value => {
+                    const group = groups.find(candidate => candidate.key === value);
+                    recipeChoices.set(path, bioReaderV4.preferredRecipe(group.recipes, preferredStage).key);
+                });
+            }
+            if (currentGroup.recipes.length > 1) {
+                const machineName = recipe => recipe.machine?.split("/").at(-1) || "無/手動";
+                addSelect("設備", currentGroup.recipes.map((recipe, index) => {
+                    const name = machineName(recipe);
+                    const duplicate = currentGroup.recipes.some(other => other !== recipe && machineName(other) === name);
+                    return { value: recipe.key, label: duplicate ? name + " ｜ " + (recipe.sourceRecipeId || (index + 1)) : name,
+                        title: bioReaderV4.recipeLabel(recipe) };
+                }), node.selectedRecipeKey, value => recipeChoices.set(path, value));
+            }
+        } else {
+            addSelect("取得路線", bioReaderV4.recipeMenuOptions(node.recipeOptions), node.selectedRecipeKey,
+                value => recipeChoices.set(path, value));
+        }
+        if (recipeChoices.has(path)) {
+            const reset = makeButton("恢復階段預設");
+            reset.addEventListener("click", async event => {
+                event.stopPropagation();
+                recipeChoices.delete(path);
+                await recalculateCurrentAnalysis();
+            });
+            parent.appendChild(reset);
+        }
     }
     for (const ingredient of node.ingredientOptions || []) {
         if (!ingredient.selectionKey || ingredient.choices?.length < 2) continue;

@@ -1,12 +1,12 @@
-// ============================================================
-// OB-SF Minecraft Parser
-// Shared Utilities
-// ============================================================
 
 
-// ------------------------------------------------------------
-// Recipe Type → OB-SF 基本資訊
-// ------------------------------------------------------------
+
+
+
+
+
+
+
 
 const RECIPE_TYPE_INFO = {
     "minecraft:crafting_shaped": {
@@ -56,9 +56,9 @@ const RECIPE_TYPE_INFO = {
 };
 
 
-// ============================================================
-// Ingredient Normalizer
-// ============================================================
+
+
+
 
 function normalizeSingleIngredient(raw) {
 
@@ -70,12 +70,12 @@ function normalizeSingleIngredient(raw) {
     }
 
 
-    // --------------------------------------------------------
-    // String
-    //
-    // minecraft:iron_ingot
-    // #minecraft:planks
-    // --------------------------------------------------------
+    
+    
+    
+    
+    
+    
 
     if (typeof raw === "string") {
 
@@ -93,9 +93,9 @@ function normalizeSingleIngredient(raw) {
     }
 
 
-    // --------------------------------------------------------
-    // Array = alternatives
-    // --------------------------------------------------------
+    
+    
+    
 
     if (Array.isArray(raw)) {
 
@@ -110,9 +110,9 @@ function normalizeSingleIngredient(raw) {
     }
 
 
-    // --------------------------------------------------------
-    // Object
-    // --------------------------------------------------------
+    
+    
+    
 
     if (typeof raw === "object") {
 
@@ -132,7 +132,7 @@ function normalizeSingleIngredient(raw) {
         }
 
 
-        // 某些格式可能直接使用 id
+        
         if (raw.id) {
             return normalizeSingleIngredient(
                 raw.id
@@ -149,9 +149,9 @@ function normalizeSingleIngredient(raw) {
 }
 
 
-// ============================================================
-// Result Normalizer
-// ============================================================
+
+
+
 
 function normalizeResult(rawResult) {
 
@@ -163,11 +163,11 @@ function normalizeResult(rawResult) {
     }
 
 
-    // --------------------------------------------------------
-    // 舊式：
-    //
-    // "minecraft:iron_ingot"
-    // --------------------------------------------------------
+    
+    
+    
+    
+    
 
     if (typeof rawResult === "string") {
         return {
@@ -177,14 +177,14 @@ function normalizeResult(rawResult) {
     }
 
 
-    // --------------------------------------------------------
-    // 新式：
-    //
-    // {
-    //     "id": "minecraft:xxx",
-    //     "count": 4
-    // }
-    // --------------------------------------------------------
+    
+    
+    
+    
+    
+    
+    
+    
 
     if (typeof rawResult === "object") {
 
@@ -214,9 +214,9 @@ function normalizeResult(rawResult) {
 }
 
 
-// ============================================================
-// Ingredient → Debug / Manifest Text
-// ============================================================
+
+
+
 
 function ingredientToText(ingredient) {
 
@@ -278,9 +278,9 @@ function ingredientToText(ingredient) {
 }
 
 
-// ============================================================
-// Ingredient Warning Helper
-// ============================================================
+
+
+
 
 function collectIngredientWarnings(
     ingredient,
@@ -305,9 +305,9 @@ function collectIngredientWarnings(
 }
 
 
-// ============================================================
-// Legal Branch Semantics
-// ============================================================
+
+
+
 
 function ingredientHasChoices(ingredient) {
 
@@ -345,9 +345,9 @@ function getNormalizedStatus(
 }
 
 
-// ============================================================
-// Recipe Info
-// ============================================================
+
+
+
 
 function getRecipeTypeInfo(type) {
 
@@ -358,9 +358,9 @@ function getRecipeTypeInfo(type) {
 }
 
 
-// ============================================================
-// Export
-// ============================================================
+
+
+
 
 module.exports = {
     RECIPE_TYPE_INFO,

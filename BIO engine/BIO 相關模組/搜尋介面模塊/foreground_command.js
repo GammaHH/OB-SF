@@ -1,5 +1,5 @@
 const psQuote = value => "'" + String(value).replaceAll("'", "''") + "'";
-// Start-Process joins arguments on Windows: quote using the native argv rules.
+
 const windowsQuote = value => '"' + String(value).replace(/(\\*)"/g, '$1$1\\"').replace(/(\\+)$/g, '$1$1') + '"';
 function foregroundCommand(root, args, label = 'obsf') {
     if (!/^[a-z0-9_-]+$/i.test(label) || !Array.isArray(args) || !args.length) throw new Error('Command arguments invalid');

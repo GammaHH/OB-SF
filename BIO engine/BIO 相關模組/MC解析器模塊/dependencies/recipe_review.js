@@ -1,7 +1,7 @@
-// ============================================================
-// Route-aware Recipe / Tag / Alternative Ambiguity Review
-// Pure Node.js. Does not alter Normalized Recipe Schema V1.
-// ============================================================
+
+
+
+
 
 const crypto = require("node:crypto");
 const {
@@ -673,8 +673,8 @@ function createRecipeAmbiguityAnalysis(
     }
 
     function walkItem(itemId, activePath = []) {
-        // Capture only dependencies reached through the selected recipe and
-        // ingredient choices. Record shared edges before the generated cache.
+        
+        
         if (!generationDependencies.has(itemId)) generationDependencies.set(itemId, new Set());
         const parent = activePath.at(-1);
         if (parent) {

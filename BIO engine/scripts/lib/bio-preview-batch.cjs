@@ -1,4 +1,4 @@
-// Pure merge of already analysed READY targets. Does not load data or write BIOs.
+
 function describeDependencies(dependencies) {
     return JSON.stringify(dependencies.slice(0, 10)) + (dependencies.length > 10 ? `（共 ${dependencies.length} 項）` : "");
 }
@@ -36,8 +36,8 @@ function mergeGenerationOrders(orders, dependencyRecords = []) {
             if (!rank.has(id)) { rank.set(id, rank.size); edges.set(id, new Set()); incoming.set(id, 0); }
         }
     }
-    // A target's traversal order is a tie-breaker, not a dependency edge.
-    // Only the selected walk's explicit dependencies constrain this batch.
+    
+    
     for (const [itemId, dependencies] of normalizedDependencies(dependencyRecords)) {
         if (!rank.has(itemId)) throw new Error(`BATCH_DEPENDENCY_ENDPOINT_MISSING：依賴擁有者 ${itemId} 不在生成清單`);
         for (const dependency of dependencies) {

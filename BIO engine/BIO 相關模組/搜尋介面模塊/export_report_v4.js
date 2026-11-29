@@ -60,7 +60,7 @@ module.exports = async function exportReport(tp, app) {
     const stamp = new Date().toISOString().replace(/[:.]/g, "-");
     if (format === "csv") {
         const bundle = path.join(folder, safeName(snapshot.target.name) + "-" + stamp + "-CSV");
-        await fs.mkdir(bundle); // A fresh bundle cannot overwrite a previous export.
+        await fs.mkdir(bundle); 
         const csv = reports.buildCSV(snapshot);
         await fs.writeFile(path.join(bundle, "基礎材料.csv"), csv.materials, { flag: "wx" });
         await fs.writeFile(path.join(bundle, "生產設備.csv"), csv.machines, { flag: "wx" });
@@ -72,7 +72,7 @@ module.exports = async function exportReport(tp, app) {
     const data = format === "json"
         ? JSON.stringify(snapshot, null, 2)
         : format === "pdf" ? await makePDF(snapshot) : reports.buildMarkdown(snapshot, { full: true });
-    // wx preserves any existing file when repeated exports happen to share a timestamp.
+    
     await fs.writeFile(destination, data, { flag: "wx" });
     new Notice("已輸出 BIO-相關介面/BIO-輸出報告/" + filename, 10000);
     return "";

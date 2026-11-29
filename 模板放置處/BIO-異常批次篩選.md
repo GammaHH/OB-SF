@@ -4,10 +4,13 @@
 // 通用資料夾選擇 / DRY RUN（預設）/ 正式修改 / DataviewJS 清單
 // ============================================================
 
+const workspace = { exports: {} };
+new Function('module', await app.vault.adapter.read('BIO engine/BIO 相關模組/搜尋介面模塊/bio_workspace.js'))(workspace);
+const reportRoot = workspace.exports.reportRoot;
 const CONFIG = {
     // 空字串：可選擇 Vault 中所有資料夾
     folderRoot: "",
-    reportPath: "BIO 批次審核標籤清理報告.md",
+    reportPath: reportRoot + "/BIO 批次審核標籤清理報告.md",
     addMissingTag: true
 };
 
@@ -277,6 +280,7 @@ const report = [
     ""
 ].join("\n");
 
+if (!app.vault.getAbstractFileByPath(reportRoot)) await app.vault.createFolder(reportRoot);
 let reportFile = app.vault.getAbstractFileByPath(reportPath);
 if (reportFile) {
     await app.vault.modify(reportFile, report);

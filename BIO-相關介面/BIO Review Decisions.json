@@ -13557,5 +13557,236 @@
       "baseReview": "---\ntype: minecraft-base-material-review\nschemaVersion: 1\ntarget: minecraft:yellow_wool\nsourceFingerprint: sha256:3d1de5458af845711aad82e53a2a285b0114f0b65e0d129699940e81954544ec\n---\n\n<!-- obsf:base-material-review:start -->\n# Minecraft Base Material Review\n\n- Target Item ID: `minecraft:yellow_wool`\n- Schema Version: `1`\n- Source Fingerprint: `sha256:3d1de5458af845711aad82e53a2a285b0114f0b65e0d129699940e81954544ec`\n\n## 循環群組\n\n### `cycle-c464160f7422`\n\n- 候選：`minecraft:raw_gold`, `minecraft:raw_gold_block`\n- 路徑：`minecraft:raw_gold_block` → `minecraft:raw_gold` → `minecraft:raw_gold_block`\n\n## Base Material Selection\n\n> 只解析下列 marker 內的 Checkbox。請自行勾選外部取得來源；系統不會自動全選。\n\n<!-- obsf:base-material-selection:start -->\n- 無候選\n<!-- obsf:base-material-selection:end -->\n\n## Additional External Base Materials\n\n> 用於採掘、掉落、loot table 等 Recipe JSON 無法表達的外部來源。\n> 只有下列 markers 內的 Checkbox 會被解析；可直接新增一行，不必手寫內部 block markers。\n\n<!-- obsf:external-base-materials:start -->\n> 尚無項目。請複製下一行、移除開頭的 `>`，再填入實際 ID：\n> - [ ] `minecraft:item_id`\n<!-- obsf:external-base-materials:end -->\n\n## Locked Base Decisions\n\n<!-- obsf:base-material-locked:start -->\n<!-- obsf:locked-base:start minecraft:lapis_lazuli external -->\n- Item: `minecraft:lapis_lazuli`\n- Source: `external`\n- Selection Source: `GLOBAL_DECISION_REGISTRY`\n- Acquisition Boundary: `external`\n- Status: `LOCKED`（不提供 Checkbox，避免誤改）\n<!-- obsf:notes:start -->\n<!-- 由 Global Decision Registry 自動套用 -->\n<!-- obsf:notes:end -->\n<!-- obsf:locked-base:end minecraft:lapis_lazuli -->\n\n<!-- obsf:locked-base:start minecraft:raw_gold candidate -->\n- Item: `minecraft:raw_gold`\n- Source: `candidate`\n- Selection Source: `GLOBAL_DECISION_REGISTRY`\n- Acquisition Boundary: `external`\n- Status: `LOCKED`（不提供 Checkbox，避免誤改）\n<!-- obsf:notes:start -->\n<!-- 由 Global Decision Registry 自動套用 -->\n<!-- obsf:notes:end -->\n<!-- obsf:locked-base:end minecraft:raw_gold -->\n\n<!-- obsf:base-material-locked:end -->\n\n## 未解決的循環\n\n- 無\n<!-- obsf:base-material-review:end -->\n",
       "recipeReview": "---\ntype: minecraft-recipe-review\nschemaVersion: 1\ntarget: minecraft:yellow_wool\nsourceFingerprint: sha256:3d1de5458af845711aad82e53a2a285b0114f0b65e0d129699940e81954544ec\nbaseSelectionFingerprint: sha256:03f6d15dd0ee296044863ba6cf295df6ddf74607fe01385a7b7b96ce960518ea\n---\n\n<!-- obsf:recipe-review:start -->\n# Minecraft Recipe Review\n\n- Target: `minecraft:yellow_wool`\n- Source Fingerprint: `sha256:3d1de5458af845711aad82e53a2a285b0114f0b65e0d129699940e81954544ec`\n- Base Selection Fingerprint: `sha256:03f6d15dd0ee296044863ba6cf295df6ddf74607fe01385a7b7b96ce960518ea`\n\n<!-- obsf:recipe-review-active:start -->\n\n## Base Route for Generation Planning\n\n- 無 active ambiguity\n\n## Tag Selection\n\n- 無 active ambiguity\n\n## Ingredient Alternative Selection\n\n- 無 active ambiguity\n<!-- obsf:recipe-review-active:end -->\n\n## Locked Decisions\n\n<!-- obsf:recipe-review-locked:start -->\n<!-- obsf:locked-ambiguity:start alternative-7cd7ba219c5c0185 alternative alternative-8ab318ccdea4ef40 -->\n### Ingredient Alternative\n\n- Group ID: `alternative-7cd7ba219c5c0185`\n- Type: `alternative`\n- Preference Key: `minecraft-color-family:wool`\n- Selected: `alternative-8ab318ccdea4ef40` — minecraft:white_wool\n- Selection Source: `GLOBAL_DECISION_REGISTRY`\n- Status: `LOCKED`（不提供 Checkbox，避免誤改）\n\n<!-- obsf:notes:start -->\n<!-- 在此輸入人工備註 -->\n<!-- obsf:notes:end -->\n<!-- obsf:locked-ambiguity:end alternative-7cd7ba219c5c0185 -->\n\n<!-- obsf:locked-ambiguity:start recipe-group-d53e3f3b0b7d3420 recipe recipe-8a2ec80bd3705ff7 -->\n### minecraft:yellow_dye\n\n- Group ID: `recipe-group-d53e3f3b0b7d3420`\n- Type: `recipe`\n- Selected: `recipe-8a2ec80bd3705ff7` — minecraft:crafting_shapeless / 工作台 / output 1 / minecraft:dandelion ×1 / 參考資料/Minecraft/recipe/yellow_dye_from_dandelion.json\n- Scope: `GENERATION_PLANNING_ONLY`\n- Other Routes: `PRESERVED_IN_NORMALIZED_REGISTRY`\n- Selection Source: `GLOBAL_DECISION_REGISTRY`\n- Status: `LOCKED`（不提供 Checkbox，避免誤改）\n\n<!-- obsf:notes:start -->\n<!-- 在此輸入人工備註 -->\n<!-- obsf:notes:end -->\n<!-- obsf:locked-ambiguity:end recipe-group-d53e3f3b0b7d3420 -->\n\n<!-- obsf:recipe-review-locked:end -->\n\n## Readiness\n\n```json\n{\n  \"readyForBioGeneration\": true,\n  \"blocked\": 0,\n  \"unresolvedAmbiguities\": 0,\n  \"invalidSelections\": 0,\n  \"planningCycles\": 0\n}\n```\n\n## Diagnostics\n\n- 無\n\n## Route-aware BLOCKED\n\n- 無\n\n## Planning Cycles\n\n- 無\n<!-- obsf:recipe-review:end -->\n"
     }
+  },
+  "normalizedTargets": {
+    "slimefun:CARBON": {
+      "fingerprint": "sha256:6bf89577e6408b26c1f0590fb9e6af27fd46ff04180590e66b5b5a660b87dc85",
+      "provider_id": "slimefun5",
+      "name": "碳",
+      "folder": "SF5-原版/SF-資源",
+      "external": false,
+      "obtainment": "",
+      "recipeId": "carbon-electric-ore-grinder-3-diamond",
+      "reviewed": true,
+      "stageRecipeIds": {
+        "early": "carbon-compressor-coal-block",
+        "mid": "carbon-electric-ore-grinder-3-compressed-carbon",
+        "late": "carbon-electric-ore-grinder-3-diamond"
+      }
+    },
+    "slimefun:BATTERY": {
+      "fingerprint": "sha256:65020bfafdc9666719bcc9e5a0456d2f454614681f8ec913023fbae141887edc",
+      "provider_id": "slimefun5",
+      "name": "電池",
+      "folder": "SF5-原版/SF-科技組件",
+      "external": false,
+      "obtainment": "",
+      "recipeId": "recipe-0a0583c86a60c44a213beba0",
+      "reviewed": true
+    },
+    "slimefun:STEEL_INGOT": {
+      "fingerprint": "sha256:6bf89577e6408b26c1f0590fb9e6af27fd46ff04180590e66b5b5a660b87dc85",
+      "provider_id": "slimefun5",
+      "name": "鋼錠",
+      "folder": "SF5-原版/SF-資源",
+      "external": false,
+      "obtainment": "",
+      "recipeId": "steel-ingot-electric-smeltery-2",
+      "reviewed": true,
+      "stageRecipeIds": {
+        "early": "steel-ingot-smeltery"
+      }
+    },
+    "slimefun:COMPRESSED_CARBON": {
+      "fingerprint": "sha256:65020bfafdc9666719bcc9e5a0456d2f454614681f8ec913023fbae141887edc",
+      "provider_id": "slimefun5",
+      "name": "壓縮碳",
+      "folder": "SF5-原版/SF-資源",
+      "external": false,
+      "obtainment": "",
+      "recipeId": "recipe-d7af1cea6aeddd01b061f594",
+      "reviewed": true
+    },
+    "slimefun:ADVANCED_CIRCUIT_BOARD": {
+      "fingerprint": "sha256:65020bfafdc9666719bcc9e5a0456d2f454614681f8ec913023fbae141887edc",
+      "provider_id": "slimefun5",
+      "name": "高級電路板",
+      "folder": "SF5-原版/SF-科技組件",
+      "external": false,
+      "obtainment": "",
+      "recipeId": "recipe-a8c6f6a897ddf85aa1c3a4cd",
+      "reviewed": true
+    },
+    "slimefun:ALUMINUM_BRASS_INGOT": {
+      "fingerprint": "sha256:65020bfafdc9666719bcc9e5a0456d2f454614681f8ec913023fbae141887edc",
+      "provider_id": "slimefun5",
+      "name": "鋁黃銅錠",
+      "folder": "SF5-原版/SF-資源",
+      "external": false,
+      "obtainment": "",
+      "recipeId": "recipe-d3861f45c369427bd7843120",
+      "reviewed": true
+    },
+    "slimefun:ALUMINUM_BRONZE_INGOT": {
+      "fingerprint": "sha256:65020bfafdc9666719bcc9e5a0456d2f454614681f8ec913023fbae141887edc",
+      "provider_id": "slimefun5",
+      "name": "鋁青銅錠",
+      "folder": "SF5-原版/SF-資源",
+      "external": false,
+      "obtainment": "",
+      "recipeId": "recipe-a37fe2283d44fb36d4dde9a6",
+      "reviewed": true
+    },
+    "slimefun:ALUMINUM_INGOT": {
+      "fingerprint": "sha256:65020bfafdc9666719bcc9e5a0456d2f454614681f8ec913023fbae141887edc",
+      "provider_id": "slimefun5",
+      "name": "鋁錠",
+      "folder": "SF5-原版/SF-資源",
+      "external": false,
+      "obtainment": "",
+      "recipeId": "recipe-339179c2b17124d436c412d9",
+      "reviewed": true
+    },
+    "slimefun:BILLON_INGOT": {
+      "fingerprint": "sha256:65020bfafdc9666719bcc9e5a0456d2f454614681f8ec913023fbae141887edc",
+      "provider_id": "slimefun5",
+      "name": "銀銅合金錠",
+      "folder": "SF5-原版/SF-資源",
+      "external": false,
+      "obtainment": "",
+      "recipeId": "recipe-833bb0b6c11e4704e0e58cef",
+      "reviewed": true
+    },
+    "slimefun:BIRTHDAY_CAKE": {
+      "fingerprint": "sha256:65020bfafdc9666719bcc9e5a0456d2f454614681f8ec913023fbae141887edc",
+      "provider_id": "slimefun5",
+      "name": "生日蛋糕",
+      "folder": "SF5-原版/SF-隱藏物品",
+      "external": false,
+      "obtainment": "",
+      "recipeId": "recipe-17c2594c16c278c8240ef27f",
+      "reviewed": true
+    },
+    "slimefun:BRASS_INGOT": {
+      "fingerprint": "sha256:65020bfafdc9666719bcc9e5a0456d2f454614681f8ec913023fbae141887edc",
+      "provider_id": "slimefun5",
+      "name": "黃銅錠",
+      "folder": "SF5-原版/SF-資源",
+      "external": false,
+      "obtainment": "",
+      "recipeId": "recipe-1c891f6dcbd3dc5fa21d71cc",
+      "reviewed": true
+    },
+    "slimefun:BRONZE_INGOT": {
+      "fingerprint": "sha256:65020bfafdc9666719bcc9e5a0456d2f454614681f8ec913023fbae141887edc",
+      "provider_id": "slimefun5",
+      "name": "青銅錠",
+      "folder": "SF5-原版/SF-資源",
+      "external": false,
+      "obtainment": "",
+      "recipeId": "recipe-358984d015ceb28b7377cff2",
+      "reviewed": true
+    },
+    "slimefun:BUTTER": {
+      "fingerprint": "sha256:65020bfafdc9666719bcc9e5a0456d2f454614681f8ec913023fbae141887edc",
+      "provider_id": "slimefun5",
+      "name": "奶油",
+      "folder": "SF5-原版/SF-食品",
+      "external": false,
+      "obtainment": "",
+      "recipeId": "recipe-d17bbb69901b54bde6cefedf",
+      "reviewed": true
+    },
+    "slimefun:CAN": {
+      "fingerprint": "sha256:65020bfafdc9666719bcc9e5a0456d2f454614681f8ec913023fbae141887edc",
+      "provider_id": "slimefun5",
+      "name": "錫罐",
+      "folder": "SF5-原版/SF-雜項",
+      "external": false,
+      "obtainment": "",
+      "recipeId": "recipe-7c0b1111aca6c95c47b5614a",
+      "reviewed": true,
+      "sourcePath": "開發資料/review/parser-runs/slimefun5-2026-11-29T06-45-21-861Z/Normalized Recipes.json"
+    },
+    "minecraft:water_bucket": {
+      "fingerprint": "sha256:31e8dd32b3285ba8f367f55dcba03efdaa05020c431de8b466ab4aa99ffb3adf",
+      "provider_id": "slimefun5",
+      "name": "水桶",
+      "folder": "MC-物品資料庫",
+      "external": true,
+      "obtainment": "從世界中使用鐵桶撈水獲得",
+      "recipeId": null,
+      "reviewed": true,
+      "sourcePath": "開發資料/review/parser-runs/slimefun5-2026-11-29T09-56-24-081Z/Normalized Recipes.json"
+    },
+    "minecraft:amethyst_block": {
+      "fingerprint": "sha256:31e8dd32b3285ba8f367f55dcba03efdaa05020c431de8b466ab4aa99ffb3adf",
+      "provider_id": "slimefun5",
+      "name": "紫水晶方塊",
+      "folder": "MC-物品資料庫",
+      "external": true,
+      "obtainment": "從深板岩層中獲得",
+      "recipeId": null,
+      "reviewed": true,
+      "sourcePath": "開發資料/review/parser-runs/slimefun5-2026-11-29T09-56-24-081Z/Normalized Recipes.json"
+    },
+    "minecraft:amethyst_shard": {
+      "fingerprint": "sha256:31e8dd32b3285ba8f367f55dcba03efdaa05020c431de8b466ab4aa99ffb3adf",
+      "provider_id": "slimefun5",
+      "name": "紫水晶碎片",
+      "folder": "MC-物品資料庫",
+      "external": false,
+      "obtainment": "",
+      "recipeId": "recipe-b0d4cbc673322677d7fd5e91",
+      "reviewed": true,
+      "stageRecipeIds": {
+        "early": "recipe-b0d4cbc673322677d7fd5e91",
+        "mid": "recipe-f562c550b17874a3660b041b",
+        "late": "recipe-137f92f4a4547f6bdf329625"
+      },
+      "sourcePath": "開發資料/review/parser-runs/slimefun5-2026-11-29T09-56-24-081Z/Normalized Recipes.json"
+    },
+    "minecraft:blackstone": {
+      "fingerprint": "sha256:31e8dd32b3285ba8f367f55dcba03efdaa05020c431de8b466ab4aa99ffb3adf",
+      "provider_id": "slimefun5",
+      "name": "黑石",
+      "folder": "MC-物品資料庫",
+      "external": true,
+      "obtainment": "從地獄中挖取獲得",
+      "recipeId": null,
+      "reviewed": true,
+      "sourcePath": "開發資料/review/parser-runs/slimefun5-2026-11-29T09-56-24-081Z/Normalized Recipes.json"
+    },
+    "minecraft:blaze_powder": {
+      "fingerprint": "sha256:31e8dd32b3285ba8f367f55dcba03efdaa05020c431de8b466ab4aa99ffb3adf",
+      "provider_id": "slimefun5",
+      "name": "烈焰粉",
+      "folder": "MC-物品資料庫",
+      "external": false,
+      "obtainment": "",
+      "recipeId": "recipe-3a23f436ee8d5882b5064766",
+      "reviewed": true,
+      "stageRecipeIds": {
+        "early": "recipe-3a23f436ee8d5882b5064766",
+        "mid": "recipe-e70c72080fe97346963fcdef",
+        "late": "recipe-f52415c88856718ea914eba6"
+      },
+      "sourcePath": "開發資料/review/parser-runs/slimefun5-2026-11-29T09-56-24-081Z/Normalized Recipes.json"
+    },
+    "minecraft:bone_block": {
+      "fingerprint": "sha256:31e8dd32b3285ba8f367f55dcba03efdaa05020c431de8b466ab4aa99ffb3adf",
+      "provider_id": "slimefun5",
+      "name": "骨塊",
+      "folder": "MC-物品資料庫",
+      "external": false,
+      "obtainment": "",
+      "recipeId": "recipe-fe7239e2aeb3a6abbbd8a87d",
+      "reviewed": true,
+      "stageRecipeIds": {
+        "mid": "recipe-855e5ffc82b65d1d24ab529b",
+        "late": "recipe-fe7239e2aeb3a6abbbd8a87d"
+      },
+      "sourcePath": "開發資料/review/parser-runs/slimefun5-2026-11-29T09-56-24-081Z/Normalized Recipes.json"
+    }
   }
 }

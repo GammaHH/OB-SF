@@ -1,4 +1,4 @@
-// Publish an inspected, editable preview batch. Never copy the preview tree.
+
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
@@ -10,6 +10,7 @@ const { metadataIsAdditive, extractLegacyRecipeReviews } = require('../../BIO �
 const { formalRoots, isFormalPath, readStandalonePreviews, vanillaBase, reviewCandidates } = require('./bio-review.cjs');
 const { RECIPE_MAPPING_FILE, parseMachineRecipeMappings } = require('../../BIO 相關模組/MC解析器模塊/bio/machine_recipe_mapping');
 const { publicationBlockingTags, stripManagedBIOtags } = require('../../BIO 相關模組/MC解析器模塊/bio/bio_tags');
+const { publishedRecipeRefs, stripRecipeSource } = require('./normalized-recipe-refs.cjs');
 const reader = require('../../BIO 相關模組/搜尋介面模塊/bio_reader_v4');
 const { colorFamily } = require('../../BIO 相關模組/MC解析器模塊/bio/bio_group_mapping');
 const { resolveTranslatedName } = require('../../BIO 相關模組/MC解析器模塊/bio/bio_generator');
@@ -108,8 +109,8 @@ function identity(metadata) {
         const id = metadata.id || metadata.legacyId;
         return /^[A-Za-z0-9_.:-]+$/.test(id || '') ? 'tag:custom:' + id.toLowerCase() : null;
     }
-    // Frontmatter exposes minecraft_id/id; scanner entries expose
-    // normalizedId/legacyId. Keep canonical identity ahead of legacy aliases.
+    
+    
     const id = String(metadata?.minecraft_id || metadata?.normalizedId || metadata?.id || metadata?.legacyId || '').toLowerCase();
     return id ? (id.includes(':') ? id : 'minecraft:' + id) : null;
 }
@@ -165,6 +166,8 @@ function previewSemanticPayload(text, { ignorePreferred = false, ignoreLevel = f
     const fields = Object.fromEntries(Object.entries(metadata || {}).filter(([key]) => key !== 'type' && (!ignoreLevel || key !== 'level') && (!ignoreBase || key !== 'base_material')).sort(([a], [b]) => a.localeCompare(b)));
     return { metadata: fields, recipes: parsed.recipes.filter(route => !ignoreBase || !route.external).map(route => ({ section: route.section, provider: route.provider,
         machine: route.machine, preferred: ignorePreferred ? undefined : route.preferred, external: route.external, sourceText: route.sourceText,
+        sourceRecipeId: route.sourceRecipeId, ...(route.sourceRecipeIds ? { sourceRecipeIds: route.sourceRecipeIds } : {}), sourceMachineId: route.sourceMachineId,
+        preferredStages: ignorePreferred ? undefined : route.preferredStages,
         tagRepresentative: route.tagRepresentative, output: route.output, notes: route.notes,
         ingredients: route.ingredients.map(value => ingredient(value, ignorePreferred && route.tagRepresentative)) })) };
 }
@@ -195,8 +198,8 @@ function allowPreferredEdits(root, manifestRelative) {
             if (signature !== entry.baselineWithoutPreferred) throw new Error('預覽配方或身份已變更：' + entry.identity);
             continue;
         }
-        // An old hash cannot prove which recipe fields changed. Establish the
-        // relaxed baseline only while the old strict baseline still matches.
+        
+        
         if (identity(parseFrontmatter(text)) !== entry.identity || previewSemanticHash(text) !== entry.baselineSemantic) {
             throw new Error('舊批次須先保留原 preferred 與配方再升級：' + entry.identity + '；type／等價排版可保留');
         }
@@ -215,9 +218,9 @@ function allowPreferredEdits(root, manifestRelative) {
     return { upgraded, backup: slash(path.relative(root, backup)), formalBIOsWritten: 0 };
 }
 
-// Upgrade only the level editing policy. A finite level substitution must match
-// a previously signed payload; a new hash of arbitrary current content is never
-// accepted as proof. Preferred edits are permitted only if already signed so.
+
+
+
 function allowLevelEdits(root, manifestRelative) {
     root = path.resolve(root);
     const manifestPath = insidePreview(root, manifestRelative);
@@ -251,7 +254,7 @@ function allowLevelEdits(root, manifestRelative) {
             if (Object.hasOwn(sourceMetadata || {}, 'level')) candidates.push(sourceMetadata.level);
         }
         const payload = previewSemanticPayload(text, { ignorePreferred });
-        // Unchanged arbitrary levels remain provable without inventing candidates.
+        
         let proved = hash(JSON.stringify(payload)) === expected;
         for (const oldLevel of candidates) {
             if (proved) break;
@@ -277,8 +280,8 @@ function allowLevelEdits(root, manifestRelative) {
     return { upgraded, backup: slash(path.relative(root, backup)), formalBIOsWritten: 0 };
 }
 
-// Only rewrite actual wikilink targets and the names in choices metadata.
-// Pictures, URLs, prose, aliases and code blocks are retained verbatim.
+
+
 function mapBodyLines(text, transform) {
     let fence = null, comment = false, frontmatter = /^\uFEFF?---\r?\n/.test(text), first = true;
     return (String(text).match(/[^\n]*\n|[^\n]+$/g) || []).map((line, index) => {
@@ -361,23 +364,23 @@ function stampPublicationTimestamps(text, timestamp) {
 }
 
 function retainsContent(original, candidate, rules, resolveName = () => null, options = {}) {
-    // Item/drop is a presentation classification, not a new identity. Permit
-    // this explicit edit and equivalent recipe layout, preserving other data.
+    
+    
     const before = parseFrontmatter(original), after = parseFrontmatter(candidate);
     try { parseBIOLevel(after); } catch { return false; }
     if (['mc-item', 'mc-drop'].includes(before?.type) && ['mc-item', 'mc-drop'].includes(after?.type)) before.type = after.type;
     if (before?.type === 'mc-item' && after?.type === 'mc-tag' && reader.isTagBIO(before) &&
         identity(before) === identity(after)) before.type = after.type;
-    // Level is an explicitly editable display/research field. Do not rewrite its
-    // literal formatting or relax preservation of any other frontmatter value.
+    
+    
     if (before) delete before.level;
     if (after) delete after.level;
     if (options.ignoreUpdated) {
         if (before) delete before.updated;
         if (after) delete after.updated;
     }
-    // Publication preserves an existing created value, but permits a new one
-    // when the official BIO never had it. Other added YAML stays protected.
+    
+    
     if (options.allowCreatedAddition && before && after && !Object.hasOwn(before, 'created')) {
         delete after.created;
     }
@@ -423,9 +426,9 @@ function retainsContent(original, candidate, rules, resolveName = () => null, op
             if (heading) {
                 let next = index + 1;
                 while (next < rows.length && !rows[next].trim()) next++;
-                // Empty legacy categories and repeated recipe/provider headings
-                // are layout. Recipe classification/order is independently locked
-                // by baselineSemantic; prose and nonempty manual headings remain.
+                
+                
+                
                 if (recipeHeadings.has(heading[1]) || next === rows.length || /^#{1,6}\s/.test(rows[next].trim())) return '';
             }
             if (/^\s*\*\*(?:合成所需|所需)\*\*\s*[:：]\s*$/.test(line)) return '';
@@ -446,8 +449,11 @@ function retainsContent(original, candidate, rules, resolveName = () => null, op
         }));
     const compact = value => recipeLayout(canonicalLinks(value)).split(/\r?\n/).map(line => line.trim().replace(/[ \t]+/g, ' ')
         .replace(/\[(?:item|drop)::/gi, '[item::')).filter(Boolean).join('\n');
-    // Dropping a terminal review tag can leave a blank line after compaction.
-    const comparableBody = text => compact(stripManagedBIOtags(stripFM(text)));
+    
+    const comparableBody = text => {
+        const body = stripManagedBIOtags(stripFM(text));
+        return compact(options.normalizedRecipeRefs ? stripRecipeSource(body) : body);
+    };
     const bodyRetained = preservesBIOContent(comparableBody(original), comparableBody(candidate), rules, (oldBody, newBody) => {
         if (!options.onDifference) return;
         const normalize = line => compact(line).trim();
@@ -530,6 +536,8 @@ function preparePublication(root, manifestRelative, options = {}) {
                 throw new Error('找不到原正式 BIO：' + entry.targetPath);
             source = fs.readFileSync(target);
             sourceSHA256 = hash(source);
+            if (entry.draftMetadata?.preview_formal_sha256 && entry.draftMetadata.preview_formal_sha256 !== sourceSHA256)
+                throw new Error('正式 BIO 已在通用預設審核後變更，請重新確認：' + entry.targetPath);
             if (!options.central && sourceSHA256 !== entry.sourceSHA256) throw new Error('正式 BIO 已變更，請重產：' + entry.targetPath);
             if (identity(parseFrontmatter(source.toString('utf8'))) !== entry.identity)
                 throw new Error('正式 BIO 身份已變更：' + entry.targetPath);
@@ -597,15 +605,22 @@ function preparePublication(root, manifestRelative, options = {}) {
     for (const value of manifest.entries.filter(value => value.kind !== 'item')) for (const id of value.values || []) {
         registerName(id, id); registerName(resolveTranslatedName(id, language), id);
     }
+    const priorRecipeRefs = manifest.normalizedRecipeRefs ? publishedRecipeRefs(root) : new Map();
     for (const entry of prepared) {
         let text = applyTypeFields(formalizePreview(entry.text, bindings), types);
+        if (entry.draftSource === 'plugin' && manifest.normalizedSourceSHA256) {
+            entry.sourceRecipeRefs = Object.hasOwn(manifest.normalizedRecipeRefs || {}, entry.targetPath)
+                ? manifest.normalizedRecipeRefs[entry.targetPath] : undefined;
+            entry.priorSourceRecipeRefs = priorRecipeRefs.get(entry.targetPath);
+        }
         if (entry.draftSource) text = text.replace(/^(\uFEFF?---\r?\n)([\s\S]*?)(^---(?:\r?\n|$))/m,
             (_, start, body, end) => start + body.replace(/^(?:preview_[a-z0-9_]+|publish_target):[^\r\n]*(?:\r?\n|$)/gm, '') + end);
         const deriveBase = options.central && !entry.draftSource && entry.kind === 'item';
         if (deriveBase) text = vanillaBase(text);
         let metadata = parseFrontmatter(text);
         if ('output' in metadata) throw new Error('預覽仍含 YAML output：' + entry.identity);
-        const parsed = reader.parseBIO(text, { ...metadata, base_material: metadata.base_material === 'true' });
+        const parsed = reader.parseBIO(text, { ...metadata, base_material: metadata.base_material === 'true',
+            sourceRecipeRefs: entry.sourceRecipeRefs });
         if (parsed.diagnostics.length) throw new Error('預覽配方未完整解析：' + entry.identity + ' ' + JSON.stringify(parsed.diagnostics));
         if (entry.kind !== 'item') {
             const route = parsed.recipes.length === 1 && parsed.recipes[0].tagRepresentative ? parsed.recipes[0] : null;
@@ -630,6 +645,7 @@ function preparePublication(root, manifestRelative, options = {}) {
                     (withoutMD(value.targetPath) === withoutMD(name) || value.identity === resolved))) throw new Error('引用了被略過且未確認的 BIO／集合：' + name);
             }
         }
+        if (entry.sourceRecipeRefs) text = stripRecipeSource(text);
         if (entry.sourcePath) {
             const original = entry.source.toString('utf8');
             text = preserveTimestampField(original, text, 'created', { keepCandidateIfMissing: true });
@@ -642,6 +658,7 @@ function preparePublication(root, manifestRelative, options = {}) {
             if (entry.levelIssue) onDifference(entry.levelIssue);
             if (!retainsContent(original, text, mappings.rules, resolveName, {
                 vanillaBase: deriveBase, ignoreUpdated: options.central, allowCreatedAddition: true, previewText: entry.text,
+                normalizedRecipeRefs: entry.sourceRecipeRefs,
                 onDifference: options.central ? onDifference : undefined
             })) {
                 const message = '更新預覽未保留目前正式 BIO 的圖片、人工內容或 YAML';
@@ -954,7 +971,7 @@ function scanPublication(root, manifestRelative, { lookupVanilla, issueLimit = P
                     ' · ' + display(issue.message) + source + marker);
                 if (issue.code === 'AMBIGUOUS_MATERIAL')
                     lines.push(...issue.matches.map(file => '  - 候選 BIO · ' + noteLink(file)));
-                if (issue.code === 'EQUIPMENT_DEPENDENCY_CYCLE')
+                if (issue.code === 'EQUIPMENT_DEPENDENCY_CYCLE' || issue.code === 'STAGE_DEPENDENCY_CYCLE')
                     lines.push(...[...new Set(issue.cycle)].map(file => '  - 循環涉及 BIO · ' + noteLink(file)));
             }
         }
@@ -1047,11 +1064,11 @@ function publishBIOBatch(root, manifestRelative, options = {}) {
         receipt = { ...point, manifestPath: manifestRelative, manifestSHA256: plan.manifestSHA256, status: 'WRITING',
             skipped: plan.skipped.map(value => value.identity), files: writes.map(({ entry, sha256 }) => ({ path: entry.targetPath, created: !entry.sourcePath,
                 sourceSHA256: entry.sourceSHA256 || null, reviewedCandidateSHA256: entry.candidateSHA256, candidateSHA256: sha256, written: false,
-                draftPath: entry.draftPath, previewSHA256: entry.previewSHA256 })),
+                draftPath: entry.draftPath, previewSHA256: entry.previewSHA256, sourceRecipeRefs: entry.sourceRecipeRefs })),
             unchanged: plan.entries.filter(entry => !entry.changed).map(entry => ({ path: entry.targetPath, draftPath: entry.draftPath,
                 candidateSHA256: entry.candidateSHA256, previewSHA256: entry.previewSHA256 })) };
         fs.writeFileSync(receiptPath, JSON.stringify(receipt, null, 2), { flag: 'wx' });
-        // Revalidate the whole snapshot after the checkpoint and before the first write.
+        
         const fresh = preparePublication(root, manifestRelative, options);
         if (options.central) assertReview(fresh);
         if (fresh.manifestSHA256 !== plan.manifestSHA256 || fresh.entries.length !== plan.entries.length || fresh.entries.some((entry, index) =>
@@ -1071,7 +1088,7 @@ function publishBIOBatch(root, manifestRelative, options = {}) {
                 if (entry.sourcePath) {
                     if (hash(fs.readFileSync(entry.path)) !== entry.sourceSHA256) throw new Error('替換前原 BIO 已變更：' + entry.targetPath);
                     fs.renameSync(temporaryPath, entry.path);
-                } else fs.linkSync(temporaryPath, entry.path); // exclusive creation, never clobber a new arrival
+                } else fs.linkSync(temporaryPath, entry.path); 
             } finally { if (fs.existsSync(temporaryPath)) fs.unlinkSync(temporaryPath); }
             if (hash(fs.readFileSync(entry.path)) !== sha256) throw new Error('寫回驗證失敗：' + entry.targetPath);
             receipt.files[index].written = true;

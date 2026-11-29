@@ -4,6 +4,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { names, workspaceName, collectionTexts } = require('./lib/bio-workspace.cjs');
 const { normalizedSource, renderNormalizedReview, parseNormalizedReview } = require('./lib/normalized-source.cjs');
+const { inspectNormalizedReview, renderNormalizedBaseReview, stageNames } = require('./lib/normalized-review-dependencies.cjs');
 const { formalBIOIndex } = require('./lib/formal-bio-index.cjs');
 const { readReviewDecisionStore, writeReviewDecisionStore } = require('./lib/review-decision-store.cjs');
 const { generateNormalizedBatch } = require('./lib/normalized-bio-generator.cjs');
@@ -28,10 +29,10 @@ function store() {
     const registry=readReviewDecisionStore({...paths,legacyMarkdownPath:paths.summaryMarkdownPath}).registry;
     return {registry,paths};
 }
-function context() {
+function context(relativeOverride) {
     const statePath='開發資料/review/bio-normalized-review.json';
     const state=fs.existsSync(inside(statePath))?JSON.parse(fs.readFileSync(inside(statePath),'utf8')):{};
-    const relative=option('normalized') || state.normalized;
+    const relative=relativeOverride || option('normalized') || state.normalized;
     if(!relative) throw new Error('請指定 --normalized=<Normalized Recipes.json 相對路徑>');
     const source=normalizedSource(JSON.parse(fs.readFileSync(inside(relative),'utf8')));
     const mapping=fs.readFileSync(path.join(root,'Recipe Mapping Draft.md'),'utf8');
@@ -40,7 +41,14 @@ function context() {
 }
 function reviewRows(ctx) {
     const saved=ctx.registry.normalizedTargets || {};
-    return ctx.source.items.map(item=>({id:item.id,status:saved[item.id]?.fingerprint===ctx.source.fingerprint && saved[item.id]?.reviewed?'READY':'PENDING'}));
+    const candidates=ctx.source.items.filter(item=>saved[item.id]?.fingerprint===ctx.source.fingerprint && saved[item.id]?.reviewed);
+    const source={...ctx.source,items:candidates};
+    const checked=parseNormalizedReview(renderNormalizedReview(source,saved),source,ctx.index.roots,ctx.index);
+    return ctx.source.items.map(item=>{
+        const decision=checked.decisions[item.id];
+        const ready=decision && decision.name===saved[item.id].name && decision.folder===saved[item.id].folder;
+        return {id:item.id,status:ready?'READY':'PENDING'};
+    });
 }
 function renderQueue(ctx, rows) {
     return ['---','type: bio-review-queue','source_adapter: normalized','sourceFingerprint: '+ctx.source.fingerprint,'---','',
@@ -61,8 +69,9 @@ function renderActiveReviews(ctx,item) {
     const defaults={...current};
     if(!current[id] && match.presence==='PRESENT') defaults[id]={fingerprint:ctx.source.fingerprint,name:match.matches[0].name,folder:path.posix.dirname(match.matches[0].path)};
     return {
-        [names.recipeReview]:renderNormalizedReview({...ctx.source,items:[item]},defaults),
-        [names.baseReview]:'---\ntype: bio-base-material-review\nsource_adapter: normalized\n---\n\n# BIO Base Material Review\n\n目前目標：`'+id+'`。\n\n此來源不套用 Vanilla 自動 Base 規則。請在 [[BIO Recipe Review]] 明確選擇配方，或勾選外部取得並填寫說明。未解析的 Java 結構保留在 Parser Manifest，不會自動變成 Base。\n'
+        [names.recipeReview]:renderNormalizedReview({...ctx.source,items:[item]},defaults,{sourcePath:ctx.relative,formalIndex:ctx.index}),
+        [names.baseReview]:renderNormalizedBaseReview(id, current[id]?.fingerprint === ctx.source.fingerprint
+            ? inspectNormalizedReview(ctx.source, ctx.index, current, id) : [])
     };
 }
 function activate(ctx,id) {
@@ -77,10 +86,48 @@ function readReviewFile(file) {
     try { return fs.readFileSync(inside(file)); }
     catch(error) { if(error.code==='ENOENT') return null; throw error; }
 }
-function startNormalizedReview(ctx) {
+function backupReviewFiles(snapshot) {
+    const parent=inside('開發資料/review/normalized-start-backups');
+    fs.mkdirSync(parent,{recursive:true});
+    const backup=fs.mkdtempSync(path.join(parent,'draft-'));
+    for(const [file,content] of snapshot) {
+        if(content!==null) fs.writeFileSync(path.join(backup,path.basename(file)),content,{flag:'wx'});
+    }
+    console.log('Review 備份：'+path.relative(root,backup));
+}
+function normalizedDecisionSource(id, decision, { explicit=option('normalized'), optional=false } = {}) {
+    const stateFile=path.join(root,'開發資料/review/bio-normalized-review.json');
+    const active=fs.existsSync(stateFile) ? JSON.parse(fs.readFileSync(stateFile,'utf8')).normalized : null;
+    const candidates=new Set(explicit ? [explicit] : [decision.sourcePath,active].filter(Boolean));
+    if (!explicit) {
+        for(const folder of ['參考資料','參考資料/OB-SF Normalized','開發資料/review/parser-runs','開發資料/MC-自動化實作']) {
+            const directory=path.join(root,folder);
+            if(!fs.existsSync(directory)) continue;
+            for(const entry of fs.readdirSync(directory,{withFileTypes:true}).sort((a,b)=>b.name.localeCompare(a.name))) {
+                if(entry.isDirectory() && folder.endsWith('/parser-runs')) candidates.add(folder+'/'+entry.name+'/Normalized Recipes.json');
+                if(entry.isFile() && (/normalized[ -]recipes\.json$/i.test(entry.name) || folder==='參考資料/OB-SF Normalized' && entry.name.endsWith('.json')))
+                    candidates.add(folder+'/'+entry.name);
+            }
+        }
+    }
+    for(const file of candidates) {
+        let source;
+        try {
+            const absolute=inside(file);
+            if(!fs.lstatSync(absolute,{throwIfNoEntry:false})?.isFile()) continue;
+            source=normalizedSource(JSON.parse(fs.readFileSync(absolute,'utf8')));
+        }
+        catch(error) { if(explicit) throw error; continue; }
+        if(source.fingerprint===decision.fingerprint && source.items.some(item=>item.id===id)) return file;
+    }
+    if(optional) return null;
+    throw new Error('找不到這筆決策使用的原始 Normalized JSON：'+id+'。可用 --normalized 指定原檔。');
+}
+function startNormalizedReview(ctx, { reopen=false } = {}) {
     const target=option('target') ?? args.slice(2).find(value=>!value.startsWith('--'));
     if(!target) throw new Error('review start 需要 --target=<ID>');
-    if(!ctx.source.items.some(item=>item.id===target)) throw new Error('Review target 不存在：'+target);
+    const item=ctx.source.items.find(value=>value.id===target);
+    if(!item) throw new Error('Review target 不存在：'+target);
     const dryRun=flag('dry-run'), backupCurrent=flag('backup-current');
     const files=[names.recipeReview,names.baseReview,names.queue,ctx.statePath];
     const snapshot=new Map(files.map(file=>[file,readReviewFile(file)]));
@@ -89,7 +136,8 @@ function startNormalizedReview(ctx) {
     const current=ctx.state.fingerprint===ctx.source.fingerprint ?
         ctx.source.items.find(item=>item.id===ctx.state.current) : null;
     const marker='<!-- obsf:normalized-item '+Buffer.from(target).toString('base64url')+' -->';
-    if(current?.id===target && recipeText.includes('sourceFingerprint: '+ctx.source.fingerprint) && recipeText.includes(marker)) {
+    const alreadyActive=current?.id===target && recipeText.includes('sourceFingerprint: '+ctx.source.fingerprint) && recipeText.includes(marker);
+    if(alreadyActive && !reopen) {
         console.log((dryRun?'DRY-RUN: ':'')+'目前已啟用 '+target+'，保留審核內容');
         return;
     }
@@ -97,7 +145,7 @@ function startNormalizedReview(ctx) {
     const hasCurrentFiles=[...snapshot.values()].some(content=>content!==null);
     const comparable=text=>text.replace(/^\uFEFF/,'').replace(/\r\n/g,'\n');
     const savedDocs=currentReady ? {...renderActiveReviews(ctx,current),[names.queue]:renderQueue(ctx,rows)} : {};
-    const needsBackup=hasCurrentFiles && (!currentReady || Object.entries(savedDocs).some(([file,expected])=>{
+    const needsBackup=hasCurrentFiles && !alreadyActive && (!currentReady || Object.entries(savedDocs).some(([file,expected])=>{
         const content=snapshot.get(file);
         return content!==null && comparable(content.toString('utf8'))!==expected;
     }));
@@ -110,28 +158,54 @@ function startNormalizedReview(ctx) {
         console.log('DRY-RUN: 啟用 '+target+(needsBackup?'，先備份現有 Review':''));
         return;
     }
-    if(needsBackup) {
-        const parent=inside('開發資料/review/normalized-start-backups');
-        fs.mkdirSync(parent,{recursive:true});
-        const backup=fs.mkdtempSync(path.join(parent,'draft-'));
-        for(const [file,content] of snapshot) {
-            if(content!==null) fs.writeFileSync(path.join(backup,path.basename(file)),content,{flag:'wx'});
-        }
-        console.log('Review 備份：'+path.relative(root,backup));
-    }
+    if(needsBackup) backupReviewFiles(snapshot);
     for(const [file,original] of snapshot) {
         const latest=readReviewFile(file);
         if(original===null ? latest!==null : !latest?.equals(original))
             throw new Error('Review 已變更，請確認最新內容後重試：'+file);
     }
-    activate(ctx,target);
+    if (!reopen) return activate(ctx,target);
+    const saved=ctx.registry.normalizedTargets[target];
+    const latest=store().registry;
+    if (JSON.stringify(latest.normalizedTargets?.[target]) !== JSON.stringify(saved))
+        throw new Error('決策已變更，請重新載入 Decisions');
+    const drafts=renderActiveReviews(ctx,item);
+    for(const [file,content] of Object.entries(drafts)) {
+        if(!alreadyActive || file!==names.recipeReview) write(file,content);
+    }
+    ctx.registry=latest;
+    ctx.registry.normalizedTargets[target]={...saved,reviewed:false,sourcePath:ctx.relative};
+    writeReviewDecisionStore(ctx.registry,ctx.paths);
+    ctx.state.current=target;
+    queue(ctx);
+    console.log('REOPENED: '+target);
 }
 function review() {
     const action=args[1] || 'scan';
     const source=option('source');
-    if(source==='minecraft' || (!option('normalized') && !fs.existsSync(path.join(root,'開發資料/review/bio-normalized-review.json')))) {
+    if(source==='minecraft') {
+        if(action==='reopen') {
+            const files=[names.recipeReview,names.baseReview,names.queue,'開發資料/review/bio-normalized-review.json'];
+            const snapshot=new Map(files.map(file=>[file,readReviewFile(file)]));
+            if ([names.recipeReview,names.baseReview].some(file=>/^source_adapter: normalized\s*$/m.test(snapshot.get(file)?.toString('utf8') || ''))) {
+                if (!flag('backup-current')) throw new Error('請先儲存目前的 Normalized Review，再使用 --backup-current 切換');
+                backupReviewFiles(snapshot);
+            }
+        }
         return child('minecraft-review.cjs',args.slice(1).filter(value=>!value.startsWith('--source=')));
     }
+    if(action==='reopen') {
+        const target=option('target') ?? args[2];
+        const saved=store().registry.normalizedTargets?.[target];
+        if(!saved && !option('normalized') && !fs.existsSync(path.join(root,'開發資料/review/bio-normalized-review.json')))
+            return child('minecraft-review.cjs',args.slice(1));
+        if(!saved) throw new Error('找不到此 Normalized 決策：'+target);
+        if(option('decision-fingerprint') && option('decision-fingerprint')!==saved.fingerprint)
+            throw new Error('決策來源已變更，請重新載入 Decisions');
+        return startNormalizedReview(context(normalizedDecisionSource(target,saved)),{reopen:true});
+    }
+    if(!option('normalized') && !fs.existsSync(path.join(root,'開發資料/review/bio-normalized-review.json')))
+        return child('minecraft-review.cjs',args.slice(1).filter(value=>!value.startsWith('--source=')));
     const ctx=context();
     if(action==='start') {
         startNormalizedReview(ctx);
@@ -139,7 +213,7 @@ function review() {
         const rows=queue(ctx);
         const current=rows.find(value=>value.id===ctx.state.current && value.status==='PENDING');
         const target=current || rows.find(value=>value.status==='PENDING');
-        // A rescan of the same source must not erase the current unsaved choices.
+        
         const reviewPath=path.join(root,names.recipeReview);
         if(current && fs.existsSync(reviewPath) && fs.readFileSync(reviewPath,'utf8').includes('sourceFingerprint: '+ctx.source.fingerprint))
             console.log('保留目前未完成的 Review：'+current.id);
@@ -148,9 +222,28 @@ function review() {
     } else if(action==='recalculate') {
         const item=ctx.source.items.find(value=>value.id===ctx.state.current);
         if(!item) throw new Error('請先 scan / next 啟用目標');
-        const result=parseNormalizedReview(fs.readFileSync(path.join(root,names.recipeReview),'utf8'),{...ctx.source,items:[item]},ctx.index.roots);
+        const prior=ctx.registry.normalizedTargets?.[item.id];
+        if(prior?.reviewed && prior.fingerprint!==ctx.source.fingerprint) {
+            const priorPath=normalizedDecisionSource(item.id,prior,{explicit:null,optional:true});
+            if(priorPath) {
+                const priorItems=JSON.parse(fs.readFileSync(inside(priorPath),'utf8')).items;
+                const priorCount=priorItems.find(value=>value.id===item.id).recipes.length;
+                if(priorCount>item.recipes.length) throw new Error('目前來源只有 '+item.recipes.length+
+                    ' 條配方。已儲存決策使用 '+priorCount+' 條的來源：'+priorPath+'。請從 Decisions 退回原來源修改。');
+            }
+        }
+        const result=parseNormalizedReview(fs.readFileSync(path.join(root,names.recipeReview),'utf8'),{...ctx.source,items:[item]},ctx.index.roots,ctx.index);
         if(result.pending.length) { console.log(JSON.stringify(result.pending,null,2)); process.exitCode=3; return; }
-        ctx.registry.normalizedTargets={...(ctx.registry.normalizedTargets || {}),...result.decisions};
+        result.decisions[item.id].sourcePath=ctx.relative;
+        const decisions={...(ctx.registry.normalizedTargets || {}),...result.decisions};
+        const dependencies=inspectNormalizedReview(ctx.source, ctx.index, decisions, item.id);
+        write(names.baseReview,renderNormalizedBaseReview(item.id, dependencies));
+        for (const trace of dependencies) {
+            if (trace.witness) console.log(stageNames[trace.stage] + ' Preferred 依賴循環：' + trace.witness.cycle.join(' → '));
+            if (trace.gaps.length) console.log(stageNames[trace.stage] + '有 ' + trace.gaps.length + ' 項依賴待確認，見 ' + names.baseReview);
+        }
+        if (dependencies.some(trace => trace.witness)) { process.exitCode=3; return; }
+        ctx.registry.normalizedTargets=decisions;
         writeReviewDecisionStore(ctx.registry,ctx.paths);
         queue(ctx);
         console.log('READY: '+item.id);
@@ -189,8 +282,9 @@ function main() {
         process.exitCode=run.status; return;
     }
     if(command==='parse') {
-        if(option('source')!=='slimefun') throw new Error('parse 目前支援 --source=slimefun；Vanilla 沿用既有 Parser 模板');
-        return child('slimefun-parser.cjs',args.slice(1).filter(value=>!value.startsWith('--source=')));
+        if(option('source') && !['slimefun','slimefun4','slimefun5'].includes(option('source')))
+            throw new Error('目前支援 Slimefun4／Slimefun5；Minecraft Vanilla 沿用既有 Parser 模板');
+        return child('slimefun-parser.cjs',args.slice(1));
     }
     if(command==='review') return review();
     if(command==='preview') {
@@ -266,7 +360,7 @@ function main() {
         console.log(JSON.stringify({file:texts.files,tags:bio.parseTagBIOMappingMarkdown(texts.tags).mappings.size,
             groups:bio.parseBIOGroupMappingMarkdown(texts.groups).mappings.size},null,2)); return;
     }
-    console.log('OB-CLI: parse --source=slimefun --source-root=<checkout> | review scan/next/recalculate --normalized=<json> | review start --normalized=<json> --target=<ID> [--dry-run] [--backup-current] | review <action> --source=minecraft | preview --normalized=<json> [--write] | collections | inventory [--write] | audit-preferred [--scope=formal|preview|all] | scan-publication/publish/archive-publication --manifest=<path> [--write]');
+    console.log('OB-CLI: parse --source-root=<Slimefun4 或 Slimefun5 Git 資料夾> [--source=slimefun4|slimefun5] | review scan/next/recalculate --normalized=<json> | review start --normalized=<json> --target=<ID> [--dry-run] [--backup-current] | review <action> --source=minecraft | preview --normalized=<json> [--write] | collections | inventory [--write] | audit-preferred [--scope=formal|preview|all] | scan-publication/publish/archive-publication --manifest=<path> [--write]');
     process.exitCode=1;
 }
 try { main(); } catch(error) { console.error('ERROR: '+error.message); process.exitCode=1; }

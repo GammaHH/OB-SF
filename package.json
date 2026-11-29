@@ -1,0 +1,20 @@
+{
+  "name": "ob-sf",
+  "version": "1.0.0",
+  "description": "--- created: 2026-08-08 22:35 updated: 2026-11-04 15:49 --- # OB-SF — Slimefun Obsidian Database",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dune:inventory": "python \"BIO engine/scripts/dune-comments.py\" --inventory",
+    "dune:check": "python \"BIO engine/scripts/dune-comments.py\"",
+    "dune:test-hooks": "python -m unittest discover -s \"開發資料/tests/dune-init\" -p \"test_*.py\" -v",
+    "dune:install-hooks": "python \"BIO engine/scripts/dune-hooks.py\" --install"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@babel/parser": "^8.1.3"
+  }
+}

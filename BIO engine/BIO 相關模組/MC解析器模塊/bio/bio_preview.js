@@ -1,5 +1,5 @@
-// Rebind a review view to its own preview batch. Formal candidates must never
-// pass through this helper. No filesystem access or source BIO writes.
+
+
 function rewriteBIOForPreview(input, { resolveName, targets = new Map(), tagMembers = new Map() } = {}) {
     const original = String(input);
     const diagnostics = [];

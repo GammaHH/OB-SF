@@ -1,7 +1,7 @@
-// ============================================================
-// Minecraft Review Decision Registry
-// Stores complete per-target Review snapshots behind one root Markdown file.
-// ============================================================
+
+
+
+
 
 const SCHEMA_VERSION = 1;
 const DATA_START = "<!-- obsf:review-decision-registry:start -->";
@@ -480,15 +480,19 @@ function renderReviewDecisionSummary(registry, { jsonFilename = 'BIO Review Deci
         "",
         "# BIO Review Decisions",
         "",
-        "> Machine source-of-truth：`" + jsonFilename + "`。本檔僅供 Obsidian 查看摘要，請勿作為 Registry 輸入。",
+        "> 決策儲存在 `" + jsonFilename + "`。",
         "",
         `- Saved Targets: ${targetIds.length}`,
         `- Normalized Source Targets: ${Object.keys(registry.normalizedTargets || {}).length}`,
         `- Active Revocations: ${activeRevocations}`,
         "",
-        "## Saved Targets",
-        "",
-        ...(targetIds.length === 0 ? ["- 無"] : targetIds.map(target => `- \`${target}\``)),
+        "```dataviewjs",
+        "const helper = { exports: {} };",
+        "new Function('module', await app.vault.adapter.read('BIO engine/bio_review_decisions_view.js'))(helper);",
+        "const folder = dv.current()?.file?.folder ?? 'BIO-相關介面';",
+        "const registry = (folder ? folder + '/' : '') + " + JSON.stringify(jsonFilename) + ";",
+        "await helper.exports.renderDecisionSummary(app, dv, registry, typeof require === 'function' ? require : undefined);",
+        "```",
         ""
     ].join("\n");
 }

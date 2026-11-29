@@ -1,5 +1,6 @@
 const { createHash } = require('node:crypto');
-const { reviewFormBlock } = require('../../normalized_review_form');
+const { reviewFormBlock, stageLabels, readStageRoutes, stageRouteLines, readPreferredUpdate, preferredUpdateLines } = require('../../normalized_review_form');
+const { formalPreferred, validatePreferredUpdate } = require('./normalized-preferred.cjs');
 const digest = value => 'sha256:' + createHash('sha256').update(JSON.stringify(value)).digest('hex');
 function normalizedSource(input) {
     if (input?.schemaVersion !== undefined && input.schemaVersion !== 1) throw new Error('不支援的 Normalized schemaVersion');
@@ -27,6 +28,8 @@ function normalizedSource(input) {
             if (!/^[A-Za-z0-9_-]+$/.test(recipe.recipeId)) throw new Error('Recipe ID 格式無效');
             if (recipes.has(recipe.recipeId)) throw new Error('Recipe ID 重複：' + recipe.recipeId);
             recipes.add(recipe.recipeId);
+            if (recipe.machineId != null && !/^[a-z][a-z0-9_.-]*:[A-Za-z0-9_./-]+$/.test(recipe.machineId))
+                throw new Error('設備 ID 格式無效：' + recipe.recipeId);
             if (!Number.isSafeInteger(recipe.output) || recipe.output <= 0 || !Array.isArray(recipe.ingredients)) throw new Error('配方產量／材料未確認：' + recipe.recipeId);
             for (const ingredient of recipe.ingredients) ingredientValid(ingredient);
         }
@@ -34,15 +37,33 @@ function normalizedSource(input) {
     return { ...input, provider_id: provider, fingerprint: digest({ provider, source: input.source || null, items: input.items }) };
 }
 const token = id => Buffer.from(id).toString('base64url');
-function renderNormalizedReview(registry, existing = {}) {
+function validateStageRecipes(item, stages, external) {
+    if (stages === undefined) return;
+    if (!stages || typeof stages !== 'object' || Array.isArray(stages)) throw new Error('階段預設格式無效');
+    if (external && Object.keys(stages).length) throw new Error('採用外部取得時請清除階段預設');
+    for (const [stage, id] of Object.entries(stages)) {
+        const recipe = item.recipes.find(value => value.recipeId === id);
+        if (!Object.hasOwn(stageLabels, stage) || !recipe ||
+            ['SPECIAL', 'UNSUPPORTED', 'ERROR'].includes(recipe.status) || recipe.recipeKind === 'external' || !recipe.ingredients.length)
+            throw new Error('階段預設須選擇有效配方：' + (stageLabels[stage] || stage) + ' ' + id);
+    }
+}
+
+function renderNormalizedReview(registry, existing = {}, { sourcePath, formalIndex } = {}) {
     const lines = ['---','type: bio-recipe-review','source_adapter: normalized', 'sourceFingerprint: ' + registry.fingerprint,'---','',
-        '# BIO Recipe Review','', '逐項填入名稱與正式資料夾，並選一條路線。勾選配方表示已閱讀來源、layout 與 warnings；不會把未知配方自動當作 Base。', ''];
+        '# BIO Recipe Review','', '逐項填入名稱與正式資料夾，並選一條路線。勾選配方表示已閱讀來源、layout 與 warnings；不會把未知配方自動當作 Base。', '',
+        '重新計算後，到 [[BIO Base Material Review]] 查看材料、設備與循環診斷。', ''];
+    if (sourcePath) lines.push('來源：`' + sourcePath + '`', '');
     if (registry.items.length === 1) lines.push(...reviewFormBlock(registry.provider_id), '');
     for (const item of registry.items) {
         const prior = existing[item.id]?.fingerprint === registry.fingerprint ? existing[item.id] : {};
+        const formal = formalIndex ? formalPreferred(formalIndex, item.id) : null;
+        const preferredUpdate = prior.preferredUpdate || (formal ? { mode: 'preserve', path: formal.path, sha256: formal.sha256 } : undefined);
         lines.push('<!-- obsf:normalized-item ' + token(item.id) + ' -->', '## ' + item.id,
             '- 中文名稱：' + (prior.name || item.localizedName || ''), '- 正式資料夾：' + (prior.folder || ''),
             '- 外部取得說明：' + (prior.obtainment || ''),
+            ...preferredUpdateLines(preferredUpdate),
+            ...stageRouteLines(prior.stageRecipeIds),
             '- [' + (prior.external ? 'x' : ' ') + '] 改採人工確認的外部取得 <!-- obsf:normalized-external -->');
         for (const recipe of item.recipes) {
             lines.push('- [' + (prior.recipeId === recipe.recipeId && !prior.external ? 'x' : ' ') + '] `' + recipe.recipeId + '` ' +
@@ -58,7 +79,7 @@ function renderNormalizedReview(registry, existing = {}) {
     }
     return lines.join('\n') + '\n';
 }
-function parseNormalizedReview(text, registry, roots) {
+function parseNormalizedReview(text, registry, roots, formalIndex) {
     if (!text.includes('sourceFingerprint: ' + registry.fingerprint)) throw new Error('Review 來源已變更，請重新 scan');
     const decisions = {}, pending = [];
     for (const item of registry.items) {
@@ -74,15 +95,27 @@ function parseNormalizedReview(text, registry, roots) {
         const external = /^- \[[xX]\].*<!-- obsf:normalized-external -->/m.test(body);
         const recipe = item.recipes.find(value => value.recipeId === chosen[0]);
         let reason = '';
+        let stageRecipeIds;
+        let preferredUpdate;
         if (!name || /[\\/:*?"<>|\[\]#\r\n]/.test(name) || /[. ]$/.test(name)) reason = '缺少有效中文名稱';
         else if (!roots.some(root => root.folder === folder || (root.recursive && folder.startsWith(root.folder + '/'))) || folder.split('/').some(part => !part || part.startsWith('.'))) reason = '正式資料夾不在白名單';
         else if ((external ? 1 : 0) + chosen.length !== 1) reason = '須選擇恰好一條配方或外部取得';
         else if (external && !obtainment) reason = '外部取得缺少說明';
         else if (!external && (!recipe || ['SPECIAL','UNSUPPORTED','ERROR'].includes(recipe.status) || recipe.recipeKind === 'external')) reason = '此路線須以 Mini Parser 或外部取得補完';
+        if (!reason) {
+            try {
+                stageRecipeIds = readStageRoutes(body);
+                validateStageRecipes(item, stageRecipeIds, external);
+                preferredUpdate = readPreferredUpdate(body);
+                if (preferredUpdate && formalIndex) validatePreferredUpdate(preferredUpdate, formalPreferred(formalIndex, item.id));
+            } catch (error) { reason = error.message; }
+        }
         if (reason) { pending.push({ id: item.id, reason }); continue; }
         decisions[item.id] = { fingerprint: registry.fingerprint, provider_id: registry.provider_id, name, folder, external,
-            obtainment, recipeId: external ? null : recipe.recipeId, reviewed: true };
+            obtainment, recipeId: external ? null : recipe.recipeId, reviewed: true,
+            ...(preferredUpdate ? { preferredUpdate } : {}),
+            ...(Object.keys(stageRecipeIds).length ? { stageRecipeIds } : {}) };
     }
     return { decisions, pending };
 }
-module.exports = { normalizedSource, renderNormalizedReview, parseNormalizedReview };
+module.exports = { normalizedSource, renderNormalizedReview, parseNormalizedReview, validateStageRecipes };
