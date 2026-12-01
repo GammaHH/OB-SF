@@ -181,3 +181,69 @@ class StaticRecipeListFixture {
         }
     }
 }
+
+class MultiBlockHostFixture {
+    protected final List<ItemStack[]> recipes;
+    protected final List<ItemStack> displayRecipes;
+
+    MultiBlockHostFixture(ItemGroup group, SlimefunItemStack item, ItemStack[] recipe, ItemStack[] machineRecipes, BlockFace trigger) {
+        this.recipes = new ArrayList<>();
+        this.displayRecipes = new ArrayList<>();
+        this.displayRecipes.addAll(Arrays.asList(machineRecipes));
+        registerDefaultRecipes(displayRecipes);
+    }
+
+    MultiBlockHostFixture(ItemGroup group, SlimefunItemStack item, ItemStack[] recipe, BlockFace trigger) {
+        this(group, item, recipe, new ItemStack[0], trigger);
+    }
+
+    protected void registerDefaultRecipes(List<ItemStack> recipes) {}
+
+    public void load() {
+        super.load();
+        Preconditions.checkArgument(displayRecipes.size() % 2 == 0, "Display recipes were illegally modified");
+        for (int i = 0; i < displayRecipes.size(); i += 2) {
+            ItemStack inputStack = displayRecipes.get(i);
+            ItemStack outputStack = null;
+            if (displayRecipes.size() >= i + 2) {
+                outputStack = displayRecipes.get(i + 1);
+            }
+            SlimefunItem inputItem = SlimefunItem.getByItem(inputStack);
+            SlimefunItem outputItem = SlimefunItem.getByItem(outputStack);
+            if ((inputItem == null || !inputItem.isDisabled()) && (outputItem == null || !outputItem.isDisabled())) {
+                recipes.add(new ItemStack[] { inputStack });
+                recipes.add(new ItemStack[] { outputStack });
+            }
+        }
+    }
+}
+
+class MultiBlockListFixture extends MultiBlockHostFixture {
+    MultiBlockListFixture(ItemGroup group, SlimefunItemStack item) {
+        super(group, item, new ItemStack[] { null }, BlockFace.SELF);
+    }
+
+    @Override
+    protected void registerDefaultRecipes(List<ItemStack> recipes) {
+        recipes.add(SlimefunItems.IRON_DUST.item());
+        recipes.add(new ItemStack(Material.IRON_INGOT));
+        if (Slimefun.getMinecraftVersion().isAtLeast(MinecraftVersion.MINECRAFT_1_19)) {
+            recipes.add(MaterialCompat.stack(XMaterial.MUD));
+            recipes.add(new ItemStack(Material.CLAY));
+        }
+        recipes.add(new SlimefunItemStack(SlimefunItems.ALLOY, 2).item());
+        recipes.add(new ItemStack(Material.STONE, 3));
+    }
+}
+
+class MultiBlockSeededFixture extends MultiBlockHostFixture {
+    MultiBlockSeededFixture(ItemGroup group, SlimefunItemStack item) {
+        super(group, item, new ItemStack[] { null }, new ItemStack[] { new ItemStack(Material.STONE) }, BlockFace.SELF);
+    }
+
+    @Override
+    protected void registerDefaultRecipes(List<ItemStack> recipes) {
+        recipes.add(new ItemStack(Material.DIRT));
+        recipes.add(new ItemStack(Material.CLAY));
+    }
+}

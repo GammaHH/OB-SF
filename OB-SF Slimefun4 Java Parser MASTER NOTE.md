@@ -273,7 +273,7 @@ node 'BIO engine/scripts/ob-cli.cjs' preview "--normalized=$Json" --target=slime
 - Magic Workbench／Armor Forge：繼承 AbstractCraftingTable，需查明格位／扣料語意。
 - Smeltery：在庫存中比對並按 Stack 量扣料；未必是 shaped 3×3。
 - Ancient Altar：RecipeType callback 建立祭壇配方並由執行端扣料。
-- Compressor、Ore Crusher、Grind Stone：`registerDefaultRecipes` 可提供額外路線，不能只解析物品註冊。
+- Compressor、Ore Crusher、Grind Stone、Smeltery、Ore Washer：`registerDefaultRecipes(List<ItemStack>)` 的自帶清單是物品註冊以外的額外路線。2026-12-01 起由 `resolveMultiBlockRecipeList` 解析：配對證明取自父類別 `MultiBlockMachine.load()`，清單種子須證明為空，不再使用硬編行號區間。`load()` 本體需由 `SlimefunAst.java` 收進 AST，舊批次的 AST 沒有，`--from-run` 解不出來。
 - Ore Washer／Gold Pan：有機率、權重及副產物，不能一律轉確定配方。
 - Heated Pressure Chamber／Refinery：必須讀設備端加工 registry；已知特定確定路線可由後續 Resolver 恢復。
 
