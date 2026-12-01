@@ -58,6 +58,7 @@ function checkedSource() {
     return { provider, profile, sourceRoot };
 }
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
+const sf5TagDirectory = 'core/src/main/resources/tags';
 
 function loadTagDirectory(directory, prefix) {
     const result = {};
@@ -75,15 +76,18 @@ function loadTagDirectory(directory, prefix) {
 
 function loadSF5ResourceTags(sourceRoot, commit) {
     const result = {};
-    const list = spawnSync('git', ['-C', sourceRoot, 'ls-tree', '--name-only', commit, 'core/src/main/resources/tags/'],
-        { encoding: 'utf8', windowsHide: true });
-    if (list.error || list.signal || list.status !== 0) return result;
-    for (const file of list.stdout.split(/\r?\n/).map(line => line.trim()).filter(file => file.endsWith('.json'))) {
+    const names = git(sourceRoot, ['ls-tree', '--name-only', commit + ':' + sf5TagDirectory])
+        .split(/\r?\n/).filter(name => name.endsWith('.json'));
+    if (!names.length) throw new Error('固定版本缺少 SF5 Resource Tags：' + commit);
+    for (const name of names) {
+        const file = sf5TagDirectory + '/' + name;
         const show = spawnSync('git', ['-C', sourceRoot, 'show', commit + ':' + file], { windowsHide: true });
-        if (show.error || show.signal || show.status !== 0 || !show.stdout) continue;
+        if (show.error || show.signal || show.status !== 0 || !show.stdout?.length)
+            throw new Error('無法讀取 SF5 Resource Tag：' + file);
         const parsed = JSON.parse(show.stdout.toString('utf8').replace(/^\uFEFF/, ''));
-        if (!Array.isArray(parsed?.values)) continue;
-        const key = path.basename(file, '.json').toUpperCase();
+        if (!Array.isArray(parsed?.values)) throw new Error('SF5 Resource Tag 缺少 values 陣列：' + file);
+        const key = name.slice(0, -'.json'.length).toUpperCase();
+        if (Object.hasOwn(result, key)) throw new Error('SF5 Resource Tag 名稱重複：' + file);
         result[key] = { values: parsed.values, file, commit, sha256: sha256(show.stdout) };
     }
     return result;
@@ -110,13 +114,26 @@ function loadExistingAST(relative) {
         ast.registrations.length !== previous.stats?.registrations ||
         (previous.astSHA256 && sha256(bytes) !== previous.astSHA256))
         throw new Error('Java AST 與原批次紀錄不符');
-    return { provider, profile, bytes, ast, directory };
+    const { sf5ResourceTags, sf5ResourceTagsSHA256 } = previous;
+    if (provider === 'slimefun5') {
+        if (!sf5ResourceTags || !sf5ResourceTagsSHA256)
+            throw new Error('舊批次缺少 SF5 Resource Tags 快照，請用 --source-root 重新完整 Parse');
+        const tags = Object.entries(sf5ResourceTags);
+        if (Array.isArray(sf5ResourceTags) || !tags.length || !previous.astSHA256 ||
+            sha256(JSON.stringify(sf5ResourceTags)) !== sf5ResourceTagsSHA256 ||
+            tags.some(([key, tag]) => tag?.commit !== profile.commit || !Array.isArray(tag.values) ||
+                tag.file !== sf5TagDirectory + '/' + key.toLowerCase() + '.json' || !/^[a-f0-9]{64}$/.test(tag.sha256)))
+            throw new Error('SF5 Resource Tags 快照與原批次紀錄不符，請用 --source-root 重新完整 Parse');
+    }
+    return { provider, profile, bytes, ast, directory, sf5ResourceTags };
 }
 
 function main() {
     const fromRun = option('from-run');
     const input = fromRun ? loadExistingAST(fromRun) : checkedSource();
     const { provider, profile } = input;
+    const sf5ResourceTags = provider === 'slimefun5' ?
+        (fromRun ? input.sf5ResourceTags : loadSF5ResourceTags(input.sourceRoot, profile.commit)) : undefined;
     const localeOption = option('locale-file');
     if (localeOption && provider !== 'slimefun5') throw new Error('--locale-file 目前支援 SF5 items.yml');
     const defaultLocale = provider === 'slimefun5' && input.sourceRoot
@@ -166,7 +183,7 @@ function main() {
     const tagDefinitions = provider === 'slimefun5' ? {
         vanillaBlocks: minecraftTagsRoot ? loadTagDirectory(path.join(minecraftTagsRoot, 'block'), 'tags/block') : {},
         vanillaItems: minecraftTagsRoot ? loadTagDirectory(path.join(minecraftTagsRoot, 'item'), 'tags/item') : {},
-        slimefunTags: input.sourceRoot ? loadSF5ResourceTags(input.sourceRoot, profile.commit) : {}
+        slimefunTags: sf5ResourceTags
     } : undefined;
     const registry = normalizeSlimefunAST(ast, profile, { localizedNames, modernMaterialIds, modernMaterialNames,
         minecraftVersion: option('minecraft-version'), tagDefinitions });
@@ -175,11 +192,17 @@ function main() {
         profile: 'modern-minecraft', file: path.basename(minecraftLanguage), sha256: sha256(materialBytes)
     };
     registry.astSHA256 = sha256(bytes);
+    if (sf5ResourceTags) {
+        registry.sf5ResourceTags = sf5ResourceTags;
+        registry.sf5ResourceTagsSHA256 = sha256(JSON.stringify(sf5ResourceTags));
+    }
     const json = path.join(output,'Normalized Recipes.json'), manifest = path.join(output,'Slimefun Recipe Manifest.md');
     fs.writeFileSync(json, JSON.stringify(registry,null,2) + '\n', { flag: 'wx' });
     fs.writeFileSync(manifest, renderManifest(registry), { flag: 'wx' });
     const fresh = JSON.parse(fs.readFileSync(json,'utf8'));
     if (fresh.registryFingerprint !== registry.registryFingerprint || fresh.astSHA256 !== registry.astSHA256 ||
+        (sf5ResourceTags && (fresh.sf5ResourceTagsSHA256 !== registry.sf5ResourceTagsSHA256 ||
+            sha256(JSON.stringify(fresh.sf5ResourceTags)) !== registry.sf5ResourceTagsSHA256)) ||
         !fs.statSync(manifest).size) throw new Error('Parser artifact 校驗失敗');
     console.log(JSON.stringify({ provider, ...registry.stats, normalized: path.relative(root,json), manifest: path.relative(root,manifest),
         ...(fromRun ? { reusedAST: path.relative(root, input.directory) } : {}),

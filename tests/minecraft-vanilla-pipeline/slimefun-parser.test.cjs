@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { createHash } = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const { PINNED_COMMIT, sourceProfiles, normalizeSlimefunAST, renderManifest } = require('../../BIO engine/BIO 相關模組/Slimefun解析器模塊/slimefun_parser');
 const { resolveRecipeHelpers } = require('../../BIO engine/BIO 相關模組/Slimefun解析器模塊/sf5_recipe_helpers');
@@ -626,7 +627,7 @@ test('JDK AST parses real Java syntax without Bukkit dependencies and preserves 
     assert.equal(fs.existsSync(path.join(temp,'CAN.md')),false);
 });
 
-test('SF5 Tag loop expansion resolves AutoDrier and ElectrifiedCrucible with version evidence and deduplication', () => {
+test('SF5 Tag loop expansion resolves AutoDrier and ElectrifiedCrucible with version evidence and deduplication', t => {
     const base = 'io/github/thebusybiscuit/slimefun5/implementation/';
     const containerFile = 'me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AContainer.java';
     const ref = name => ({ kind: 'ref', name });
@@ -771,4 +772,65 @@ test('SF5 Tag loop expansion resolves AutoDrier and ElectrifiedCrucible with ver
         tagDefinitions: { ...tagDefinitions, vanillaBlocks: { ...tagDefinitions.vanillaBlocks, leaves: { values: ['#minecraft:oak_logs'] } } }
     });
     assert.equal(unknownMember.stats.pendingMachineCalls, 2);
+
+    const runs = path.join(root, '開發資料/review/parser-runs');
+    fs.mkdirSync(runs, { recursive: true });
+    const fixture = fs.mkdtempSync(path.join(fs.realpathSync(runs), 'sf5-from-run-test-'));
+    t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
+    const output = path.join(fixture, 'reused');
+    const language = path.join(fixture, 'zh_tw.json');
+    const locale = path.join(fixture, 'items.yml');
+    const localeText = 'ELECTRIFIED_CRUCIBLE:\n  name: "電力坩堝"\n';
+    const modernMaterialNames = new Map([...modernMaterialIds].map(id => [id, id.slice('minecraft:'.length)]));
+    const hash = text => createHash('sha256').update(text).digest('hex');
+    fs.writeFileSync(language, JSON.stringify(Object.fromEntries([...modernMaterialNames].map(([id, name]) =>
+        ['block.minecraft.' + id.slice('minecraft:'.length), name]))));
+    fs.writeFileSync(locale, localeText);
+    fs.mkdirSync(path.join(fixture, 'tags/block'), { recursive: true });
+    for (const [name, tag] of Object.entries(tagDefinitions.vanillaBlocks)) {
+        const bytes = JSON.stringify({ values: tag.values });
+        fs.writeFileSync(path.join(fixture, tag.file), bytes);
+        tag.sha256 = hash(bytes);
+    }
+    const sf5ResourceTags = tagDefinitions.slimefunTags;
+    const terracotta = sf5ResourceTags.TERRACOTTA;
+    terracotta.commit = sourceProfiles.slimefun5.commit;
+    terracotta.sha256 = hash(JSON.stringify({ values: terracotta.values }));
+    const expected = normalizeSlimefunAST(ast, sourceProfiles.slimefun5, {
+        minecraftVersion: '1.21.11', modernMaterialIds, modernMaterialNames,
+        localizedNames: readSF5ItemNames(localeText), tagDefinitions
+    });
+    const astBytes = JSON.stringify(ast);
+    fs.writeFileSync(path.join(fixture, 'Java AST.json'), astBytes);
+    const previous = { ...expected, astSHA256: hash(astBytes) };
+    const run = registry => {
+        fs.writeFileSync(path.join(fixture, 'Normalized Recipes.json'), JSON.stringify(registry));
+        return spawnSync(process.execPath, [path.join(root, 'BIO engine/scripts/ob-cli.cjs'), 'parse',
+            '--from-run=' + fixture, '--output=' + output, '--minecraft-version=1.21.11',
+            '--minecraft-language=' + language, '--locale-file=' + locale], { encoding: 'utf8', windowsHide: true });
+    };
+    const missing = run(previous);
+    assert.equal(missing.status, 1, missing.stderr);
+    assert.match(missing.stderr, /缺少 SF5 Resource Tags 快照/);
+    const complete = { ...previous, sf5ResourceTags, sf5ResourceTagsSHA256: hash(JSON.stringify(sf5ResourceTags)) };
+    const wrongCommit = run({ ...complete, source: { ...complete.source, commit: 'unlocked' } });
+    assert.equal(wrongCommit.status, 1, wrongCommit.stderr);
+    assert.match(wrongCommit.stderr, /來源與 Parser 支援版本不符/);
+    const wrongAST = run({ ...complete, astSHA256: hash(astBytes + '\n') });
+    assert.equal(wrongAST.status, 1, wrongAST.stderr);
+    assert.match(wrongAST.stderr, /Java AST 與原批次紀錄不符/);
+    const corrupt = structuredClone(complete);
+    corrupt.sf5ResourceTags.TERRACOTTA.values.pop();
+    const invalid = run(corrupt);
+    assert.equal(invalid.status, 1, invalid.stderr);
+    assert.match(invalid.stderr, /SF5 Resource Tags 快照與原批次紀錄不符/);
+    assert.equal(fs.existsSync(output), false);
+    const reused = run(complete);
+    assert.equal(reused.status, 0, reused.stderr || reused.stdout);
+    assert.equal(fs.readFileSync(path.join(output, 'Java AST.json'), 'utf8'), astBytes);
+    const actual = JSON.parse(fs.readFileSync(path.join(output, 'Normalized Recipes.json'), 'utf8'));
+    for (const [field, value] of Object.entries(JSON.parse(JSON.stringify(expected))))
+        assert.deepEqual(actual[field], value, field);
+    assert.deepEqual(actual.sf5ResourceTags, sf5ResourceTags);
+    assert.equal(actual.sf5ResourceTagsSHA256, complete.sf5ResourceTagsSHA256);
 });
