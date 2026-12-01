@@ -639,9 +639,18 @@ function recipeLabel(recipe, options = {}) {
     const materials = recipe.ingredients.map(ingredient =>
         (ingredient.label || ingredient.name.split("/").pop()) + " ×" + ingredient.qty
     ).join(" + ");
-    if (options.compact) return (recipe.machine || "無/手動") + " ｜ " + materials + effectLabel;
+    const outcomes = outputLabel(recipe);
+    if (options.compact) return (recipe.machine || "無/手動") + " ｜ " + materials + effectLabel + outcomes;
     return (recipe.provider ? recipe.provider + " ｜ " : "") + (recipe.section || "未分類") + " ｜ " + (recipe.machine || "無/手動") +
-        " ｜ " + materials + " ｜ output " + recipe.output + "/批" + effectLabel;
+        " ｜ " + materials + " ｜ output " + recipe.output + "/批" + effectLabel + outcomes;
+}
+
+function outputLabel(recipe) {
+    const chance = recipe.chance && recipe.chance.numerator !== recipe.chance.denominator
+        ? " ｜ 機率 " + recipe.chance.numerator + "/" + recipe.chance.denominator : "";
+    const byproducts = recipe.byproducts?.length ? " ｜ 附帶產出：" + recipe.byproducts.map(item =>
+        (item.label || item.name) + " ×" + item.qty).join("、") : "";
+    return chance + byproducts;
 }
 
 function recipeRouteGroups(recipes) {
@@ -660,7 +669,7 @@ function recipeRouteGroups(recipes) {
             groups.set(key, {
                 key, provider: recipe.provider,
                 label: recipe.external || recipe.tagRepresentative ? recipeLabel(recipe, { compact: true })
-                    : (inputs.join(" + ") || recipe.section) + " → ×" + recipe.output,
+                    : (inputs.join(" + ") || recipe.section) + " → ×" + recipe.output + outputLabel(recipe),
                 recipes: []
             });
         }

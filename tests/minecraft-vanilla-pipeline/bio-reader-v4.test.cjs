@@ -976,3 +976,36 @@ test('SF5 chance and byproducts preserve deterministic identity and distinguish 
     assert.deepEqual(external.diagnostics.map(issue => issue.code), ['CHANCE_ON_EXTERNAL']);
     assert.equal(external.recipes.length, 1);
 });
+
+test("V4 expands probabilistic BIOs through multiple routes and marks mixed material totals", async () => {
+    const dust = page("測試鐵粉");
+    const ore = page("測試篩選礦石");
+    const raw = page("測試原礦");
+    const target = page("測試目標");
+    const recipe = rows => "### 常規\n- (Machine:: 無/手動)\n" + rows.join("\n") + "\n";
+    const ingredient = (item, qty) => "- [item:: [[" + item.file.name + "]]] (qty:: " + qty + ")";
+    const files = new Map([
+        [dust.file.path, recipe([ingredient(ore, 1), "- [chance:: 1/9]", "- [byproduct:: [[石塊]]] (qty:: 1)"])],
+        [ore.file.path, recipe([ingredient(raw, 1), "- [chance:: 1/2]"])],
+        [raw.file.path, "### 外部取得\n- 採集：測試材料\n"],
+        [target.file.path, recipe([ingredient(dust, 100), ingredient(raw, 1)])]
+    ]);
+    const { view } = await loadView(files, [target, dust, ore, raw]);
+    await view.analyzePage(target);
+    const report = view.latestReport();
+    const [dustStep, directRaw] = report.tree.children;
+    const oreStep = dustStep.children[0];
+    assert.equal(dustStep.batches, 900);
+    assert.equal(oreStep.required, 900);
+    assert.equal(oreStep.batches, 1800);
+    assert.equal(oreStep.children[0].expectedDemand, true);
+    assert.equal(directRaw.expectedDemand, undefined);
+    assert.equal(report.materials.length, 1);
+    assert.equal(report.materials[0].qty, 1801);
+    assert.match(report.materials[0].status, /含期望需求/);
+    assert.equal(dustStep.byproducts[0].qty, 1);
+    const markdown = view.buildPlainTextReport(target, 1, view.currentTree());
+    assert.match(markdown, /期望產出 100[^\n]*附帶產出：石塊 ×1/);
+    assert.doesNotMatch(markdown.split("\n").find(line => line.includes("期望產出 100")), /剩餘/);
+    assert.match(markdown, /共得 1（本階段需求 1，剩餘 0）/);
+});
