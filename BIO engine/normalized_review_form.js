@@ -247,7 +247,8 @@ async function renderReviewForm(app, dv, providerId, loadNode = globalThis.requi
             preferredMode.createEl('option', { text: '改用本次配方', attr: { value: 'replace' } });
             preferredMode.value = opened.preferredUpdate?.mode || 'preserve';
         }
-        const route = labeled(formal ? '本次來源審核配方' : '通用預設', 'select');
+        const routeLabel = formal ? '本次來源審核配方' : '通用預設';
+        const route = labeled(routeLabel, 'select');
         const addRouteOption = (parent, value, text) => parent.createEl('option', { text, attr: { value } });
         addRouteOption(route, '', '請先核對並選擇路線');
         function addRecipeOptions(control) {
@@ -261,6 +262,8 @@ async function renderReviewForm(app, dv, providerId, loadNode = globalThis.requi
         }
         addRecipeOptions(route);
         addRouteOption(route, externalRoute, '人工確認的外部取得');
+        const routeHint = panel.createEl('p', { attr: { role: 'alert' } });
+        const routeMissing = '請先核對並選擇「' + routeLabel + '」；未選定路線無法儲存草稿。';
         const stages = Object.entries(stageLabels).map(([stage, label]) => {
             const control = labeled(label, 'select');
             addRouteOption(control, '', '留空');
@@ -279,7 +282,7 @@ async function renderReviewForm(app, dv, providerId, loadNode = globalThis.requi
         folder.value = opened.fields.folder || (providerRoots.length === 1 ? providerRoots[0] : '');
         route.value = opened.route;
         obtainment.value = opened.fields.obtainment;
-        route.addEventListener('change', showExternal);
+        route.addEventListener('change', () => { showExternal(); session.update(); });
         showExternal();
         const button = panel.createEl('button', { text: '儲存審核草稿', attr: { type: 'button' } });
         const recalculate = panel.createEl('button', { text: '儲存並重新計算', attr: { type: 'button' } });
@@ -290,15 +293,18 @@ async function renderReviewForm(app, dv, providerId, loadNode = globalThis.requi
             runningReviews.set(app.vault, session);
         }
         session.update = () => {
+            const pendingRoute = !route.value;
+            routeHint.textContent = pendingRoute ? routeMissing : '';
             message.textContent = session.message;
-            button.disabled = session.busy;
-            recalculate.disabled = next.disabled = session.busy || !loadNode || path !== activeReviewPath;
+            button.disabled = session.busy || pendingRoute;
+            recalculate.disabled = next.disabled = button.disabled || !loadNode || path !== activeReviewPath;
         };
         session.refresh = () => renderReviewForm(app, dv, providerId, loadNode, panel);
         session.update();
         const report = text => { session.message = text; session.update(); };
         async function saveAndRun(action) {
             if (session.busy) return;
+            if (!route.value) return report(routeMissing);
             session.busy = true;
             report('儲存審核草稿中');
             try {

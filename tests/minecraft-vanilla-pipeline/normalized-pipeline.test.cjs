@@ -353,6 +353,7 @@ test('DataviewJS renders three stage selectors and saves original recipe IDs', a
     f.write(statePath, JSON.stringify(state));
     let failRecalculate = true;
     let status;
+    let hint;
     function element(label) {
         return {
             value: '',
@@ -361,6 +362,7 @@ test('DataviewJS renders three stage selectors and saves original recipe IDs', a
                 if (tag === 'select' || tag === 'input') controls.set(label.trim(), child);
                 if (tag === 'button') buttons.set(options.text, child);
                 if (tag === 'pre') status = child;
+                if (tag === 'p' && options.attr?.role === 'alert') hint = child;
                 return child;
             },
             addEventListener(name, listener) { this[name] = listener; },
@@ -399,8 +401,13 @@ test('DataviewJS renders three stage selectors and saves original recipe IDs', a
     await renderReviewForm(app, { current: () => undefined, el: () => element('') }, 'slimefun4', loadNode);
     assert.doesNotMatch(status.textContent || '', /無法載入審核表單/);
     for (const label of ['前期預設', '中期預設', '後期預設']) assert.equal(controls.get(label).value, '');
+    assert.match(hint.textContent, /請先核對並選擇「通用預設」/);
+    assert.equal(buttons.get('儲存審核草稿').disabled, true);
     controls.get('中文名稱').value = '罐頭';
     controls.get('通用預設').value = 'recipe-can';
+    controls.get('通用預設').change();
+    assert.equal(hint.textContent, '');
+    assert.equal(buttons.get('儲存審核草稿').disabled, false);
     controls.get('中期預設').value = 'recipe-can';
     await buttons.get('儲存審核草稿').click();
     assert.deepEqual(readDraft(draft).stageRecipeIds, { mid: 'recipe-can' });
@@ -411,6 +418,10 @@ test('DataviewJS renders three stage selectors and saves original recipe IDs', a
     await buttons.get('儲存並前往下一筆').click();
     assert.deepEqual(commands, ['recalculate', 'recalculate', 'next']);
     assert.equal(controls.get('中文名稱').value, '下一筆');
+    assert.match(hint.textContent, /請先核對並選擇「通用預設」/);
+    assert.equal(buttons.get('儲存並前往下一筆').disabled, true);
+    controls.get('通用預設').value = 'recipe-can';
+    controls.get('通用預設').change();
     assert.equal(buttons.get('儲存並前往下一筆').disabled, false);
 });
 
