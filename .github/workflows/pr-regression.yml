@@ -1,0 +1,50 @@
+name: PR regression
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    name: ${{ matrix.suite }} regression
+    runs-on: windows-2025
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [Node, Python]
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+
+      - name: Install locked npm dependencies
+        shell: cmd
+        run: call npm ci
+
+      - name: Run Node regression
+        if: matrix.suite == 'Node'
+        run: node --test (Get-ChildItem -LiteralPath 'tests' -Recurse -File -Filter '*.test.cjs' | Sort-Object FullName).FullName
+
+      - uses: actions/setup-python@v6
+        if: matrix.suite == 'Python'
+        with:
+          python-version: '3.12'
+
+      - name: Prepare Dune hook tests
+        if: matrix.suite == 'Python'
+        run: |
+          New-Item -ItemType Directory -Force -Path '開發資料/logs' | Out-Null
+          python -X utf8 'BIO engine/scripts/dune-hooks.py' --install
+
+      - name: Run Python regression
+        if: matrix.suite == 'Python'
+        run: python -X utf8 -m unittest discover -s 'tests/dune-init' -p 'test_*.py' -v
