@@ -112,6 +112,126 @@ public class SlimefunAst {
                         long pos=positions.getStartPosition(unit,tree);
                         return obj("file",file,"line",pos<0?null:unit.getLineMap().getLineNumber(pos));
                     }
+                    Long lineOf(Tree tree) {
+                        long pos=positions.getStartPosition(unit,tree);
+                        return pos<0?null:unit.getLineMap().getLineNumber(pos);
+                    }
+                    // Flat, total survey of everything a member can execute: calls, object
+                    // creations, writes, method references and local declarations. Lambda and
+                    // class bodies are marked deferred, branches/loops mark the effect
+                    // conditional, so a reader can tell "runs now, unconditionally" from the rest.
+                    List<Object> effects(Tree body) {
+                        if(body==null) return List.of();
+                        List<Object> out=new ArrayList<>();
+                        int[] depth=new int[2];
+                        new TreeScanner<Void,Void>() {
+                            void record(Tree tree, Object... values) {
+                                Map<String,Object> effect=obj(values);
+                                effect.put("conditional",depth[0]>0);
+                                effect.put("deferred",depth[1]>0);
+                                effect.put("line",lineOf(tree));
+                                out.add(effect);
+                            }
+                            Void branch(Tree condition, List<? extends Tree> branches) {
+                                scan(condition,null);
+                                depth[0]++;
+                                for(Tree branch:branches) scan(branch,null);
+                                depth[0]--;
+                                return null;
+                            }
+                            public Void visitMethodInvocation(MethodInvocationTree t,Void p) {
+                                Tree select=t.getMethodSelect();
+                                Object receiver=null;
+                                String name=select.toString();
+                                if(select instanceof MemberSelectTree s) { receiver=expr(s.getExpression()); name=s.getIdentifier().toString(); }
+                                record(t,"kind","call","name",name,"argc",t.getArguments().size(),"receiver",receiver);
+                                return super.visitMethodInvocation(t,p);
+                            }
+                            public Void visitNewClass(NewClassTree t,Void p) {
+                                record(t,"kind","new","type",t.getIdentifier().toString(),"argc",t.getArguments().size(),
+                                    "anonymous",t.getClassBody()!=null);
+                                scan(t.getEnclosingExpression(),p);
+                                scan(t.getIdentifier(),p);
+                                scan(t.getArguments(),p);
+                                if(t.getClassBody()!=null) { depth[1]++; scan(t.getClassBody(),p); depth[1]--; }
+                                return null;
+                            }
+                            public Void visitAssignment(AssignmentTree t,Void p) {
+                                record(t,"kind","assignment","target",t.getVariable().toString());
+                                return super.visitAssignment(t,p);
+                            }
+                            public Void visitCompoundAssignment(CompoundAssignmentTree t,Void p) {
+                                record(t,"kind","assignment","target",t.getVariable().toString());
+                                return super.visitCompoundAssignment(t,p);
+                            }
+                            public Void visitUnary(UnaryTree t,Void p) {
+                                switch(t.getKind()) {
+                                    case PREFIX_INCREMENT, PREFIX_DECREMENT, POSTFIX_INCREMENT, POSTFIX_DECREMENT ->
+                                        record(t,"kind","assignment","target",t.getExpression().toString());
+                                    default -> {}
+                                }
+                                return super.visitUnary(t,p);
+                            }
+                            public Void visitVariable(VariableTree t,Void p) {
+                                record(t,"kind","variable","name",t.getName().toString(),"type",String.valueOf(t.getType()),
+                                    "value",expr(t.getInitializer()));
+                                return super.visitVariable(t,p);
+                            }
+                            public Void visitMemberReference(MemberReferenceTree t,Void p) {
+                                record(t,"kind","reference","raw",t.toString());
+                                return super.visitMemberReference(t,p);
+                            }
+                            public Void visitLambdaExpression(LambdaExpressionTree t,Void p) {
+                                depth[1]++;
+                                Void result=super.visitLambdaExpression(t,p);
+                                depth[1]--;
+                                return result;
+                            }
+                            public Void visitClass(ClassTree t,Void p) {
+                                depth[1]++;
+                                Void result=super.visitClass(t,p);
+                                depth[1]--;
+                                return result;
+                            }
+                            public Void visitIf(IfTree t,Void p) {
+                                return branch(t.getCondition(),Arrays.asList(t.getThenStatement(),t.getElseStatement()));
+                            }
+                            public Void visitConditionalExpression(ConditionalExpressionTree t,Void p) {
+                                return branch(t.getCondition(),List.of(t.getTrueExpression(),t.getFalseExpression()));
+                            }
+                            public Void visitBinary(BinaryTree t,Void p) {
+                                return switch(t.getKind()) {
+                                    case CONDITIONAL_AND, CONDITIONAL_OR -> branch(t.getLeftOperand(),List.of(t.getRightOperand()));
+                                    default -> super.visitBinary(t,p);
+                                };
+                            }
+                            public Void visitWhileLoop(WhileLoopTree t,Void p) { return branch(t.getCondition(),List.of(t.getStatement())); }
+                            public Void visitDoWhileLoop(DoWhileLoopTree t,Void p) { return branch(t.getCondition(),List.of(t.getStatement())); }
+                            public Void visitForLoop(ForLoopTree t,Void p) {
+                                scan(t.getInitializer(),p);
+                                depth[0]++;
+                                scan(t.getCondition(),p); scan(t.getUpdate(),p); scan(t.getStatement(),p);
+                                depth[0]--;
+                                return null;
+                            }
+                            public Void visitEnhancedForLoop(EnhancedForLoopTree t,Void p) {
+                                scan(t.getExpression(),p);
+                                depth[0]++;
+                                scan(t.getVariable(),p); scan(t.getStatement(),p);
+                                depth[0]--;
+                                return null;
+                            }
+                            public Void visitSwitch(SwitchTree t,Void p) { return branch(t.getExpression(),t.getCases()); }
+                            public Void visitSwitchExpression(SwitchExpressionTree t,Void p) { return branch(t.getExpression(),t.getCases()); }
+                            public Void visitTry(TryTree t,Void p) {
+                                depth[0]++;
+                                Void result=super.visitTry(t,p);
+                                depth[0]--;
+                                return result;
+                            }
+                        }.scan(body,null);
+                        return out;
+                    }
                     Map<String,Object> span(Tree tree) {
                         var result=location(tree);
                         long start=positions.getStartPosition(unit,tree), end=positions.getEndPosition(unit,tree);
@@ -164,6 +284,7 @@ public class SlimefunAst {
                     public Void visitClass(ClassTree tree,Void unused) {
                         if(tree.getSimpleName().length()==0) return super.visitClass(tree,unused);
                         List<Object> fields=new ArrayList<>(), constructors=new ArrayList<>(), recipeOverrides=new ArrayList<>();
+                        List<Object> methods=new ArrayList<>(), initializerEffects=new ArrayList<>();
                         Map<String,Object> handlerMethods=new LinkedHashMap<>();
                         List<Object> recipeMethods=new ArrayList<>();
                         boolean recipeClass=tree.getMembers().stream().anyMatch(member ->
@@ -182,8 +303,20 @@ public class SlimefunAst {
                                         "body",recipeBlock(m.getBody()),"source",span(m)));
                                 }
                             }
-                            if(member instanceof VariableTree v) fields.add(obj("name",v.getName().toString(),"type",String.valueOf(v.getType()),
-                                "modifiers",v.getModifiers().getFlags().toString(),"value",expr(v.getInitializer()),"source",location(v)));
+                            if(member instanceof VariableTree v) {
+                                fields.add(obj("name",v.getName().toString(),"type",String.valueOf(v.getType()),
+                                    "modifiers",v.getModifiers().getFlags().toString(),"value",expr(v.getInitializer()),"source",location(v)));
+                                initializerEffects.addAll(effects(v.getInitializer()));
+                            }
+                            if(member instanceof BlockTree b) initializerEffects.addAll(effects(b));
+                            if(member instanceof MethodTree m && m.getReturnType()!=null) {
+                                methods.add(obj("name",m.getName().toString(),"returnType",m.getReturnType().toString(),
+                                    "modifiers",m.getModifiers().getFlags().toString(),
+                                    "params",m.getParameters().stream().map(v->obj("name",v.getName().toString(),
+                                        "type",v.getType().toString(),"varargs",v.toString().contains("..."))).toList(),
+                                    "statements",m.getBody()==null?null:m.getBody().getStatements().size(),
+                                    "effects",effects(m.getBody()),"source",location(m)));
+                            }
                             if(member instanceof MethodTree m && m.getReturnType()==null) {
                                 List<Object> body=new ArrayList<>();
                                 if(m.getBody()!=null) for(StatementTree statement:m.getBody().getStatements()) {
@@ -192,7 +325,7 @@ public class SlimefunAst {
                                 }
                                 constructors.add(obj("params",m.getParameters().stream().map(v->obj("name",v.getName().toString(),"type",v.getType().toString(),
                                         "varargs",v.toString().contains("..."))).toList(),
-                                    "body",body,"source",location(m)));
+                                    "body",body,"effects",effects(m.getBody()),"source",location(m)));
                             }
                             if(member instanceof MethodTree m && m.getReturnType()!=null &&
                                 List.of("getRecipeOutput","getRecipeType","getRecipe","getId","register","registerRecipe","load",
@@ -206,7 +339,12 @@ public class SlimefunAst {
                         }
                         classes.add(obj("name",tree.getSimpleName().toString(),"package",String.valueOf(unit.getPackageName()),
                             "extends",String.valueOf(tree.getExtendsClause()),"fields",fields,"constructors",constructors,
-                            "recipeOverrides",recipeOverrides,"handlerMethods",handlerMethods,"source",location(tree)));
+                            "recipeOverrides",recipeOverrides,"handlerMethods",handlerMethods,
+                            "implements",tree.getImplementsClause().stream().map(Object::toString).toList(),
+                            "methods",methods,"initializerEffects",initializerEffects,
+                            "staticImports",unit.getImports().stream().filter(ImportTree::isStatic)
+                                .map(value->value.getQualifiedIdentifier().toString()).toList(),
+                            "source",location(tree)));
                         if(recipeClass) machinePrograms.add(obj("owner",tree.getSimpleName().toString(),"source",span(tree),
                             "imports",unit.getImports().stream().map(value->value.getQualifiedIdentifier().toString()).toList(),
                             "methods",recipeMethods));

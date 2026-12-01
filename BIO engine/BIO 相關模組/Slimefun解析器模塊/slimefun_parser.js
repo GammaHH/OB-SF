@@ -1,5 +1,6 @@
 const { createHash } = require('node:crypto');
 const { resolveSF5MachineRecipes } = require('./sf5_machine_recipes');
+const { createSubclassBehaviorProver } = require('./sf5_subclass_behavior');
 const PINNED_COMMIT = '5374034c8713248909e60e6855c6f745fd7ca676';
 const sourceProfiles = Object.freeze({
     slimefun4: Object.freeze({ repository: 'Slimefun/Slimefun4', commit: PINNED_COMMIT,
@@ -606,7 +607,8 @@ function normalizeSlimefunAST(ast, source, { localizedNames, modernMaterialIds, 
         if (type !== 'SlimefunItem' && cls.recipeOverrides?.includes('getId')) fail('子類別覆寫 getId，身分未確認：' + type);
         const statements = ctor.body.slice(1).filter(statement => !isRecipeNeutralInitializer(statement, cls, params, env));
         if (statements.length || (type !== 'SlimefunItem' && cls.recipeOverrides?.length))
-            resolved.blockers.push({ signature, source: ctor.source, overrides: cls.recipeOverrides, statements });
+            resolved.blockers.push({ signature, source: ctor.source, overrides: cls.recipeOverrides, statements,
+                type, ctorIndex: cls.constructors.indexOf(ctor) });
         return resolved;
     }
     function registrationKind(registration) {
@@ -699,13 +701,14 @@ function normalizeSlimefunAST(ast, source, { localizedNames, modernMaterialIds, 
             ticker.args.length !== 1 || ticker.args[0]?.type !== 'BlockTicker' || !ticker.args[0].anonymous) return null;
         return { hook: hook.source, construction: blocker.source };
     }
+    const subclassBehavior = createSubclassBehaviorProver({ ast, classes, basePackage: namespace + '.api.items' });
     const items = new Map(), registrationKinds = {}, machineRegistrationCandidates = new Map(), registeredIds = new Set();
     let resolvedItemIds = 0;
     for (const registration of ast.registrations) {
         const kind = registrationKind(registration);
         registrationKinds[kind] = (registrationKinds[kind] || 0) + 1;
         const location = { ...source, ...registration.source };
-        let identity = null, resolved, type, receiverEvidence, localOrigin, stage = 'RECEIVER';
+        let identity = null, resolved, type, receiverEvidence, localOrigin, subclassProof, stage = 'RECEIVER';
         try {
             if (kind.startsWith('INTERNAL_')) {
                 diagnostics.push({ status: 'SPECIAL', code: 'INTERNAL_REGISTRATION_CALL', kind, source: location,
@@ -732,9 +735,15 @@ function normalizeSlimefunAST(ast, source, { localizedNames, modernMaterialIds, 
             type = recipeTypes.get(recipeType.constant);
             if (!type) fail('缺少 RecipeType 定義：' + recipeType.constant);
             stage = 'SUBCLASS_BEHAVIOR';
-            const handlerHooks = resolved.blockers.map(blocker =>
+            let handlerHooks = resolved.blockers.map(blocker =>
                 handlerHookEvidence(blocker, resolved.chain) || machineConstructionEvidence(blocker, receiverEvidence));
-            if (handlerHooks.includes(null)) fail('子類別建構或註冊行為待人工解析');
+            if (handlerHooks.includes(null)) {
+                const proof = subclassBehavior ? subclassBehavior.prove(resolved, identity.id)
+                    : { reason: '來源缺少成員結構，無法建立建構期語意證明' };
+                if (proof.reason) fail('子類別建構或註冊行為待人工解析：' + proof.reason);
+                subclassProof = proof.evidence;
+                handlerHooks = handlerHooks.map((hook, index) => hook || proof.levels[index]);
+            }
             stage = 'MACHINE_SEMANTICS';
             if (requiresMachineRecipe.has(recipeType.constant)) fail('需以設備實際執行或特殊取得規則核對材料與產量');
             stage = 'INGREDIENTS';
@@ -773,7 +782,7 @@ function normalizeSlimefunAST(ast, source, { localizedNames, modernMaterialIds, 
                 status: external ? 'SPECIAL' : 'REVIEW', warnings,
                 source: location, resolvedFrom: resolved.resolvedFrom,
                 provenance: { identity, constructors: resolved.chain, recipeType: type.source, output: outputEvidence, semantics,
-                    handlerHooks: handlerHooks.length ? handlerHooks : undefined,
+                    handlerHooks: handlerHooks.length ? handlerHooks : undefined, subclassBehavior: subclassProof,
                     receiverSettings: receiverEvidence?.settings, setterOwner: receiverEvidence?.setterOwner,
                     receiverOrigin: localOrigin?.source } };
             recipe.recipeId = 'recipe-' + hash({ itemId, sourceType: recipe.sourceType, output, ingredients: recipe.ingredients, slots }).slice(0,24);
