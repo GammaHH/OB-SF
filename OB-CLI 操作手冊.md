@@ -115,6 +115,14 @@ Normalized JSON 收錄能解析的路線。SF5 的設備加工及動態配方呼
 node 'BIO engine/scripts/ob-cli.cjs' parse --from-run="開發資料/review/parser-runs/<批次資料夾>"
 ```
 
+SF5 批次會在 `Normalized Recipes.json` 保存固定來源 commit 的 Resource Tags 定義、來源檔案資訊與快照 SHA-256。`--from-run` 會驗證來源版本、Java AST 和 Tag 快照，再以這些資料重新解析。若舊批次沒有 Tag 快照，或快照校驗失敗，請用 `--source-root` 重新執行完整 Parse，取得新的批次後再重用。
+
+若要比較完整 Parse 與 From-run 的配方，兩次請使用同一個 `--minecraft-version`、`--minecraft-language`（含同目錄下的 `tags/block`、`tags/item` 資料）和 `--locale-file`。如果完整 Parse 自動載入來源工作區的繁中 `items.yml`，From-run 要用 `--locale-file` 明確指定同一份檔案。
+
+```powershell
+node 'BIO engine/scripts/ob-cli.cjs' parse --from-run="開發資料/review/parser-runs/<SF5 批次資料夾>" --minecraft-version=1.21.11 --minecraft-language="參考資料/Minecraft/zh_tw.json" --locale-file="<同一份 SF5 items.yml>"
+```
+
 Git 忽略 `參考資料/Slimefun4-source/`、`參考資料/Slimefun5-source/`、`參考資料/OB-SF Normalized/` 和 `開發資料/`。已追蹤的 Minecraft 配方與 SF5 樣本 JSON 仍留在專案。
 
 ---
