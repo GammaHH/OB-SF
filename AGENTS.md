@@ -25,7 +25,9 @@
 
 ## 正式回歸與驗收
 
-正式回歸只從受治理且納入 Git 的 `tests/` 執行：
+PR 由 `.github/workflows/pr-regression.yml` 在 Windows runner 自動執行 Node 與 Python 回歸。結果與日誌可從 PR 的 Checks 檢視。
+
+正式回歸只從受治理且納入 Git 的 `tests/` 執行。本機重現時使用以下指令：
 
 ```powershell
 node --test (Get-ChildItem -LiteralPath 'tests' -Recurse -File -Filter '*.test.cjs' | Sort-Object FullName).FullName
@@ -34,7 +36,7 @@ python -X utf8 -m unittest discover -s "tests/dune-init" -p "test_*.py" -v
 
 - 兩者都完成、ExitCode 0、無失敗，才可宣告回歸通過；回報實際測試數、ExitCode 與日誌路徑。
 - `開發資料/` 內的探索性測試或腳本不得作為正式驗收依據。
-- 依使用者的全域執行規範，Agent 提供前景指令，由使用者執行並回傳輸出。
+- 本機執行依使用者的全域執行規範，由 Agent 提供前景指令，使用者執行並回傳輸出。
 
 ## 禁止規避
 

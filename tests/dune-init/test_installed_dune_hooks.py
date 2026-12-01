@@ -108,6 +108,10 @@ class InstalledHooksTests(unittest.TestCase):
         environment = os.environ.copy()
         executables = [shutil.which(name) for name in ['python', 'node', 'git']]
         self.assertTrue(all(executables))
+        git = Path(executables[2])
+        git_cmd = git.parents[1] / 'cmd' / 'git.exe'
+        if os.name == 'nt' and git.parent.name.lower() == 'bin' and git_cmd.is_file():
+            executables[2] = str(git_cmd)
         environment['PATH'] = os.pathsep.join(dict.fromkeys(str(Path(value).parent) for value in executables))
         environment['ComSpec'] = str(self.root / 'unavailable-cmd.exe')
         environment['CLAUDE_PROJECT_DIR'] = str(self.root)

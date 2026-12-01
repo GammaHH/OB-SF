@@ -612,7 +612,10 @@ test('publication creates linked item, drop and Tag, with a verified checkpoint 
     fs.writeFileSync(path.join(f.root, batch, stick.previewFilename), fs.readFileSync(path.join(f.root, batch, stick.previewFilename), 'utf8').replace('mc-item', 'mc-drop'));
     fs.writeFileSync(path.join(f.root, 'sentinel.txt'), 'staged unrelated'); git(f.root, 'add', 'sentinel.txt');
     const staged = git(f.root, 'write-tree'), head = git(f.root, 'rev-parse', 'HEAD');
-    const result = publishBIOBatch(f.root, f.manifestPath, { write: true });
+    const gitRoot = git(f.root, 'rev-parse', '--show-toplevel');
+    const vaultRoot = process.platform === 'win32' ? f.root.replace(/^[a-z](?=:)/i,
+        drive => gitRoot[0] === drive.toUpperCase() ? drive.toLowerCase() : drive.toUpperCase()) : f.root;
+    const result = publishBIOBatch(vaultRoot, f.manifestPath, { write: true });
     assert.equal(result.changed, 3); assert.equal(result.dryRun, false);
     assert.equal(git(f.root, 'write-tree'), staged); assert.equal(git(f.root, 'rev-parse', 'HEAD'), head);
     assert.match(result.checkpoint, /^refs\/obsf\/bio-checkpoints\//);
