@@ -84,7 +84,9 @@ CLI 從 Git 讀取固定的 SF5 v5.3.3 commit `3d284a62778991708f69274e4830c464e
 
 以現代 Minecraft 為目標時，可另加 `--minecraft-language="參考資料/Minecraft/zh_tw.json"`，請使用與目標版本相符的原版語系檔。Parser 以原版物品及方塊的同名鍵核對 `MaterialCompat.stack(XMaterial.…)`，並將檔案雜湊記錄在 `materialSource`。無法核對的材料、版本分支及舊版替代材質仍需檢查。
 
-可同時傳入 `--minecraft-version=1.21.11`（請代入目標伺服器版本），讓 Parser 展開已核對的 Minecraft 版本分支。多產物配方會把完整投入與所有產物記錄在 Manifest 與 JSON 的 `multiOutputMachineEvidence`，供審核。這些配方仍需等 BIO 流程支援同批多產物才能發布。
+OB-SF 的 SF5 目標為 Minecraft Java `26.1.2`。請同時傳入 `--minecraft-version=26.1.2`，讓 Parser 展開已核對的 Minecraft 版本分支。多產物配方會把完整投入與所有產物記錄在 Manifest 與 JSON 的 `multiOutputMachineEvidence`，供審核。這些配方仍需等 BIO 流程支援同批多產物才能發布。
+
+`參考資料/Minecraft/zh_tw.json` 採用 Mojang 26.1.2 資產索引指定的 [官方繁中語系](https://resources.download.minecraft.net/61/6153a238e49132b7b25e55fd22019fc7f4f7e9ee)。SHA-1 為 `6153a238e49132b7b25e55fd22019fc7f4f7e9ee`，SHA-256 為 `248a6206af6889f0c14c399da170ee9f128a948c206c2d8513e5dc5dda953a35`。現有 758 份 Tags 和 1,515 份 Recipes 與官方 client JAR 的 JSON 內容逐檔一致，保留現有檔案格式。來源 URL 和校驗紀錄見 2026-12-02 開發日誌。
 
 **SF4 範例**
 
@@ -120,7 +122,7 @@ SF5 批次會在 `Normalized Recipes.json` 保存固定來源 commit 的 Resourc
 若要比較完整 Parse 與 From-run 的配方，兩次請使用同一個 `--minecraft-version`、`--minecraft-language`（含同目錄下的 `tags/block`、`tags/item` 資料）和 `--locale-file`。如果完整 Parse 自動載入來源工作區的繁中 `items.yml`，From-run 要用 `--locale-file` 明確指定同一份檔案。
 
 ```powershell
-node 'BIO engine/scripts/ob-cli.cjs' parse --from-run="開發資料/review/parser-runs/<SF5 批次資料夾>" --minecraft-version=1.21.11 --minecraft-language="參考資料/Minecraft/zh_tw.json" --locale-file="<同一份 SF5 items.yml>"
+node 'BIO engine/scripts/ob-cli.cjs' parse --from-run="開發資料/review/parser-runs/<SF5 批次資料夾>" --minecraft-version=26.1.2 --minecraft-language="參考資料/Minecraft/zh_tw.json" --locale-file="<同一份 SF5 items.yml>"
 ```
 
 Git 忽略 `參考資料/Slimefun4-source/`、`參考資料/Slimefun5-source/`、`參考資料/OB-SF Normalized/` 和 `開發資料/`。已追蹤的 Minecraft 配方與 SF5 樣本 JSON 仍留在專案。
