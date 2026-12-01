@@ -1,0 +1,10 @@
+// OB-SF：Syncthing 只同步 Git 不追蹤的資料
+/.obsidian/workspace.json
+/.obsidian/workspace-mobile.json
+!/.obsidian
+!/開發資料
+!/參考資料/Slimefun4-source
+!/參考資料/Slimefun5-source
+!/參考資料/OB-SF Normalized
+!/BIO-相關介面/BIO Review Queue.md
+*
