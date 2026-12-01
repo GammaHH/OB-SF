@@ -1082,3 +1082,65 @@ test('Tag recipe convergence: merges verified groups, blocks invalid merges, tra
     assert.equal(legacyParsed.recipes[0].sourceRecipeId, 'recipe-legacy-1');
     assert.equal(legacyParsed.recipes[0].sourceRecipeIds, undefined);
 });
+
+test('Normalized fingerprint preserves legacy recipes and treats default output semantics identically', () => {
+    const data = input();
+    const legacy = 'sha256:' + createHash('sha256').update(JSON.stringify({
+        provider: data.provider_id, source: data.source, items: data.items
+    })).digest('hex');
+    const recipe = data.items[0].recipes[0];
+    assert.equal(normalizedSource(structuredClone(data)).fingerprint, legacy);
+    Object.assign(recipe, { chance: { numerator: 1, denominator: 1 }, byproducts: [] });
+    assert.equal(normalizedSource(structuredClone(data)).fingerprint, legacy);
+    recipe.chance = { numerator: 1, denominator: 9 };
+    const random = normalizedSource(structuredClone(data)).fingerprint;
+    assert.notEqual(random, legacy);
+    recipe.chance = { numerator: 2, denominator: 18 };
+    assert.equal(normalizedSource(structuredClone(data)).fingerprint, random);
+    recipe.byproducts = [{ kind: 'item', id: 'minecraft:cobblestone', qty: 1 }];
+    assert.notEqual(normalizedSource(structuredClone(data)).fingerprint, random);
+    recipe.chance = { numerator: 1, denominator: 0 };
+    assert.throws(() => normalizedSource(structuredClone(data)), /配方機率無效/);
+    recipe.chance = { numerator: 1, denominator: 9 };
+    recipe.byproducts[0].qty = 0;
+    assert.throws(() => normalizedSource(structuredClone(data)), /材料數量/);
+});
+
+test('probabilistic Preview keeps amount, byproduct and Preferred selections through publication', t => {
+    const f = fixture(t);
+    const data = input();
+    Object.assign(data.items[0].recipes[0], {
+        chance: { numerator: 2, denominator: 18 },
+        byproducts: [{ kind: 'item', id: 'minecraft:cobblestone', qty: 1 }]
+    });
+    const registry = normalizedSource(data);
+    const decisions = decision(registry);
+    decisions['slimefun:CAN'].stageRecipeIds = { mid: 'recipe-can' };
+    const draft = renderNormalizedReview(registry, decisions);
+    const opened = readDraft(draft);
+    assert.match(opened.recipes[0].label, /機率 1\/9.*副產物 minecraft:cobblestone ×1 → 8$/);
+    assert.deepEqual(opened.stageRecipeIds, { mid: 'recipe-can' });
+    const reviewed = parseNormalizedReview(draft, registry, roots);
+    assert.deepEqual(reviewed.pending, []);
+    const batch = generateNormalizedBatch(f.root, registry, reviewed.decisions, { write: true, stamp: 'chance-roundtrip' });
+    const target = 'SF-Test/罐頭.md';
+    const preview = fs.readFileSync(path.join(f.root, batch.previews[0]), 'utf8')
+        .replace(/^#(?:未人工檢查|更新需人工解析)\r?\n/gm, '');
+    assert.match(preview, /\[output:: 8\]\r?\n\s*- \[chance:: 1\/9\]\r?\n\s*- \[byproduct:: minecraft:cobblestone\] \(qty:: 1\)/);
+    f.write(batch.previews[0], preview.replace('chance:: 1/9', 'chance:: 1/8'));
+    assert.notEqual(scanPublication(f.root, batch.manifest).status, 'READY');
+    f.write(batch.previews[0], preview);
+    const ready = scanPublication(f.root, batch.manifest);
+    assert.equal(ready.status, 'READY', JSON.stringify(ready.diagnostics));
+    const published = publishBIOBatch(f.root, batch.manifest, { central: true, write: true });
+    const receipt = JSON.parse(fs.readFileSync(path.join(f.root, published.receipt), 'utf8'));
+    const refs = receipt.files.find(file => file.path === target).sourceRecipeRefs;
+    const parsed = reader.parseBIO(fs.readFileSync(path.join(f.root, target), 'utf8'), { sourceRecipeRefs: refs });
+    assert.deepEqual(parsed.diagnostics, []);
+    const route = reader.preferredRecipe(parsed.recipes, 'mid');
+    assert.equal(route.sourceRecipeId, 'recipe-can');
+    assert.equal(route.preferred, true);
+    assert.deepEqual(route.chance, { numerator: 1, denominator: 9 });
+    assert.deepEqual(route.byproducts.map(({ name, qty }) => [name, qty]), [['minecraft:cobblestone', 1]]);
+    assert.equal(route.output, 8);
+});
