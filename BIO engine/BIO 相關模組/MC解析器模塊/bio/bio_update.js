@@ -27,7 +27,7 @@ function routeKeys(route, resolveName) {
     return {
         base: JSON.stringify(stable(base)),
         exact: JSON.stringify(stable({ machine: base.machine, materials, output: route.output,
-            components: route.components, ...(variants.length ? { variantNotes: variants } : {}) })),
+            components: route.components, ...reader.routeOutputSemantics(route, resolveName), ...(variants.length ? { variantNotes: variants } : {}) })),
         notes: JSON.stringify(stable(route.notes || []))
     };
 }
@@ -39,7 +39,7 @@ function routeIsLegalSpecialization(existing, incoming, options = {}) {
     const name = value => options.resolveName?.(value) || value;
     if (name(existing.machine) !== name(incoming.machine) || Number(existing.output) !== Number(incoming.output) ||
         existing.ingredients.length !== incoming.ingredients.length) return false;
-    const variants = route => JSON.stringify(stable({ components: route.components,
+    const variants = route => JSON.stringify(stable({ components: route.components, ...reader.routeOutputSemantics(route, options.resolveName),
         notes: (route.notes || []).filter(note => /^(?:效果：|成品資訊（)/.test(note)) }));
     if (variants(existing) !== variants(incoming)) return false;
     const members = ingredient => {
