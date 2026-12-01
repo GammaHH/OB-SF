@@ -1035,7 +1035,8 @@ function git(root, args, input, env = {}) {
 }
 
 function checkpointPublication(root, entries) {
-    if (fs.realpathSync(git(root, ['rev-parse', '--show-toplevel']).toString().trim()) !== fs.realpathSync(root)) throw new Error('Vault 必須是 Git 根目錄');
+    const gitRoot = git(root, ['rev-parse', '--show-toplevel']).toString().trim();
+    if (fs.realpathSync.native(gitRoot) !== fs.realpathSync.native(root)) throw new Error('Vault 必須是 Git 根目錄');
     const branch = git(root, ['branch', '--show-current']).toString().trim();
     if (!branch || ['main', 'master'].includes(branch)) throw new Error('禁止在 main/master 或 detached HEAD 發布');
     const head = git(root, ['rev-parse', 'HEAD']).toString().trim();
