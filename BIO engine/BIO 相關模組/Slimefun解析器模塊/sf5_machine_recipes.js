@@ -17,7 +17,7 @@ const containerRules = new Map([
     ['FoodFabricator', ['FOOD_FABRICATOR', [[24, 34]]]],
     ['Freezer', ['FREEZER', [[51, 56]]]],
     ['HeatedPressureChamber', ['HEATED_PRESSURE_CHAMBER', [[89, 96]]]],
-    ['Refinery', ['REFINERY', [[22, 22]]]],
+    ['Refinery', ['REFINERY', null]],
     ['ElectricIngotPulverizer', ['ELECTRIC_INGOT_PULVERIZER', [[59, 59]]]]
 ]);
 
@@ -63,8 +63,22 @@ function readMachines(registrations, identify, configured) {
     return result;
 }
 
+function isDirectDefaultRegistration(programs, call, typeOf) {
+    const program = programs.find(value => value.owner === call.owner && value.source.file === call.source.file);
+    const entry = program?.methods.filter(method => method.name === 'registerDefaultRecipes' &&
+        method.returnType === 'void' && !method.static && !method.parameters.length);
+    if (entry?.length !== 1 || !entry[0].body.some(row => row.kind === 'expression' &&
+        row.source.line === call.source.line && row.expression?.kind === 'call' &&
+        row.expression.name === 'registerRecipe' && !row.expression.receiver &&
+        row.expression.args?.length === 3)) return false;
+    const [time, input, output] = call.expression.args.map(node => typeOf?.(node, call.owner));
+    const scalarStacks = ['ItemStack', 'SlimefunItemStack'];
+    return time === 'int' && scalarStacks.includes(input) && scalarStacks.includes(output);
+}
+
 function resolveSF5MachineRecipes(ast, registered, { evaluate, identify, add, atLeast117 = false,
     configured, typeOf, substitute, versionBranch, resolveTag, registeredIds = new Set() }) {
+    const programs = ast.machinePrograms || [];
     const machines = readMachines(ast.registrations, identify, configured);
     const calls = ast.machineRecipeCalls || [], covered = new Set(), failures = new Map(), multiOutput = [];
     const helperDiagnostics = [], listPending = new Map();
@@ -117,8 +131,11 @@ function resolveSF5MachineRecipes(ast, registered, { evaluate, identify, add, at
         const rule = containerRules.get(call.owner);
         if (!rule || call.source?.file !== basePackage + 'items/electric/machines/' + call.owner + '.java' ||
             call.method !== 'registerDefaultRecipes' || call.expression?.name !== 'registerRecipe' || call.expression.receiver ||
-            call.expression.args?.length !== 3 || ![...rule[1], ...(atLeast117 ? modernContainerRanges.get(call.owner) || [] : [])].some(([first, last]) =>
-                call.source.line >= first && call.source.line <= last)) continue;
+            call.expression.args?.length !== 3) continue;
+        if (rule[1] === null) {
+            if (programs.length ? !isDirectDefaultRegistration(programs, call, typeOf) : call.source.line !== 22) continue;
+        } else if (![...rule[1], ...(atLeast117 ? modernContainerRanges.get(call.owner) || [] : [])].some(([first, last]) =>
+            call.source.line >= first && call.source.line <= last)) continue;
         try {
             const [time, inputExpr, outputExpr] = call.expression.args;
             const seconds = evaluate(time, call.owner);
@@ -170,7 +187,6 @@ function resolveSF5MachineRecipes(ast, registered, { evaluate, identify, add, at
                 warnings: ['設定自動合成機時，需先持有此物品作為樣本。'] });
     }
     const classes = new Map();
-    const programs = ast.machinePrograms || [];
     for (const field of ast.classes) classes.set(field.name, classes.has(field.name) ? null : field);
     const identifier = cls => {
         const program = programs.find(value => value.owner === cls.name && value.source.file === cls.source.file);
@@ -200,6 +216,34 @@ function resolveSF5MachineRecipes(ast, registered, { evaluate, identify, add, at
         const selected = new Map([...instances].filter(([, machine]) => configuredContainer(machine)));
         if (selected.size) qualifiedMachines.set(owner, { chain, instances: selected });
     }
+    function markSettingBranches(program, cls, block) {
+        for (const statement of block) {
+            if (statement.kind !== 'if') continue;
+            const condition = statement.condition;
+            if (condition?.kind !== 'call' || condition.name !== 'getValue' ||
+                condition.args?.length !== 0 || condition.receiver?.kind !== 'ref') continue;
+            const fieldName = condition.receiver.name.replace(/^this\./, '');
+            const setting = cls.fields?.find(field => field.name === fieldName &&
+                field.type === 'ItemSetting<Boolean>' && field.value?.kind === 'new' &&
+                shortType(field.value.type) === 'ItemSetting' && field.value.args?.length === 3 &&
+                field.value.args[0]?.name === 'this' && typeof field.value.args[1]?.value === 'string' &&
+                typeof field.value.args[2]?.value === 'boolean');
+            if (!setting) continue;
+            const [, key, defaultValue] = setting.value.args;
+            for (const [selected, rows] of [[true, statement.whenTrue], [false, statement.whenFalse]]) {
+                for (const row of rows || []) {
+                    if (row.kind !== 'expression' || row.expression?.name !== 'registerRecipe' ||
+                        row.expression.receiver || row.expression.args?.length !== 3) continue;
+                    const call = calls.find(value => value.owner === program.owner &&
+                        value.method === 'registerDefaultRecipes' && value.source.file === row.source.file &&
+                        value.source.line === row.source.line && value.expression?.name === 'registerRecipe');
+                    if (!call || covered.has(call)) continue;
+                    failures.set(call, '需要設備執行期設定 ' + key.value + '=' + selected +
+                        '（原始碼預設 ' + defaultValue.value + '）；缺少可確認的伺服器設定值');
+                }
+            }
+        }
+    }
     for (const program of programs) {
         const cls = classes.get(program.owner);
         if (cls?.source?.file !== program.source.file || !program.source.file.startsWith(basePackage + 'items/')) continue;
@@ -212,6 +256,7 @@ function resolveSF5MachineRecipes(ast, registered, { evaluate, identify, add, at
             method.returnType === 'void' && !method.static && !method.parameters.length) : null;
         const tagLoops = [];
         if (defaultMethod) {
+            if (qualifiedMachines.has(program.owner)) markSettingBranches(program, cls, defaultMethod.body);
             const collectLoops = (block, guards = []) => {
                 for (const statement of block || []) {
                     if (statement.kind === 'foreach') tagLoops.push({ statement, guards });
