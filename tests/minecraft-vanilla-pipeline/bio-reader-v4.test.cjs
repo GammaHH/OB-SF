@@ -942,3 +942,70 @@ test("V4 exposes the requested defaults and clamps user settings with seconds-to
     assert.equal(view.limitInputs.maxMilliseconds.input.value, "60");
     assert.deepEqual(notices, []);
 });
+
+test('SF5 chance and byproducts preserve deterministic identity and distinguish output semantics', () => {
+    const body = '### 常規\n<!-- preferred -->\n<!-- preferred: early -->\n- (Machine:: [[洗礦機]])\n' +
+        '- [item:: [[篩選過的礦石]]] (qty:: 1)\n- [output:: 1]\n';
+    const parse = suffix => reader.parseBIO(body + suffix);
+    const plain = parse('').recipes[0];
+    const certain = parse('- [chance:: 2/2]\n').recipes[0];
+    assert.equal(certain.key, plain.key);
+    assert.equal(reader.sourceRouteKey(certain), reader.sourceRouteKey(plain));
+    const byproduct = '- [byproduct:: [[石塊]]] (qty:: 1)\n';
+    const parsed = parse('- [chance:: 2/18]\n' + byproduct);
+    assert.deepEqual(parsed.diagnostics, []);
+    const route = parsed.recipes[0];
+    assert.deepEqual(route.chance, { numerator: 1, denominator: 9 });
+    assert.equal(route.chanceRaw, '2/18');
+    assert.equal(route.output, 1);
+    assert.deepEqual(route.byproducts, [{ name: '石塊', label: '石塊', qty: 1, type: 'item' }]);
+    assert.equal(route.ingredients.length, 1);
+    assert.equal(route.preferred, true);
+    assert.deepEqual(route.preferredStages, ['early']);
+    assert.equal(reader.sourceRouteKey(route), reader.sourceRouteKey(parse('- [chance:: 1/9]\n' + byproduct).recipes[0]));
+    assert.notEqual(reader.sourceRouteKey(route), reader.sourceRouteKey(parse('- [chance:: 1/8]\n' + byproduct).recipes[0]));
+    assert.notEqual(reader.sourceRouteKey(route), reader.sourceRouteKey(parse('- [chance:: 1/9]\n').recipes[0]));
+    for (const suffix of ['- [chance:: 0/9]\n', '- [chance:: 1/0]\n', '- [chance:: 2/1]\n',
+        '- [chance:: 0.5]\n', '- [chance:: 1/9]\n- [chance:: 1/9]\n']) {
+        const rejected = parse(suffix);
+        assert.ok(rejected.diagnostics.some(issue => issue.code === 'INVALID_CHANCE'));
+        assert.equal(rejected.recipes.length, 0);
+    }
+    assert.ok(parse('- [byproduct:: [[石塊]]] (qty:: 0)\n').diagnostics.some(issue => issue.code === 'INVALID_BYPRODUCT'));
+    const external = reader.parseBIO('### 外部取得\n- 採集：自行取得\n- [chance:: 1/9]\n');
+    assert.deepEqual(external.diagnostics.map(issue => issue.code), ['CHANCE_ON_EXTERNAL']);
+    assert.equal(external.recipes.length, 1);
+});
+
+test("V4 expands probabilistic BIOs through multiple routes and marks mixed material totals", async () => {
+    const dust = page("測試鐵粉");
+    const ore = page("測試篩選礦石");
+    const raw = page("測試原礦");
+    const target = page("測試目標");
+    const recipe = rows => "### 常規\n- (Machine:: 無/手動)\n" + rows.join("\n") + "\n";
+    const ingredient = (item, qty) => "- [item:: [[" + item.file.name + "]]] (qty:: " + qty + ")";
+    const files = new Map([
+        [dust.file.path, recipe([ingredient(ore, 1), "- [chance:: 1/9]", "- [byproduct:: [[石塊]]] (qty:: 1)"])],
+        [ore.file.path, recipe([ingredient(raw, 1), "- [chance:: 1/2]"])],
+        [raw.file.path, "### 外部取得\n- 採集：測試材料\n"],
+        [target.file.path, recipe([ingredient(dust, 100), ingredient(raw, 1)])]
+    ]);
+    const { view } = await loadView(files, [target, dust, ore, raw]);
+    await view.analyzePage(target);
+    const report = view.latestReport();
+    const [dustStep, directRaw] = report.tree.children;
+    const oreStep = dustStep.children[0];
+    assert.equal(dustStep.batches, 900);
+    assert.equal(oreStep.required, 900);
+    assert.equal(oreStep.batches, 1800);
+    assert.equal(oreStep.children[0].expectedDemand, true);
+    assert.equal(directRaw.expectedDemand, undefined);
+    assert.equal(report.materials.length, 1);
+    assert.equal(report.materials[0].qty, 1801);
+    assert.match(report.materials[0].status, /含期望需求/);
+    assert.equal(dustStep.byproducts[0].qty, 1);
+    const markdown = view.buildPlainTextReport(target, 1, view.currentTree());
+    assert.match(markdown, /期望產出 100[^\n]*附帶產出：石塊 ×1/);
+    assert.doesNotMatch(markdown.split("\n").find(line => line.includes("期望產出 100")), /剩餘/);
+    assert.match(markdown, /共得 1（本階段需求 1，剩餘 0）/);
+});

@@ -443,3 +443,13 @@ test("production update rebuilds managed tags from retained Base status and merg
     assert.equal(preservesBIOContent(original, plan.candidate), true);
     assert.equal(planBIOUpdate(plan.candidate, incoming, { groupExistingRoutes: true }).candidate, plan.candidate);
 });
+
+test('BIO route updates preserve chance and byproduct distinctions', () => {
+    const parse = suffix => reader.parseBIO(route() + suffix).recipes[0];
+    const old = parse('- [chance:: 1/9]\n- [byproduct:: [[石塊]]] (qty:: 1)\n');
+    const equivalent = parse('- [chance:: 2/18]\n- [byproduct:: [[石塊]]] (qty:: 1)\n');
+    assert.equal(routeIsLegalSpecialization(old, equivalent), true);
+    assert.equal(routeIsLegalSpecialization(old, parse('- [chance:: 1/8]\n- [byproduct:: [[石塊]]] (qty:: 1)\n')), false);
+    assert.equal(routeIsLegalSpecialization(old, parse('- [chance:: 1/9]\n')), false);
+    assert.equal(routeIsLegalSpecialization(parse(''), parse('- [chance:: 1/1]\n')), true);
+});

@@ -50,9 +50,34 @@ function isTagBIO(metadata) {
 
 const preferredStages = Object.freeze(["early", "mid", "late"]);
 
+function parseChance(value) {
+    const match = /^(\d+)\s*\/\s*(\d+)$/.exec(String(value ?? "").trim());
+    if (!match) return null;
+    const [numerator, denominator] = match.slice(1).map(Number);
+    if (!Number.isSafeInteger(numerator) || !Number.isSafeInteger(denominator) ||
+        numerator < 1 || numerator > denominator) return null;
+    let a = BigInt(numerator), b = BigInt(denominator);
+    while (b !== 0n) [a, b] = [b, a % b];
+    return { numerator: numerator / Number(a), denominator: denominator / Number(a) };
+}
+
+function routeOutputSemantics(recipe, resolveName = name => name) {
+    const result = {};
+    if (recipe.chance && recipe.chance.numerator !== recipe.chance.denominator) {
+        result.chance = [recipe.chance.numerator, recipe.chance.denominator];
+    }
+    if (recipe.byproducts?.length) {
+        result.byproducts = recipe.byproducts.map(item => [resolveName(item.name) || item.name, item.qty])
+            .sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
+    }
+    return result;
+}
+
 function sourceRouteKey(recipe) {
+    const outputs = routeOutputSemantics(recipe);
     return hash(JSON.stringify([recipe.section, recipe.provider, recipe.machine, recipe.output,
-        recipe.ingredients.map(item => [item.name, item.qty, item.choices?.map(choice => [choice.name, choice.qty]) ?? null])]));
+        recipe.ingredients.map(item => [item.name, item.qty, item.choices?.map(choice => [choice.name, choice.qty]) ?? null]),
+        ...(Object.keys(outputs).length ? [outputs] : [])]));
 }
 
 function parseBIO(text, metadata = {}, { onRecipe, onPreferred } = {}) {
@@ -242,6 +267,34 @@ function parseBIO(text, metadata = {}, { onRecipe, onPreferred } = {}) {
             preferred = false;
             continue;
         }
+        const chanceLine = /^\s*-\s*\[chance\s*::/i.test(line);
+        const byproductLine = /^\s*-\s*\[byproduct\s*::/i.test(line);
+        if (chanceLine || byproductLine) {
+            discardExclusion();
+            if (section === "外部取得") {
+                warning(chanceLine ? "CHANCE_ON_EXTERNAL" : "INVALID_BYPRODUCT", "外部取得不可標示配方機率或副產物");
+            } else if (chanceLine) {
+                const raw = line.match(/^\s*-\s*\[chance\s*::\s*([^\]]*)\]\s*$/i)?.[1].trim();
+                const chance = parseChance(raw);
+                if (!current || !chance || current.chance) {
+                    if (current) current.invalid = true;
+                    warning("INVALID_CHANCE", "機率須為單一大於 0 且不超過 1 的分數");
+                } else {
+                    current.chance = chance;
+                    current.chanceRaw = raw;
+                }
+            } else {
+                const match = line.match(/^\s*-\s*\[byproduct\s*::\s*(\[\[.*?\]\]|[^\]]+)\]\s*\(qty\s*::\s*(\d+)\s*\)\s*$/i);
+                const qty = Number(match?.[2]);
+                const product = match && readMaterial(match[1]);
+                if (!current || !product?.name.trim() || (!product.rawId && !/^\[\[[^\]|]+(?:\|[^\]]+)?\]\]$/.test(match[1].trim())) ||
+                    !Number.isSafeInteger(qty) || qty < 1) {
+                    if (current) current.invalid = true;
+                    warning("INVALID_BYPRODUCT", "副產物須指定物品連結或 ID 與正整數數量");
+                } else (current.byproducts ||= []).push({ ...product, type: "item", qty });
+            }
+            continue;
+        }
         if (section === "外部取得" && /^\s*-\s+/.test(line) && !machine) {
             const sourceText = (note ? note[1] : line.replace(/^\s*-\s+/, "")).replace(/\*\*/g, "").trim();
             if (sourceText && !row && !/^\[output\s*::/i.test(sourceText)) {
@@ -405,7 +458,7 @@ function parseBIO(text, metadata = {}, { onRecipe, onPreferred } = {}) {
         const identity = hash(JSON.stringify({
             section: recipe.section, machine: recipe.machine, output: recipe.output,
             ingredients: recipe.ingredients, sourceText: recipe.sourceText, components: recipe.components,
-            notes: recipe.notes ?? [],
+            notes: recipe.notes ?? [], ...routeOutputSemantics(recipe),
             ...(recipe.provider ? { provider: recipe.provider } : {}),
             ...(recipe.sourceRecipeId ? { sourceRecipeId: recipe.sourceRecipeId } : {}),
             ...(recipe.sourceRecipeIds ? { sourceRecipeIds: recipe.sourceRecipeIds } : {})
@@ -586,9 +639,18 @@ function recipeLabel(recipe, options = {}) {
     const materials = recipe.ingredients.map(ingredient =>
         (ingredient.label || ingredient.name.split("/").pop()) + " ×" + ingredient.qty
     ).join(" + ");
-    if (options.compact) return (recipe.machine || "無/手動") + " ｜ " + materials + effectLabel;
+    const outcomes = outputLabel(recipe);
+    if (options.compact) return (recipe.machine || "無/手動") + " ｜ " + materials + effectLabel + outcomes;
     return (recipe.provider ? recipe.provider + " ｜ " : "") + (recipe.section || "未分類") + " ｜ " + (recipe.machine || "無/手動") +
-        " ｜ " + materials + " ｜ output " + recipe.output + "/批" + effectLabel;
+        " ｜ " + materials + " ｜ output " + recipe.output + "/批" + effectLabel + outcomes;
+}
+
+function outputLabel(recipe) {
+    const chance = recipe.chance && recipe.chance.numerator !== recipe.chance.denominator
+        ? " ｜ 機率 " + recipe.chance.numerator + "/" + recipe.chance.denominator : "";
+    const byproducts = recipe.byproducts?.length ? " ｜ 附帶產出：" + recipe.byproducts.map(item =>
+        (item.label || item.name) + " ×" + item.qty).join("、") : "";
+    return chance + byproducts;
 }
 
 function recipeRouteGroups(recipes) {
@@ -598,15 +660,16 @@ function recipeRouteGroups(recipes) {
             ...ingredient,
             choices: ingredient.choices?.map(({ label, ...choice }) => choice)
         })).sort();
+        const outputs = routeOutputSemantics(recipe);
         const key = recipe.external || recipe.tagRepresentative
             ? recipe.key
-            : JSON.stringify([recipe.provider, recipe.section, recipe.output, materials, recipe.notes]);
+            : JSON.stringify([recipe.provider, recipe.section, recipe.output, materials, recipe.notes, ...(Object.keys(outputs).length ? [outputs] : [])]);
         if (!groups.has(key)) {
             const inputs = recipe.ingredients.map(ingredient => (ingredient.label || ingredient.name) + " ×" + ingredient.qty);
             groups.set(key, {
                 key, provider: recipe.provider,
                 label: recipe.external || recipe.tagRepresentative ? recipeLabel(recipe, { compact: true })
-                    : (inputs.join(" + ") || recipe.section) + " → ×" + recipe.output,
+                    : (inputs.join(" + ") || recipe.section) + " → ×" + recipe.output + outputLabel(recipe),
                 recipes: []
             });
         }
@@ -640,4 +703,4 @@ function isManualMachine(value) {
     return !value || ["無/手動", "手動/無", "無/從背包合成", "外部取得"].includes(String(value).trim());
 }
 
-module.exports = { parseBIO, sourceRouteKey, isTagBIO, isManualMachine, inferExceptSelfGroupId, resolveRecipeExclusions, allowedRecipes, providerAllowed, chooseRecipe, preferredRecipe, isPendingAcquisition, dependencyWouldCycle, ingredientKey, recipeLabel, recipeRouteGroups, recipeMenuOptions, formatRecipeNote, recipeNoteKey, readLink };
+module.exports = { parseBIO, parseChance, routeOutputSemantics, sourceRouteKey, isTagBIO, isManualMachine, inferExceptSelfGroupId, resolveRecipeExclusions, allowedRecipes, providerAllowed, chooseRecipe, preferredRecipe, isPendingAcquisition, dependencyWouldCycle, ingredientKey, recipeLabel, recipeRouteGroups, recipeMenuOptions, formatRecipeNote, recipeNoteKey, readLink };

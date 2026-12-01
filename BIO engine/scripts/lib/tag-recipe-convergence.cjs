@@ -37,7 +37,8 @@ function tagGroupKey(recipe) {
         recipe.ingredients.some(value => value.kind !== 'item')) return null;
     return JSON.stringify([recipe.machineId, recipe.sourceType, recipe.section || '常規', recipe.recipeKind, recipe.layout, recipe.output,
         source.file, source.line, source.column, tag.tag, tag.minecraftVersion, tag.file, tag.sha256, tag.count,
-        evidence.seconds, evidence.guards || []]);
+        evidence.seconds, evidence.guards || [], recipe.chance,
+        recipe.byproducts?.map(value => JSON.stringify([value.id, value.qty])).sort()]);
 }
 
 function verifyTagGroup(group, snapshotFor) {

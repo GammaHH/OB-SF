@@ -944,3 +944,14 @@ test('a strict legacy baseline cannot authorize preferred changes during level u
     fs.writeFileSync(filename, original.replace('level:\n', 'level: 2\n').replace('<!-- preferred -->\n', ''));
     assert.match(preparePublication(f.root, f.manifestPath).entries[0].text, /^level: 2$/m);
 });
+
+test('publication semantic hash compares reduced probability and byproduct quantities', () => {
+    const body = '### 常規\n- (Machine:: 無/手動)\n- [item:: minecraft:stone] (qty:: 1)\n- [output:: 1]\n';
+    const hash = suffix => previewSemanticHash(body + suffix);
+    const chance = '- [chance:: 1/9]\n';
+    const byproduct = '- [byproduct:: minecraft:cobblestone] (qty:: 1)\n';
+    assert.equal(hash(''), hash('- [chance:: 1/1]\n'));
+    assert.equal(hash(chance + byproduct), hash('- [chance:: 2/18]\n' + byproduct));
+    assert.notEqual(hash(chance + byproduct), hash('- [chance:: 1/8]\n' + byproduct));
+    assert.notEqual(hash(chance + byproduct), hash(chance + byproduct.replace('qty:: 1', 'qty:: 2')));
+});
