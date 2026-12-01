@@ -7,6 +7,41 @@ function formatNumber(value) {
     return Number.isInteger(value) ? String(value) : String(Number(Number(value).toFixed(4)));
 }
 
+function isProbabilistic(chance) {
+    return Boolean(chance && chance.numerator !== chance.denominator);
+}
+
+function recipeBatches(required, recipe) {
+    if (recipe.tagRepresentative) return required;
+    if (!isProbabilistic(recipe.chance)) return Math.ceil(required / recipe.output);
+    if (!Number.isFinite(required) || required < 0 || !Number.isSafeInteger(recipe.output) || recipe.output < 1) return Infinity;
+    const [mantissa, exponent = "0"] = String(required).split("e");
+    const [whole, fraction = ""] = mantissa.split(".");
+    const scale = fraction.length - Number(exponent);
+    const { numerator, denominator } = recipe.chance;
+    const top = BigInt(whole + fraction) * BigInt(denominator) * 10n ** BigInt(Math.max(0, -scale));
+    const bottom = BigInt(recipe.output) * BigInt(numerator) * 10n ** BigInt(Math.max(0, scale));
+    const batches = (top + bottom - 1n) / bottom;
+    return batches <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(batches) : Infinity;
+}
+
+function expectedOutput(recipe) {
+    return recipe.batches * (recipe.output * recipe.chance.numerator / recipe.chance.denominator);
+}
+
+function byproductText(recipe) {
+    return recipe.byproducts?.length
+        ? " ｜ 附帶產出：" + recipe.byproducts.map(item =>
+            (item.label || item.name) + " ×" + formatNumber(item.qty)).join("、")
+        : "";
+}
+
+function materialStatus(item) {
+    if (!item.expectedDemand) return item.status || "";
+    const mark = item.certainDemand ? "含期望需求" : "期望需求";
+    return [item.status, mark].filter(Boolean).join(" ｜ ");
+}
+
 function createBudget(options = {}, now = () => Date.now()) {
     const limits = { ...DEFAULT_LIMITS, ...options };
     const started = now();
@@ -57,7 +92,7 @@ function cleanTree(tree) {
         for (const key of [
             "name", "type", "required", "output", "batches", "machine", "section",
             "selectedRecipeKey", "tagRepresentative", "acquisition", "notes", "leaf",
-            "unresolved", "cycle", "truncated", "reason", "placeholder", "unavailable"
+            "unresolved", "cycle", "truncated", "reason", "placeholder", "unavailable", "chance", "byproducts", "expectedDemand"
         ]) {
             if (node[key] != null) result[key] = node[key];
         }
@@ -81,7 +116,8 @@ function cleanTree(tree) {
 function sortedMaterials(source) {
     return [...source.values()].map(item => ({
         name: item.name, path: item.page?.file?.path || "", type: item.type || "",
-        qty: item.qty, status: item.status || ""
+        qty: item.qty, status: materialStatus(item),
+        ...(item.expectedDemand ? { expectedDemand: true, certainDemand: Boolean(item.certainDemand), acquisitionStatus: item.status } : {})
     })).sort((a, b) => a.name.localeCompare(b.name, "zh-Hant"));
 }
 
@@ -126,6 +162,9 @@ function productSteps(tree) {
             name: node.name, path: node.path, routeKey: node.selectedRecipeKey || "",
             machine: node.machine || "無/手動", output: node.output, batches: node.batches,
             notes: node.notes || [],
+            ...(node.chance ? { chance: node.chance } : {}),
+            ...(node.byproducts ? { byproducts: node.byproducts } : {}),
+            ...(node.expectedDemand ? { expectedDemand: true } : {}),
             required: node.required, materials: node.children.filter(child => !child.placeholder).map(displayMaterial),
             incomplete: blocked.has(node)
         });
@@ -136,12 +175,13 @@ function productSteps(tree) {
 function mergeSteps(steps) {
     const result = new Map();
     for (const step of steps) {
-        const key = JSON.stringify([step.path || step.name, step.routeKey, step.machine, step.output]);
+        const key = JSON.stringify([step.path || step.name, step.routeKey, step.machine, step.output, step.chance, step.byproducts]);
         if (!result.has(key)) result.set(key, { ...step, batches: 0, required: 0, materials: [], incomplete: false });
         const target = result.get(key);
         target.batches += step.batches;
         target.required += step.required;
         target.incomplete ||= Boolean(step.incomplete);
+        if (step.expectedDemand) target.expectedDemand = true;
         target.depth = Math.min(target.depth ?? Infinity, step.depth ?? 0);
         target.parents = [...new Set([...(target.parents || []), ...(step.parents || [])])];
         for (const material of step.materials) {
@@ -257,7 +297,8 @@ function buildMermaid(tree, maximum = DEFAULT_LIMITS.maxMermaidNodes) {
         const { node, parent } = stack.pop();
         const id = "n" + count++;
         let label = node.name + (node.placeholder ? "" : " ×" + formatNumber(node.required));
-        if (node.machine) label += " ｜ " + node.machine + " ｜ " + formatNumber(node.batches) + "批 → " + formatNumber(node.output * node.batches);
+        if (node.machine) label += " ｜ " + node.machine + " ｜ " + formatNumber(node.batches) + "批 → " +
+            (isProbabilistic(node.chance) ? "期望 " + formatNumber(expectedOutput(node)) : formatNumber(node.output * node.batches));
         if (node.acquisition) label += " ｜ " + node.acquisition;
         if (node.notes?.length) label += " ｜ 備註：" + node.notes.join("；");
         if (node.cycle) label += " ⚠ 循環";
@@ -311,12 +352,18 @@ function appendProductionSteps(steps, phase, entries) {
             const inputs = materials.length > 5
                 ? "前面分組備妥的全部配方材料"
                 : materials.map(materialText).join("、");
+            const random = isProbabilistic(entry.chance);
             const produced = entry.batches * entry.output;
+            const demand = (entry.expectedDemand ? "本階段期望需求 " : "本階段需求 ") + formatNumber(entry.required);
+            const outcome = random
+                ? "」，單次實得 " + formatNumber(entry.output) + "，機率 " + entry.chance.numerator + "/" +
+                    entry.chance.denominator + "，期望產出 " + formatNumber(expectedOutput(entry)) + "（" + demand + "）。"
+                : "」，每批 " + formatNumber(entry.output) + "，共得 " + formatNumber(produced) +
+                    "（" + demand + "，剩餘 " + formatNumber(produced - entry.required) + "）。";
             add(phase, (entry.incomplete ? "先確認缺漏，再" : "") +
                 "使用「" + entry.machine + "」，投入 " + inputs +
                 "，製作 " + formatNumber(entry.batches) + " 批「" + entry.name +
-                "」，每批 " + formatNumber(entry.output) + "，共得 " + formatNumber(produced) +
-                "（本階段需求 " + formatNumber(entry.required) + "，剩餘 " + formatNumber(produced - entry.required) + "）。" +
+                outcome + byproductText(entry) +
                 (entry.notes?.length ? " 備註：" + entry.notes.join("；") : ""),
                 materials.length > 5 ? [] : materials);
         }
@@ -344,9 +391,12 @@ function totalMaterials(snapshot) {
         if (!totals.has(key)) totals.set(key, { ...item, qty: 0, statuses: new Set() });
         const total = totals.get(key);
         total.qty += item.qty;
-        if (item.status) total.statuses.add(item.status);
+        const status = item.expectedDemand ? item.acquisitionStatus : item.status;
+        if (status) total.statuses.add(status);
+        total.expectedDemand ||= Boolean(item.expectedDemand);
+        total.certainDemand ||= !item.expectedDemand || Boolean(item.certainDemand);
     }
-    return [...totals.values()].map(item => ({ ...item, status: [...item.statuses].join("；") }));
+    return [...totals.values()].map(item => ({ ...item, status: materialStatus({ ...item, status: [...item.statuses].join("；") }) }));
 }
 
 function buildCSV(snapshot) {
@@ -479,5 +529,6 @@ function needsFileExport(snapshot, markdown = "") {
 
 module.exports = {
     DEFAULT_LIMITS, createBudget, createSnapshot, buildMermaid,
+    isProbabilistic, recipeBatches, expectedOutput, byproductText, materialStatus,
     buildMarkdown, buildPrintHTML, buildCSV, tutorial, needsFileExport, formatNumber, assessReport, reportWarnings
 };

@@ -124,10 +124,12 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
                 throw new Error('現有正式 BIO 的階段預設須在更新 Preview 中人工確認：' + stage + ' ' + target);
         }
         const seenUnidentified = new Set(existingRoutes.filter(route => !route.sourceRecipeId).map(routeKey));
-        function addRoute(section, block, recipeIdOrIds) {
+        function addRoute(section, block, recipeIdOrIds, expectedOutputs) {
             const parsed = reader.parseBIO([...headings(section), ...block].join('\n'));
             if (parsed.diagnostics.length || parsed.recipes.length !== 1) throw new Error('候選取得路線無法唯一解析：' + item.id);
             const route = parsed.recipes[0];
+            if (expectedOutputs && JSON.stringify(reader.routeOutputSemantics(route)) !== JSON.stringify(expectedOutputs))
+                throw new Error('候選配方機率或副產物無法完整讀回：' + item.id);
             const ids = Array.isArray(recipeIdOrIds) ? recipeIdOrIds : recipeIdOrIds ? [recipeIdOrIds] : [];
             if (ids.length) {
                 const matched = ids.map(id => seenSources.get(sourceKey(route, id)));
@@ -216,15 +218,22 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
                 const classified = classifyMachineRecipe({ machine, sourceType: recipe.sourceType, provider: provider.heading,
                     section: recipe.section || '常規' }, machineRules.rules);
                 if (classified.diagnostics.length) throw new Error('配方分類待確認：' + item.id);
+                const byproducts = (recipe.byproducts || []).map(product => ({
+                    ...product, text: reference(product.id).text
+                }));
+                const expectedOutputs = reader.routeOutputSemantics({ chance: recipe.chance,
+                    byproducts: byproducts.map(product => ({ ...reader.readLink(product.text), qty: product.qty })) });
                 addRoute(classified.section, [
                     ...(!original && ids.includes(decision.recipeId) ? ['<!-- preferred -->'] : []),
                     ...stageSelections.filter(([, id]) => ids.includes(id))
                         .map(([stage]) => '<!-- preferred: ' + stage + ' -->'),
                     '- **生產設備**：(Machine:: ' + (machine.startsWith('[[') || reader.isManualMachine(machine) ? machine : '[['+machine+']]') + ')',
                     ...recipe.ingredients.flatMap(value=>material(value)), '\t- [output:: ' + recipe.output + ']',
+                    ...(recipe.chance ? ['\t- [chance:: ' + recipe.chance.numerator + '/' + recipe.chance.denominator + ']'] : []),
+                    ...byproducts.map(product => '\t- [byproduct:: ' + product.text + '] (qty:: ' + product.qty + ')'),
                     '<!-- obsf:source-recipe ' + ids.join(',') + ' -->',
                     ...(recipe.machineId ? ['<!-- obsf:source-machine ' + recipe.machineId + ' -->'] : [])],
-                    ids.length > 1 ? ids : ids[0]);
+                    ids.length > 1 ? ids : ids[0], expectedOutputs);
             }
         }
         if (!sections.size && !switchPreferred) { unchanged.push(item.id); continue; }

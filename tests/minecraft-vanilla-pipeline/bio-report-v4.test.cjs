@@ -200,3 +200,23 @@ test("JSON snapshots exclude live Dataview page objects and PDF HTML safely esca
     assert.match(html, /&lt;script&gt;/);
     assert.match(html, /☐/);
 });
+
+test("expected batch arithmetic uses integral ratios and retains the deterministic formula", () => {
+    const chance = { numerator: 1, denominator: 9 };
+    assert.equal(reports.recipeBatches(100, { output: 1, chance }), 900);
+    assert.equal(reports.recipeBatches(2, { output: 3, chance }), 6);
+    assert.equal(reports.recipeBatches(0.2, { output: 1, chance }), 2);
+    assert.equal(reports.recipeBatches(4, { output: 3 }), 2);
+    assert.equal(reports.recipeBatches(4, { output: 3, chance: { numerator: 1, denominator: 1 } }), 2);
+    assert.equal(reports.recipeBatches(Number.MAX_SAFE_INTEGER, { output: 1, chance }), Infinity);
+});
+
+test("material CSV marks a total combining equipment certainty with product expected demand", () => {
+    const expected = { ...material("原料", 900), expectedDemand: true };
+    const report = snapshot(leaf("成品"), {
+        leafTotals: new Map([["原料", expected]]),
+        machineLeafTotals: new Map([["原料", material("原料", 1)]])
+    });
+    assert.match(report.materials[0].status, /期望需求/);
+    assert.match(reports.buildCSV(report).materials, /"原料","item","901","採集：自行取得 ｜ 含期望需求"/);
+});

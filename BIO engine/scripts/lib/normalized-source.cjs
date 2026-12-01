@@ -1,6 +1,7 @@
 const { createHash } = require('node:crypto');
 const { reviewFormBlock, stageLabels, readStageRoutes, stageRouteLines, readPreferredUpdate, preferredUpdateLines } = require('../../normalized_review_form');
 const { formalPreferred, validatePreferredUpdate } = require('./normalized-preferred.cjs');
+const { parseChance } = require('../../BIO 相關模組/搜尋介面模塊/bio_reader_v4');
 const digest = value => 'sha256:' + createHash('sha256').update(JSON.stringify(value)).digest('hex');
 function normalizedSource(input) {
     if (input?.schemaVersion !== undefined && input.schemaVersion !== 1) throw new Error('不支援的 Normalized schemaVersion');
@@ -24,6 +25,20 @@ function normalizedSource(input) {
         ids.add(item.id);
         const recipes = new Set();
         for (const recipe of item.recipes) {
+            if (Object.hasOwn(recipe, 'chance')) {
+                const { numerator, denominator } = recipe.chance || {};
+                const chance = Number.isSafeInteger(numerator) && Number.isSafeInteger(denominator)
+                    ? parseChance(numerator + '/' + denominator) : null;
+                if (!chance || recipe.recipeKind === 'external') throw new Error('配方機率無效：' + item.id);
+                if (chance.numerator === chance.denominator) delete recipe.chance;
+                else recipe.chance = chance;
+            }
+            if (Object.hasOwn(recipe, 'byproducts')) {
+                if (!Array.isArray(recipe.byproducts) || recipe.byproducts.some(value => value?.kind !== 'item') ||
+                    (recipe.byproducts.length && recipe.recipeKind === 'external')) throw new Error('配方副產物無效：' + item.id);
+                for (const product of recipe.byproducts) ingredientValid(product);
+                if (!recipe.byproducts.length) delete recipe.byproducts;
+            }
             if (!recipe.recipeId) recipe.recipeId = 'recipe-' + digest({ item: item.id, recipe }).slice(7,31);
             if (!/^[A-Za-z0-9_-]+$/.test(recipe.recipeId)) throw new Error('Recipe ID 格式無效');
             if (recipes.has(recipe.recipeId)) throw new Error('Recipe ID 重複：' + recipe.recipeId);
@@ -67,7 +82,10 @@ function renderNormalizedReview(registry, existing = {}, { sourcePath, formalInd
             '- [' + (prior.external ? 'x' : ' ') + '] 改採人工確認的外部取得 <!-- obsf:normalized-external -->');
         for (const recipe of item.recipes) {
             lines.push('- [' + (prior.recipeId === recipe.recipeId && !prior.external ? 'x' : ' ') + '] `' + recipe.recipeId + '` ' +
-                recipe.sourceType + ' → ' + recipe.output + ' <!-- obsf:normalized-recipe ' + recipe.recipeId + ' -->',
+                recipe.sourceType +
+                (recipe.chance ? ' ｜ 機率 ' + recipe.chance.numerator + '/' + recipe.chance.denominator : '') +
+                (recipe.byproducts?.length ? ' ｜ 副產物 ' + recipe.byproducts.map(value => value.id + ' ×' + value.qty).join('、') : '') +
+                ' → ' + recipe.output + ' <!-- obsf:normalized-recipe ' + recipe.recipeId + ' -->',
                 '  - 狀態：' + (recipe.status || 'OK') + '；layout：' + (recipe.layout || '來源未提供'),
                 ...(recipe.machineName ? ['  - 設備：' + recipe.machineName + '（' + recipe.machineId + '）'] : []),
                 '  - 材料：' + recipe.ingredients.map(value =>

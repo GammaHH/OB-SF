@@ -1717,7 +1717,8 @@ function addLeafTo(
     type,
     qty,
     page,
-    status
+    status,
+    expectedDemand = false
 ) {
 
     let normalizedKey =
@@ -1743,9 +1744,10 @@ function addLeafTo(
     }
 
 
-    targetMap.get(
-        normalizedKey
-    ).qty += qty;
+    const entry = targetMap.get(normalizedKey);
+    entry.qty += qty;
+    if (expectedDemand) entry.expectedDemand = true;
+    else entry.certainDemand = true;
 }
 
 // ============================================================
@@ -1761,7 +1763,8 @@ function addLeaf(
     type,
     qty,
     page,
-    status
+    status,
+    expectedDemand = false
 ) {
 
     addLeafTo(
@@ -1771,7 +1774,8 @@ function addLeaf(
         type,
         qty,
         page,
-        status
+        status,
+        expectedDemand
     );
 }
 // ============================================================
@@ -1828,12 +1832,15 @@ function equipmentMaterials(recipe, batches, index) {
     });
 }
 
-function recordEquipmentStep(page, recipe, required, batches, index, complete, depth = 0, parent = "") {
+function recordEquipmentStep(page, recipe, required, batches, index, complete, depth = 0, parent = "", expectedDemand = false) {
     if (recipe.tagRepresentative) return;
     equipmentSteps.push({
         name: page.file.name, path: page.file.path, routeKey: recipe.key,
         machine: recipe.machine || "無/從背包合成", output: recipe.output,
         notes: recipe.notes || [],
+        ...(bioReportsV4.isProbabilistic(recipe.chance) ? { chance: recipe.chance } : {}),
+        ...(recipe.byproducts?.length ? { byproducts: recipe.byproducts } : {}),
+        ...(expectedDemand ? { expectedDemand: true } : {}),
         depth, parents: parent ? [parent] : [],
         batches, required, materials: equipmentMaterials(recipe, batches, index),
         incomplete: !complete
@@ -1896,7 +1903,7 @@ function showExportPrompt(parent) {
     parent.appendChild(prompt);
 }
 
-async function expandBio(page, requiredQty, index, stack = []) {
+async function expandBio(page, requiredQty, index, stack = [], expectedDemand = false) {
     const permit = await admitExpansion(stack.length, requiredQty);
     if (!permit.allowed) return truncatedNode(page, requiredQty, permit.reason);
     const parsed = await parseResolvedBio(page, index);
@@ -1905,6 +1912,9 @@ async function expandBio(page, requiredQty, index, stack = []) {
     const allowed = getAllowedRecipes(parsed);
     const node = treeNode(page, requiredQty, {
         output: selected?.output || parsed.defaultOutput,
+        ...(expectedDemand ? { expectedDemand: true } : {}),
+        ...(bioReportsV4.isProbabilistic(selected?.chance) ? { chance: selected.chance } : {}),
+        ...(selected?.byproducts?.length ? { byproducts: selected.byproducts } : {}),
         tagRepresentative: selected?.tagRepresentative === true,
         acquisition: selected?.sourceText || "",
         notes: selected?.notes || [],
@@ -1922,14 +1932,19 @@ async function expandBio(page, requiredQty, index, stack = []) {
                 : "目前科技／取得方式範圍沒有可用配方；需求量已保留，未設為 Base。"];
         }
         addLeaf(page.file.path, page.file.name, getBioType(page.type), requiredQty, page,
-            selected?.sourceText || (node.unavailable ? "未允許取得方式：目前範圍沒有可用配方" : "無配方 / 未允許取得方式"));
+            selected?.sourceText || (node.unavailable ? "未允許取得方式：目前範圍沒有可用配方" : "無配方 / 未允許取得方式"), expectedDemand);
         return node;
     }
     node.machine = selected.machine;
     node.section = selected.section;
     node.output = selected.output;
     if (selected.machine) await registerMachine(selected.machine, index, stack.length + 1);
-    node.batches = selected.tagRepresentative ? requiredQty : Math.ceil(requiredQty / selected.output);
+    node.batches = bioReportsV4.recipeBatches(requiredQty, selected);
+    const expectedInputs = expectedDemand || bioReportsV4.isProbabilistic(node.chance);
+    if (!Number.isFinite(node.batches)) {
+        analysisBudget.stop("材料需求數量超出可計算範圍");
+        return truncatedNode(page, requiredQty, "材料需求數量超出可計算範圍");
+    }
     const nextStack = [...stack, page.file.path];
     for (const ingredient of selected.ingredients) {
         const next = analysisBudget.check(nextStack.length);
@@ -1947,16 +1962,17 @@ async function expandBio(page, requiredQty, index, stack = []) {
             }
             if (!target) {
                 addLeaf("unresolved:" + normalize(ingredient.name),
-                    ingredient.name, ingredient.type, quantity, null, "未建立 / 範圍外");
+                    ingredient.name, ingredient.type, quantity, null, "未建立 / 範圍外", expectedInputs);
             }
             node.children.push(treeNode(target, quantity, {
                 name: target?.file?.name || ingredient.name,
                 type: target ? getBioType(target.type) : ingredient.type,
-                leaf: true, unresolved: !target, cycle: Boolean(target)
+                leaf: true, unresolved: !target, cycle: Boolean(target),
+                ...(expectedInputs ? { expectedDemand: true } : {})
             }));
             continue;
         }
-        node.children.push(await expandBio(target, quantity, index, nextStack));
+        node.children.push(await expandBio(target, quantity, index, nextStack, expectedInputs));
     }
     return node;
 }
@@ -2266,10 +2282,13 @@ function renderTreeNode(
     info.textContent =
         node.tagRepresentative
             ? "← Tag 代表材料"
+            : bioReportsV4.isProbabilistic(node.chance)
+            ? `← ${node.machine} ｜ 單次實得 ${formatNumber(node.output)} ｜ 機率 ${node.chance.numerator}/${node.chance.denominator}` +
+                ` ｜ ${node.batches} 批 ｜ 期望產出 ${formatNumber(bioReportsV4.expectedOutput(node))}` + bioReportsV4.byproductText(node)
             : `← ${node.machine}` +
                 ` ｜ output ${formatNumber(node.output)}/批` +
                 ` ｜ ${node.batches} 批` +
-                ` ｜ 實得 ${formatNumber(produced)}`;
+                ` ｜ 實得 ${formatNumber(produced)}` + bioReportsV4.byproductText(node);
 
 
     summary.appendChild(
@@ -2447,7 +2466,7 @@ function renderLeafTable(
             document.createElement("td");
 
         statusCell.textContent =
-            item.status;
+            bioReportsV4.materialStatus(item);
 
 
         row.appendChild(
@@ -3142,7 +3161,7 @@ function renderMaterialTable(
             document.createElement("td");
 
         statusCell.textContent =
-            item.status;
+            bioReportsV4.materialStatus(item);
 
 
         row.appendChild(typeCell);
@@ -3204,7 +3223,9 @@ async function registerMachine(machineName, index, depth = 0, tutorialDepth = 0,
         if (!recipe) { entry.status = parsed.exclusionFailures ? "材料排除條件未確認" : "配方未確認"; return false; }
         if (recipe.external) { entry.status = recipe.sourceText; return true; }
         let complete = true;
-        const batches = Math.ceil(1 / recipe.output);
+        const batches = bioReportsV4.recipeBatches(1, recipe);
+        const expectedInputs = bioReportsV4.isProbabilistic(recipe.chance);
+        if (!Number.isFinite(batches)) { entry.status = "未分析：材料需求數量超出可計算範圍"; return false; }
         if (recipe.machine) complete = await registerMachine(recipe.machine, index, depth + 1, tutorialDepth + 1, page.file.name, nextTrail);
         for (const ingredient of recipe.ingredients) {
             const next = analysisBudget.check(depth + 1);
@@ -3219,9 +3240,9 @@ async function registerMachine(machineName, index, depth = 0, tutorialDepth = 0,
                 const leafPermit = await admitExpansion(depth + 1, required);
                 if (!leafPermit.allowed) { complete = false; break; }
                 addLeafTo(machineLeafTotals, "unresolved:" + normalize(ingredient.name),
-                    ingredient.name, ingredient.type, required, null, "未建立 / 範圍外");
+                    ingredient.name, ingredient.type, required, null, "未建立 / 範圍外", expectedInputs);
                 complete = false;
-            } else if (!await expandMachineMaterial(material, required, index, [], depth + 1, tutorialDepth + 1, page.file.name, nextTrail)) complete = false;
+            } else if (!await expandMachineMaterial(material, required, index, [], depth + 1, tutorialDepth + 1, page.file.name, nextTrail, expectedInputs)) complete = false;
         }
         recordEquipmentStep(page, recipe, 1, batches, index, complete, tutorialDepth, parent);
         if (!complete) entry.status = "需先確認設備材料";
@@ -3232,7 +3253,7 @@ async function registerMachine(machineName, index, depth = 0, tutorialDepth = 0,
     }
 }
 
-async function expandMachineMaterial(page, requiredQty, index, stack = [], depth = stack.length, tutorialDepth = 0, parent = "", dependencyTrail = []) {
+async function expandMachineMaterial(page, requiredQty, index, stack = [], depth = stack.length, tutorialDepth = 0, parent = "", dependencyTrail = [], expectedDemand = false) {
     const permit = await admitExpansion(depth, requiredQty);
     if (!permit.allowed) {
         analysisWarnings.set("limit:" + page.file.path, permit.reason);
@@ -3243,13 +3264,18 @@ async function expandMachineMaterial(page, requiredQty, index, stack = [], depth
     const recipe = chooseRecipe(page, parsed, index, stack, { index, trail: [...dependencyTrail, page.file.path] });
     if (!recipe || recipe.external) {
         addLeafTo(machineLeafTotals, page.file.path, page.file.name, getBioType(page.type),
-            requiredQty, page, recipe?.sourceText || "無配方 / 未允許取得方式");
+            requiredQty, page, recipe?.sourceText || "無配方 / 未允許取得方式", expectedDemand);
         return !parsed.exclusionFailures;
     }
     let complete = true;
     const nextTrail = [...dependencyTrail, page.file.path];
     if (recipe.machine) complete = await registerMachine(recipe.machine, index, depth + 1, tutorialDepth + 1, page.file.name, nextTrail);
-    const batches = recipe.tagRepresentative ? requiredQty : Math.ceil(requiredQty / recipe.output);
+    const batches = bioReportsV4.recipeBatches(requiredQty, recipe);
+    const expectedInputs = expectedDemand || bioReportsV4.isProbabilistic(recipe.chance);
+    if (!Number.isFinite(batches)) {
+        analysisWarnings.set("limit:" + page.file.path, "材料需求數量超出可計算範圍");
+        return false;
+    }
     const nextStack = [...stack, page.file.path];
     for (const ingredient of recipe.ingredients) {
         const next = analysisBudget.check(depth + 1);
@@ -3264,15 +3290,15 @@ async function expandMachineMaterial(page, requiredQty, index, stack = [], depth
             const leafPermit = await admitExpansion(depth + 1, required);
             if (!leafPermit.allowed) { complete = false; break; }
             addLeafTo(machineLeafTotals, "unresolved:" + normalize(ingredient.name),
-                ingredient.name, ingredient.type, required, null, "未建立 / 範圍外");
+                ingredient.name, ingredient.type, required, null, "未建立 / 範圍外", expectedInputs);
             complete = false;
         } else if (dependencyWouldCycle(target, nextStack, index)) {
             analysisWarnings.set("machine-material-cycle:" + target.file.path,
                 "設備材料遇到循環：" + [...nextTrail, target.file.path].join(" → "));
             complete = false;
-        } else if (!await expandMachineMaterial(target, required, index, nextStack, depth + 1, tutorialDepth + 1, parent, nextTrail)) complete = false;
+        } else if (!await expandMachineMaterial(target, required, index, nextStack, depth + 1, tutorialDepth + 1, parent, nextTrail, expectedInputs)) complete = false;
     }
-    recordEquipmentStep(page, recipe, requiredQty, batches, index, complete, tutorialDepth, parent);
+    recordEquipmentStep(page, recipe, requiredQty, batches, index, complete, tutorialDepth, parent, expectedDemand);
     return complete;
 }
 

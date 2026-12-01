@@ -169,6 +169,7 @@ function previewSemanticPayload(text, { ignorePreferred = false, ignoreLevel = f
         sourceRecipeId: route.sourceRecipeId, ...(route.sourceRecipeIds ? { sourceRecipeIds: route.sourceRecipeIds } : {}), sourceMachineId: route.sourceMachineId,
         preferredStages: ignorePreferred ? undefined : route.preferredStages,
         tagRepresentative: route.tagRepresentative, output: route.output, notes: route.notes,
+        ...reader.routeOutputSemantics(route),
         ingredients: route.ingredients.map(value => ingredient(value, ignorePreferred && route.tagRepresentative)) })) };
 }
 
@@ -434,6 +435,17 @@ function retainsContent(original, candidate, rules, resolveName = () => null, op
             if (/^\s*\*\*(?:合成所需|所需)\*\*\s*[:：]\s*$/.test(line)) return '';
             const output = line.match(/^\s*(?:-\s*)?(?:\*\*批產量\*\*\s*[:：]\s*)?\[output\s*::\s*([0-9.]+)\]\s*$/i);
             if (output) return '- [output:: ' + Number(output[1]) + ']\n';
+            const chance = line.match(/^\s*-\s*\[chance\s*::\s*([^\]]+)\]\s*$/i);
+            if (chance) {
+                const fraction = reader.parseChance(chance[1]);
+                if (fraction) return fraction.numerator === fraction.denominator ? ''
+                    : '- [chance:: ' + fraction.numerator + '/' + fraction.denominator + ']\n';
+            }
+            const byproduct = line.match(/^\s*-\s*\[byproduct\s*::\s*(\[\[.*?\]\]|[^\]]+)\]\s*\(qty\s*::\s*(\d+)\s*\)\s*$/i);
+            if (byproduct) {
+                const name = reader.readLink(byproduct[1]).name;
+                return '- [byproduct:: ' + (resolveName(name) || name) + '] (qty:: ' + Number(byproduct[2]) + ')\n';
+            }
             const machine = line.match(/^\s*-\s*(?:\*\*(?:生產設備|設備)\*\*\s*[:：]\s*)?(\(Machine\s*::\s*(?:\[\[.*?\]\]|[^)]+)\))\s*$/i);
             if (machine) return '- ' + machine[1] + '\n';
             return line;

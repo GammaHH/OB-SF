@@ -271,6 +271,83 @@ test('SF5 multiblock default recipe lists emit per registered instance and feed 
         !Object.hasOwn(reverse.evidence, 'originRecipeId'));
 });
 
+test('SF5 runtime setting branches preserve both calls as pending with their required value', () => {
+    const base = 'io/github/thebusybiscuit/slimefun5/implementation/';
+    const containerFile = 'me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AContainer.java';
+    const source = { file: base + 'items/electric/machines/SettingMachine.java', line: 1 };
+    const ref = name => ({ kind: 'ref', name });
+    const literal = value => ({ kind: 'literal', value });
+    const rows = [3, 5].map(line => ({
+        kind: 'expression', source: { ...source, line },
+        expression: { kind: 'call', name: 'registerRecipe', args: [literal(4), ref('input'), ref('output')] }
+    }));
+    const ast = {
+        classes: [{ name: 'AContainer', source: { file: containerFile } }, {
+            name: 'SettingMachine', extends: 'AContainer', source,
+            fields: [{ name: 'ratio', type: 'ItemSetting<Boolean>', value: {
+                kind: 'new', type: 'ItemSetting<>', args: [ref('this'), literal('use-ratio'), literal(false)]
+            } }]
+        }],
+        registrations: [{ source: { file: base + 'setup/SlimefunItemSetup.java' },
+            arguments: [ref('plugin')], expression: { kind: 'new', type: 'SettingMachine', args: [ref('group'), ref('stack')] } }],
+        machinePrograms: [{ owner: 'SettingMachine', source, methods: [
+            { name: 'getMachineIdentifier', returnType: 'String', parameters: [],
+                body: [{ kind: 'return', value: literal('SETTING_MACHINE') }] },
+            { name: 'registerDefaultRecipes', returnType: 'void', parameters: [], body: [{
+                kind: 'if', condition: { kind: 'call', name: 'getValue', receiver: ref('ratio'), args: [] },
+                whenTrue: [rows[0]], whenFalse: [rows[1]]
+            }] }
+        ] }],
+        machineRecipeCalls: rows.map(row => ({ owner: 'SettingMachine', method: 'registerDefaultRecipes',
+            source: row.source, expression: row.expression }))
+    };
+    const result = resolveSF5MachineRecipes(ast, [], {
+        identify: () => 'slimefun:SETTING_MACHINE',
+        configured: () => ({ setterOwner: { file: containerFile },
+            settings: ['setCapacity', 'setEnergyConsumption', 'setProcessingSpeed'].map(name => ({ name })) }),
+        add: () => assert.fail('runtime settings must remain pending')
+    });
+    assert.equal(result.covered.size, 0);
+    assert.match(result.failures.get(ast.machineRecipeCalls[0]), /use-ratio=true.*false/);
+    assert.match(result.failures.get(ast.machineRecipeCalls[1]), /use-ratio=false.*false/);
+});
+
+test('SF5 Refinery recognizes direct scalar registrations after a source line shift', () => {
+    const base = 'io/github/thebusybiscuit/slimefun5/implementation/';
+    const containerFile = 'me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AContainer.java';
+    const ref = name => ({ kind: 'ref', name });
+    const source = { file: base + 'items/electric/machines/Refinery.java', line: 92 };
+    const expression = { kind: 'call', name: 'registerRecipe', receiver: null,
+        args: [{ kind: 'literal', value: 40 }, ref('raw'), ref('processed')] };
+    const direct = { owner: 'Refinery', method: 'registerDefaultRecipes', source, expression };
+    const guarded = { ...direct, source: { ...source, line: 94 } };
+    const entry = { name: direct.method, returnType: 'void', parameters: [], body: [
+        { kind: 'expression', source, expression },
+        { kind: 'if', whenTrue: [{ kind: 'expression', source: guarded.source, expression }], whenFalse: [] }
+    ] };
+    const ast = {
+        classes: [],
+        registrations: [{ source: { file: base + 'setup/SlimefunItemSetup.java' }, arguments: [ref('plugin')],
+            expression: { kind: 'new', type: 'Refinery', args: [ref('group'), ref('machine')] } }],
+        machineRecipeCalls: [direct, guarded],
+        machinePrograms: [{ owner: 'Refinery', source, methods: [entry] }]
+    };
+    const rows = [];
+    const result = resolveSF5MachineRecipes(ast, [], {
+        identify: () => 'slimefun:REFINERY',
+        configured: () => ({ setterOwner: { file: containerFile },
+            settings: ['setCapacity', 'setEnergyConsumption', 'setProcessingSpeed'].map(name => ({ name })) }),
+        typeOf: node => node.kind === 'literal' ? 'int' : 'SlimefunItemStack',
+        evaluate: node => node.value ?? { kind: 'item', id: 'slimefun:' + node.name, qty: 1 },
+        add: row => { rows.push(row); return true; }
+    });
+    assert.deepEqual([...result.covered], [direct]);
+    assert.equal(result.coverage.refineryRecipesAdded, 1);
+    assert.deepEqual(rows[0].inputs, [{ kind: 'item', id: 'slimefun:raw', qty: 1 }]);
+    assert.deepEqual(rows[0].output, { kind: 'item', id: 'slimefun:processed', qty: 1 });
+    assert.equal(rows[0].evidence.seconds, 40);
+});
+
 test('SF5 dust dispatch uses registered single-input dust and reverses only pulverizer routes', () => {
     const base = 'io/github/thebusybiscuit/slimefun5/implementation/';
     const containerFile = 'me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AContainer.java';
