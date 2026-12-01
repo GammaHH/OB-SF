@@ -42,6 +42,18 @@ python -X utf8 -m unittest discover -s "tests/dune-init" -p "test_*.py" -v
 - 不得弱化 assertion、刪除失敗測試或把未完成的程序視為成功。
 - 不得為通過檢查而放寬 dune 規則或排除範圍；調整治理範圍須由使用者明確要求。
 
+## 審核表單寫入契約
+
+`BIO engine/normalized_review_form.js` 與 Obsidian 的第三方插件共用同一份審核筆記。下列是不可破壞的**行為**，達成手段不限，行為本身被破壞即視為回歸失敗：
+
+- **不得整檔覆寫**：寫入必須是原子的讀改寫，只替換目標 item 區塊。取不到原子寫入能力時必須拒絕渲染表單且完全不碰筆記，不得退化成覆寫。
+- **寫入前確認未被他人改動**：以使用者開啟時的來源 fingerprint 與整個 item 區塊比對磁碟內容，不符即擋下並要求重新開啟頁面。
+- **同一時間只有一次寫入**：審核 CLI 執行期間不得再寫入筆記，也不得啟動第二個 CLI；流程結束後必須重新開放寫入，不得以永久停用換取互斥。
+- **切換前重新確認**：前往下一筆之前，磁碟上的草稿與審核目標必須仍是剛剛儲存的那一份，不符即停止切換並保留他人的編輯。
+- **路線未選定不得寫入**：來源審核路線（配方或人工確認的外部取得）未選定前不得寫出草稿。
+
+`session.busy`、`app.vault.process`、按鈕停用狀態都只是目前的實作手段，可以替換；上述行為不可。對應的回歸測試在 `tests/minecraft-vanilla-pipeline/normalized-pipeline.test.cjs`。
+
 ## 註解治理
 
 - 檢查器：`BIO engine/scripts/dune-comments.py`，掛在 Claude Code 與 Codex 的 `Stop`／`SubagentStop`，以及 Git `pre-commit`。

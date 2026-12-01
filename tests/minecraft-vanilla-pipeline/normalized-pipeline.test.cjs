@@ -425,6 +425,102 @@ test('DataviewJS renders three stage selectors and saves original recipe IDs', a
     assert.equal(buttons.get('儲存並前往下一筆').disabled, false);
 });
 
+test('review form refuses to touch the note without an atomic read-modify-write', async () => {
+    const forbidden = [];
+    const status = {};
+    const app = { vault: {
+        getAbstractFileByPath: () => ({ path: 'BIO-相關介面/BIO Recipe Review.md' }),
+        read: async () => { forbidden.push('read'); return ''; },
+        modify: async () => { forbidden.push('modify'); },
+        adapter: { write: async () => { forbidden.push('write'); } }
+    } };
+    await renderReviewForm(app, { current: () => undefined, el: () => ({ createEl: () => status }) }, 'slimefun4');
+    assert.match(status.textContent, /Vault\.process/);
+    assert.deepEqual(forbidden, []);
+});
+
+function writeContractHarness(f, registry, duringCLI) {
+    const controls = new Map();
+    const buttons = new Map();
+    const commands = [];
+    const writes = [];
+    const project = path.resolve(__dirname, '../..');
+    const state = { current: 'slimefun:CAN', fingerprint: registry.fingerprint, normalized: '參考資料/pilot.json' };
+    f.write('開發資料/review/bio-normalized-review.json', JSON.stringify(state));
+    const harness = { controls, buttons, commands, writes, draft: renderNormalizedReview(registry) };
+    const element = label => ({
+        value: '',
+        createEl(tag, options = {}) {
+            const child = element(options.text);
+            if (tag === 'select' || tag === 'input') controls.set(label.trim(), child);
+            if (tag === 'button') buttons.set(options.text, child);
+            if (tag === 'pre') harness.status = child;
+            return child;
+        },
+        addEventListener(name, listener) { this[name] = listener; },
+        replaceChildren() { controls.clear(); buttons.clear(); }
+    });
+    harness.app = { vault: {
+        getAbstractFileByPath: () => ({}),
+        getAllLoadedFiles: () => [],
+        read: async () => harness.draft,
+        process: async (file, change) => { writes.push(file); harness.draft = change(harness.draft); return harness.draft; },
+        adapter: { getBasePath: () => f.root,
+            read: async file => fs.readFileSync(path.join(file === 'Recipe Mapping Draft.md' ? f.root : project, file), 'utf8') }
+    } };
+    harness.loadNode = id => {
+        if (id === 'node:module') return { createRequire: () => file =>
+            require(path.join(project, path.relative(f.root, file))) };
+        if (id === 'node:fs/promises') return { ...fs.promises, readFile: (file, encoding) =>
+            file.endsWith('BIO Recipe Review.md') ? Promise.resolve(harness.draft) : fs.promises.readFile(file, encoding) };
+        if (id === 'node:child_process') return { execFile: (exe, args, options, callback) => {
+            commands.push(args[2]);
+            Promise.resolve(duringCLI?.(harness, args[2])).then(() => callback(null, 'READY', ''));
+        } };
+        return require(id);
+    };
+    harness.open = async () => {
+        await renderReviewForm(harness.app, { current: () => undefined, el: () => element('') }, 'slimefun4', harness.loadNode);
+        controls.get('中文名稱').value = '罐頭';
+        controls.get('通用預設').value = 'recipe-can';
+        controls.get('通用預設').change();
+    };
+    return harness;
+}
+
+test('review form writes the draft once while the review CLI holds the note', async t => {
+    const f = fixture(t);
+    const registry = normalizedSource(input());
+    let reentered = false;
+    const harness = writeContractHarness(f, registry, async ({ buttons }) => {
+        if (reentered) return;
+        reentered = true;
+        await buttons.get('儲存審核草稿').click();
+        await buttons.get('儲存並重新計算').click();
+    });
+    await harness.open();
+    await harness.buttons.get('儲存並重新計算').click();
+    assert.ok(reentered);
+    assert.deepEqual(harness.commands, ['recalculate']);
+    assert.equal(harness.writes.length, 1);
+    await harness.buttons.get('儲存審核草稿').click();
+    assert.equal(harness.writes.length, 2);
+});
+
+test('review form stops advancing and keeps the edit when the note changed under it', async t => {
+    const f = fixture(t);
+    const registry = normalizedSource(input());
+    const harness = writeContractHarness(f, registry, context => {
+        context.draft = context.draft.replace('- 外部取得說明：', '- 外部取得說明：第三方插件寫入');
+    });
+    await harness.open();
+    await harness.buttons.get('儲存並前往下一筆').click();
+    assert.deepEqual(harness.commands, ['recalculate']);
+    assert.match(harness.status.textContent, /已停止切換/);
+    assert.match(harness.draft, /第三方插件寫入/);
+    assert.equal(harness.writes.length, 1);
+});
+
 test('DataviewJS form saves only the active draft and passes the same CLI review validation',()=>{
     const registry=normalizedSource(input());
     const original=renderNormalizedReview(registry).replaceAll('\n','\r\n');
