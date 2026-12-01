@@ -173,7 +173,8 @@ public class SlimefunAst {
                             if(recipeClass && member instanceof MethodTree m && m.getReturnType()!=null) {
                                 String methodName=m.getName().toString();
                                 boolean privateMethod=m.getModifiers().getFlags().contains(javax.lang.model.element.Modifier.PRIVATE);
-                                if(m.getBody()!=null && (privateMethod || methodName.equals("registerDefaultRecipes") || methodName.equals("getMachineIdentifier"))) {
+                                if(m.getBody()!=null && (privateMethod || methodName.equals("registerDefaultRecipes") ||
+                                    methodName.equals("getMachineIdentifier") || methodName.equals("load"))) {
                                     recipeMethods.add(obj("name",methodName,"private",privateMethod,"returnType",m.getReturnType().toString(),
                                         "static",m.getModifiers().getFlags().contains(javax.lang.model.element.Modifier.STATIC),
                                         "parameters",m.getParameters().stream().map(p->obj("name",p.getName().toString(),

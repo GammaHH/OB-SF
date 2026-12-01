@@ -7,7 +7,7 @@ const { spawnSync } = require('node:child_process');
 const { PINNED_COMMIT, sourceProfiles, normalizeSlimefunAST, renderManifest } = require('../../BIO engine/BIO 相關模組/Slimefun解析器模塊/slimefun_parser');
 const { resolveRecipeHelpers } = require('../../BIO engine/BIO 相關模組/Slimefun解析器模塊/sf5_recipe_helpers');
 const { resolveSF5MachineRecipes } = require('../../BIO engine/BIO 相關模組/Slimefun解析器模塊/sf5_machine_recipes');
-const { resolveStaticRecipeList } = require('../../BIO engine/BIO 相關模組/Slimefun解析器模塊/sf5_recipe_lists');
+const { resolveStaticRecipeList, resolveMultiBlockRecipeList } = require('../../BIO engine/BIO 相關模組/Slimefun解析器模塊/sf5_recipe_lists');
 const { readSF5ItemNames } = require('../../BIO engine/scripts/lib/sf5-items-locale.cjs');
 const root = path.resolve(__dirname, "..", "..");
 
@@ -83,6 +83,193 @@ function verifyStaticRecipeList(ast) {
     assert.equal(rejected.routes.length, 0);
     assert.match(rejected.pending[0].message, /插入方式未確認/);
 }
+
+function listStack(node) {
+    if (node?.kind === 'new' && node.type === 'ItemStack')
+        return { kind: 'item', id: 'minecraft:' + node.args[0].name.split('.').at(-1).toLowerCase(),
+            qty: node.args[1]?.value ?? 1 };
+    if (node?.kind === 'new' && node.type === 'SlimefunItemStack')
+        return { kind: 'item', id: 'slimefun:' + node.args[0].name.split('.').at(-1), qty: node.args[1]?.value ?? 1 };
+    if (node?.kind === 'call' && node.name === 'item') return listStack(node.receiver);
+    if (node?.kind === 'call' && node.name === 'stack')
+        return { kind: 'item', id: 'minecraft:' + node.args[0].name.split('.').at(-1).toLowerCase(),
+            qty: node.args[1]?.value ?? 1 };
+    if (node?.kind === 'ref' && node.name.startsWith('SlimefunItems.'))
+        return { kind: 'item', id: 'slimefun:' + node.name.split('.').at(-1), qty: 1 };
+    throw new Error('未支援的清單堆疊');
+}
+
+function verifyMultiBlockRecipeList(ast) {
+    const run = (owner, version, mutate) => {
+        const copy = structuredClone({ classes: ast.classes, programs: ast.machinePrograms });
+        if (mutate) mutate(copy);
+        const classes = new Map();
+        for (const cls of copy.classes) classes.set(cls.name, classes.has(cls.name) ? null : cls);
+        const program = copy.programs.find(value => value.owner === owner);
+        assert.ok(program && classes.get(owner));
+        return resolveMultiBlockRecipeList(program, classes.get(owner), { classes, programs: copy.programs,
+            evaluate: listStack, resolveTag: () => null, substitute: node => node,
+            versionBranch: condition => JSON.stringify(condition).includes('isAtLeast') ? version : null });
+    };
+    const host = copy => copy.programs.find(value => value.owner === 'MultiBlockHostFixture');
+    const pairing = copy => host(copy).methods.find(method => method.name === 'load');
+
+    const modern = run('MultiBlockListFixture', true);
+    assert.deepEqual(modern.routes.map(route => [route.inputs[0].id, route.inputs[0].qty, route.output.id, route.output.qty]), [
+        ['slimefun:IRON_DUST', 1, 'minecraft:iron_ingot', 1],
+        ['minecraft:mud', 1, 'minecraft:clay', 1],
+        ['slimefun:ALLOY', 2, 'minecraft:stone', 3]
+    ]);
+    assert.ok(modern.routes.every(route => route.source.line + 1 === route.outputSource.line));
+    assert.ok(modern.routes.every(route => route.seconds === undefined));
+    assert.equal(modern.routes[1].guards[0].selected, true);
+    assert.equal(modern.pending.length, 0);
+    assert.deepEqual([modern.list, modern.paired], ['displayRecipes', 'recipes']);
+    assert.ok(modern.enabled.condition && modern.pairingSource.line < modern.entry.line);
+    assert.equal(run('MultiBlockListFixture', false).routes.length, 2);
+
+    const undecided = run('MultiBlockListFixture', null);
+    assert.equal(undecided.routes.length, 2);
+    assert.deepEqual(undecided.pending.map(row => row.message), ['清單分支的版本條件待確認，未納入該分支配方']);
+
+    assert.equal(run('MultiBlockSeededFixture', true), null);
+    assert.equal(run('MultiBlockHostFixture', true), null);
+    assert.equal(run('MultiBlockListFixture', true, copy => {
+        host(copy).methods = host(copy).methods.filter(method => method.name !== 'load');
+    }), null);
+    assert.equal(run('MultiBlockListFixture', true, copy => { pairing(copy).body[2].updates[0].value.value = 1; }), null);
+    assert.equal(run('MultiBlockListFixture', true, copy => { pairing(copy).body[2].body[5].whenTrue.reverse(); }), null);
+    assert.equal(run('MultiBlockListFixture', true, copy => { pairing(copy).body[2].body.pop(); }), null);
+    assert.equal(run('MultiBlockListFixture', true, copy => { pairing(copy).body.splice(1, 1); }), null);
+}
+
+test('SF5 multiblock default recipe lists emit per registered instance and feed the ore grinder', () => {
+    const base = 'io/github/thebusybiscuit/slimefun5/implementation/';
+    const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'obsf-multiblock-test-'));
+    let ast;
+    try {
+        const output = path.join(temp, 'ast.json');
+        const result = spawnSync(process.env.OBSF_JAVA || 'java', ['-Dfile.encoding=UTF-8',
+            path.join(root, 'BIO engine/scripts/java/SlimefunAst.java'),
+            path.join(root, 'tests/fixtures/slimefun-v1'), output], { encoding: 'utf8', windowsHide: true, timeout: 60000 });
+        assert.equal(result.status, 0, result.error?.message || result.stderr);
+        ast = JSON.parse(fs.readFileSync(output, 'utf8'));
+    } finally { fs.rmSync(temp, { recursive: true, force: true }); }
+
+    const renamed = JSON.parse(JSON.stringify({ classes: ast.classes, machinePrograms: ast.machinePrograms,
+        machineRecipeCalls: ast.machineRecipeCalls })
+        .replaceAll('MultiBlockListFixture', 'GrindStone')
+        .replaceAll('SlimefunFixture.java', base + 'items/multiblocks/GrindStone.java'));
+    const ref = name => ({ kind: 'ref', name });
+    const registration = (type, id, line) => ({ owner: 'SlimefunItemSetup', method: 'setup',
+        source: { file: base + 'setup/SlimefunItemSetup.java', line }, arguments: [ref('plugin')],
+        expression: { kind: 'new', type, args: [ref('group'), ref('SlimefunItems.' + id)] } });
+    renamed.registrations = [registration('GrindStone', 'GRIND_STONE', 305),
+        registration('ElectricOreGrinder', 'ELECTRIC_ORE_GRINDER', 2600)];
+    renamed.machineRecipeCalls.push({ owner: 'PostSetup', method: 'loadOreGrinderRecipes',
+        source: { file: base + 'setup/PostSetup.java', line: 290 },
+        expression: { kind: 'call', name: 'registerMachineRecipe',
+            args: [{ kind: 'literal', value: 'ELECTRIC_ORE_GRINDER', literalType: 'STRING_LITERAL' }] } });
+
+    const seen = [];
+    const resolved = resolveSF5MachineRecipes(renamed, [], {
+        evaluate: listStack, identify: node => 'slimefun:' + node.name.split('.').at(-1),
+        substitute: node => node, resolveTag: () => null,
+        versionBranch: condition => JSON.stringify(condition).includes('isAtLeast') ? true : null,
+        add: value => { seen.push(value); return true; }
+    });
+    assert.deepEqual(seen.map(row => [row.machineId, row.sourceType, row.inputs[0].id, row.output.id, row.recipeKind]), [
+        ['slimefun:GRIND_STONE', 'GRIND_STONE', 'slimefun:IRON_DUST', 'minecraft:iron_ingot', 'machine-default'],
+        ['slimefun:ELECTRIC_ORE_GRINDER', 'ELECTRIC_ORE_GRINDER', 'slimefun:IRON_DUST', 'minecraft:iron_ingot', 'machine-inherited'],
+        ['slimefun:GRIND_STONE', 'GRIND_STONE', 'minecraft:mud', 'minecraft:clay', 'machine-default'],
+        ['slimefun:ELECTRIC_ORE_GRINDER', 'ELECTRIC_ORE_GRINDER', 'minecraft:mud', 'minecraft:clay', 'machine-inherited'],
+        ['slimefun:GRIND_STONE', 'GRIND_STONE', 'slimefun:ALLOY', 'minecraft:stone', 'machine-default'],
+        ['slimefun:ELECTRIC_ORE_GRINDER', 'ELECTRIC_ORE_GRINDER', 'slimefun:ALLOY', 'minecraft:stone', 'machine-inherited']
+    ]);
+    assert.equal(resolved.coverage.multiBlockListRecipesAdded, 3);
+    assert.equal(resolved.coverage.multiBlockListPendingSections, 0);
+    assert.equal(resolved.covered.size, 6);
+    assert.equal(resolved.failures.size, 0);
+    const evidence = seen[0].evidence;
+    assert.ok(evidence.pairingSource.line < evidence.entry.line && evidence.initializer.line < evidence.entry.line);
+    assert.deepEqual([evidence.list, evidence.paired], ['displayRecipes', 'recipes']);
+    assert.ok(evidence.enabled.condition && !Object.hasOwn(evidence, 'registerSource'));
+    assert.ok(seen.every(row => !row.warnings.length));
+
+    const undecided = resolveSF5MachineRecipes(renamed, [], {
+        evaluate: listStack, identify: node => 'slimefun:' + node.name.split('.').at(-1),
+        substitute: node => node, resolveTag: () => null, versionBranch: () => null,
+        add: () => true
+    });
+    assert.equal(undecided.coverage.multiBlockListRecipesAdded, 2);
+    assert.equal(undecided.coverage.multiBlockListPendingSections, 1);
+    assert.equal([...undecided.failures.values()].filter(message => message.includes('版本條件待確認')).length, 2);
+
+    const washer = JSON.parse(JSON.stringify({ classes: ast.classes, machinePrograms: ast.machinePrograms,
+        machineRecipeCalls: ast.machineRecipeCalls })
+        .replaceAll('MultiBlockListFixture', 'OreWasher')
+        .replaceAll('SlimefunFixture.java', base + 'items/multiblocks/OreWasher.java'));
+    washer.registrations = [registration('OreWasher', 'ORE_WASHER', 305)];
+    const gated = resolveSF5MachineRecipes(washer, [], {
+        evaluate: listStack, identify: node => 'slimefun:' + node.name.split('.').at(-1),
+        substitute: node => node, resolveTag: () => null, machineSemantics: new Set(['ORE_WASHER']),
+        versionBranch: condition => JSON.stringify(condition).includes('isAtLeast') ? true : null,
+        add: () => assert.fail('機率設備的展示清單不應寫入配方')
+    });
+    assert.deepEqual([gated.coverage.multiBlockListRecipesAdded, gated.covered.size, gated.failures.size], [0, 0, 6]);
+    assert.deepEqual([...new Set(gated.failures.values())],
+        ['設備清單僅供展示，須以設備實際執行規則核對機率與副產物']);
+
+    const containerFile = 'me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AContainer.java';
+    const literal = value => ({ kind: 'literal', value,
+        literalType: typeof value === 'number' ? 'INT_LITERAL' : 'STRING_LITERAL' });
+    const containers = ['ElectricIngotFactory', 'ElectricIngotPulverizer'];
+    const smeltery = JSON.parse(JSON.stringify({ classes: ast.classes, machinePrograms: ast.machinePrograms,
+        machineRecipeCalls: ast.machineRecipeCalls })
+        .replaceAll('MultiBlockListFixture', 'Smeltery')
+        .replaceAll('SlimefunFixture.java', base + 'items/multiblocks/Smeltery.java'));
+    smeltery.classes.push({ name: 'AContainer', source: { file: containerFile } },
+        ...containers.map(name => ({ name, extends: 'AContainer',
+            source: { file: base + 'items/electric/machines/' + name + '.java' } })));
+    smeltery.machinePrograms.push(...containers.map((name, index) => ({
+        owner: name, source: { file: base + 'items/electric/machines/' + name + '.java' },
+        methods: [{ name: 'getMachineIdentifier', returnType: 'String', parameters: [], static: false,
+            body: [{ kind: 'return', value: literal(['ELECTRIC_INGOT_FACTORY', 'ELECTRIC_INGOT_PULVERIZER'][index]) }] }]
+    })));
+    smeltery.registrations = [registration('Smeltery', 'SMELTERY', 305),
+        registration('MakeshiftSmeltery', 'MAKESHIFT_SMELTERY', 306),
+        ...containers.map((name, index) => registration(name,
+            ['ELECTRIC_INGOT_FACTORY', 'ELECTRIC_INGOT_PULVERIZER'][index], 2601 + index))];
+    const dustArg = { values: [{ kind: 'call', name: 'get', receiver: ref('ingredients'), args: [literal(0)] }] };
+    const ingotArg = { values: [{ kind: 'unsupported', raw: 'output[0]' }] };
+    const postCall = (method, line, name, ...args) => ({ owner: 'PostSetup', method,
+        source: { file: base + 'setup/PostSetup.java', line }, expression: { kind: 'call', name, args } });
+    smeltery.machineRecipeCalls.push(
+        postCall('addSmelteryRecipe', 337, 'registerMachineRecipe', literal('ELECTRIC_INGOT_FACTORY'), literal(8), dustArg, ingotArg),
+        postCall('addSmelteryRecipe', 338, 'registerMachineRecipe', literal('ELECTRIC_INGOT_PULVERIZER'), literal(3), ingotArg, dustArg),
+        postCall('registerMachineRecipe', 352, 'registerRecipe'));
+
+    const dispatched = [];
+    const dust = resolveSF5MachineRecipes(smeltery, [], {
+        evaluate: listStack, identify: node => 'slimefun:' + node.name.split('.').at(-1),
+        substitute: node => node, resolveTag: () => null, registeredIds: new Set(['slimefun:IRON_DUST']),
+        versionBranch: condition => JSON.stringify(condition).includes('isAtLeast') ? true : null,
+        configured: () => ({ setterOwner: { file: containerFile },
+            settings: ['setCapacity', 'setEnergyConsumption', 'setProcessingSpeed'].map(name => ({ name })) }),
+        add: value => { dispatched.push(value); return true; }
+    });
+    assert.deepEqual(dispatched.filter(row => row.recipeKind === 'machine-inherited')
+        .map(row => [row.machineId, row.inputs[0].id, row.output.id]), [
+        ['slimefun:MAKESHIFT_SMELTERY', 'slimefun:IRON_DUST', 'minecraft:iron_ingot'],
+        ['slimefun:ELECTRIC_INGOT_FACTORY', 'slimefun:IRON_DUST', 'minecraft:iron_ingot'],
+        ['slimefun:ELECTRIC_INGOT_PULVERIZER', 'minecraft:iron_ingot', 'slimefun:IRON_DUST']
+    ]);
+    assert.deepEqual([dust.coverage.dustDispatchSources, dust.coverage.dustDispatchRecipesAdded], [1, 3]);
+    const reverse = dispatched.find(row => row.machineId === 'slimefun:ELECTRIC_INGOT_PULVERIZER');
+    assert.deepEqual([reverse.evidence.direction, reverse.evidence.seconds], ['reverse', 3]);
+    assert.ok(reverse.evidence.originList && reverse.evidence.originPairing &&
+        !Object.hasOwn(reverse.evidence, 'originRecipeId'));
+});
 
 test('SF5 runtime setting branches preserve both calls as pending with their required value', () => {
     const base = 'io/github/thebusybiscuit/slimefun5/implementation/';
@@ -233,6 +420,7 @@ test('JDK AST parses real Java syntax without Bukkit dependencies and preserves 
     assert.equal(ast.registrations.length,20);
     verifyHelperCallGraph(ast.machinePrograms.find(program => program.owner === 'RecipeHelperFixture'));
     verifyStaticRecipeList(ast);
+    verifyMultiBlockRecipeList(ast);
     const local = ast.registrations.find(value => value.expression.name === 'local');
     assert.equal(local.receiverOrigin.initializer.args[3].values[0].args[0].kind, 'conditional');
     assert.equal(ast.registrations.find(value => value.expression.name === 'reassigned').receiverOrigin, undefined);

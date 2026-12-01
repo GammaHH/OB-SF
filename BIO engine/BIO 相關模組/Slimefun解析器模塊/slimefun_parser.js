@@ -813,7 +813,7 @@ function normalizeSlimefunAST(ast, source, { localizedNames, modernMaterialIds, 
             typeOf: machineArgumentType,
             substitute: (node, env, owner) => substitute(node, env, owner, { nodes: 10000 }),
             configured: unwrapConfiguredReceiver, versionBranch, registeredIds,
-            atLeast117, resolveTag,
+            atLeast117, resolveTag, machineSemantics: requiresMachineRecipe,
             add({ sourceType, machineId, inputs, output, source: location, recipeKind, additionalSources, warnings, evidence, deduplicate }) {
                 const totals = new Map();
                 for (const { id, qty } of inputs) totals.set(id, integer((totals.get(id) || 0) + integer(qty)));
