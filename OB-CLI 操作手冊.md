@@ -135,6 +135,73 @@ Git 忽略 `參考資料/Slimefun4-source/`、`參考資料/Slimefun5-source/`�
 
 Parser 逐台核對材料、完整數量、處理刻和重複次數。結果相異的同材料路線、未確認的反射 choice 與缺漏會拒絕整份快照。沒有快照時，電爐呼叫維持待確認。原版資料推導的 468 條候選保留為 **Static Derived Candidates**。
 
+**SF5 Runtime Registry V1**
+
+從專案根目錄使用 JDK 25 和已啟動過的 Paper 26.1.2 測試伺服器建置。以下範例使用 PR #13 已核對的繁中重包。建置產物與 javac、jar 日誌位於時間戳資料夾。
+
+```powershell
+$server = 'D:\SF5-TestServer'
+$javaBin = 'C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot\bin'
+$sf5 = Join-Path $server 'plugins\Slimefun-5.0.0-UNOFFICIAL.jar'
+& '.\BIO engine\scripts\Build-Sf5FurnaceProof.ps1' -PaperServerDirectory $server -JavaBin $javaBin -RegistrySf5Jar $sf5
+```
+
+先從舊的伺服器主控台執行 `stop` 並等它結束。把建置指令印出的 JAR 路徑放入 `$builtJar`。以下命令遇到已存在的採集插件會停止，請先確認現有檔案及備份位置。保留伺服器原有的 SF5 JAR。
+
+```powershell
+$builtJar = '<建置輸出的 ObsfSf5Registry.jar 完整路徑>'
+$target = Join-Path $server 'plugins\ObsfSf5Registry.jar'
+if (Test-Path -LiteralPath $target) { throw "Target exists: $target" }
+Copy-Item -LiteralPath $builtJar -Destination $target
+Set-Location -LiteralPath $server
+$serverExitCode = $null
+$serverCompleted = $false
+& (Join-Path $javaBin 'java.exe') -Xms2G -Xmx4G '-Dobsf.sf5.commit=3d284a62778991708f69274e4830c464e4aa8589' -jar paper.jar nogui
+$serverExitCode = $LASTEXITCODE
+$serverCompleted = $true
+```
+
+在測試伺服器中央主控台看到 `Done (...)` 後執行 `obsfsf5registry`。留存插件列印的 JSON 路徑與伺服器啟動日誌。插件在啟動事件結束後的伺服器 tick 開放採集，並要求 SF5 recipe service 已產生 refresh snapshot。
+
+快照 Schema V1 的根欄位包含 `schemaVersion`、`phase`、`capturedAt`、`minecraftVersion`、`paperBuild`、`sf5Version`、`descriptorVersion`、`sf5Commit`、`jarSha256` 與 `items`。採集階段為 `after-startup-postsetup-recipe-refresh`。每個 item 保留原始 `id`、類別、addon、啟用狀態、有效設定、Recipe Type、ingredients 和 recipeOutput。陣列中的 `null` 保留空格位置。ItemStack 除 material、amount、Slimefun ID 與 plain 判定外，`bytes` 保存 Paper `ItemStack.serializeAsBytes()` 的 Base64。 `processingRecipes` 的 inputs、outputs 和 ticks 來自 AContainer，另有 `multiblockRegistrations`、`displayRecipes` 和欄位級 `issues`。展示資料只供觀測，複合或機率配方保留原始證據及待確認診斷。
+
+回到專案根目錄，使用原批次與相同的 Minecraft 語系、SF5 語系及電爐快照。 `--registry-sf5-jar` 指定伺服器實際載入的檔案。Parser 驗證快照內容、來源 commit、JAR 雜湊及採集階段。輸出新增原始快照和逐筆對照報告，報告內的 JSON Pointer 指向保存的原始快照。
+
+```powershell
+$baseline = '開發資料/review/parser-runs/<原批次>'
+$runtime = '開發資料/review/parser-runs/sf5-registry-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff')
+$furnace = '<原批次使用的電爐 JSON>'
+$snapshot = '<obsfsf5registry 印出的 JSON>'
+node 'BIO engine/scripts/ob-cli.cjs' parse "--from-run=$baseline" '--minecraft-version=26.1.2' '--minecraft-language=參考資料/Minecraft/zh_tw.json' '--locale-file=參考資料/SF5-繁中/items.yml' "--furnace-runtime=$furnace" "--registry-runtime=$snapshot" "--registry-sf5-jar=$sf5" "--output=$runtime"
+node 'BIO engine/scripts/compare-sf5-registry-runs.cjs' $baseline $runtime (Join-Path $runtime 'SF5 Runtime Registry Acceptance.json')
+```
+
+**通用 JSON 資料比對**
+
+```powershell
+$report = Join-Path $runtime 'Recipe Diff.json'
+node 'BIO engine/scripts/structured-diff.cjs' (Join-Path $baseline 'Normalized Recipes.json') (Join-Path $runtime 'Normalized Recipes.json') $report '--profile=sf5' '--gate=retain'
+```
+
+SF5 Profile 逐筆核對 Recipe ID、輸出 Item ID、配方欄位及來源證據。配方、物品和 ingredients 清單的重排不影響對帳，slots、位置上的空值及未知陣列維持原順序。報告含來源 SHA-256、加入與移除、變更前後的完整紀錄、變更分類、未變更的 ID、重複 ID 的所有出現位置及 gate 結果。退出碼 0 表示通過，1 表示輸入、設定或 I/O 錯誤，2 表示 gate 失敗且已保存詳細報告。 `retain` 允許加入，`semantic` 允許純 metadata 變更，`strict` 要求全部相同，`report` 只報告差異。所有模式都會攔截重複 ID。
+
+一般 JSON 可用 `--config=<檔案>` 提供設定。直接比較根陣列時省略 `recordsField`。 `identity` 接受單一或複合欄位，`schemaVersion` 可核對根層版本。欄位路徑使用 JSON Pointer 的跳脫格式，`*` 可比對單一層級。 `tolerance` 設定絕對數值誤差。
+
+```json
+{
+  "recordsField": "rows",
+  "schemaVersion": 1,
+  "identity": ["language", "key"],
+  "policy": {
+    "metadata": ["/source"],
+    "excluded": ["/generatedAt"],
+    "unordered": ["/tags"],
+    "tolerance": { "/score": 0.01 }
+  },
+  "gate": { "removed": 0, "semantic": 0 }
+}
+```
+
 ---
 
 # 三、Decision Review
