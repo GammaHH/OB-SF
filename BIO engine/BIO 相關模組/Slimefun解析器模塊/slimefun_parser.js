@@ -726,6 +726,13 @@ function normalizeSlimefunAST(ast, source, { localizedNames, modernMaterialIds, 
             identity = resolved.explicitId ?
                 { id: canonicalId(evaluate(resolved.explicitId)), basis: 'constructor-id-argument', source: registration.source } :
                 stackIdentity(resolved.item, '', registration.source);
+            if (provider === 'slimefun5' && resolved.explicitId &&
+                classes.get('VanillaItem')?.package === namespace + '.implementation.items' &&
+                resolved.chain.some(step => step.signature.startsWith('VanillaItem('))) {
+                const vanillaId = 'minecraft:' + identity.id.slice('slimefun:'.length).toLowerCase();
+                if (evaluate(resolved.item)?.id !== vanillaId) fail('VanillaItem 註冊 ID 與原版材料不一致');
+                identity = { ...identity, id: vanillaId, registrationId: identity.id, basis: 'vanilla-item-stack' };
+            }
             resolvedItemIds++;
             registeredIds.add(identity.id);
             const itemId = identity.id;
@@ -738,7 +745,7 @@ function normalizeSlimefunAST(ast, source, { localizedNames, modernMaterialIds, 
             let handlerHooks = resolved.blockers.map(blocker =>
                 handlerHookEvidence(blocker, resolved.chain) || machineConstructionEvidence(blocker, receiverEvidence));
             if (handlerHooks.includes(null)) {
-                const proof = subclassBehavior ? subclassBehavior.prove(resolved, identity.id)
+                const proof = subclassBehavior ? subclassBehavior.prove(resolved, identity.registrationId ?? identity.id)
                     : { reason: '來源缺少成員結構，無法建立建構期語意證明' };
                 if (proof.reason) fail('子類別建構或註冊行為待人工解析：' + proof.reason);
                 subclassProof = proof.evidence;
@@ -786,7 +793,7 @@ function normalizeSlimefunAST(ast, source, { localizedNames, modernMaterialIds, 
                     receiverSettings: receiverEvidence?.settings, setterOwner: receiverEvidence?.setterOwner,
                     receiverOrigin: localOrigin?.source } };
             recipe.recipeId = 'recipe-' + hash({ itemId, sourceType: recipe.sourceType, output, ingredients: recipe.ingredients, slots }).slice(0,24);
-            if (!items.has(itemId)) items.set(itemId, { id: itemId, actualId: itemId.slice('slimefun:'.length), name: name || null,
+            if (!items.has(itemId)) items.set(itemId, { id: itemId, actualId: itemId.split(':')[1], name: name || null,
                 javaConstant: identity.constant, recipes: [], warnings: name ? [] : ['缺少可確認的顯示名稱'] });
             const item = items.get(itemId);
             if (!item.name && name) Object.assign(item, { name, javaConstant: identity.constant, warnings: [] });

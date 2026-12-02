@@ -692,6 +692,34 @@ test('normalized generation preserves different IDs for otherwise identical reco
         ['recipe-can', 'same-materials-other-id']);
 });
 
+test('SF5 routes for a native item reuse its Minecraft BIO and link the same item from other recipes', t => {
+    const f = fixture(t);
+    const sf5Mapping = mapping.replaceAll('slimefun4', 'slimefun5').replaceAll('Slimefun4', 'Slimefun5');
+    f.write('Recipe Mapping Draft.md', sf5Mapping);
+    const data = input();
+    data.provider_id = 'slimefun5';
+    const nativeId = 'minecraft:iron_ingot';
+    const nativePath = 'MC-物品資料庫/鐵錠.md';
+    const nativeRecipe = { ...data.items[0].recipes[0], recipeId: 'sf5-native-route',
+        ingredients: [{ kind: 'item', id: 'minecraft:raw_iron', qty: 1 }] };
+    data.items.push({ id: nativeId, name: '鐵錠', recipes: [nativeRecipe] });
+    const registry = normalizedSource(data);
+    const decisions = decision(registry);
+    decisions[nativeId] = { fingerprint: registry.fingerprint, name: '鐵錠', folder: 'MC-物品資料庫',
+        recipeId: nativeRecipe.recipeId, reviewed: true };
+    const result = generateNormalizedBatch(f.root, data, decisions, { write: true });
+    const previews = result.previews.map(file => fs.readFileSync(path.join(f.root, file), 'utf8'));
+    const native = previews.find(text => parseFrontmatter(text).minecraft_id === nativeId);
+    const other = previews.find(text => parseFrontmatter(text).id === 'CAN');
+    assert.equal(parseFrontmatter(native).type, 'mc-item');
+    assert.equal(parseFrontmatter(native).publish_target, nativePath);
+    assert.ok(reader.parseBIO(native).recipes.some(recipe => recipe.provider === 'Slimefun5'));
+    assert.match(other, /\[\[MC-物品資料庫\/鐵錠\|鐵錠\]\]/);
+    const inventory = formalBIOIndex(f.root, sf5Mapping).inventory;
+    assert.equal(inventory.get('item', nativeId).matches[0].path, nativePath);
+    assert.equal(inventory.get('item', 'slimefun:IRON_INGOT').presence, 'MISSING');
+});
+
 test('Normalized Review and Publication SCAN fall back to the universal default when a phase cycles', t => {
     const { inspectNormalizedReview, renderNormalizedBaseReview } =
         require('../../BIO engine/scripts/lib/normalized-review-dependencies.cjs');
