@@ -316,6 +316,154 @@ node 'BIO engine/scripts/ob-cli.cjs' test
 
 **資訊先後原則：**本輪使用者提供的實際測試與 Parser 輸出 > 2026-11-21 工程報告中尚待測的敘述 > 最初的 V1 設計假設。沒有原始 log 支持的完成狀態均保持待驗證。
 
+## 10. 2026-12-02 唯讀盤點與候選基線（批次 `slimefun5-2026-12-01T15-58-00-382Z`）
+
+來源 SF5 v5.3.3 `3d284a62`。本輪只盤點與更新文件，未改 Parser、Schema、測試、正式 BIO 或架構；統計以一次性腳本完成（置於暫存區，未納入程式碼）。
+
+### 10.1 候選基線（已驗收）
+
+| 項目 | 11/29 基線 | 本批次 |
+|---|---:|---:|
+| Items | 395 | **396** |
+| Recipes | 1048 | **1054** |
+| 真新增配方 | — | **6** |
+| 配方遺失 | — | **0** |
+| 既有配方內容變更 | — | **0** |
+| Recipe ID 流失 | — | **0** |
+| Unresolved | 243 | **241** |
+| Pending Machine Calls | 20 | **18** |
+| Missing Names | 0 | **0** |
+| Syntax Errors | 0 | **0** |
+| machineDuplicateCandidates | 3 | 3（同一組合法重疊） |
+
+比對方法：以 `(itemId, recipeId)` 做集合差異，再用「同物品＋同設備＋同材料＋同產量」簽章配對區分內容變更與真新增／真遺失。6 筆新增全來自冶煉爐自帶清單與其粉末分派：`SMELTERY` 1、`MAKESHIFT_SMELTERY` 1、`ELECTRIC_INGOT_FACTORY` 3、`ELECTRIC_INGOT_PULVERIZER` 1（反向 3 秒）；kind 為 machine-inherited 5、machine-default 1。新增物品為 `slimefun:IRON_DUST`。
+
+覆蓋欄位對基線：multiBlockList 0 → 46（pendingSections 0）；staticList 37、tagLoop 81、nameBackfills 49、rgb 5 皆持平。本批次語系來源為 zh-CN `items.yml`，與基線的繁中來源不同而 recipeId 全數一致 → **recipeId 不含顯示名稱**，換語系不影響路線身分。此差異分析已完成，無須重跑。
+
+### 10.2 資料版本與 Parser 目標版本是兩件事
+
+- **資料版本（尚未確認）**：`參考資料/Minecraft/zh_tw.json`（8,270 鍵）、`tags/` 16 類（`item` 187 檔）、`recipe/` 1,515 檔，三者自 commit `0ec012a`（2026-08-12，OB-SF Vanilla Parser V1.1）起未再變動，**與 11/29 基線是同一份**，因此本輪差異比對無跨版本誤判風險。但這些檔案本身沒有版本宣告，倉庫也沒有取得來源紀錄，**實際對應的 Minecraft 版本仍未確認**；內容探針只能界定下限（含 `copper_golem_spawn_egg`、`copper_chest`、`music_disc_tears`，屬銅時代之後）。
+- **版本參照線索**：倉庫內另有第三種版本參照 —— `logs/mc-images-20261129-000542-634.stdout.log`（Codex worktree 的「MC 圖片還原點」工作，Big5 編碼）首行記「下載固定版本 Minecraft 26.3：`bc96011714c0eb3770bd641a3b86459ad5f860c7`」。因此 MC 26.3（圖片工作）、2026-08-08／08-12 的語系與 tag 快照、Parser 標記 `1.21.11`／`26.1.2` 三者並存，P0 需統一。
+- **Parser 目標版本（`--minecraft-version`）**：**不只是顯示標記，會改變解析行為**（`slimefun_parser.js:44-49、90-101、221`）：
+  - 格式限定 `1.x[.y]` 或 `26.x[.y]`，且只允許 SF5，否則直接丟錯。
+  - `atLeast113` 是 `resolveTag()` 的前置條件 —— **未給版本時所有 Tag 一律解析不出來**（`Tag.*` 與 `SlimefunTag.*` 皆然），tag 迴圈配方因此歸零。
+  - `atLeast117` 影響 `parseMaterial` 處理並傳入設備解析器。
+  - `versionBranch()` 用它判定 Java 原始碼中的 `isAtLeast(...)` 分支；版本亦寫入 Tag 解析證據。
+- 本次兩批的標記不同（基線 `1.21.11`、本批次 `26.1.2`）但 `atLeast113` 與 `atLeast117` 在兩者皆為真，故**本輪比對的版本條件等價**；然而「同一份資料被標成兩種版本」仍待釐清，標記不可當資料版本的依據。
+
+### 10.3 machineDuplicateCandidates 3 筆 —— 合法來源重疊，且非新增
+
+- 三筆皆為 `minecraft:lava_bucket`；候選來源 `ElectrifiedCrucible.java:33`，既有配方分別註冊於 `SlimefunItemSetup.java:1706 / 1713 / 1720`（ELECTRIFIED_CRUCIBLE 三階），8 秒。
+- 機制：`ElectrifiedCrucible.registerDefaultRecipes()` 第 30 行已明確註冊「桶＋陶瓦 ×12 → 岩漿桶」，第 33 行又在 `SlimefunTag.TERRACOTTA` 迴圈中重複註冊，而該 tag 的 `values` 第一項就是 `minecraft:terracotta`（`core/src/main/resources/tags/terracotta.json`）。
+- 判定：**合法重疊，解析器行為正確**（保留先到者，候選入列且不計入配方）。與基線 3 筆逐欄位相同，非本輪新增。
+
+### 10.4 分項統計與集合關係
+
+| # | 指標 | 數值 |
+|---:|---|---|
+| 1 | 官方核心 Item ID 數量 | **552**（`en/items.yml`）；`zh-CN` 與繁中版皆為 **553** |
+| 2 | 官方物品定義識別率 | **536 / 552 = 97.1%**（未解析 16，全為 `ENDER_*_TALISMAN`） |
+| 3 | 官方物品配方覆蓋率 | **346 / 552 = 62.7%** |
+| 4 | Minecraft 原版加工路線 | **49** 個原版產物、**305** 條配方 |
+| 5 | 配方總數 | **1054** |
+| 6 | 未解決診斷數量 | **241** |
+
+集合關係核對（修正）：
+
+- `346（官方∩有配方）+ 206（官方−有配方）= 552` ✔。
+- 批次內「有配方的 Slimefun 物品」為 **347**，其中 `BIRTHDAY_CAKE` 不在 `en/items.yml` 的 552 內。**先前把 347 當官方覆蓋率分子是錯的**，正確分子為 346。
+- `BIRTHDAY_CAKE` 的歸屬：`zh-CN/items.yml` 與繁中 `items.yml`（各 553 個 ID）都有它，`SlimefunItemSetup.java` 也確實註冊 → 它是**官方物品，而是 `en/items.yml` 少了這一筆**。因此「552」這個口徑本身偏少一筆；若改以 553 為口徑，定義識別率 537/553、配方覆蓋率 347/553，兩者皆仍為 97.1% 與 62.7%。
+- **口徑待定案**：官方 Item ID 集合要以 `en`（552）、`zh-CN`／繁中（553）或 Java 端註冊為準，尚未決定；本note暫以 552 計並標註此差異。
+- 比對鍵必須同時採用 Java `constant` 與 `slimefun:<ID>`。只用 `constant` 會把 `AIR_RUNE`、`TALISMAN_*` 這類鍵名不同的項目誤判為缺漏（曾誤報 93 筆，實際 16 筆）。
+- `en/items.yml` 的 `name` 全為單引號，**不能**當 `--locale-file`；官方檔中只有 `zh-CN/items.yml` 可用，`參考資料/SF5-繁中/items.yml`（553 個 ID、553 個雙引號 name）已通過解析器驗證可用。
+
+### 10.5 剩餘 241 項診斷的根因分組
+
+| 筆數 | code / stage | 根因 | 代表來源 |
+|---:|---|---|---|
+| 134 | REGISTRATION_UNRESOLVED / SUBCLASS_BEHAVIOR | 子類別建構子轉送父類別時無法靜態確認 | SlimefunItemSetup.java（全部） |
+| 48 | 同上 / RECEIVER | 註冊接收者未解析、條件／迴圈／Lambda 未展開、參數與 API 不符 | SlimefunItemSetup、DefaultGuideCategories、Slimefun、IntegrationsManager、GEOResourcesSetup |
+| 14 | 同上 / MACHINE_SEMANTICS | 須以設備實際執行規則核對材料與產量（機率設備） | SlimefunItemSetup.java |
+| 11 | INTERNAL_REGISTRATION_CALL | 內部 API／父類別註冊委派 | SlimefunItem、GEOResource、LockedItemGroup |
+| 11 | 同上 / CONSTRUCTOR | 建構子 overload 無法唯一確認 | SlimefunItemSetup 10、Talisman 1 |
+| 16 | MACHINE_RECIPE_CALL_PENDING | OreWasher 展示清單 6、PostSetup 動態分派 5、Freezer 設定與多產物 6（含 ElectricFurnace 1） | OreWasher、PostSetup、Freezer、ElectricFurnace |
+| 5 | 同上 / OUTPUT、RECIPE_TYPE、INGREDIENTS | 動態方法、不支援的材料建構子 | SlimefunItemSetup.java |
+
+134 筆 SUBCLASS_BEHAVIOR **每筆都帶完整 rawSlots**（9 格配方陣列），按可共用的父類別機制分組（筆數＝診斷筆數，**不等於可新增的有效配方數**）：
+
+| 筆數 | 可共用機制（父類別建構子簽章） | 代表物品 |
+|---:|---|---|
+| 28 | 轉送至 `SimpleSlimefunItem` 的單例子類別 | SWORD_OF_BEHEADING、COMPOSTER、CRUCIBLE、VITAMINS |
+| 21 | `AContainer` / `AGenerator` 子類別 | ORE_CRUSHER、ELECTRIC_SMELTERY、HEATED_PRESSURE_CHAMBER |
+| 19 | 其他單例（各自獨立簽章） | ENERGY_REGULATOR、TRASH_CAN_BLOCK、RUNE_ANVIL |
+| 15 | `MultiBlockMachine` 子類別 | ENHANCED_CRAFTING_TABLE、GRIND_STONE、SMELTERY、TABLE_SAW |
+| 13 | 防具（`*ArmorPiece`／`*Boots`／`SolarHelmet`／`ElytraCap`） | RAINBOW_HELMET、SCUBA_HELMET、SLIME_BOOTS |
+| 13 | `ProgrammableAndroid` 系列 | PROGRAMMABLE_ANDROID 及各職業變體 |
+| 12 | `Talisman`（含 `MagicianTalisman`） | ANVIL_TALISMAN、MAGICIAN_TALISMAN |
+| 5 | `Abstract*` 系列（GrowthAccelerator、CargoNode、EntityAssembler、AutoCrafter） | AUTO_BREEDER、CARGO_NODE_INPUT |
+| 4 | `VanillaItem` | ENCHANTED_GOLDEN_APPLE |
+| 4 | `SolarGenerator` | SOLAR_GENERATOR 各階 |
+
+MACHINE_SEMANTICS 14 筆的物品與設備：`SIFTED_ORE`(GOLD_PAN)、`COPPER_DUST`／`TIN_DUST`／`SILVER_DUST`／`LEAD_DUST`／`ALUMINUM_DUST`／`ZINC_DUST`／`MAGNESIUM_DUST`／`STONE_CHUNK`／`SALT`／`PURE_ORE_CLUSTER`(ORE_WASHER)、`NETHER_ICE`(GEO_MINER)、`NEPTUNIUM`／`PLUTONIUM`(NUCLEAR_REACTOR)。
+
+48 筆 RECEIVER、11 筆 INTERNAL_REGISTRATION_CALL 與 4 筆 GEOResourcesSetup 多為指南分類、研究與整合層註冊，預期不會轉為配方。
+
+### 10.6 機率配方與電爐配方快照的現況
+
+- **機率配方 Phase 1–3 已合併 main（修正先前結論）**。遠端核對：`origin/main` 為 `e59ef4b`（PR #6 squash）接在 `808470d`（PR #7 squash）之上，PR #7 於 2026-12-01T14:52、PR #6 於 15:06 合併。因兩者皆為 **squash merge**，分支上的原始 commit（`03027b4`、`2af4fcc`、`603ceee`、`b32c5a0`、`e6df7c1`、`a5b5017`、`f234dea`、`91f7e89`、`e5395d3`）都**不是** `origin/main` 的祖先，**不能用 sha ancestry 判斷是否合併**。以內容核對 `origin/main`：`bio_reader_v4.js` 有 chance（14 處）與 byproduct（8 處）、`bio-publication.cjs` 有 chance（4 處）、`sf5_recipe_lists.js` 有 `resolveMultiBlockRecipeList`、`sf5_machine_recipes.js` 有 `multiBlockDust`、`normalized_review_form.js` 有 `routeMissing`、契約測試與 `AGENTS.md` 寫入契約皆在 → Phase 1–3、multiblock、審核表單門檻與寫入契約**都已在 main**。
+- Phase 4 仍無文字依據：倉庫內（含各分支日誌與本note）查無「Phase 4」字樣，`機率輸出與期望需求 HANDOFF.md` 已刪除且從未納入 Git，須由該工作的 session 補回範圍與驗收條件。本批次與機率相關的待確認診斷：MACHINE_SEMANTICS 14 筆、OreWasher 展示清單 6 筆、Freezer `use-vanilla-ratios` true／false 各 2 筆與多產物 2 筆。
+- **電爐配方快照：尚未實作。** `ElectricFurnace.registerDefaultRecipes()`（`ElectricFurnace.java:43`）訂閱 `Slimefun.getMinecraftRecipeService()` 的執行期快照，遍歷 `FurnaceRecipe`，對 `MaterialChoice` 的每個材料註冊 4 秒配方 —— 靜態解析無從得知，目前以 1 筆 `MACHINE_RECIPE_CALL_PENDING` 掛住。
+- 素材已在倉庫內：`參考資料/Minecraft/recipe` 有 **73 筆 `minecraft:smelting`**（另 25 筆 `blasting`，電爐不適用），且已有 `BIO engine/BIO 相關模組/MC解析器模塊/recipes/smelting.js`；`SlimefunItemSetup` 註冊 3 台電爐（1622／1629／1636）。
+- **「73 × 3 = 219」僅為候選估算，尚未驗證**，實作前至少要確認：`MaterialChoice` 的展開方式與展開後筆數、哪些 smelting 配方在 BIO 流程下才算有效配方、三台電爐的適用範圍是否真的各自成立、與既有路線（碎礦機、冶煉爐、粉末分派）是否重複。**新增配方數不得直接換算為官方物品覆蓋率**：覆蓋率的分母是官方 Item ID，而電爐新增的多為原版產物路線。
+
+### 10.7 待辦盤點
+
+| # | 項目 | 可共用機制 | 代表來源 | 影響範圍 | 診斷筆數 | 狀態 |
+|---:|---|---|---|---|---:|---|
+| 1 | 電爐配方快照 | 以倉庫內 vanilla smelting 取代執行期 `MinecraftRecipeService` 快照 | ElectricFurnace.java:43 | 3 台電爐 | 1 | 未開始（產出量待驗證） |
+| 2 | `SimpleSlimefunItem` 單例轉送 | 解析子類別建構子轉送 | SlimefunItemSetup（28 處） | 28 物品 | 28 | 未開始 |
+| 3 | `AContainer`／`AGenerator` 子類別 | 同 #2 | ORE_CRUSHER:309 等 | 21 物品 | 21 | 未開始 |
+| 4 | 其他單例子類別 | 逐類別（無共用簽章） | SlimefunItemSetup | 19 物品 | 19 | 未開始 |
+| 5 | `MultiBlockMachine` 子類別 | 同 #2 | SlimefunItemSetup:270 等 | 15 物品 | 15 | 未開始 |
+| 6 | 防具系列 | 同 #2 | SlimefunItemSetup:447 等 | 13 物品 | 13 | 未開始 |
+| 7 | `ProgrammableAndroid` 系列 | 同 #2 | SlimefunItemSetup:1967 等 | 13 物品 | 13 | 未開始 |
+| 8 | `Talisman` 系列 | 同 #2 | SlimefunItemSetup:861、Talisman.java | 12 物品 | 12 | 未開始 |
+| 9 | `ENDER_*_TALISMAN` 定義 | Ender Talisman 包裝／迴圈展開 | items.yml 有、Java 端未解析 | 16 物品 | — | 未開始 |
+| 10 | `Abstract*`、`VanillaItem`、`SolarGenerator` | 同 #2 | SlimefunItemSetup | 13 物品 | 13 | 未開始 |
+| 11 | 機率配方 Phase 4 | 定義待補（見 10.6） | OreWasher、Freezer、GOLD_PAN、GEO_MINER、NUCLEAR_REACTOR | 26 筆診斷 | 26 | 待定義 |
+| 12 | 非物品註冊（RECEIVER／INTERNAL／overload／GEO） | — | DefaultGuideCategories、ResearchSetup、IntegrationsManager | — | 63 | 不列入覆蓋率目標 |
+
+診斷筆數代表待解析的註冊點，**不代表可新增的有效配方數**；每項實際可產出多少配方須個別驗證後才計入。
+
+### 10.8 Parser Roadmap（暫定優先順序）
+
+**P0 — 基線可靠性**
+
+- 確認 `參考資料/Minecraft` 的語系、Tag、Recipe 資料實際對應的 Minecraft 版本與取得來源，並記錄在倉庫內（目前只能確定自 `0ec012a` 未變動）。
+- 定案官方 Item ID 集合的比對口徑（`en` 552／`zh-CN`、繁中 553／Java 端註冊），並固定「同時用 `constant` 與 `slimefun:<ID>` 比對」這個規則。
+- 釐清 `--minecraft-version` 的填寫規範：它是 Parser 目標版本輸入（影響 `atLeast113`／`atLeast117`／`isAtLeast` 分支與 Tag 解析），不是資料版本描述。
+
+**P1 — 共通解析機制**
+
+- `SimpleSlimefunItem` 轉送：28 筆診斷。
+- `AContainer`／`AGenerator` 子類別：21 筆診斷。
+- `ElectricFurnace`：執行期配方快照與 `MaterialChoice` 展開（含有效配方、設備適用範圍、重複路線的確認）。
+
+**P2 — 剩餘解析缺口**
+
+- `ENDER_*_TALISMAN`：16 個未解析的物品定義。
+- 其餘 SUBCLASS_BEHAVIOR 分組（MultiBlockMachine 15、其他單例 19、防具 13、ProgrammableAndroid 13、Talisman 12、Abstract*／VanillaItem／SolarGenerator 13）。
+- 機率配方 Phase 4：追蹤 OreWasher 等設備的實際執行語意、投入消耗、產出數量與機率證據。
+
+**P3 — 開發效率**
+
+- 修正 `--from-run` 取不到 SF5 Resource Tags 的限制（`slimefun-parser.cjs:169`，`slimefunTags` 在無 `sourceRoot` 時為空，導致 tag 迴圈配方恆為 0）。
+- 建立完整 Parse 與 `--from-run` 的等價性驗證。
+- 避免解析參數遺漏（`--minecraft-language`、`--minecraft-version`、`--locale-file`）產生的不完整批次被誤判為 Parser regression。
+
+以上為暫定規劃；**並非所有診斷都能轉換為有效配方**。
+
+
 ---
 
 ## 附錄 A｜V1 → V1.1（Hook 修正前）48 條退出配方逐筆表

@@ -18,26 +18,26 @@ new Function('module', await app.vault.adapter.read('BIO engine/normalized_revie
 await helper.exports.renderReviewForm(app, dv, "slimefun5", typeof require === "function" ? require : undefined);
 ```
 
-<!-- obsf:normalized-item bWluZWNyYWZ0OnJlZF9zYW5kc3RvbmU -->
-## minecraft:red_sandstone
-- 中文名稱：紅砂岩
+<!-- obsf:normalized-item bWluZWNyYWZ0Omlyb25faW5nb3Q -->
+## minecraft:iron_ingot
+- 中文名稱：鐵錠
 - 正式資料夾：MC-物品資料庫
 - 外部取得說明：
 - 通用預設處理：preserve
-- 既有正式 BIO：MC-物品資料庫/紅砂岩.md
-- 既有 BIO SHA256：10b028035a182fb2b5259f07362e72b2d07be5723f6a13c790d6d8171702b407
+- 既有正式 BIO：MC-物品資料庫/鐵錠.md
+- 既有 BIO SHA256：783c078761974ee40f7e215b1556f3ee77c396ec05c578185be584a182cfaab8
 - [ ] 改採人工確認的外部取得 <!-- obsf:normalized-external -->
-- [ ] `recipe-e9ab793896e5b2aed91fd86c` ELECTRIC_PRESS → 1 <!-- obsf:normalized-recipe recipe-e9ab793896e5b2aed91fd86c -->
+- [ ] `recipe-74a3330fda51d841597d1bc3` ELECTRIC_PRESS → 1 <!-- obsf:normalized-recipe recipe-74a3330fda51d841597d1bc3 -->
   - 狀態：REVIEW；layout：unknown
   - 設備：電動壓縮機（slimefun:ELECTRIC_PRESS）
-  - 材料：minecraft:red_sand ×4
-  - 來源：io/github/thebusybiscuit/slimefun5/implementation/items/electric/machines/ElectricPress.java:69
+  - 材料：minecraft:iron_nugget ×9
+  - 來源：io/github/thebusybiscuit/slimefun5/implementation/items/electric/machines/ElectricPress.java:65
   - 提醒：僅適用於已啟用的原始碼設備實例。
-- [ ] `recipe-d761b642389ffe030d7f1460` ELECTRIC_PRESS → 1 <!-- obsf:normalized-recipe recipe-d761b642389ffe030d7f1460 -->
+- [x] `recipe-1656680e440a7284f2744ddb` ELECTRIC_PRESS → 1 <!-- obsf:normalized-recipe recipe-1656680e440a7284f2744ddb -->
   - 狀態：REVIEW；layout：unknown
   - 設備：電動壓縮機 - II（slimefun:ELECTRIC_PRESS_2）
-  - 材料：minecraft:red_sand ×4
-  - 來源：io/github/thebusybiscuit/slimefun5/implementation/items/electric/machines/ElectricPress.java:69
+  - 材料：minecraft:iron_nugget ×9
+  - 來源：io/github/thebusybiscuit/slimefun5/implementation/items/electric/machines/ElectricPress.java:65
   - 提醒：僅適用於已啟用的原始碼設備實例。
 <!-- obsf:normalized-item-end -->
 

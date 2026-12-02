@@ -460,38 +460,18 @@ if (
             jsonMatch[1];
 
 
-        // 支援：
-        // 參考資料/nether_ice_v1.16.json
-        // 參考資料/biome-maps/nether_ice_v1.16.json
-        let jsonPath1 =
+        let jsonPath =
             referenceFolder +
             "/" +
             geoJsonFile;
 
-        let jsonPath2 =
-            referenceFolder +
-            "/biome-maps/" +
-            geoJsonFile;
-
-        let jsonPath = "";
-
 
         if (
-            await app.vault.adapter.exists(
-                jsonPath1
+            !await app.vault.adapter.exists(
+                jsonPath
             )
         ) {
-            jsonPath =
-                jsonPath1;
-        }
-
-        else if (
-            await app.vault.adapter.exists(
-                jsonPath2
-            )
-        ) {
-            jsonPath =
-                jsonPath2;
+            jsonPath = "";
         }
 
 

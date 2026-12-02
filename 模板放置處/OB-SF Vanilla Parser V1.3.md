@@ -15,7 +15,7 @@ const CONFIG = {
 
 
     outputFolder:
-        "開發資料/MC-自動化實作",
+        "參考資料/OB-SF Normalized",
 
     normalizedFile:
         "Minecraft Normalized Recipes.json",
