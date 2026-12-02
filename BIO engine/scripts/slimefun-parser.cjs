@@ -131,7 +131,8 @@ function loadExistingAST(relative) {
                 tag.file !== sf5TagDirectory + '/' + key.toLowerCase() + '.json' || !/^[a-f0-9]{64}$/.test(tag.sha256)))
             throw new Error('SF5 Resource Tags 快照與原批次紀錄不符，請用 --source-root 重新完整 Parse');
     }
-    return { provider, profile, bytes, ast, directory, sf5ResourceTags, furnaceRuntimeSource: previous.furnaceRuntimeSource };
+    return { provider, profile, bytes, ast, directory, sf5ResourceTags, furnaceRuntimeSource: previous.furnaceRuntimeSource,
+        registryRuntimeSource: previous.registryRuntimeSource };
 }
 
 function main() {
@@ -144,6 +145,9 @@ function main() {
         throw new Error('SF5 執行期對照需要同時提供 --registry-runtime 與 --registry-sf5-jar');
     }
     const registryBytes = registryOption ? fs.readFileSync(path.resolve(root, registryOption)) : null;
+    if (input.registryRuntimeSource && (!registryBytes || input.registryRuntimeSource.sha256 !== sha256(registryBytes))) {
+        throw new Error('原批次使用 SF5 Registry 證據，請重新提供相同的 --registry-runtime 快照');
+    }
     const runtimeRegistry = registryBytes ? validateSnapshot(JSON.parse(registryBytes.toString('utf8').replace(/^\uFEFF/, '')), {
         minecraftVersion: option('minecraft-version'), sourceCommit: profile.commit,
         jarSha256: sha256(fs.readFileSync(path.resolve(root, jarOption)))
@@ -208,7 +212,8 @@ function main() {
         slimefunTags: sf5ResourceTags
     } : undefined;
     const registry = normalizeSlimefunAST(ast, profile, { localizedNames, modernMaterialIds, modernMaterialNames,
-        minecraftVersion: option('minecraft-version'), tagDefinitions, furnaceRuntime });
+        minecraftVersion: option('minecraft-version'), tagDefinitions, furnaceRuntime, registryRuntime: runtimeRegistry });
+    if (registryBytes) registry.registryRuntimeSource = { sha256: sha256(registryBytes), jarSha256: runtimeRegistry.jarSha256 };
     if (furnaceBytes) registry.furnaceRuntimeSource = { file: path.basename(furnaceOption), sha256: sha256(furnaceBytes),
         paperBuild: furnaceRuntime.paperBuild };
     if (localeBytes) registry.localizationSource = { locale: 'zh-TW', file: path.basename(locale), sha256: sha256(localeBytes) };

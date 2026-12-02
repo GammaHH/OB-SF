@@ -22,7 +22,7 @@ const metadata = [
 ];
 const evidenceMetadata = [
     'dispatch', 'entry', 'guards', 'initializer', 'invariantSource', 'list', 'machine',
-    'originList', 'originPairing', 'originRecipeId', 'outputSource', 'pairingSource', 'recipeKeys', 'registerSource', 'trail'
+    'originList', 'originPairing', 'originRecipeId', 'outputSource', 'pairingSource', 'recipeKeys', 'registerSource', 'registryPointer', 'trail'
 ];
 
 module.exports = {
