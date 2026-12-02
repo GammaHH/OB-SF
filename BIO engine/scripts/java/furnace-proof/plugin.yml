@@ -1,0 +1,8 @@
+name: ObsfFurnaceProof
+version: '1.0'
+main: FurnaceProof
+api-version: '26.1.2'
+depend: [Slimefun]
+commands:
+  obsffurnaceproof:
+    description: Capture the SF5 recipe service and ElectricFurnace registrations

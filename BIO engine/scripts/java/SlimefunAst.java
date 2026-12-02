@@ -124,6 +124,7 @@ public class SlimefunAst {
                         if(body==null) return List.of();
                         List<Object> out=new ArrayList<>();
                         int[] depth=new int[2];
+                        Set<Tree> presetCallbacks=Collections.newSetFromMap(new IdentityHashMap<>());
                         new TreeScanner<Void,Void>() {
                             void record(Tree tree, Object... values) {
                                 Map<String,Object> effect=obj(values);
@@ -144,6 +145,11 @@ public class SlimefunAst {
                                 Object receiver=null;
                                 String name=select.toString();
                                 if(select instanceof MemberSelectTree s) { receiver=expr(s.getExpression()); name=s.getIdentifier().toString(); }
+                                var args=t.getArguments();
+                                if(((name.equals("createHeaderlessPreset") && args.size()==3) ||
+                                    (name.equals("createPreset") && args.size()==4)) &&
+                                    args.get(0) instanceof IdentifierTree item && item.getName().contentEquals("this"))
+                                    presetCallbacks.add(args.get(args.size()-1));
                                 record(t,"kind","call","name",name,"argc",t.getArguments().size(),"receiver",receiver);
                                 return super.visitMethodInvocation(t,p);
                             }
@@ -178,7 +184,8 @@ public class SlimefunAst {
                                 return super.visitVariable(t,p);
                             }
                             public Void visitMemberReference(MemberReferenceTree t,Void p) {
-                                record(t,"kind","reference","raw",t.toString());
+                                record(t,"kind","reference","raw",t.toString(),"name",t.getName().toString(),
+                                    "presetCallback",presetCallbacks.contains(t));
                                 return super.visitMemberReference(t,p);
                             }
                             public Void visitLambdaExpression(LambdaExpressionTree t,Void p) {
@@ -231,6 +238,21 @@ public class SlimefunAst {
                             }
                         }.scan(body,null);
                         return out;
+                    }
+                    boolean delegatesToSuper(MethodTree method) {
+                        if(method.getBody()==null) return false;
+                        for(StatementTree statement:method.getBody().getStatements()) {
+                            if(statement instanceof ExpressionStatementTree e &&
+                                e.getExpression() instanceof MethodInvocationTree call &&
+                                call.getMethodSelect() instanceof MemberSelectTree select &&
+                                select.getExpression() instanceof IdentifierTree receiver &&
+                                receiver.getName().contentEquals("super") &&
+                                select.getIdentifier().contentEquals(method.getName()) &&
+                                call.getArguments().size()==method.getParameters().size()) return true;
+                            if(!(statement instanceof ExpressionStatementTree || statement instanceof VariableTree ||
+                                statement instanceof EmptyStatementTree)) return false;
+                        }
+                        return false;
                     }
                     Map<String,Object> span(Tree tree) {
                         var result=location(tree);
@@ -315,7 +337,7 @@ public class SlimefunAst {
                                     "params",m.getParameters().stream().map(v->obj("name",v.getName().toString(),
                                         "type",v.getType().toString(),"varargs",v.toString().contains("..."))).toList(),
                                     "statements",m.getBody()==null?null:m.getBody().getStatements().size(),
-                                    "effects",effects(m.getBody()),"source",location(m)));
+                                    "effects",effects(m.getBody()),"delegatesToSuper",delegatesToSuper(m),"source",location(m)));
                             }
                             if(member instanceof MethodTree m && m.getReturnType()==null) {
                                 List<Object> body=new ArrayList<>();
@@ -392,7 +414,7 @@ public class SlimefunAst {
         for(var d:diagnostics.getDiagnostics()) if(d.getKind()==Diagnostic.Kind.ERROR)
             errors.add(obj("status","ERROR","file",d.getSource()==null?null:root.relativize(Path.of(d.getSource().toUri())).toString().replace('\\','/'),
                 "line",d.getLineNumber(),"message",d.getMessage(Locale.ROOT)));
-        var result=obj("schema","OB-SF Java AST V1","files",paths.size(),"classes",classes,"registrations",registrations,
+        var result=obj("schema","OB-SF Java AST V1","subclassEffectsVersion",1,"files",paths.size(),"classes",classes,"registrations",registrations,
             "machineRecipeCalls",machineRecipeCalls,"machinePrograms",machinePrograms,"diagnostics",errors);
         Files.createDirectories(output.getParent());
         try(var writer=Files.newBufferedWriter(output,StandardCharsets.UTF_8,StandardOpenOption.CREATE_NEW)) { writer.write(json(result)); }

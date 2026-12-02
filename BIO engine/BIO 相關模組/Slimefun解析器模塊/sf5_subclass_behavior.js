@@ -26,6 +26,7 @@ function memberList(cls) {
 }
 
 const REGISTRATION_ENTRY = 'register';
+const neutralReferences = new Set(['DyeColor::getColor', 'Color[]::new', 'PlayerRightClickEvent::cancel']);
 
 function deriveRecipeSurface(classes, basePackage) {
     const base = classes.get('SlimefunItem');
@@ -121,6 +122,8 @@ function surveyRecipeMutations(ast, surface) {
     for (const cls of ast.classes || []) {
         for (const member of memberList(cls)) {
             for (const effect of member.effects) {
+                if (effect.kind === 'reference' && surface.mutators.has(effect.name))
+                    open ??= effect.raw + ' @ ' + cls.source?.file + ':' + effect.line;
                 if (effect.kind !== 'call' || !surface.mutators.get(effect.name)?.has(effect.argc)) continue;
                 const location = { file: cls.source?.file, line: effect.line };
                 if (effect.receiver == null || isRef(effect.receiver, 'this') || isRef(effect.receiver, 'super')) {
@@ -154,8 +157,11 @@ function createSubclassBehaviorProver({ ast, classes, basePackage }) {
         if (survey.targets.has(itemId)) return { reason: '此物品的配方在註冊後被改寫，不能以建構期證明取代：' + itemId };
         const order = resolved.chain.map(step => String(step.signature).split('(')[0]);
         if (order.at(-1) !== base.name) return { reason: '建構子鏈未抵達 ' + base.name };
-        for (const type of order) if (!Array.isArray(classes.get(type)?.methods))
-            return { reason: '缺少類別成員結構：' + type };
+        for (const type of order) {
+            const cls = classes.get(type);
+            if (!Array.isArray(cls?.methods) || !Array.isArray(cls.initializerEffects))
+                return { reason: '缺少類別成員結構：' + type };
+        }
         for (const type of order) {
             const self = type === base.name ? null : survey.selfOwners.get(type);
             if (self) return { reason: '繼承鏈上的類別會改寫自身配方：' + type + '.' + self.member +
@@ -185,7 +191,17 @@ function createSubclassBehaviorProver({ ast, classes, basePackage }) {
         function neutralEffect(effect, owner) {
             if (!spend()) return false;
             if (effect.deferred) return true;
-            if (effect.kind === 'variable' || effect.kind === 'reference' || effect.kind === 'new') return true;
+            if (effect.kind === 'reference') {
+                if (neutralReferences.has(effect.raw)) return true;
+                if (!effect.presetCallback || effect.raw !== 'this::constructMenu') return false;
+                for (const type of order) {
+                    const cls = classes.get(type);
+                    const callback = findMethod(cls, 'constructMenu', 1);
+                    if (callback?.statements != null) return neutralMember(cls, callback);
+                }
+                return false;
+            }
+            if (effect.kind === 'variable' || effect.kind === 'new') return true;
             if (effect.kind === 'assignment') {
                 const match = simpleTarget(effect.target);
                 if (!match) return false;
@@ -213,6 +229,8 @@ function createSubclassBehaviorProver({ ast, classes, basePackage }) {
         const overrides = [];
         for (const type of [...new Set(order)].filter(entry => entry !== base.name)) {
             const cls = classes.get(type);
+            if (!cls.initializerEffects.every(effect => neutralEffect(effect, type)))
+                return { reason: '類別初始化無法證明與配方無關：' + type };
             for (const method of cls.methods) {
                 const argc = (method.params || []).length;
                 const shadowed = (byName.get(method.name) || []).some(entry => (entry.params || []).length === argc);
@@ -224,9 +242,7 @@ function createSubclassBehaviorProver({ ast, classes, basePackage }) {
                     return { reason: '子類別覆寫的註冊流程成員無法證明與配方無關：' + type + '.' + method.name };
                 const baseStatements = Math.max(...(byName.get(method.name) || [])
                     .filter(entry => (entry.params || []).length === argc).map(entry => entry.statements ?? 0));
-                const delegates = (method.effects || []).some(effect => effect.kind === 'call' &&
-                    effect.name === method.name && isRef(effect.receiver, 'super') &&
-                    !effect.conditional && !effect.deferred && effect.argc === argc);
+                const delegates = method.delegatesToSuper === true;
                 if (baseStatements > 0 && !delegates)
                     return { reason: '子類別覆寫的註冊流程成員未無條件委派父類別：' + type + '.' + method.name };
                 overrides.push({ type, member: method.name, source: method.source, delegates });

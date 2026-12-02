@@ -32,6 +32,7 @@ class NeutralFixtureItem extends SimpleFixtureItem {
         this.uses = 8;
         display = buildDisplay();
         display.addAll(buildDisplay());
+        createPreset(this, "Fixture", 4, this::constructMenu);
         new DisplayPreset(getId(), this) {
             @Override
             public void init() {
@@ -44,6 +45,10 @@ class NeutralFixtureItem extends SimpleFixtureItem {
         List<ItemStack> items = new LinkedList<>();
         items.add(new ItemStack(Material.DIRT));
         return items;
+    }
+
+    private void constructMenu(BlockMenuPreset preset) {
+        preset.addItem(4, new ItemStack(Material.STONE));
     }
 
     @Override
@@ -152,6 +157,57 @@ class DoubleOutputFixtureSetting {
         if (dust != null) {
             dust.setRecipeOutput(new ItemStack(Material.IRON_INGOT, value ? 2 : 1));
         }
+    }
+}
+
+class EarlyReturnFixtureItem extends NeutralFixtureItem {
+    EarlyReturnFixtureItem(ItemGroup group, SlimefunItemStack item, RecipeType type, ItemStack[] recipe) {
+        super(group, item, type, recipe);
+    }
+
+    @Override
+    public void register(SlimefunAddon addon) {
+        if (addon == null) return;
+        super.register(addon);
+    }
+}
+
+class MethodReferenceFixtureItem extends NeutralFixtureItem {
+    MethodReferenceFixtureItem(ItemGroup group, SlimefunItemStack item, RecipeType type, ItemStack[] recipe) {
+        super(group, item, type, recipe);
+    }
+
+    @Override
+    public void postRegister() {
+        Runnable rewrite = this::rewrite;
+        rewrite.run();
+        super.postRegister();
+    }
+
+    private void rewrite() {
+        this.recipeOutput = new ItemStack(Material.STONE);
+    }
+}
+
+class VanillaItem extends SlimefunItem {
+    VanillaItem(ItemGroup group, ItemStack item, String id, RecipeType type, ItemStack[] recipe) {
+        super(group, item, id, type, recipe);
+        useableInWorkbench = true;
+    }
+}
+
+class InitializerRewriteFixtureItem extends NeutralFixtureItem {
+    {
+        this.recipeOutput = new ItemStack(Material.STONE);
+    }
+
+    InitializerRewriteFixtureItem(ItemGroup group, SlimefunItemStack item, RecipeType type, ItemStack[] recipe) {
+        super(group, item, type, recipe);
+    }
+
+    @Override
+    public void postRegister() {
+        super.postRegister();
     }
 }
 

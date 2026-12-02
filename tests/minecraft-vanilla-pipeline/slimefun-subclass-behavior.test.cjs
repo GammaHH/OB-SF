@@ -9,6 +9,25 @@ const { createSubclassBehaviorProver, deriveRecipeSurface, surveyRecipeMutations
     require('../../BIO engine/BIO 相關模組/Slimefun解析器模塊/sf5_subclass_behavior');
 const root = path.resolve(__dirname, '..', '..');
 const basePackage = 'io.github.thebusybiscuit.slimefun5.api.items';
+test('SF5 VanillaItem keeps the native item identity, name and recipe references', () => {
+    const ast = fixtureAst();
+    const modernMaterialNames = new Map([['minecraft:elytra', '鞘翅'], ['minecraft:trident', '三叉戟']]);
+    const normalize = () => normalizeSlimefunAST(ast, sourceProfiles.slimefun5, { modernMaterialNames });
+    const result = normalize();
+    const elytra = result.items.find(item => item.id === 'minecraft:elytra');
+    const trident = result.items.find(item => item.id === 'minecraft:trident');
+    assert.equal(elytra?.localizedName, '鞘翅');
+    assert.equal(trident?.localizedName, '三叉戟');
+    assert.equal(elytra.actualId, 'elytra');
+    assert.equal(elytra.recipes[0].provenance.identity.registrationId, 'slimefun:ELYTRA');
+    assert.equal(trident.recipes[0].ingredients[0].id, elytra.id);
+    assert.ok(!result.items.some(item => ['slimefun:ELYTRA', 'slimefun:TRIDENT'].includes(item.id)));
+    const registration = ast.registrations.find(row => row.expression?.args?.[2]?.value === 'ELYTRA');
+    registration.expression.args[2].value = 'TRIDENT';
+    const mismatch = normalize();
+    assert.ok(!mismatch.items.some(item => item.id === 'minecraft:elytra'));
+    assert.ok(mismatch.diagnostics.some(row => row.stage === 'ITEM_ID' && /原版材料不一致/.test(row.message)));
+});
 
 function fixtureAst() {
     const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'obsf-subclass-test-'));
@@ -115,6 +134,21 @@ test('SF5 subclass forwarding proves recipe-neutral construction and refuses eve
     assert.match(openProver.survey.open, /setRecipeOutput/);
     assert.match(openProver.prove(resolvedChain(classIndex(opened), 'NeutralFixtureItem'), 'slimefun:NEUTRAL_FIXTURE').reason,
         /全域配方變更調查未能解析呼叫目標/);
+});
+
+test('SF5 subclass forwarding rejects hidden effects around super delegation', async t => {
+    const ast = fixtureAst();
+    const classes = classIndex(ast);
+    const prover = createSubclassBehaviorProver({ ast, classes, basePackage });
+    for (const [type, reason] of [
+        ['EarlyReturnFixtureItem', /未無條件委派父類別：EarlyReturnFixtureItem\.register/],
+        ['MethodReferenceFixtureItem', /無法證明與配方無關：MethodReferenceFixtureItem\.postRegister/],
+        ['InitializerRewriteFixtureItem', /類別初始化無法證明與配方無關：InitializerRewriteFixtureItem/]
+    ]) {
+        await t.test(type, () => {
+            assert.match(prover.prove(resolvedChain(classes, type), 'slimefun:NEUTRAL_FIXTURE').reason, reason);
+        });
+    }
 });
 
 test('SF5 subclass forwarding resolves the registration end to end and keeps the rest pending', () => {

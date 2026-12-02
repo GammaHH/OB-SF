@@ -28,6 +28,14 @@ public class SlimefunItem {
         this.recipeOutput = recipeOutput;
     }
 
+    public SlimefunItem(ItemGroup itemGroup, ItemStack item, String id, RecipeType recipeType, ItemStack[] recipe) {
+        this.itemGroup = itemGroup;
+        this.itemStackTemplate = item;
+        this.id = id;
+        this.recipeType = recipeType;
+        this.recipe = recipe;
+    }
+
     public final String getId() {
         return id;
     }
