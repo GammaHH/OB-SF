@@ -2,6 +2,11 @@ package io.github.thebusybiscuit.slimefun5.implementation.setup;
 
 public final class SubclassFixtureSetup {
     public static void setup(SlimefunAddon plugin) {
+        new VanillaItem(itemGroups.tools, new ItemStack(Material.ELYTRA), "ELYTRA", RecipeType.ENHANCED_CRAFTING_TABLE,
+                new ItemStack[] {new ItemStack(Material.DIAMOND)}).register(plugin);
+        new VanillaItem(itemGroups.tools, new ItemStack(Material.TRIDENT), "TRIDENT", RecipeType.ENHANCED_CRAFTING_TABLE,
+                new ItemStack[] {new ItemStack(Material.ELYTRA)}).register(plugin);
+
         new NeutralFixtureItem(itemGroups.tools, SlimefunItems.NEUTRAL_FIXTURE, RecipeType.ENHANCED_CRAFTING_TABLE,
                 new ItemStack[] {null, new ItemStack(Material.DIAMOND), null, new ItemStack(Material.STICK), new ItemStack(Material.DIAMOND), new ItemStack(Material.STICK), null, new ItemStack(Material.STICK), null})
                 .register(plugin);

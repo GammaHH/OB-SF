@@ -116,6 +116,11 @@ function loadExistingAST(relative) {
         throw new Error('Java AST 與原批次紀錄不符');
     const { sf5ResourceTags, sf5ResourceTagsSHA256 } = previous;
     if (provider === 'slimefun5') {
+        if (ast.subclassEffectsVersion !== 1 || ast.classes.some(cls =>
+            !Array.isArray(cls?.methods) || !Array.isArray(cls.initializerEffects) || !Array.isArray(cls.constructors) ||
+            cls.methods.some(method => !Array.isArray(method?.effects) || typeof method.delegatesToSuper !== 'boolean') ||
+            cls.constructors.some(ctor => !Array.isArray(ctor?.effects))))
+            throw new Error('舊批次缺少 SF5 子類別效果結構，請用 --source-root 重新完整 Parse');
         if (!sf5ResourceTags || !sf5ResourceTagsSHA256)
             throw new Error('舊批次缺少 SF5 Resource Tags 快照，請用 --source-root 重新完整 Parse');
         const tags = Object.entries(sf5ResourceTags);
