@@ -130,13 +130,19 @@ function loadExistingAST(relative) {
                 tag.file !== sf5TagDirectory + '/' + key.toLowerCase() + '.json' || !/^[a-f0-9]{64}$/.test(tag.sha256)))
             throw new Error('SF5 Resource Tags 快照與原批次紀錄不符，請用 --source-root 重新完整 Parse');
     }
-    return { provider, profile, bytes, ast, directory, sf5ResourceTags };
+    return { provider, profile, bytes, ast, directory, sf5ResourceTags, furnaceRuntimeSource: previous.furnaceRuntimeSource };
 }
 
 function main() {
     const fromRun = option('from-run');
     const input = fromRun ? loadExistingAST(fromRun) : checkedSource();
     const { provider, profile } = input;
+    const furnaceOption = option('furnace-runtime');
+    if (furnaceOption && provider !== 'slimefun5') throw new Error('--furnace-runtime 目前支援 SF5');
+    if (input.furnaceRuntimeSource && !furnaceOption) throw new Error('原批次使用電爐執行期快照，請重新提供 --furnace-runtime');
+    const furnaceBytes = furnaceOption ? fs.readFileSync(path.resolve(root, furnaceOption)) : null;
+    const furnaceRuntime = furnaceBytes ? JSON.parse(furnaceBytes.toString('utf8').replace(/^\uFEFF/, '')) : undefined;
+    if (furnaceBytes && !furnaceRuntime) throw new Error('電爐執行期快照內容無效');
     const sf5ResourceTags = provider === 'slimefun5' ?
         (fromRun ? input.sf5ResourceTags : loadSF5ResourceTags(input.sourceRoot, profile.commit)) : undefined;
     const localeOption = option('locale-file');
@@ -191,7 +197,9 @@ function main() {
         slimefunTags: sf5ResourceTags
     } : undefined;
     const registry = normalizeSlimefunAST(ast, profile, { localizedNames, modernMaterialIds, modernMaterialNames,
-        minecraftVersion: option('minecraft-version'), tagDefinitions });
+        minecraftVersion: option('minecraft-version'), tagDefinitions, furnaceRuntime });
+    if (furnaceBytes) registry.furnaceRuntimeSource = { file: path.basename(furnaceOption), sha256: sha256(furnaceBytes),
+        paperBuild: furnaceRuntime.paperBuild };
     if (localeBytes) registry.localizationSource = { locale: 'zh-TW', file: path.basename(locale), sha256: sha256(localeBytes) };
     if (materialBytes) registry.materialSource = {
         profile: 'modern-minecraft', file: path.basename(minecraftLanguage), sha256: sha256(materialBytes)

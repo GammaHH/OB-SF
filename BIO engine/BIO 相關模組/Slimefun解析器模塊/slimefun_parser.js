@@ -37,7 +37,7 @@ const VANILLA_TAG_SPECS = Object.freeze({
     STANDING_SIGNS: ['blocks', 'standing_signs'], SIGNS: ['blocks', 'signs'], FIRE: ['blocks', 'fire'],
     ITEMS_BOATS: ['items', 'boats'], ITEMS_FISHES: ['items', 'fishes']
 });
-function normalizeSlimefunAST(ast, source, { localizedNames, modernMaterialIds, modernMaterialNames, minecraftVersion, tagDefinitions } = {}) {
+function normalizeSlimefunAST(ast, source, { localizedNames, modernMaterialIds, modernMaterialNames, minecraftVersion, tagDefinitions, furnaceRuntime } = {}) {
     if (ast?.schema !== 'OB-SF Java AST V1') throw new Error('不支援的 Java AST schema');
     const provider = Object.keys(sourceProfiles).find(id => source?.repository === sourceProfiles[id].repository &&
         source.commit === sourceProfiles[id].commit);
@@ -829,7 +829,7 @@ function normalizeSlimefunAST(ast, source, { localizedNames, modernMaterialIds, 
             typeOf: machineArgumentType,
             substitute: (node, env, owner) => substitute(node, env, owner, { nodes: 10000 }),
             configured: unwrapConfiguredReceiver, versionBranch, registeredIds,
-            atLeast117, resolveTag, machineSemantics: requiresMachineRecipe,
+            atLeast117, resolveTag, machineSemantics: requiresMachineRecipe, furnaceRuntime, minecraftVersion, sourceCommit: source.commit,
             add({ sourceType, machineId, inputs, output, source: location, recipeKind, additionalSources, warnings, evidence, deduplicate }) {
                 const totals = new Map();
                 for (const { id, qty } of inputs) totals.set(id, integer((totals.get(id) || 0) + integer(qty)));

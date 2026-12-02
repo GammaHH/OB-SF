@@ -127,6 +127,14 @@ node 'BIO engine/scripts/ob-cli.cjs' parse --from-run="開發資料/review/parse
 
 Git 忽略 `參考資料/Slimefun4-source/`、`參考資料/Slimefun5-source/`、`參考資料/OB-SF Normalized/` 和 `開發資料/`。已追蹤的 Minecraft 配方與 SF5 樣本 JSON 仍留在專案。
 
+**SF5 電爐執行期證據**
+
+有 Paper 26.1.2 與固定 SF5 來源的實際採集檔時，可傳入 `--minecraft-version=26.1.2 --furnace-runtime="<快照 JSON>"`。完整 Parse 與 From-run 使用相同快照可重現結果。原批次若使用過電爐快照，From-run 會要求再次提供。輸出記錄快照 SHA-256 與 Paper build。
+
+採集程式位於 `BIO engine/scripts/java/furnace-proof/`。以目標 Paper 伺服器的 API 與相依 JAR 編譯 `FurnaceProof.java`，將編譯結果與 `plugin.yml` 打包為診斷插件。只在測試伺服器部署，並在已確認 SF5 JAR 來源後用 JVM 設定 `-Dobsf.sf5.commit=3d284a62778991708f69274e4830c464e4aa8589`；該設定是操作者的來源聲明。待 SF5 啟動並刷新配方後，在主控台執行 `obsffurnaceproof`。插件讀取 SF5 的實際 snapshot 與三台已啟用的機器清單，另存時間戳 JSON。
+
+Parser 逐台核對材料、完整數量、處理刻和重複次數。結果相異的同材料路線、未確認的反射 choice 與缺漏會拒絕整份快照。沒有快照時，電爐呼叫維持待確認。原版資料推導的 468 條候選保留為 **Static Derived Candidates**。
+
 ---
 
 # 三、Decision Review

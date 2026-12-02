@@ -1,5 +1,6 @@
 const { resolveRecipeHelpers } = require('./sf5_recipe_helpers');
 const { resolveStaticRecipeList, resolveMultiBlockRecipeList, expandTagForeach } = require('./sf5_recipe_lists');
+const { verifyFurnaceRuntime } = require('./sf5_furnace_runtime');
 
 
 
@@ -21,6 +22,7 @@ const modernContainerRanges = new Map([['ElectrifiedCrucible', [[44, 46]]], ['El
 const basePackage = 'io/github/thebusybiscuit/slimefun5/implementation/';
 const setupFile = basePackage + 'setup/SlimefunItemSetup.java';
 const postSetupFile = basePackage + 'setup/PostSetup.java';
+const furnaceFile = basePackage + 'items/electric/machines/ElectricFurnace.java';
 const allowedFluent = new Set(['setCapacity', 'setEnergyConsumption', 'setProcessingSpeed']);
 const containerFile = 'me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AContainer.java';
 const shortType = type => String(type || '').replace(/<.*>/, '').split('.').at(-1);
@@ -74,7 +76,7 @@ function isDirectDefaultRegistration(programs, call, typeOf) {
 
 function resolveSF5MachineRecipes(ast, registered, { evaluate, identify, add, atLeast117 = false,
     configured, typeOf, substitute, versionBranch, resolveTag, registeredIds = new Set(),
-    machineSemantics = new Set() }) {
+    machineSemantics = new Set(), furnaceRuntime, minecraftVersion, sourceCommit }) {
     const machines = readMachines(ast.registrations, identify, configured);
     const calls = ast.machineRecipeCalls || [], covered = new Set(), failures = new Map(), multiOutput = [];
     const helperDiagnostics = [], listPending = new Map(), multiBlockDust = [];
@@ -126,6 +128,31 @@ function resolveSF5MachineRecipes(ast, registered, { evaluate, identify, add, at
         if (!chain.length) continue;
         const selected = new Map([...instances].filter(([, machine]) => configuredContainer(machine)));
         if (selected.size) qualifiedMachines.set(owner, { chain, instances: selected });
+    }
+    if (furnaceRuntime) {
+        const callsBySource = calls.filter(call => call.owner === 'ElectricFurnace' &&
+            call.method === 'registerDefaultRecipes' && call.source?.file === furnaceFile &&
+            call.source.line === 43 && call.expression?.name === 'registerRecipe' &&
+            call.expression.receiver == null && call.expression.args?.length === 3 &&
+            call.expression.args[0]?.kind === 'literal' && call.expression.args[0].value === 4);
+        const instances = qualifiedMachines.get('ElectricFurnace')?.instances;
+        if (callsBySource.length !== 1 || !instances) throw new Error('無法確認固定來源的電爐註冊位置');
+        const call = callsBySource[0];
+        const targets = new Map([...instances].map(([id, machine]) => [id,
+            machine.configured.settings.find(setting => setting.name === 'setProcessingSpeed').argument.value]));
+        const rows = verifyFurnaceRuntime(furnaceRuntime, { minecraftVersion, sourceCommit, targets });
+        coverage.furnaceRuntimeRecipesAdded = 0;
+        for (const row of rows) {
+            const machine = instances.get(row.machineId);
+            if (add({ sourceType: 'ELECTRIC_FURNACE', machineId: row.machineId,
+                inputs: [{ kind: 'item', id: row.input, qty: 1 }], output: { kind: 'item', id: row.output, qty: row.qty },
+                recipeKind: 'machine-default', source: call.source, additionalSources: [machine.source],
+                warnings: ['適用於所附執行期快照；未推算實際處理秒數。'],
+                evidence: { seconds: 4, effectiveProcessingTicks: row.ticks, speed: row.speed,
+                    recipeKeys: row.recipeKeys, runtimeRegistrationCount: row.recipeKeys.length } }))
+                coverage.furnaceRuntimeRecipesAdded++;
+        }
+        covered.add(call);
     }
     for (const program of programs) {
         const cls = classes.get(program.owner);
