@@ -14084,7 +14084,7 @@
       "preferredUpdate": {
         "mode": "replace",
         "path": "MC-物品資料庫/礫石.md",
-        "sha256": "d592611228c3372acaefd5af3f8b1c94c8cd078a6567a82e4cc299905f33bac9"
+        "sha256": "0117c11259fe1d78e273686acca60e8f575828e99c3d900e5a16b711e4d54f7d"
       },
       "stageRecipeIds": {
         "early": "recipe-f77fc5a25e14032416290593",
@@ -14385,6 +14385,22 @@
         "early": "recipe-24c23d5010cbfaa885be8f76",
         "mid": "recipe-c5d1cf8b10c6046f5ccf7809",
         "late": "recipe-9fd0f83d18ceb1cb1b8a29ec"
+      },
+      "sourcePath": "開發資料/review/parser-runs/slimefun5-2026-11-29T09-56-24-081Z/Normalized Recipes.json"
+    },
+    "minecraft:red_sandstone": {
+      "fingerprint": "sha256:31e8dd32b3285ba8f367f55dcba03efdaa05020c431de8b466ab4aa99ffb3adf",
+      "provider_id": "slimefun5",
+      "name": "紅砂岩",
+      "folder": "MC-物品資料庫",
+      "external": false,
+      "obtainment": "",
+      "recipeId": "recipe-d761b642389ffe030d7f1460",
+      "reviewed": true,
+      "preferredUpdate": {
+        "mode": "preserve",
+        "path": "MC-物品資料庫/紅砂岩.md",
+        "sha256": "2ca2a3246cb0023cdb5f946a3ced240debef7de0db8a8fe07520a4d1582e50c2"
       },
       "sourcePath": "開發資料/review/parser-runs/slimefun5-2026-11-29T09-56-24-081Z/Normalized Recipes.json"
     }

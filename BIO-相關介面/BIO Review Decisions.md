@@ -8,7 +8,7 @@ schemaVersion: 1
 > 決策儲存在 `BIO Review Decisions.json`。
 
 - Saved Targets: 626
-- Normalized Source Targets: 54
+- Normalized Source Targets: 55
 - Active Revocations: 1
 
 ```dataviewjs
