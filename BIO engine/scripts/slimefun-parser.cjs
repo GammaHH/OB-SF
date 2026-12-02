@@ -6,6 +6,7 @@ const { createHash } = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const { sourceProfiles, normalizeSlimefunAST, renderManifest } = require('../BIO 相關模組/Slimefun解析器模塊/slimefun_parser');
 const { readSF5ItemNames } = require('./lib/sf5-items-locale.cjs');
+const { validateSnapshot, compareRegistry } = require('./lib/sf5-registry-runtime.cjs');
 const root = path.resolve(__dirname, '..', "..");
 const option = name => process.argv.find(value => value.startsWith('--' + name + '='))?.slice(name.length + 3);
 function git(sourceRoot, args) {
@@ -137,6 +138,16 @@ function main() {
     const fromRun = option('from-run');
     const input = fromRun ? loadExistingAST(fromRun) : checkedSource();
     const { provider, profile } = input;
+    const registryOption = option('registry-runtime');
+    const jarOption = option('registry-sf5-jar');
+    if (Boolean(registryOption) !== Boolean(jarOption) || (registryOption && provider !== 'slimefun5')) {
+        throw new Error('SF5 執行期對照需要同時提供 --registry-runtime 與 --registry-sf5-jar');
+    }
+    const registryBytes = registryOption ? fs.readFileSync(path.resolve(root, registryOption)) : null;
+    const runtimeRegistry = registryBytes ? validateSnapshot(JSON.parse(registryBytes.toString('utf8').replace(/^\uFEFF/, '')), {
+        minecraftVersion: option('minecraft-version'), sourceCommit: profile.commit,
+        jarSha256: sha256(fs.readFileSync(path.resolve(root, jarOption)))
+    }) : null;
     const furnaceOption = option('furnace-runtime');
     if (furnaceOption && provider !== 'slimefun5') throw new Error('--furnace-runtime 目前支援 SF5');
     if (input.furnaceRuntimeSource && !furnaceOption) throw new Error('原批次使用電爐執行期快照，請重新提供 --furnace-runtime');
@@ -217,6 +228,18 @@ function main() {
         (sf5ResourceTags && (fresh.sf5ResourceTagsSHA256 !== registry.sf5ResourceTagsSHA256 ||
             sha256(JSON.stringify(fresh.sf5ResourceTags)) !== registry.sf5ResourceTagsSHA256)) ||
         !fs.statSync(manifest).size) throw new Error('Parser artifact 校驗失敗');
+    if (runtimeRegistry) {
+        const evidence = {
+            file: 'SF5 Runtime Registry V1.json',
+            sha256: sha256(registryBytes),
+            jarSha256: runtimeRegistry.jarSha256,
+            sourceFile: path.basename(registryOption)
+        };
+        const report = compareRegistry(fresh, runtimeRegistry, evidence);
+        fs.writeFileSync(path.join(output, evidence.file), registryBytes, { flag: 'wx' });
+        fs.writeFileSync(path.join(output, 'SF5 Runtime Registry Comparison.json'),
+            JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });
+    }
     console.log(JSON.stringify({ provider, ...registry.stats, normalized: path.relative(root,json), manifest: path.relative(root,manifest),
         ...(fromRun ? { reusedAST: path.relative(root, input.directory) } : {}),
         sourceCommit: profile.commit, sourceRecipesReviewed: false },null,2));

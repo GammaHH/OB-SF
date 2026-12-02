@@ -1,0 +1,8 @@
+name: ObsfSf5Registry
+version: '1.0'
+main: Sf5RegistryExporter
+api-version: '26.1.2'
+depend: [Slimefun]
+commands:
+  obsfsf5registry:
+    description: Export the initialized SF5 registry
