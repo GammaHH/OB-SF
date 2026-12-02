@@ -14,17 +14,17 @@ function matches(path, patterns = []) {
     });
 }
 
-function normalize(value, path, policy, category, inherited = 'semantic') {
+function normalize(value, path, policy, category, inherited = 'semantic', associate = false) {
     if (matches(path, policy.excluded)) return undefined;
     const type = inherited === 'metadata' || matches(path, policy.metadata) ? 'metadata' : 'semantic';
     if (!object(value)) return type === category ? value : undefined;
     if (Array.isArray(value)) {
-        const entries = value.map((entry, index) => normalize(entry, [...path, index], policy, category, type));
+        const entries = value.map((entry, index) => normalize(entry, [...path, index], policy, category, type, associate));
         if (type !== category && entries.every(entry => entry === undefined)) return undefined;
         if (matches(path, policy.unordered)) {
             const present = entries.flatMap((entry, index) => {
                 if (entry === undefined) return [];
-                if (category !== 'metadata' || type === 'metadata') return [entry];
+                if (!associate || category !== 'metadata' || type === 'metadata') return [entry];
                 return [{ value: entry, record: normalize(value[index], [...path, index], policy, 'semantic', type) }];
             });
             return present.sort((left, right) => order(JSON.stringify(left), JSON.stringify(right)));
@@ -32,7 +32,7 @@ function normalize(value, path, policy, category, inherited = 'semantic') {
         return entries.map(entry => entry === undefined ? null : entry);
     }
     const entries = Object.keys(value).sort(order).flatMap(key => {
-        const child = normalize(value[key], [...path, key], policy, category, type);
+        const child = normalize(value[key], [...path, key], policy, category, type, associate);
         return child === undefined ? [] : [[key, child]];
     });
     return entries.length || (type === category && !Object.keys(value).length) ? Object.fromEntries(entries) : undefined;
@@ -122,8 +122,12 @@ function compare(beforeBytes, afterBytes, profile, gate = {}) {
         else {
             const previous = old[0].record;
             const next = current[0].record;
-            const categories = ['semantic', 'metadata'].filter(category =>
-                !same(normalize(previous, [], policy, category), normalize(next, [], policy, category), [], policy));
+            const changed = (category, associate) => !same(
+                normalize(previous, [], policy, category, 'semantic', associate),
+                normalize(next, [], policy, category, 'semantic', associate), [], policy);
+            const semantic = changed('semantic');
+            const metadata = changed('metadata') || (!semantic && changed('metadata', true));
+            const categories = [...(semantic ? ['semantic'] : []), ...(metadata ? ['metadata'] : [])];
             if (categories.length) modified.push({ identity, categories, before: previous, after: next });
             else unchanged.push(identity);
         }

@@ -51,12 +51,18 @@ test('preserves every duplicate and excludes an ambiguous identity from unique c
 
 test('SF5 profile ignores ingredient order but preserves slot order and separates source evidence', () => {
     const ingredient = id => ({ kind: 'item', id, qty: 1 });
-    const recipe = { recipeId: 'r-1', ingredients: [ingredient('A'), ingredient('B')],
+    const recipe = { recipeId: 'r-1', ingredients: [{ ...ingredient('A'), name: 'one' }, { ...ingredient('B'), name: 'two' }],
         slots: [ingredient('A'), null, ingredient('B')], source: { line: 10 } };
     const wrap = value => bytes({ items: [{ id: 'slimefun:合法(道具)!', recipes: [value] }] });
     const next = structuredClone(recipe);
     next.ingredients.reverse();
     assert.equal(compare(wrap(recipe), wrap(next), sf5).summary.unchanged, 1);
+    next.ingredients[0].qty = 2;
+    assert.deepEqual(compare(wrap(recipe), wrap(next), sf5).modified[0].categories, ['semantic']);
+    next.ingredients[0].qty = 1;
+    [next.ingredients[0].name, next.ingredients[1].name] = [next.ingredients[1].name, next.ingredients[0].name];
+    assert.deepEqual(compare(wrap(recipe), wrap(next), sf5).modified[0].categories, ['metadata']);
+    [next.ingredients[0].name, next.ingredients[1].name] = [next.ingredients[1].name, next.ingredients[0].name];
     next.machineEvidence = { entry: { line: 14 } };
     const metadata = compare(wrap(recipe), wrap(next), sf5);
     assert.deepEqual(metadata.modified[0].categories, ['metadata']);
