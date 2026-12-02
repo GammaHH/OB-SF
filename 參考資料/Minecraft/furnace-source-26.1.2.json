@@ -1,0 +1,1290 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "kind": "mojang-client-datapack",
+    "minecraftVersion": "26.1.2",
+    "clientSha1": "4e618f09a0c649dde3fdf829df443ce0b8831e65"
+  },
+  "itemTags": {
+    "#minecraft:logs_that_burn": {
+      "path": "data/minecraft/tags/item/logs_that_burn.json",
+      "sha256": "4761ae939e37843c381025c7ffa41a30340b344307391bf004fea6241182f184",
+      "values": [
+        "#minecraft:dark_oak_logs",
+        "#minecraft:pale_oak_logs",
+        "#minecraft:oak_logs",
+        "#minecraft:acacia_logs",
+        "#minecraft:birch_logs",
+        "#minecraft:jungle_logs",
+        "#minecraft:spruce_logs",
+        "#minecraft:mangrove_logs",
+        "#minecraft:cherry_logs"
+      ]
+    },
+    "#minecraft:dark_oak_logs": {
+      "path": "data/minecraft/tags/item/dark_oak_logs.json",
+      "sha256": "482327a22a5acf4dcd54076ae08ef869c3a05b4ebc3c41eec4349c1c0af8fc6d",
+      "values": [
+        "minecraft:dark_oak_log",
+        "minecraft:dark_oak_wood",
+        "minecraft:stripped_dark_oak_log",
+        "minecraft:stripped_dark_oak_wood"
+      ]
+    },
+    "#minecraft:pale_oak_logs": {
+      "path": "data/minecraft/tags/item/pale_oak_logs.json",
+      "sha256": "272aa7c38e04ab5616d8b70bd319fb7867fa9fa54ca4f815f338ba22084268ac",
+      "values": [
+        "minecraft:pale_oak_log",
+        "minecraft:pale_oak_wood",
+        "minecraft:stripped_pale_oak_log",
+        "minecraft:stripped_pale_oak_wood"
+      ]
+    },
+    "#minecraft:oak_logs": {
+      "path": "data/minecraft/tags/item/oak_logs.json",
+      "sha256": "939819db71415f16498a0f19ab34e80c9cd60e08a507b31f60d49762575613e0",
+      "values": [
+        "minecraft:oak_log",
+        "minecraft:oak_wood",
+        "minecraft:stripped_oak_log",
+        "minecraft:stripped_oak_wood"
+      ]
+    },
+    "#minecraft:acacia_logs": {
+      "path": "data/minecraft/tags/item/acacia_logs.json",
+      "sha256": "a3fe4062ef8bb3451c897eb79914295a11f65798067f46125973c6fcbc38cd4a",
+      "values": [
+        "minecraft:acacia_log",
+        "minecraft:acacia_wood",
+        "minecraft:stripped_acacia_log",
+        "minecraft:stripped_acacia_wood"
+      ]
+    },
+    "#minecraft:birch_logs": {
+      "path": "data/minecraft/tags/item/birch_logs.json",
+      "sha256": "2a11ab5f2ebe93d1711c665f111b5ff2d64506a6df2a3fc74c0052ebefa18430",
+      "values": [
+        "minecraft:birch_log",
+        "minecraft:birch_wood",
+        "minecraft:stripped_birch_log",
+        "minecraft:stripped_birch_wood"
+      ]
+    },
+    "#minecraft:jungle_logs": {
+      "path": "data/minecraft/tags/item/jungle_logs.json",
+      "sha256": "4ae9b365f5d403065b424f54a80018da98fbc73dd9b21564dca5a0ed77e89f2d",
+      "values": [
+        "minecraft:jungle_log",
+        "minecraft:jungle_wood",
+        "minecraft:stripped_jungle_log",
+        "minecraft:stripped_jungle_wood"
+      ]
+    },
+    "#minecraft:spruce_logs": {
+      "path": "data/minecraft/tags/item/spruce_logs.json",
+      "sha256": "129c6d79945e1bc246fb8ff32b8a6848035c6ba63f0a6d65c18adfbd41111307",
+      "values": [
+        "minecraft:spruce_log",
+        "minecraft:spruce_wood",
+        "minecraft:stripped_spruce_log",
+        "minecraft:stripped_spruce_wood"
+      ]
+    },
+    "#minecraft:mangrove_logs": {
+      "path": "data/minecraft/tags/item/mangrove_logs.json",
+      "sha256": "0e314f82ca811b358eac141f3fd65b5f886ca1de9a5055a370901118c4096f1e",
+      "values": [
+        "minecraft:mangrove_log",
+        "minecraft:mangrove_wood",
+        "minecraft:stripped_mangrove_log",
+        "minecraft:stripped_mangrove_wood"
+      ]
+    },
+    "#minecraft:cherry_logs": {
+      "path": "data/minecraft/tags/item/cherry_logs.json",
+      "sha256": "651f86e2ab999dcd89ca1bdf2e0cf8ed532b15e65d6a71bb6ea4dda59ebcc49e",
+      "values": [
+        "minecraft:cherry_log",
+        "minecraft:cherry_wood",
+        "minecraft:stripped_cherry_log",
+        "minecraft:stripped_cherry_wood"
+      ]
+    },
+    "#minecraft:smelts_to_glass": {
+      "path": "data/minecraft/tags/item/smelts_to_glass.json",
+      "sha256": "f32f9a585b721d552bdddd85e3ae92515b24f320508be56e79da1b5dfbe40126",
+      "values": [
+        "minecraft:sand",
+        "minecraft:red_sand"
+      ]
+    },
+    "#minecraft:leaves": {
+      "path": "data/minecraft/tags/item/leaves.json",
+      "sha256": "0f8babec5f288141d9d0f244be7860ed879a125cb7af000192969fffb844518e",
+      "values": [
+        "minecraft:jungle_leaves",
+        "minecraft:oak_leaves",
+        "minecraft:spruce_leaves",
+        "minecraft:pale_oak_leaves",
+        "minecraft:dark_oak_leaves",
+        "minecraft:acacia_leaves",
+        "minecraft:birch_leaves",
+        "minecraft:azalea_leaves",
+        "minecraft:flowering_azalea_leaves",
+        "minecraft:mangrove_leaves",
+        "minecraft:cherry_leaves"
+      ]
+    }
+  },
+  "recipes": [
+    {
+      "id": "minecraft:baked_potato",
+      "path": "data/minecraft/recipe/baked_potato.json",
+      "sha256": "4956343d57cc9fb0e6a361b335981e0f6e1788aa5bd5016609ac167bf222d13f",
+      "ingredient": "minecraft:potato",
+      "vanillaInputs": [
+        "minecraft:potato"
+      ],
+      "result": {
+        "id": "minecraft:baked_potato"
+      },
+      "cookingTime": 200,
+      "experience": 0.35
+    },
+    {
+      "id": "minecraft:black_glazed_terracotta",
+      "path": "data/minecraft/recipe/black_glazed_terracotta.json",
+      "sha256": "1ae69a4fccb5f174467cf4266c01a465ad2259db81f52b1256046cd9657bee7c",
+      "ingredient": "minecraft:black_terracotta",
+      "vanillaInputs": [
+        "minecraft:black_terracotta"
+      ],
+      "result": {
+        "id": "minecraft:black_glazed_terracotta"
+      },
+      "cookingTime": 200,
+      "experience": 0.1
+    },
+    {
+      "id": "minecraft:blue_glazed_terracotta",
+      "path": "data/minecraft/recipe/blue_glazed_terracotta.json",
+      "sha256": "374879499150589d29917493af255143c90e72056f4116b13f9768a036163f55",
+      "ingredient": "minecraft:blue_terracotta",
+      "vanillaInputs": [
+        "minecraft:blue_terracotta"
+      ],
+      "result": {
+        "id": "minecraft:blue_glazed_terracotta"
+      },
+      "cookingTime": 200,
+      "experience": 0.1
+    },
+    {
+      "id": "minecraft:brick",
+      "path": "data/minecraft/recipe/brick.json",
+      "sha256": "45f06cf1f2aadcdfafe0723b19893fad2f219b1c228dcfedad995e18fd86c433",
+      "ingredient": "minecraft:clay_ball",
+      "vanillaInputs": [
+        "minecraft:clay_ball"
+      ],
+      "result": {
+        "id": "minecraft:brick"
+      },
+      "cookingTime": 200,
+      "experience": 0.3
+    },
+    {
+      "id": "minecraft:brown_glazed_terracotta",
+      "path": "data/minecraft/recipe/brown_glazed_terracotta.json",
+      "sha256": "55da2779f1c328e7f3abf670754050e4ce826cb8665337b276ac32d0fae728e1",
+      "ingredient": "minecraft:brown_terracotta",
+      "vanillaInputs": [
+        "minecraft:brown_terracotta"
+      ],
+      "result": {
+        "id": "minecraft:brown_glazed_terracotta"
+      },
+      "cookingTime": 200,
+      "experience": 0.1
+    },
+    {
+      "id": "minecraft:charcoal",
+      "path": "data/minecraft/recipe/charcoal.json",
+      "sha256": "f2ed659f0679d4dc1b8dc66908080108db4e53926251875cb481eb8100189682",
+      "ingredient": "#minecraft:logs_that_burn",
+      "vanillaInputs": [
+        "minecraft:dark_oak_log",
+        "minecraft:dark_oak_wood",
+        "minecraft:stripped_dark_oak_log",
+        "minecraft:stripped_dark_oak_wood",
+        "minecraft:pale_oak_log",
+        "minecraft:pale_oak_wood",
+        "minecraft:stripped_pale_oak_log",
+        "minecraft:stripped_pale_oak_wood",
+        "minecraft:oak_log",
+        "minecraft:oak_wood",
+        "minecraft:stripped_oak_log",
+        "minecraft:stripped_oak_wood",
+        "minecraft:acacia_log",
+        "minecraft:acacia_wood",
+        "minecraft:stripped_acacia_log",
+        "minecraft:stripped_acacia_wood",
+        "minecraft:birch_log",
+        "minecraft:birch_wood",
+        "minecraft:stripped_birch_log",
+        "minecraft:stripped_birch_wood",
+        "minecraft:jungle_log",
+        "minecraft:jungle_wood",
+        "minecraft:stripped_jungle_log",
+        "minecraft:stripped_jungle_wood",
+        "minecraft:spruce_log",
+        "minecraft:spruce_wood",
+        "minecraft:stripped_spruce_log",
+        "minecraft:stripped_spruce_wood",
+        "minecraft:mangrove_log",
+        "minecraft:mangrove_wood",
+        "minecraft:stripped_mangrove_log",
+        "minecraft:stripped_mangrove_wood",
+        "minecraft:cherry_log",
+        "minecraft:cherry_wood",
+        "minecraft:stripped_cherry_log",
+        "minecraft:stripped_cherry_wood"
+      ],
+      "result": {
+        "id": "minecraft:charcoal"
+      },
+      "cookingTime": 200,
+      "experience": 0.15
+    },
+    {
+      "id": "minecraft:coal_from_smelting_coal_ore",
+      "path": "data/minecraft/recipe/coal_from_smelting_coal_ore.json",
+      "sha256": "06900ca8dc8b6fa55706965923779d43762d067324dac1a99c05a44248eaba7e",
+      "ingredient": "minecraft:coal_ore",
+      "vanillaInputs": [
+        "minecraft:coal_ore"
+      ],
+      "result": {
+        "id": "minecraft:coal"
+      },
+      "cookingTime": 200,
+      "experience": 0.1
+    },
+    {
+      "id": "minecraft:coal_from_smelting_deepslate_coal_ore",
+      "path": "data/minecraft/recipe/coal_from_smelting_deepslate_coal_ore.json",
+      "sha256": "072301ad29975e98075ed44a022ba35a7b8252dfda450c08e255f969bc1739f2",
+      "ingredient": "minecraft:deepslate_coal_ore",
+      "vanillaInputs": [
+        "minecraft:deepslate_coal_ore"
+      ],
+      "result": {
+        "id": "minecraft:coal"
+      },
+      "cookingTime": 200,
+      "experience": 0.1
+    },
+    {
+      "id": "minecraft:cooked_beef",
+      "path": "data/minecraft/recipe/cooked_beef.json",
+      "sha256": "45b4493ec3e69b5275fde59892400a30d37f1d8d6eebdf2a5badfad95c4bb8ea",
+      "ingredient": "minecraft:beef",
+      "vanillaInputs": [
+        "minecraft:beef"
+      ],
+      "result": {
+        "id": "minecraft:cooked_beef"
+      },
+      "cookingTime": 200,
+      "experience": 0.35
+    },
+    {
+      "id": "minecraft:cooked_chicken",
+      "path": "data/minecraft/recipe/cooked_chicken.json",
+      "sha256": "65672713903ef837951ee26afbbe39e9ef8eabf29baed6715aeda803d137ef6b",
+      "ingredient": "minecraft:chicken",
+      "vanillaInputs": [
+        "minecraft:chicken"
+      ],
+      "result": {
+        "id": "minecraft:cooked_chicken"
+      },
+      "cookingTime": 200,
+      "experience": 0.35
+    },
+    {
+      "id": "minecraft:cooked_cod",
+      "path": "data/minecraft/recipe/cooked_cod.json",
+      "sha256": "2fd602dd497ba43b7d253b445931ce4d531146d639808c5f24fda0d0019c79c4",
+      "ingredient": "minecraft:cod",
+      "vanillaInputs": [
+        "minecraft:cod"
+      ],
+      "result": {
+        "id": "minecraft:cooked_cod"
+      },
+      "cookingTime": 200,
+      "experience": 0.35
+    },
+    {
+      "id": "minecraft:cooked_mutton",
+      "path": "data/minecraft/recipe/cooked_mutton.json",
+      "sha256": "06f765f1be94a2a006d727a6698b8b4353907cfb49fe47261364bd1e66f9d571",
+      "ingredient": "minecraft:mutton",
+      "vanillaInputs": [
+        "minecraft:mutton"
+      ],
+      "result": {
+        "id": "minecraft:cooked_mutton"
+      },
+      "cookingTime": 200,
+      "experience": 0.35
+    },
+    {
+      "id": "minecraft:cooked_porkchop",
+      "path": "data/minecraft/recipe/cooked_porkchop.json",
+      "sha256": "9fa6256b3c365638380bba1aeba79bedcd20d97f662a086fe516870b809d6e32",
+      "ingredient": "minecraft:porkchop",
+      "vanillaInputs": [
+        "minecraft:porkchop"
+      ],
+      "result": {
+        "id": "minecraft:cooked_porkchop"
+      },
+      "cookingTime": 200,
+      "experience": 0.35
+    },
+    {
+      "id": "minecraft:cooked_rabbit",
+      "path": "data/minecraft/recipe/cooked_rabbit.json",
+      "sha256": "95547de39b94bde159732869f47b0cffc7189463607edd086a0f730833f3accf",
+      "ingredient": "minecraft:rabbit",
+      "vanillaInputs": [
+        "minecraft:rabbit"
+      ],
+      "result": {
+        "id": "minecraft:cooked_rabbit"
+      },
+      "cookingTime": 200,
+      "experience": 0.35
+    },
+    {
+      "id": "minecraft:cooked_salmon",
+      "path": "data/minecraft/recipe/cooked_salmon.json",
+      "sha256": "e28781dfc0c9b9cbb957515741723da52bf254aa3e7a51f74c8e91650bfd65f0",
+      "ingredient": "minecraft:salmon",
+      "vanillaInputs": [
+        "minecraft:salmon"
+      ],
+      "result": {
+        "id": "minecraft:cooked_salmon"
+      },
+      "cookingTime": 200,
+      "experience": 0.35
+    },
+    {
+      "id": "minecraft:copper_ingot_from_smelting_copper_ore",
+      "path": "data/minecraft/recipe/copper_ingot_from_smelting_copper_ore.json",
+      "sha256": "8c01e3847d08b407be6420886015668c753ba93a7cfdb180da1148bfeab31929",
+      "ingredient": "minecraft:copper_ore",
+      "vanillaInputs": [
+        "minecraft:copper_ore"
+      ],
+      "result": {
+        "id": "minecraft:copper_ingot"
+      },
+      "cookingTime": 200,
+      "experience": 0.7
+    },
+    {
+      "id": "minecraft:copper_ingot_from_smelting_deepslate_copper_ore",
+      "path": "data/minecraft/recipe/copper_ingot_from_smelting_deepslate_copper_ore.json",
+      "sha256": "46284ef2282ae63b3b590c55fa72d98c563155a4b23253b8db72174e7c569307",
+      "ingredient": "minecraft:deepslate_copper_ore",
+      "vanillaInputs": [
+        "minecraft:deepslate_copper_ore"
+      ],
+      "result": {
+        "id": "minecraft:copper_ingot"
+      },
+      "cookingTime": 200,
+      "experience": 0.7
+    },
+    {
+      "id": "minecraft:copper_ingot_from_smelting_raw_copper",
+      "path": "data/minecraft/recipe/copper_ingot_from_smelting_raw_copper.json",
+      "sha256": "c687d594aacd87d0479b7eefc78a1859b1922ad6ae25d22e686d7192dd3a8738",
+      "ingredient": "minecraft:raw_copper",
+      "vanillaInputs": [
+        "minecraft:raw_copper"
+      ],
+      "result": {
+        "id": "minecraft:copper_ingot"
+      },
+      "cookingTime": 200,
+      "experience": 0.7
+    },
+    {
+      "id": "minecraft:copper_nugget_from_smelting",
+      "path": "data/minecraft/recipe/copper_nugget_from_smelting.json",
+      "sha256": "adb689d35c61d6c1965649cfd6b18c19492fc4d7e62093c6f4a34951ea05036f",
+      "ingredient": [
+        "minecraft:copper_pickaxe",
+        "minecraft:copper_shovel",
+        "minecraft:copper_axe",
+        "minecraft:copper_hoe",
+        "minecraft:copper_sword",
+        "minecraft:copper_spear",
+        "minecraft:copper_helmet",
+        "minecraft:copper_chestplate",
+        "minecraft:copper_leggings",
+        "minecraft:copper_boots",
+        "minecraft:copper_horse_armor",
+        "minecraft:copper_nautilus_armor"
+      ],
+      "vanillaInputs": [
+        "minecraft:copper_pickaxe",
+        "minecraft:copper_shovel",
+        "minecraft:copper_axe",
+        "minecraft:copper_hoe",
+        "minecraft:copper_sword",
+        "minecraft:copper_spear",
+        "minecraft:copper_helmet",
+        "minecraft:copper_chestplate",
+        "minecraft:copper_leggings",
+        "minecraft:copper_boots",
+        "minecraft:copper_horse_armor",
+        "minecraft:copper_nautilus_armor"
+      ],
+      "result": {
+        "id": "minecraft:copper_nugget"
+      },
+      "cookingTime": 200,
+      "experience": 0.1
+    },
+    {
+      "id": "minecraft:cracked_deepslate_bricks",
+      "path": "data/minecraft/recipe/cracked_deepslate_bricks.json",
+      "sha256": "d93a67c88ef6434672068e425c9f5c8e52fa9b6e6a3b6fc957dc85dc620f14e5",
+      "ingredient": "minecraft:deepslate_bricks",
+      "vanillaInputs": [
+        "minecraft:deepslate_bricks"
+      ],
+      "result": {
+        "id": "minecraft:cracked_deepslate_bricks"
+      },
+      "cookingTime": 200,
+      "experience": 0.1
+    },
+    {
+      "id": "minecraft:cracked_deepslate_tiles",
+      "path": "data/minecraft/recipe/cracked_deepslate_tiles.json",
+      "sha256": "7b778945ebac232ca47a954ef4422f73c43fdfb1edcf7ef779f7d2ee6973d86c",
+      "ingredient": "minecraft:deepslate_tiles",
+      "vanillaInputs": [
+        "minecraft:deepslate_tiles"
+      ],
+      "result": {
+        "id": "minecraft:cracked_deepslate_tiles"
+      },
+      "cookingTime": 200,
+      "experience": 0.1
+    },
+    {
+      "id": "minecraft:cracked_nether_bricks",
+      "path": "data/minecraft/recipe/cracked_nether_bricks.json",
+      "sha256": "6ed72987dd6f0e9011bc427ac3d2dcaf91250f0fdc70402dae906a87fa2e4968",
+      "ingredient": "minecraft:nether_bricks",
+      "vanillaInputs": [
+        "minecraft:nether_bricks"
+      ],
+      "result": {
+        "id": "minecraft:cracked_nether_bricks"
+      },
+      "cookingTime": 200,
+      "experience": 0.1
+    },
+    {
+      "id": "minecraft:cracked_polished_blackstone_bricks",
+      "path": "data/minecraft/recipe/cracked_polished_blackstone_bricks.json",
+      "sha256": "da7b1dce61c988af761f46c8112cbe0114f093fe8d788a0cd300b9047be2076c",
+      "ingredient": "minecraft:polished_blackstone_bricks",
+      "vanillaInputs": [
+        "minecraft:polished_blackstone_bricks"
+      ],
+      "result": {
+        "id": "minecraft:cracked_polished_blackstone_bricks"
+      },
+      "cookingTime": 200,
+      "experience": 0.1
+    },
+    {
+      "id": "minecraft:cracked_stone_bricks",
+      "path": "data/minecraft/recipe/cracked_stone_bricks.json",
+      "sha256": "33ccbe668fcb07b36a9715f1796330da5e7c6f802aace9a34cc116939164af21",
+      "ingredient": "minecraft:stone_bricks",
+      "vanillaInputs": [
+        "minecraft:stone_bricks"
+      ],
+      "result": {
+        "id": "minecraft:cracked_stone_bricks"
+      },
+      "cookingTime": 200,
+      "experience": 0.1
+    },
+    {
+      "id": "minecraft:cyan_glazed_terracotta",
+      "path": "data/minecraft/recipe/cyan_glazed_terracotta.json",
+      "sha256": "9f85cb6ba8f452650c92899d1401c5f15ccb81087072de4b408d813ea14da3c0",
+      "ingredient": "minecraft:cyan_terracotta",
+      "vanillaInputs": [
+        "minecraft:cyan_terracotta"
+      ],
+      "result": {
+        "id": "minecraft:cyan_glazed_terracotta"
+      },
+      "cookingTime": 200,
+      "experience": 0.1
+    },
+    {
+      "id": "minecraft:deepslate",
+      "path": "data/minecraft/recipe/deepslate.json",
+      "sha256": "e82cacf2214f600926093cc017bca63660c0b9bb84424b7c0108cd2553454833",
+      "ingredient": "minecraft:cobbled_deepslate",
+      "vanillaInputs": [
+        "minecraft:cobbled_deepslate"
+      ],
+      "result": {
+        "id": "minecraft:deepslate"
+      },
+      "cookingTime": 200,
+      "experience": 0.1
+    },
+    {
+      "id": "minecraft:diamond_from_smelting_deepslate_diamond_ore",
+      "path": "data/minecraft/recipe/diamond_from_smelting_deepslate_diamond_ore.json",
+      "sha256": "7e147619cb163bca384b9ec3f30937b5438b8e3d65ce310045eb11b76ae57dfc",
+      "ingredient": "minecraft:deepslate_diamond_ore",
+      "vanillaInputs": [
+        "minecraft:deepslate_diamond_ore"
+      ],
+      "result": {
+        "id": "minecraft:diamond"
+      },
+      "cookingTime": 200,
+      "experience": 1.0
+    },
+    {
+      "id": "minecraft:diamond_from_smelting_diamond_ore",
+      "path": "data/minecraft/recipe/diamond_from_smelting_diamond_ore.json",
+      "sha256": "64d16165cf49e572f2455af9c64cf65a7a48ecef01149e7b642a8fd7a7443718",
+      "ingredient": "minecraft:diamond_ore",
+      "vanillaInputs": [
+        "minecraft:diamond_ore"
+      ],
+      "result": {
+        "id": "minecraft:diamond"
+      },
+      "cookingTime": 200,
+      "experience": 1.0
+    },
+    {
+      "id": "minecraft:dried_kelp_from_smelting",
+      "path": "data/minecraft/recipe/dried_kelp_from_smelting.json",
+      "sha256": "45b3cd69595b1e282a8329c62bad114fc004ac607a9983ef4fe5e35f470ad5a8",
+      "ingredient": "minecraft:kelp",
+      "vanillaInputs": [
+        "minecraft:kelp"
+      ],
+      "result": {
+        "id": "minecraft:dried_kelp"
+      },
+      "cookingTime": 200,
+      "experience": 0.1
+    },
+    {
+      "id": "minecraft:emerald_from_smelting_deepslate_emerald_ore",
+      "path": "data/minecraft/recipe/emerald_from_smelting_deepslate_emerald_ore.json",
+      "sha256": "31ce052544d54c236f912b126732a4e5a794bdf1fbe63e9a3d64371633ddbdd5",
+      "ingredient": "minecraft:deepslate_emerald_ore",
+      "vanillaInputs": [
+        "minecraft:deepslate_emerald_ore"
+      ],
+      "result": {
+        "id": "minecraft:emerald"
+      },
+      "cookingTime": 200,
+      "experience": 1.0
+    },
+    {
+      "id": "minecraft:emerald_from_smelting_emerald_ore",
+      "path": "data/minecraft/recipe/emerald_from_smelting_emerald_ore.json",
+      "sha256": "678fd646c566e782d68f72cf7be7efa73faad7f4a3afe2e005af375078f15a2c",
+      "ingredient": "minecraft:emerald_ore",
+      "vanillaInputs": [
+        "minecraft:emerald_ore"
+      ],
+      "result": {
+        "id": "minecraft:emerald"
+      },
+      "cookingTime": 200,
+      "experience": 1.0
+    },
+    {
+      "id": "minecraft:glass",
+      "path": "data/minecraft/recipe/glass.json",
+      "sha256": "7ea92f2cb44bd9e7a223e4329666eade43238dd552da1f8a9f067f54c57b45fe",
+      "ingredient": "#minecraft:smelts_to_glass",
+      "vanillaInputs": [
+        "minecraft:sand",
+        "minecraft:red_sand"
+      ],
+      "result": {
+        "id": "minecraft:glass"
+      },
+      "cookingTime": 200,
+      "experience": 0.1
+    },
+    {
+      "id": "minecraft:gold_ingot_from_smelting_deepslate_gold_ore",
+      "path": "data/minecraft/recipe/gold_ingot_from_smelting_deepslate_gold_ore.json",
+      "sha256": "eedff49a75f41fead4cb6abdc50ce8df7c2815e6731034b0aef0237b06c9370c",
+      "ingredient": "minecraft:deepslate_gold_ore",
+      "vanillaInputs": [
+        "minecraft:deepslate_gold_ore"
+      ],
+      "result": {
+        "id": "minecraft:gold_ingot"
+      },
+      "cookingTime": 200,
+      "experience": 1.0
+    },
+    {
+      "id": "minecraft:gold_ingot_from_smelting_gold_ore",
+      "path": "data/minecraft/recipe/gold_ingot_from_smelting_gold_ore.json",
+      "sha256": "ed028f7325b542a3bb3cc8e4933832093a9d1dcb29a3a99345f397e5a4b5482b",
+      "ingredient": "minecraft:gold_ore",
+      "vanillaInputs": [
+        "minecraft:gold_ore"
+      ],
+      "result": {
+        "id": "minecraft:gold_ingot"
+      },
+      "cookingTime": 200,
+      "experience": 1.0
+    },
+    {
+      "id": "minecraft:gold_ingot_from_smelting_nether_gold_ore",
+      "path": "data/minecraft/recipe/gold_ingot_from_smelting_nether_gold_ore.json",
+      "sha256": "9f3ce34de46173a5eb55e47efce3e8050565a32994fbbb2b18aa09dd7912fd19",
+      "ingredient": "minecraft:nether_gold_ore",
+      "vanillaInputs": [
+        "minecraft:nether_gold_ore"
+      ],
+      "result": {
+        "id": "minecraft:gold_ingot"
+      },
+      "cookingTime": 200,
+      "experience": 1.0
+    },
+    {
+      "id": "minecraft:gold_ingot_from_smelting_raw_gold",
+      "path": "data/minecraft/recipe/gold_ingot_from_smelting_raw_gold.json",
+      "sha256": "6862e89df3c9c1f831b5b4446ce86bd6e83db53b1ab44ea24cc269fc20c17d6e",
+      "ingredient": "minecraft:raw_gold",
+      "vanillaInputs": [
+        "minecraft:raw_gold"
+      ],
+      "result": {
+        "id": "minecraft:gold_ingot"
+      },
+      "cookingTime": 200,
+      "experience": 1.0
+    },
+    {
+      "id": "minecraft:gold_nugget_from_smelting",
+      "path": "data/minecraft/recipe/gold_nugget_from_smelting.json",
+      "sha256": "ba504a7084bc40eca3680b7f5036a6dd0db439f104fd3fb150591566fbb92af3",
+      "ingredient": [
+        "minecraft:golden_pickaxe",
+        "minecraft:golden_shovel",
+        "minecraft:golden_axe",
+        "minecraft:golden_hoe",
+        "minecraft:golden_sword",
+        "minecraft:golden_spear",
+        "minecraft:golden_helmet",
+        "minecraft:golden_chestplate",
+        "minecraft:golden_leggings",
+        "minecraft:golden_boots",
+        "minecraft:golden_horse_armor",
+        "minecraft:golden_nautilus_armor"
+      ],
+      "vanillaInputs": [
+        "minecraft:golden_pickaxe",
+        "minecraft:golden_shovel",
+        "minecraft:golden_axe",
+        "minecraft:golden_hoe",
+        "minecraft:golden_sword",
+        "minecraft:golden_spear",
+        "minecraft:golden_helmet",
+        "minecraft:golden_chestplate",
+        "minecraft:golden_leggings",
+        "minecraft:golden_boots",
+        "minecraft:golden_horse_armor",
+        "minecraft:golden_nautilus_armor"
+      ],
+      "result": {
+        "id": "minecraft:gold_nugget"
+      },
+      "cookingTime": 200,
+      "experience": 0.1
+    },
+    {
+      "id": "minecraft:gray_glazed_terracotta",
+      "path": "data/minecraft/recipe/gray_glazed_terracotta.json",
+      "sha256": "fd4b6fe739e73c123e274b069539fe92bf9457b33cfcf6069aa061fa33592e89",
+      "ingredient": "minecraft:gray_terracotta",
+      "vanillaInputs": [
+        "minecraft:gray_terracotta"
+      ],
+      "result": {
+        "id": "minecraft:gray_glazed_terracotta"
+      },
+      "cookingTime": 200,
+      "experience": 0.1
+    },
+    {
+      "id": "minecraft:green_dye",
+      "path": "data/minecraft/recipe/green_dye.json",
+      "sha256": "9179fb7f9ce2b7332d2c10a3342390d887a7c457c88fd0d9e26e93fc033f6b40",
+      "ingredient": "minecraft:cactus",
+      "vanillaInputs": [
+        "minecraft:cactus"
+      ],
+      "result": {
+        "id": "minecraft:green_dye"
+      },
+      "cookingTime": 200,
+      "experience": 1.0
+    },
+    {
+      "id": "minecraft:green_glazed_terracotta",
+      "path": "data/minecraft/recipe/green_glazed_terracotta.json",
+      "sha256": "c769181d8ac8c45d17d218d5e983e39b30c87d716be9a1b42fb6418e4d07efbf",
+      "ingredient": "minecraft:green_terracotta",
+      "vanillaInputs": [
+        "minecraft:green_terracotta"
+      ],
+      "result": {
+        "id": "minecraft:green_glazed_terracotta"
+      },
+      "cookingTime": 200,
+      "experience": 0.1
+    },
+    {
+      "id": "minecraft:iron_ingot_from_smelting_deepslate_iron_ore",
+      "path": "data/minecraft/recipe/iron_ingot_from_smelting_deepslate_iron_ore.json",
+      "sha256": "6bac86e23685547ed4de798b695ef3f3c163195de534740794c25960d4822678",
+      "ingredient": "minecraft:deepslate_iron_ore",
+      "vanillaInputs": [
+        "minecraft:deepslate_iron_ore"
+      ],
+      "result": {
+        "id": "minecraft:iron_ingot"
+      },
+      "cookingTime": 200,
+      "experience": 0.7
+    },
+    {
+      "id": "minecraft:iron_ingot_from_smelting_iron_ore",
+      "path": "data/minecraft/recipe/iron_ingot_from_smelting_iron_ore.json",
+      "sha256": "65e9a29a4651f9c36b6f67aa9c35b15874c7d08de4a8eb437a16bca5c5a46ca4",
+      "ingredient": "minecraft:iron_ore",
+      "vanillaInputs": [
+        "minecraft:iron_ore"
+      ],
+      "result": {
+        "id": "minecraft:iron_ingot"
+      },
+      "cookingTime": 200,
+      "experience": 0.7
+    },
+    {
+      "id": "minecraft:iron_ingot_from_smelting_raw_iron",
+      "path": "data/minecraft/recipe/iron_ingot_from_smelting_raw_iron.json",
+      "sha256": "02cfd578bd39a16956a9352238d594c378fce30dbd74e7ca7451dc0b061cc369",
+      "ingredient": "minecraft:raw_iron",
+      "vanillaInputs": [
+        "minecraft:raw_iron"
+      ],
+      "result": {
+        "id": "minecraft:iron_ingot"
+      },
+      "cookingTime": 200,
+      "experience": 0.7
+    },
+    {
+      "id": "minecraft:iron_nugget_from_smelting",
+      "path": "data/minecraft/recipe/iron_nugget_from_smelting.json",
+      "sha256": "eedbf3e984352c5e21758d81ad769414ab4ffb89b1cb8f7a4d91f30faa181269",
+      "ingredient": [
+        "minecraft:iron_pickaxe",
+        "minecraft:iron_shovel",
+        "minecraft:iron_axe",
+        "minecraft:iron_hoe",
+        "minecraft:iron_sword",
+        "minecraft:iron_spear",
+        "minecraft:iron_helmet",
+        "minecraft:iron_chestplate",
+        "minecraft:iron_leggings",
+        "minecraft:iron_boots",
+        "minecraft:iron_horse_armor",
+        "minecraft:chainmail_helmet",
+        "minecraft:chainmail_chestplate",
+        "minecraft:chainmail_leggings",
+        "minecraft:chainmail_boots",
+        "minecraft:iron_nautilus_armor"
+      ],
+      "vanillaInputs": [
+        "minecraft:iron_pickaxe",
+        "minecraft:iron_shovel",
+        "minecraft:iron_axe",
+        "minecraft:iron_hoe",
+        "minecraft:iron_sword",
+        "minecraft:iron_spear",
+        "minecraft:iron_helmet",
+        "minecraft:iron_chestplate",
+        "minecraft:iron_leggings",
+        "minecraft:iron_boots",
+        "minecraft:iron_horse_armor",
+        "minecraft:chainmail_helmet",
+        "minecraft:chainmail_chestplate",
+        "minecraft:chainmail_leggings",
+        "minecraft:chainmail_boots",
+        "minecraft:iron_nautilus_armor"
+      ],
+      "result": {
+        "id": "minecraft:iron_nugget"
+      },
+      "cookingTime": 200,
+      "experience": 0.1
+    },
+    {
+      "id": "minecraft:lapis_lazuli_from_smelting_deepslate_lapis_ore",
+      "path": "data/minecraft/recipe/lapis_lazuli_from_smelting_deepslate_lapis_ore.json",
+      "sha256": "0662071aaeea1f4c62f972e2481b58a66b455efe74e3b8908e52562cddeeb536",
+      "ingredient": "minecraft:deepslate_lapis_ore",
+      "vanillaInputs": [
+        "minecraft:deepslate_lapis_ore"
+      ],
+      "result": {
+        "id": "minecraft:lapis_lazuli"
+      },
+      "cookingTime": 200,
+      "experience": 0.2
+    },
+    {
+      "id": "minecraft:lapis_lazuli_from_smelting_lapis_ore",
+      "path": "data/minecraft/recipe/lapis_lazuli_from_smelting_lapis_ore.json",
+      "sha256": "626f1fb7cb23d2d7663ad342d7cf720b56d532f5d32f55f1e5c37126bb3c4616",
+      "ingredient": "minecraft:lapis_ore",
+      "vanillaInputs": [
+        "minecraft:lapis_ore"
+      ],
+      "result": {
+        "id": "minecraft:lapis_lazuli"
+      },
+      "cookingTime": 200,
+      "experience": 0.2
+    },
+    {
+      "id": "minecraft:leaf_litter",
+      "path": "data/minecraft/recipe/leaf_litter.json",
+      "sha256": "cc72c7e979edf649c9429b4ce4576f728fbd505499370498dd52a4be12a68a93",
+      "ingredient": "#minecraft:leaves",
+      "vanillaInputs": [
+        "minecraft:jungle_leaves",
+        "minecraft:oak_leaves",
+        "minecraft:spruce_leaves",
+        "minecraft:pale_oak_leaves",
+        "minecraft:dark_oak_leaves",
+        "minecraft:acacia_leaves",
+        "minecraft:birch_leaves",
+        "minecraft:azalea_leaves",
+        "minecraft:flowering_azalea_leaves",
+        "minecraft:mangrove_leaves",
+        "minecraft:cherry_leaves"
+      ],
+      "result": {
+        "id": "minecraft:leaf_litter"
+      },
+      "cookingTime": 200,
+      "experience": 0.1
+    },
+    {
+      "id": "minecraft:light_blue_glazed_terracotta",
+      "path": "data/minecraft/recipe/light_blue_glazed_terracotta.json",
+      "sha256": "1dacffefe3bb7e1b5b53d130e3776293e9d89d7e3cda5e59e13cf941e5560b96",
+      "ingredient": "minecraft:light_blue_terracotta",
+      "vanillaInputs": [
+        "minecraft:light_blue_terracotta"
+      ],
+      "result": {
+        "id": "minecraft:light_blue_glazed_terracotta"
+      },
+      "cookingTime": 200,
+      "experience": 0.1
+    },
+    {
+      "id": "minecraft:light_gray_glazed_terracotta",
+      "path": "data/minecraft/recipe/light_gray_glazed_terracotta.json",
+      "sha256": "8c8bff90aded44d4f31af5d9cf30b3765425de169dae71bcb309473a86e2a808",
+      "ingredient": "minecraft:light_gray_terracotta",
+      "vanillaInputs": [
+        "minecraft:light_gray_terracotta"
+      ],
+      "result": {
+        "id": "minecraft:light_gray_glazed_terracotta"
+      },
+      "cookingTime": 200,
+      "experience": 0.1
+    },
+    {
+      "id": "minecraft:lime_dye_from_smelting",
+      "path": "data/minecraft/recipe/lime_dye_from_smelting.json",
+      "sha256": "450ee4ca9e2b46f87ed0aec451bfba6c11e425e0e00f7b51182677622aec6032",
+      "ingredient": "minecraft:sea_pickle",
+      "vanillaInputs": [
+        "minecraft:sea_pickle"
+      ],
+      "result": {
+        "id": "minecraft:lime_dye"
+      },
+      "cookingTime": 200,
+      "experience": 0.1
+    },
+    {
+      "id": "minecraft:lime_glazed_terracotta",
+      "path": "data/minecraft/recipe/lime_glazed_terracotta.json",
+      "sha256": "e2d7fad431dbf7446d39efbb9800101d73275c37dcf862267c9bdddea52aa2fa",
+      "ingredient": "minecraft:lime_terracotta",
+      "vanillaInputs": [
+        "minecraft:lime_terracotta"
+      ],
+      "result": {
+        "id": "minecraft:lime_glazed_terracotta"
+      },
+      "cookingTime": 200,
+      "experience": 0.1
+    },
+    {
+      "id": "minecraft:magenta_glazed_terracotta",
+      "path": "data/minecraft/recipe/magenta_glazed_terracotta.json",
+      "sha256": "e5e071db5062a5855db043353c54e3a79f3fbc123c82241c3610950ddbefca14",
+      "ingredient": "minecraft:magenta_terracotta",
+      "vanillaInputs": [
+        "minecraft:magenta_terracotta"
+      ],
+      "result": {
+        "id": "minecraft:magenta_glazed_terracotta"
+      },
+      "cookingTime": 200,
+      "experience": 0.1
+    },
+    {
+      "id": "minecraft:nether_brick",
+      "path": "data/minecraft/recipe/nether_brick.json",
+      "sha256": "6c74222671ff433c907b4e9064d1bd66adb35f52c73f10c9a2240f6d93dc3c08",
+      "ingredient": "minecraft:netherrack",
+      "vanillaInputs": [
+        "minecraft:netherrack"
+      ],
+      "result": {
+        "id": "minecraft:nether_brick"
+      },
+      "cookingTime": 200,
+      "experience": 0.1
+    },
+    {
+      "id": "minecraft:netherite_scrap",
+      "path": "data/minecraft/recipe/netherite_scrap.json",
+      "sha256": "fb98e2675659a935cc8e52f882c92f1f38816d5d160b8c1d424fe87071f7cd40",
+      "ingredient": "minecraft:ancient_debris",
+      "vanillaInputs": [
+        "minecraft:ancient_debris"
+      ],
+      "result": {
+        "id": "minecraft:netherite_scrap"
+      },
+      "cookingTime": 200,
+      "experience": 2.0
+    },
+    {
+      "id": "minecraft:orange_glazed_terracotta",
+      "path": "data/minecraft/recipe/orange_glazed_terracotta.json",
+      "sha256": "64a7eb16b0181614ecb96037e039bb3313e098a8acf31d784997cc7a169ed821",
+      "ingredient": "minecraft:orange_terracotta",
+      "vanillaInputs": [
+        "minecraft:orange_terracotta"
+      ],
+      "result": {
+        "id": "minecraft:orange_glazed_terracotta"
+      },
+      "cookingTime": 200,
+      "experience": 0.1
+    },
+    {
+      "id": "minecraft:pink_glazed_terracotta",
+      "path": "data/minecraft/recipe/pink_glazed_terracotta.json",
+      "sha256": "fdeecd301484e74ce521d3acb09a63f5d523447567d6570d9cdb9ef19be2a652",
+      "ingredient": "minecraft:pink_terracotta",
+      "vanillaInputs": [
+        "minecraft:pink_terracotta"
+      ],
+      "result": {
+        "id": "minecraft:pink_glazed_terracotta"
+      },
+      "cookingTime": 200,
+      "experience": 0.1
+    },
+    {
+      "id": "minecraft:popped_chorus_fruit",
+      "path": "data/minecraft/recipe/popped_chorus_fruit.json",
+      "sha256": "04282ecddb1ee2fb591c89109da918dd645440249751f9eb20735d054cb0cdf4",
+      "ingredient": "minecraft:chorus_fruit",
+      "vanillaInputs": [
+        "minecraft:chorus_fruit"
+      ],
+      "result": {
+        "id": "minecraft:popped_chorus_fruit"
+      },
+      "cookingTime": 200,
+      "experience": 0.1
+    },
+    {
+      "id": "minecraft:purple_glazed_terracotta",
+      "path": "data/minecraft/recipe/purple_glazed_terracotta.json",
+      "sha256": "2873671e812a4a0d13780a4e0d50ac2fa04cb89510239dcadaae5ab4a0abe0eb",
+      "ingredient": "minecraft:purple_terracotta",
+      "vanillaInputs": [
+        "minecraft:purple_terracotta"
+      ],
+      "result": {
+        "id": "minecraft:purple_glazed_terracotta"
+      },
+      "cookingTime": 200,
+      "experience": 0.1
+    },
+    {
+      "id": "minecraft:quartz",
+      "path": "data/minecraft/recipe/quartz.json",
+      "sha256": "7d4e6de9f7d3b6d3f85c41e0468b42be3ef15a7cd337d26c3537d3b240729611",
+      "ingredient": "minecraft:nether_quartz_ore",
+      "vanillaInputs": [
+        "minecraft:nether_quartz_ore"
+      ],
+      "result": {
+        "id": "minecraft:quartz"
+      },
+      "cookingTime": 200,
+      "experience": 0.2
+    },
+    {
+      "id": "minecraft:red_glazed_terracotta",
+      "path": "data/minecraft/recipe/red_glazed_terracotta.json",
+      "sha256": "22424703f20792d91bafa4cb4c3c3c6fe8dfe55dd3b2eaf83fe1cbf6afe1e87f",
+      "ingredient": "minecraft:red_terracotta",
+      "vanillaInputs": [
+        "minecraft:red_terracotta"
+      ],
+      "result": {
+        "id": "minecraft:red_glazed_terracotta"
+      },
+      "cookingTime": 200,
+      "experience": 0.1
+    },
+    {
+      "id": "minecraft:redstone_from_smelting_deepslate_redstone_ore",
+      "path": "data/minecraft/recipe/redstone_from_smelting_deepslate_redstone_ore.json",
+      "sha256": "35f3808004a425c6cb302bb9f64a365d08057a5958eb7fb57de610335178e92c",
+      "ingredient": "minecraft:deepslate_redstone_ore",
+      "vanillaInputs": [
+        "minecraft:deepslate_redstone_ore"
+      ],
+      "result": {
+        "id": "minecraft:redstone"
+      },
+      "cookingTime": 200,
+      "experience": 0.7
+    },
+    {
+      "id": "minecraft:redstone_from_smelting_redstone_ore",
+      "path": "data/minecraft/recipe/redstone_from_smelting_redstone_ore.json",
+      "sha256": "6b86bf4dcde9c0d222906f8230b32229baabb521f150748b2e13e623d27c05ac",
+      "ingredient": "minecraft:redstone_ore",
+      "vanillaInputs": [
+        "minecraft:redstone_ore"
+      ],
+      "result": {
+        "id": "minecraft:redstone"
+      },
+      "cookingTime": 200,
+      "experience": 0.7
+    },
+    {
+      "id": "minecraft:resin_brick",
+      "path": "data/minecraft/recipe/resin_brick.json",
+      "sha256": "fafc804d554f6f3b215e89f09c376fa671aefcba6b91d1e126d344eee3777e19",
+      "ingredient": "minecraft:resin_clump",
+      "vanillaInputs": [
+        "minecraft:resin_clump"
+      ],
+      "result": {
+        "id": "minecraft:resin_brick"
+      },
+      "cookingTime": 200,
+      "experience": 0.1
+    },
+    {
+      "id": "minecraft:smooth_basalt",
+      "path": "data/minecraft/recipe/smooth_basalt.json",
+      "sha256": "436ba71cb56afab08a4420d8e13630533e6ecd03d3c569060ff327a9260b708e",
+      "ingredient": "minecraft:basalt",
+      "vanillaInputs": [
+        "minecraft:basalt"
+      ],
+      "result": {
+        "id": "minecraft:smooth_basalt"
+      },
+      "cookingTime": 200,
+      "experience": 0.1
+    },
+    {
+      "id": "minecraft:smooth_quartz",
+      "path": "data/minecraft/recipe/smooth_quartz.json",
+      "sha256": "b2e26eb51979e8902a31be1b6671822b6c69554db9c8c8fb9ace4ad01e611d34",
+      "ingredient": "minecraft:quartz_block",
+      "vanillaInputs": [
+        "minecraft:quartz_block"
+      ],
+      "result": {
+        "id": "minecraft:smooth_quartz"
+      },
+      "cookingTime": 200,
+      "experience": 0.1
+    },
+    {
+      "id": "minecraft:smooth_red_sandstone",
+      "path": "data/minecraft/recipe/smooth_red_sandstone.json",
+      "sha256": "38ad58acd63dbdd7727800c3960fe33f79a53a7fa59905951d77c768555e6d9c",
+      "ingredient": "minecraft:red_sandstone",
+      "vanillaInputs": [
+        "minecraft:red_sandstone"
+      ],
+      "result": {
+        "id": "minecraft:smooth_red_sandstone"
+      },
+      "cookingTime": 200,
+      "experience": 0.1
+    },
+    {
+      "id": "minecraft:smooth_sandstone",
+      "path": "data/minecraft/recipe/smooth_sandstone.json",
+      "sha256": "8eb105b2349c64b85bdf8c348d97dda156e1353ad605660515e72f6ed33cb151",
+      "ingredient": "minecraft:sandstone",
+      "vanillaInputs": [
+        "minecraft:sandstone"
+      ],
+      "result": {
+        "id": "minecraft:smooth_sandstone"
+      },
+      "cookingTime": 200,
+      "experience": 0.1
+    },
+    {
+      "id": "minecraft:smooth_stone",
+      "path": "data/minecraft/recipe/smooth_stone.json",
+      "sha256": "6891895bc6e0f8f3559f76a1ba6e084abdbbab1af266b89b3810a4362e0928c0",
+      "ingredient": "minecraft:stone",
+      "vanillaInputs": [
+        "minecraft:stone"
+      ],
+      "result": {
+        "id": "minecraft:smooth_stone"
+      },
+      "cookingTime": 200,
+      "experience": 0.1
+    },
+    {
+      "id": "minecraft:sponge",
+      "path": "data/minecraft/recipe/sponge.json",
+      "sha256": "533977bda822e3bf92136dfee65639487d6bb689244ca4bd734c58d45b15c8c8",
+      "ingredient": "minecraft:wet_sponge",
+      "vanillaInputs": [
+        "minecraft:wet_sponge"
+      ],
+      "result": {
+        "id": "minecraft:sponge"
+      },
+      "cookingTime": 200,
+      "experience": 0.15
+    },
+    {
+      "id": "minecraft:stone",
+      "path": "data/minecraft/recipe/stone.json",
+      "sha256": "1aeef6e962cc4f402b9ab6d10b7aa3ed3d7b25fa0fc47caeef97490a900ad578",
+      "ingredient": "minecraft:cobblestone",
+      "vanillaInputs": [
+        "minecraft:cobblestone"
+      ],
+      "result": {
+        "id": "minecraft:stone"
+      },
+      "cookingTime": 200,
+      "experience": 0.1
+    },
+    {
+      "id": "minecraft:terracotta",
+      "path": "data/minecraft/recipe/terracotta.json",
+      "sha256": "95305927ef9fbbe2af911a45dda4a73f8af10595531cf7b9bb835a30c10143d7",
+      "ingredient": "minecraft:clay",
+      "vanillaInputs": [
+        "minecraft:clay"
+      ],
+      "result": {
+        "id": "minecraft:terracotta"
+      },
+      "cookingTime": 200,
+      "experience": 0.35
+    },
+    {
+      "id": "minecraft:white_glazed_terracotta",
+      "path": "data/minecraft/recipe/white_glazed_terracotta.json",
+      "sha256": "bc7bf15195110f53994d065c07362c483e192f48661b7fb16f1e343ae8936382",
+      "ingredient": "minecraft:white_terracotta",
+      "vanillaInputs": [
+        "minecraft:white_terracotta"
+      ],
+      "result": {
+        "id": "minecraft:white_glazed_terracotta"
+      },
+      "cookingTime": 200,
+      "experience": 0.1
+    },
+    {
+      "id": "minecraft:yellow_glazed_terracotta",
+      "path": "data/minecraft/recipe/yellow_glazed_terracotta.json",
+      "sha256": "acd59e8f7495965c7e2b0782a83685422cad85fe80f5aef1d35187b8d932f23f",
+      "ingredient": "minecraft:yellow_terracotta",
+      "vanillaInputs": [
+        "minecraft:yellow_terracotta"
+      ],
+      "result": {
+        "id": "minecraft:yellow_glazed_terracotta"
+      },
+      "cookingTime": 200,
+      "experience": 0.1
+    }
+  ]
+}

@@ -796,11 +796,17 @@ test('SF5 Tag loop expansion resolves AutoDrier and ElectrifiedCrucible with ver
     const terracotta = sf5ResourceTags.TERRACOTTA;
     terracotta.commit = sourceProfiles.slimefun5.commit;
     terracotta.sha256 = hash(JSON.stringify({ values: terracotta.values }));
-    const expected = normalizeSlimefunAST(ast, sourceProfiles.slimefun5, {
+    const reusableAST = { ...ast, subclassEffectsVersion: 1, classes: ast.classes.map(cls => ({
+        ...cls, methods: [], initializerEffects: [],
+        constructors: (cls.constructors || []).map(ctor => ({ ...ctor, effects: [] }))
+    })) };
+    reusableAST.classes[0].constructors.push({ params: [], body: [], effects: [] });
+    reusableAST.classes[0].methods.push({ name: 'fixture', params: [], effects: [], delegatesToSuper: false });
+    const expected = normalizeSlimefunAST(reusableAST, sourceProfiles.slimefun5, {
         minecraftVersion: '1.21.11', modernMaterialIds, modernMaterialNames,
         localizedNames: readSF5ItemNames(localeText), tagDefinitions
     });
-    const astBytes = JSON.stringify(ast);
+    const astBytes = JSON.stringify(reusableAST);
     fs.writeFileSync(path.join(fixture, 'Java AST.json'), astBytes);
     const previous = { ...expected, astSHA256: hash(astBytes) };
     const run = registry => {
@@ -819,6 +825,23 @@ test('SF5 Tag loop expansion resolves AutoDrier and ElectrifiedCrucible with ver
     const wrongAST = run({ ...complete, astSHA256: hash(astBytes + '\n') });
     assert.equal(wrongAST.status, 1, wrongAST.stderr);
     assert.match(wrongAST.stderr, /Java AST 與原批次紀錄不符/);
+    for (const strip of [
+        copy => { delete copy.subclassEffectsVersion; },
+        copy => { delete copy.classes[0].methods; },
+        copy => { delete copy.classes[0].initializerEffects; },
+        copy => { delete copy.classes[0].constructors[0].effects; },
+        copy => { delete copy.classes[0].methods[0].effects; },
+        copy => { delete copy.classes[0].methods[0].delegatesToSuper; }
+    ]) {
+        const incomplete = structuredClone(reusableAST);
+        strip(incomplete);
+        const incompleteBytes = JSON.stringify(incomplete);
+        fs.writeFileSync(path.join(fixture, 'Java AST.json'), incompleteBytes);
+        const rejected = run({ ...complete, astSHA256: hash(incompleteBytes) });
+        assert.equal(rejected.status, 1, rejected.stderr);
+        assert.match(rejected.stderr, /缺少 SF5 子類別效果結構/);
+    }
+    fs.writeFileSync(path.join(fixture, 'Java AST.json'), astBytes);
     const corrupt = structuredClone(complete);
     corrupt.sf5ResourceTags.TERRACOTTA.values.pop();
     const invalid = run(corrupt);
