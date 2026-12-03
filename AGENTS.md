@@ -38,7 +38,13 @@ python -X utf8 -m unittest discover -s "tests/dune-init" -p "test_*.py" -v
 - `開發資料/` 內的探索性測試不得取代正式回歸。允許既有腳本編排正式回歸、產物比對及證據保存。
 - 經使用者授權，Agent 可直接執行本機驗收、分析結果及保存證據，不必逐輪要求使用者手動執行。
 - 本機驗收不得取代 PR 的 CI 檢查。
-- 新增功能與 Bug 修正必須建立永久回歸測試，沿用既有 Node／Python 測試架構與 PR regression 工作流程，並從 CI 日誌確認新測試實際執行。
+- 新增功能與 Bug 修正必須建立永久回歸測試，沿用既有 Node／Python 測試架構與 PR regression 工作流程，並透過 GitHub CLI 查詢或篩選輸出確認新測試實際執行。
+
+### 分級證據保存
+
+- 一般成功 CI 只在開發日誌保存摘要：Commit SHA、執行結果、Node／Python 測試總數、新增測試實際執行情況與 CI Run URL。直接透過 GitHub CLI 核對，必要時串流篩選測試結果，不下載並永久保存完整成功日誌，不重複保存相同證據。
+- CI 失敗日誌按診斷需要取得，保留足以定位原因及核對修復的證據。
+- 重要負向控制、Runtime Snapshot、Structured Diff 與不可重現的實驗證據完整保存，沿用既有時間戳、雜湊及來源驗證機制。
 
 ### 開發與正式驗收的預設工作方式
 
