@@ -402,3 +402,34 @@ node 'BIO engine/scripts/ob-cli.cjs' test
 | `WITHER_PROOF_OBSIDIAN` | `recipe-a8e0bb605b0e6afe2c4c1f9f` | 1545 | ENHANCED_CRAFTING_TABLE | 4 |
 | `DUCT_TAPE` | `recipe-aef617d207c4aead1ac0b447` | 1568 | ENHANCED_CRAFTING_TABLE | 2 |
 | `WITHER_PROOF_GLASS` | `recipe-2eea1ccd03026130c1a92d47` | 2218 | ENHANCED_CRAFTING_TABLE | 4 |
+# SF5 Runtime Semantics 接續驗收（2026-12-03）
+
+目前分支 `feat/sf5-runtime-semantics` 沿用 PR #13 電爐 Runtime Proof、Registry V1 來源驗證及 Structured Diff retain gate。
+
+- `verifyProcessingRows` 以同一個批次介面核對設備、來源類別、啟用狀態、唯一投入、完整有序產物與數量、速度及整數處理刻。報告新增 `multiOutputEvidence`，保留來源及 JSON Pointer。
+- 現有快照中的水桶及岩漿桶路線，在三台 Freezer 共六筆完整多產物均已核對。這是註冊清單的完整堆疊與時間證明。實際槽位阻擋、耗能及執行結果仍需操作層證據。
+- `use-vanilla-ratios=false` 快照中的 true 分支保留 pending，報告另標為 `Not Applicable In Snapshot`。
+- 配方保留基準為 530 items、1,654 recipes、161 unresolved、15 pending、0 missing names。
+
+## 多產物下游契約
+
+現行 Normalized 以所屬 item 和 `output` 表示主產物，`byproducts` 表示共同副產物，`chance` 表示有理數機率。`normalized-source.cjs` 校驗此結構；`normalized-bio-generator.cjs` 產生副產物與機率標記並重新讀取驗證；`bio_reader_v4.js` 將產物語義納入 route identity；`bio-publication.cjs` 保存副產物標記。`normalized-pipeline.test.cjs` 與 `bio-reader-v4.test.cjs` 已覆蓋契約及負向案例。
+
+仍須決定 Freezer 主產物與空桶回收的映射，並讓 Runtime Proof 比對同時讀取主產物與副產物。現階段六筆完整輸出保存於證據欄位。尚未將其新增為可發布路線。
+
+## Phase D 批次候選與來源歸因
+
+沿用既有 `audit.json` 的 PostSetup 投影結果：靜態 159、執行期 303、保留 157、runtime-only 146、normalized-only 2、修改 0、重複 0，另排除 134 筆不適用投影的紀錄。146 是限定 PostSetup 設備集合的單堆疊投影差異；Registry 全域的 138 筆 `no-verified-static-match` 採不同集合及身分比較。
+
+Phase D 明確排除 stack metadata、實際執行語義、處理刻與逐呼叫來源。146 筆目前均為候選，不能由此投影提升為正式配方。既有來源只能證明最終註冊清單，逐呼叫歸因仍為 BLOCKED，需最小 Registration Trace。
+
+## Conditional Subclass 與最小實機證據
+
+現有證明器要求覆寫的註冊流程具有無條件父類委派。26 筆子類別已觀測全域啟用；靜態條件委派仍需建構期能量設定、有效設定覆寫與可提前退出分支的完整證明。現階段保留拒絕條件。這部分尚未新增解出的路線。
+
+1. Freezer true：沿用 Registry Exporter V1，僅在隔離測試服將三台設備的有效 `use-vanilla-ratios` 改為 true，啟動刷新後採集，保留三台有效設定、所有輸入／完整輸出及 ticks、SF5 JAR 雜湊和啟動日誌。現有 false 快照保留。
+2. OreWasher：固定來源證明三種互動分支、粉末候選與亂數規則，現場記錄實際消耗與完整共同產物，另保存 displayRecipes／multiblockRegistrations。有限次樣本不能獨立證明 1/9 機率。
+3. PostSetup Trace：針對剩餘五個來源呼叫，在啟動註冊時記錄來源方法／行、目標設備、完整 inputs／outputs、ticks、呼叫序列及啟動階段。用最終 Registry 核對完整性及重複次數。
+4. Conditional Subclass：先補靜態條件求值；只有無法從建構及設定證明的設備追加行為探針，保存入口、有效設定、委派與拒絕結果。
+
+永久 Fixture 測試只驗證比較器契約；真實六筆 Freezer 結果來自已還原 Runtime Snapshot。CI 沿用既有 `tests/**/*.test.cjs` 探索，無需伺服器、JAR 或本機證據。

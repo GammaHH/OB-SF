@@ -99,7 +99,7 @@ function resolveSF5MachineRecipes(ast, registered, { evaluate, identify, add, at
     machineSemantics = new Set(), furnaceRuntime, registryRuntime, minecraftVersion, sourceCommit }) {
     const machines = readMachines(ast.registrations, identify, configured);
     const calls = ast.machineRecipeCalls || [], covered = new Set(), failures = new Map(), multiOutput = [];
-    const helperDiagnostics = [], listPending = new Map(), multiBlockDust = [];
+    const helperDiagnostics = [], listPending = new Map(), inactiveSettings = new Map(), multiBlockDust = [];
     const coverage = { helperCallsResolved: 0, helperCallsSkippedByVersion: 0, helperRecipesAdded: 0,
         dustDispatchSources: 0, dustDispatchRecipesAdded: 0,
         staticListRecipesAdded: 0, staticListPendingSections: 0, tagLoopRecipesAdded: 0, refineryRecipesAdded: 0,
@@ -512,6 +512,9 @@ function resolveSF5MachineRecipes(ast, registered, { evaluate, identify, add, at
                 if (typeof item.settings?.['use-vanilla-ratios'] === 'boolean' &&
                     item.settings['use-vanilla-ratios'] !== vanillaRatios) {
                     failures.set(call, '本次快照的 use-vanilla-ratios 未選用此分支');
+                    inactiveSettings.set(call, { machineId: freezer.id, setting: 'use-vanilla-ratios',
+                        required: vanillaRatios, observed: item.settings['use-vanilla-ratios'],
+                        pointer: '/items/' + itemIndex + '/settings/use-vanilla-ratios' });
                     continue;
                 }
                 let seconds, inputs, outputs;
@@ -537,7 +540,7 @@ function resolveSF5MachineRecipes(ast, registered, { evaluate, identify, add, at
             }
         }
     }
-    return { covered, failures, multiOutput, helperDiagnostics, coverage, listPending };
+    return { covered, failures, multiOutput, helperDiagnostics, coverage, listPending, inactiveSettings };
 }
 
 module.exports = { resolveSF5MachineRecipes, matchFreezerRuntime };
