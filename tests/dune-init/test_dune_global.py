@@ -18,7 +18,7 @@ class GlobalHooks(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
-        self.directory = Path(self.temporary.name)
+        self.directory = Path(self.temporary.name).resolve()
         self.home = self.directory / 'home'
         self.repo = self.directory / 'repo with spaces'
         self.repo.mkdir()

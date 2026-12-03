@@ -14,6 +14,8 @@
 
 本機 Node 406/406、Python 27/27 通過。新增 10 項永久回歸，包含不同 Repository、Worktree、新 Core 程序、信任邊界、去重、安裝／移除／回滾。故意取消 project trust 判斷時測試失敗。日誌 `開發資料/logs/dune-global-acceptance-20261203-221519-346/`。
 
+PR #17 首輪 CI 發現 Fixture 的 Windows 短路徑差異，已將暫存根目錄正規化，未放寬斷言。修復後本機 Node 406/406、Python 27/27 再次通過，負向控制維持 ExitCode 1。新日誌 `開發資料/logs/dune-global-acceptance-20261203-232609-772/`，CI 須核對此修復後的提交。
+
 原始使用者狀態備份為 `C:/Users/Owner/.codex/dune/backups/20261203T141228152602Z`。操作與回滾命令見 `BIO engine/Dune-User-Hooks.md`。
 
 **實際觸發驗收待正常人工信任審查。** 目前只有 `D:/OB-SF/.codex/hooks.json` 的舊信任紀錄；未代寫 trusted_hash。新全域定義需於 Codex CLI `/hooks` 審查。舊專案 Hook 仍保留，全域 Core 遇到已識別舊 Hook 時讓舊 Hook 單獨執行。
