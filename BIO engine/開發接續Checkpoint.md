@@ -1,4 +1,4 @@
-# 第一階段 Checkpoint — 2026-12-04
+# 第一階段驗收完成 Checkpoint — 2026-12-04
 
 ## 工作位置與版本
 
@@ -20,15 +20,15 @@ PR #17 首輪 CI 發現 Fixture 的 Windows 短路徑差異，已將暫存根目
 
 原始使用者狀態備份為 `C:/Users/Owner/.codex/dune/backups/20261203T141228152602Z`。操作與回滾命令見 `BIO engine/Dune-User-Hooks.md`。
 
-2026-12-04 已確認全域兩個 Hook 均有正常信任紀錄。目前 Worktree 的舊 Codex handlers 已移除，原始備份 `C:/Users/Owner/.codex/dune/backups/20261203T182753593292Z`。實際 SubagentStop 與全新 CLI Stop 均成功攔截刻意違規，原始證據分別為 `開發資料/logs/dune-lifecycle-subagent-20261204/`、`開發資料/logs/dune-lifecycle-block-20261204-023424-748/`。但兩者仍載入 D:/OB-SF 原始 checkout 的舊來源，重複觸發尚須收尾。D:/OB-SF 已確認乾淨且 detached 於 18ff046，預定將這個既有 checkout 對齊驗證後提交，不移動 main 或 validation refs。
+2026-12-04 已確認全域兩個 Hook 均有正常信任紀錄。目前 Worktree 的舊 Codex handlers 已移除，原始備份 `C:/Users/Owner/.codex/dune/backups/20261203T182753593292Z`。首次實際事件驗收發現 D:/OB-SF 原始 checkout 的舊來源重複執行，已將乾淨的原始 detached checkout 從 18ff046 對齊 8f2b9ee；main 保持 18ff046，origin/validation 保持 ad9e4f5。原 checkout 可在確認乾淨後用 `git -C D:/OB-SF switch --detach 18ff046` 回復，但這也會恢復舊專案 Hook，須與全域狀態一併評估。
 
-後續第一階段收尾順序：
+第一階段驗收結果：
 
-1. 保留已完成的正常信任審查、目前 Worktree 遷移及實際負向事件證據，不重做。
-2. 同步原始 checkout 的 Hook 設定來源，確認全新 Session 不再重複執行。
-3. 完成正常 Stop 放行、唯一來源的 Stop／SubagentStop 阻塞驗收。已移除第一個刻意違規 probe；任何後續 probe 必須清理。驗收子 Agent 僅唯讀測試事件，主 Agent 維持唯一寫入者。
-4. 保存實際觸發證據，確認最新 Commit SHA 的 PR CI 全通過，日誌及 Checkpoint 更新後推送。
-5. 工作樹乾淨、成果已推送且上述實際觸發驗收完成後，正式結束第一階段。不得自行 Merge。
+1. 正常信任審查、目前 Worktree 與原始 checkout 的舊註冊遷移均完成，未代寫信任狀態。
+2. 全新唯讀 Session `01a23d33-5655-7d01-8482-06e01ab82648` 只回報 global `subagent-stop:0` 與 `stop:1`，兩者均攔截刻意違規；未再出現 D:/OB-SF 舊來源。證據 `開發資料/logs/dune-lifecycle-subagent-20261204-023824-096/`。
+3. 移除 probe 後，全新唯讀 Session `01a23d34-b5dd-7431-8b82-4dab7f3e3aab` 正常完成，`turn.completed`、ExitCode 0，無阻塞續跑。證據 `開發資料/logs/dune-lifecycle-allow-20261204-023954-076/`。驗收子 Agent 未寫入或手動執行 checker。
+4. 遷移提交 `8f2b9ee1594f335dc7660c6f0cd85056052a26f0` 的 PR #17 CI 全通過，Node 406/406、Python 28/28；新增全域真實 checker 整合測試已實際執行。CI Run：https://github.com/GammaHH/OB-SF/actions/runs/47175825702 。一般成功 CI 只保存摘要。
+5. 第一階段功能驗收完成；收尾文件推送後仍核對其對應 CI。PR 保持等待審查，不自行 Merge。
 
 ## SF5 恢復資料與剩餘工作
 
@@ -45,6 +45,6 @@ PR #17 首輪 CI 發現 Fixture 的 Windows 短路徑差異，已將暫存根目
 
 ## 第二階段邊界
 
-待第一階段正式結束後，於獨立目錄與獨立 Session 開發 Private `Dune-Agent-Hooks` Repository。遷移通用 Core、永久回歸與安裝機制，擴充 Claude Code／Codex、Windows／Linux CI 與版本管理；各專案保留 Adapter。此工作尚未啟動，不能在目前 SF5 分支擴張。
+第一階段正式結束後，於獨立目錄與獨立 Session 開發 Private `Dune-Agent-Hooks` Repository。遷移通用 Core、永久回歸與安裝機制，擴充 Claude Code／Codex、Windows／Linux CI 與版本管理；各專案保留 Adapter。不得在目前 SF5 分支開發第二階段通用功能。
 
 2026-12-04 遷移後本機 Node 406/406、Python 28/28 通過，新增一項真實 checker 的全域整合測試。日誌 `開發資料/logs/dune-global-acceptance-20261204-022814-724/`。P4 的獨立 AST 分析見當日日誌；沒有新增未驗證配方。

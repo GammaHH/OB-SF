@@ -433,3 +433,11 @@ Phase D 明確排除 stack metadata、實際執行語義、處理刻與逐呼叫
 4. Conditional Subclass：先補靜態條件求值；只有無法從建構及設定證明的設備追加行為探針，保存入口、有效設定、委派與拒絕結果。
 
 永久 Fixture 測試只驗證比較器契約；真實六筆 Freezer 結果來自已還原 Runtime Snapshot。CI 沿用既有 `tests/**/*.test.cjs` 探索，無需伺服器、JAR 或本機證據。
+
+## 2026-12-04 P4 靜態接續分析
+
+沿用 Phase D 的 146 筆投影候選，按設備批次分組為三台 Electric Ore Grinder 各 44（合計 132）、三台 Ingot Factory 各 1、Ingot Pulverizer 1、兩台 Electric Smeltery 各 5（合計 10）。這些仍是欠缺逐呼叫來源的候選，不新增正式配方。Trace 優先覆蓋研磨轉發及共用 dispatch sink，並逐筆比對完整 stack 與 ticks。
+
+既有 AST 的 PostSetup 呼叫位置為 290、337、338、340、352；340 的 inputs 使用 toArray，352 以 seconds/input/output 動態參數呼叫 registerRecipe。AContainer.register:226 的 super.register:246 與 AGenerator.register:267 的 super.register:282 均標為 conditional，delegatesToSuper=false。方法 AST 未保留完整 guard／return 流程樹，因此條件委派證明必須先擴充 AST 結構與反例，不能只以有效設定值或已啟用註冊推論委派必達。
+
+Freezer true 與 OreWasher 的最小實機採集要求沿用前節，不重建現有 false 快照或既有機率研究。
