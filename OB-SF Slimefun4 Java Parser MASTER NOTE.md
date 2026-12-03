@@ -433,3 +433,24 @@ Phase D 明確排除 stack metadata、實際執行語義、處理刻與逐呼叫
 4. Conditional Subclass：先補靜態條件求值；只有無法從建構及設定證明的設備追加行為探針，保存入口、有效設定、委派與拒絕結果。
 
 永久 Fixture 測試只驗證比較器契約；真實六筆 Freezer 結果來自已還原 Runtime Snapshot。CI 沿用既有 `tests/**/*.test.cjs` 探索，無需伺服器、JAR 或本機證據。
+
+## 2026-12-04 P4 靜態接續分析
+
+沿用 Phase D 的 146 筆投影候選，按設備批次分組為三台 Electric Ore Grinder 各 44（合計 132）、三台 Ingot Factory 各 1、Ingot Pulverizer 1、兩台 Electric Smeltery 各 5（合計 10）。這些仍是欠缺逐呼叫來源的候選，不新增正式配方。Trace 優先覆蓋研磨轉發及共用 dispatch sink，並逐筆比對完整 stack 與 ticks。
+
+既有 AST 的 PostSetup 呼叫位置為 290、337、338、340、352；340 的 inputs 使用 toArray，352 以 seconds/input/output 動態參數呼叫 registerRecipe。AContainer.register:226 的 super.register:246 與 AGenerator.register:267 的 super.register:282 均標為 conditional，delegatesToSuper=false。方法 AST 未保留完整 guard／return 流程樹，因此條件委派證明必須先擴充 AST 結構與反例，不能只以有效設定值或已啟用註冊推論委派必達。
+
+Freezer true 與 OreWasher 的最小實機採集要求沿用前節，不重建現有 false 快照或既有機率研究。
+
+### 下一輪最小證據與驗收門檻
+
+| 項目 | 既有證據可回答 | 仍需補齊 | 批次驗收方式 |
+| --- | --- | --- | --- |
+| Freezer true | false 設定、三台完整共同產物及 ticks 已有真實證據 | 同版本測試服三台 true 有效設定與刷新後清單 | 重用 Registry V1；核對 9 ice → 1 packed ice、9 packed ice → 1 blue ice，完整產物及速度換算 ticks，原路線保留 |
+| OreWasher | 顯示清單與 multiblock 註冊已保存，既有研究記錄九種粉末與保證石塊 | 實際互動分支、消耗與完整共同產物、有效設定；原始碼機率規則與版本對照 | 每個分支保存輸入／輸出槽前後及結果；有限實測只證明分支行為，不能單獨證明 1/9 機率 |
+| PostSetup | 146 筆候選已有穩定投影與 JSON Pointer，五個 callsite 已定位 | 啟動註冊時 caller chain、callsite、機器、完整 stacks、seconds／ticks、順序及啟動階段 | 只針對五個來源與共用 sink，於註冊前啟用 Trace；與最終 Registry 按完整內容和重複次數對帳 |
+| Conditional Subclass | 26 個註冊已觀測，conditional super 呼叫位置已定位 | guard／return AST、建構與設定來源、可能提前離開的反例 | 先做靜態控制流程與配置證明，拒絕缺少結構的舊 AST；只對仍不確定的設備追加行為探針 |
+
+若需要完整 Java 來源，預定位置仍為 `參考資料/Slimefun5-source`，版本固定 `3d284a62778991708f69274e4830c464e4aa8589`。原始 Runtime Snapshot 不重建。任何新增 Trace 都須保存原始 JAR／class 來源雜湊及採集條件，且不能只由「執行期存在」推論可發布語義。路線新增前維持既有 Structured Diff retain gate，並驗證 Review、Generator、V4 與 Publication 的完整產物語義。
+
+Freezer true／false 分別保留快照及設定上下文，不混合為同一伺服器的有效設定。既有 false 基線與 Recipe IDs 保留門檻不變；true 採集先作獨立 Proof，待設定上下文契約確認後才評估納入路線。

@@ -1,4 +1,5 @@
 import json
+import importlib.util
 import os
 from pathlib import Path
 import shutil
@@ -18,7 +19,7 @@ class InstalledHooksTests(unittest.TestCase):
             self.skipTest('等待安裝實際 Agent 鉤子')
         self.temporary = tempfile.TemporaryDirectory(prefix='dune-installed-fixture-', dir=ROOT / '開發資料/logs')
         self.addCleanup(self.temporary.cleanup)
-        self.root = Path(self.temporary.name)
+        self.root = Path(self.temporary.name).resolve()
         scripts = self.root / 'BIO engine/scripts'
         scripts.mkdir(parents=True)
         for name in ['dune-comments.py', 'dune-syntax.cjs']:
@@ -38,14 +39,38 @@ class InstalledHooksTests(unittest.TestCase):
                         '-c', 'commit.gpgsign=false', 'commit', '-qm', message, check=check)
 
     def test_installed_stop_and_subagent_handlers_block_and_allow(self):
+        config = json.loads(CONFIGS['codex'].read_text(encoding='utf-8'))
+        local = [handler for group in config['hooks']['Stop'] for handler in group['hooks']
+                 if 'dune-comments.py' in handler.get('command', '')]
+        configs = CONFIGS if local else self.global_configs()
+        self.exercise_handlers(configs)
+
+    def global_configs(self):
+        spec = importlib.util.spec_from_file_location('dune_global_integration', ROOT / 'BIO engine/scripts/dune_global.py')
+        core = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(core)
+        temporary = tempfile.TemporaryDirectory(prefix='dune-global-integration-')
+        self.addCleanup(temporary.cleanup)
+        home = Path(temporary.name).resolve()
+        core.save(self.root / '.dune-hook.json', {'schemaVersion': 1, 'checker': 'BIO engine/scripts/dune-comments.py'})
+        (home / 'config.toml').write_text('[projects.' + json.dumps(str(self.root)) + ']\ntrust_level="trusted"\n', encoding='utf-8')
+        core.install(home, 'install', [])
+        self.global_home = home
+        return {**CONFIGS, 'codex': home / 'hooks.json'}
+
+    def test_global_handlers_run_the_real_project_checker(self):
+        self.exercise_handlers(self.global_configs())
+
+    def exercise_handlers(self, configs):
         candidate = self.root / 'candidate.js'
         subdirectory = self.root / 'subdirectory'
         subdirectory.mkdir()
-        for agent, config in CONFIGS.items():
+        for agent, config in configs.items():
             for event in ['Stop', 'SubagentStop']:
                 handlers = [handler for group in json.loads(config.read_text(encoding='utf-8'))['hooks'][event]
                             for handler in group['hooks'] if 'dune-comments.py' in handler['command'] or
-                            any('dune-comments.py' in value for value in handler.get('args', []))]
+                            any('dune-comments.py' in value for value in handler.get('args', [])) or
+                            'dune/core.py' in handler['command'].replace('\\', '/')]
                 self.assertEqual(len(handlers), 1)
                 for blocked in [True, False]:
                     with self.subTest(agent=agent, event=event, blocked=blocked):
@@ -62,6 +87,8 @@ class InstalledHooksTests(unittest.TestCase):
                             arguments = [executable, *[value.replace('${CLAUDE_PROJECT_DIR}', str(self.root))
                                                        for value in handler['args']]]
                         else:
+                            if hasattr(self, 'global_home'):
+                                environment['CODEX_HOME'] = str(self.global_home)
                             powershell = shutil.which('pwsh') or shutil.which('powershell')
                             self.assertTrue(powershell)
                             arguments = [powershell, '-NoLogo', '-NoProfile', '-NonInteractive', '-Command',
