@@ -37,7 +37,7 @@ const VANILLA_TAG_SPECS = Object.freeze({
     STANDING_SIGNS: ['blocks', 'standing_signs'], SIGNS: ['blocks', 'signs'], FIRE: ['blocks', 'fire'],
     ITEMS_BOATS: ['items', 'boats'], ITEMS_FISHES: ['items', 'fishes']
 });
-function normalizeSlimefunAST(ast, source, { localizedNames, modernMaterialIds, modernMaterialNames, minecraftVersion, tagDefinitions, furnaceRuntime } = {}) {
+function normalizeSlimefunAST(ast, source, { localizedNames, modernMaterialIds, modernMaterialNames, minecraftVersion, tagDefinitions, furnaceRuntime, registryRuntime } = {}) {
     if (ast?.schema !== 'OB-SF Java AST V1') throw new Error('不支援的 Java AST schema');
     const provider = Object.keys(sourceProfiles).find(id => source?.repository === sourceProfiles[id].repository &&
         source.commit === sourceProfiles[id].commit);
@@ -823,19 +823,23 @@ function normalizeSlimefunAST(ast, source, { localizedNames, modernMaterialIds, 
         const registered = [...items.values()].flatMap(item => item.recipes
             .filter(recipe => recipe.recipeKind === 'registration')
             .map(recipe => [item.id, recipe]));
-        const { covered, failures, multiOutput, helperDiagnostics, coverage, listPending } = resolveSF5MachineRecipes(ast, registered, {
+        const { covered, failures, multiOutput, helperDiagnostics, coverage, listPending, inactiveSettings } = resolveSF5MachineRecipes(ast, registered, {
             evaluate: (node, owner) => evaluate(node, {}, owner),
             identify: (stack, location) => stackIdentity(stack, 'SlimefunItemSetup', location).id,
             typeOf: machineArgumentType,
             substitute: (node, env, owner) => substitute(node, env, owner, { nodes: 10000 }),
             configured: unwrapConfiguredReceiver, versionBranch, registeredIds,
-            atLeast117, resolveTag, machineSemantics: requiresMachineRecipe, furnaceRuntime, minecraftVersion, sourceCommit: source.commit,
-            add({ sourceType, machineId, inputs, output, source: location, recipeKind, additionalSources, warnings, evidence, deduplicate }) {
+            atLeast117, resolveTag, machineSemantics: requiresMachineRecipe, furnaceRuntime, registryRuntime, minecraftVersion, sourceCommit: source.commit,
+            add({ sourceType, machineId, inputs, output, source: location, recipeKind, additionalSources, warnings, evidence, deduplicate,
+                rejectInputConflict }) {
                 const totals = new Map();
                 for (const { id, qty } of inputs) totals.set(id, integer((totals.get(id) || 0) + integer(qty)));
                 const ingredients = [...totals].map(([id, qty]) => ({ kind: 'item', id, qty }));
                 const { id, name, constant } = output;
                 const qty = integer(output.qty);
+                if (rejectInputConflict && [...items.values()].some(item => item.recipes.some(recipe =>
+                    recipe.machineId === machineId && recipe.ingredients.length === 1 &&
+                    recipe.ingredients[0].id === ingredients[0].id && recipe.ingredients[0].qty === ingredients[0].qty))) return false;
                 const recipeId = 'recipe-' + hash({ id, machineId, sourceType, ingredients, qty,
                     file: location.file, line: location.line, ...(evidence?.registerSource ? {
                         column: location.column, leaf: evidence.registerSource
@@ -873,6 +877,7 @@ function normalizeSlimefunAST(ast, source, { localizedNames, modernMaterialIds, 
             code: 'MACHINE_RECIPE_CALL_PENDING', source: call.source,
             kind: call.owner + '.' + call.method, expression: call.expression,
             ...(listPending.has(call) ? { pendingSources: listPending.get(call) } : {}),
+            ...(inactiveSettings.has(call) ? { inactiveSetting: inactiveSettings.get(call) } : {}),
             message: failures.get(call) || '設備加工或動態配方呼叫，須核對投入、產量及適用設備' });
         
         

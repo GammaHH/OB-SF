@@ -23,6 +23,7 @@ const basePackage = 'io/github/thebusybiscuit/slimefun5/implementation/';
 const setupFile = basePackage + 'setup/SlimefunItemSetup.java';
 const postSetupFile = basePackage + 'setup/PostSetup.java';
 const furnaceFile = basePackage + 'items/electric/machines/ElectricFurnace.java';
+const freezerFile = basePackage + 'items/electric/machines/Freezer.java';
 const allowedFluent = new Set(['setCapacity', 'setEnergyConsumption', 'setProcessingSpeed']);
 const containerFile = 'me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AContainer.java';
 const shortType = type => String(type || '').replace(/<.*>/, '').split('.').at(-1);
@@ -74,12 +75,31 @@ function isDirectDefaultRegistration(programs, call, typeOf) {
     return time === 'int' && scalarStacks.includes(input) && scalarStacks.includes(output);
 }
 
+function matchFreezerRuntime(item, { input, output, seconds, vanillaRatios }) {
+    if (!isRuntimeFreezer(item) ||
+        item.settings?.['use-vanilla-ratios'] !== vanillaRatios || !Number.isSafeInteger(item.speed) || item.speed < 1) return null;
+    const same = (stack, expected) => stack?.plain && !stack.slimefunId &&
+        stack.material === expected.id && stack.amount === expected.qty;
+    const rows = (item.processingRecipes ?? []).flatMap((recipe, index) =>
+        recipe.inputs.length === 1 && same(recipe.inputs[0], input) ? [{ recipe, index }] : []);
+    if (rows.length !== 1) return null;
+    const [{ recipe, index }] = rows;
+    if (recipe.outputs.length !== 1 || !same(recipe.outputs[0], output) ||
+        recipe.ticks !== Math.floor((seconds * 2) / item.speed)) return null;
+    return { index, ticks: recipe.ticks };
+}
+
+function isRuntimeFreezer(item) {
+    return item?.id === 'FREEZER' && item.addon === 'Slimefun' && item.enabled === true &&
+        item.className === freezerFile.slice(0, -5).replaceAll('/', '.');
+}
+
 function resolveSF5MachineRecipes(ast, registered, { evaluate, identify, add, atLeast117 = false,
     configured, typeOf, substitute, versionBranch, resolveTag, registeredIds = new Set(),
-    machineSemantics = new Set(), furnaceRuntime, minecraftVersion, sourceCommit }) {
+    machineSemantics = new Set(), furnaceRuntime, registryRuntime, minecraftVersion, sourceCommit }) {
     const machines = readMachines(ast.registrations, identify, configured);
     const calls = ast.machineRecipeCalls || [], covered = new Set(), failures = new Map(), multiOutput = [];
-    const helperDiagnostics = [], listPending = new Map(), multiBlockDust = [];
+    const helperDiagnostics = [], listPending = new Map(), inactiveSettings = new Map(), multiBlockDust = [];
     const coverage = { helperCallsResolved: 0, helperCallsSkippedByVersion: 0, helperRecipesAdded: 0,
         dustDispatchSources: 0, dustDispatchRecipesAdded: 0,
         staticListRecipesAdded: 0, staticListPendingSections: 0, tagLoopRecipesAdded: 0, refineryRecipesAdded: 0,
@@ -477,7 +497,50 @@ function resolveSF5MachineRecipes(ast, registered, { evaluate, identify, add, at
             failures.set(pulverizer, reason);
         }
     }
-    return { covered, failures, multiOutput, helperDiagnostics, coverage, listPending };
+    const freezer = qualifiedMachines.get('Freezer')?.instances.get('slimefun:FREEZER');
+    if (registryRuntime && freezer) {
+        const itemIndex = registryRuntime.items.findIndex(item => item.id === 'FREEZER');
+        const item = registryRuntime.items[itemIndex];
+        if (isRuntimeFreezer(item)) {
+            const branches = new Map([[44, true], [45, true], [47, false], [48, false]]);
+            coverage.freezerRuntimeRecipesAdded = 0;
+            for (const call of calls) {
+                if (call.owner !== 'Freezer' || call.source?.file !== freezerFile ||
+                    call.method !== 'registerDefaultRecipes' || call.expression?.name !== 'registerRecipe' ||
+                    call.expression.receiver || call.expression.args?.length !== 3 || !branches.has(call.source.line)) continue;
+                const vanillaRatios = branches.get(call.source.line);
+                if (typeof item.settings?.['use-vanilla-ratios'] === 'boolean' &&
+                    item.settings['use-vanilla-ratios'] !== vanillaRatios) {
+                    failures.set(call, '本次快照的 use-vanilla-ratios 未選用此分支');
+                    inactiveSettings.set(call, { machineId: freezer.id, setting: 'use-vanilla-ratios',
+                        required: vanillaRatios, observed: item.settings['use-vanilla-ratios'],
+                        pointer: '/items/' + itemIndex + '/settings/use-vanilla-ratios' });
+                    continue;
+                }
+                let seconds, inputs, outputs;
+                try {
+                    [seconds, inputs, outputs] = call.expression.args.map(arg => evaluate(arg, call.owner));
+                } catch (error) {
+                    failures.set(call, error.message);
+                    continue;
+                }
+                if (!Number.isSafeInteger(seconds) || seconds <= 0 ||
+                    !Array.isArray(inputs) || inputs.length !== 1 || inputs[0]?.kind !== 'item' ||
+                    !Array.isArray(outputs) || outputs.length !== 1 || outputs[0]?.kind !== 'item') continue;
+                const match = matchFreezerRuntime(item, { input: inputs[0], output: outputs[0], seconds, vanillaRatios });
+                if (!match) continue;
+                if (add({ sourceType: 'FREEZER', machineId: freezer.id, inputs, output: outputs[0],
+                    source: call.source, recipeKind: 'machine-default', additionalSources: [freezer.source],
+                    warnings: ['適用於本次伺服器快照的設備設定。'], rejectInputConflict: true,
+                    evidence: { seconds, effectiveProcessingTicks: match.ticks,
+                        registryPointer: '/items/' + itemIndex + '/processingRecipes/' + match.index } })) {
+                    covered.add(call);
+                    coverage.freezerRuntimeRecipesAdded++;
+                }
+            }
+        }
+    }
+    return { covered, failures, multiOutput, helperDiagnostics, coverage, listPending, inactiveSettings };
 }
 
-module.exports = { resolveSF5MachineRecipes };
+module.exports = { resolveSF5MachineRecipes, matchFreezerRuntime };
