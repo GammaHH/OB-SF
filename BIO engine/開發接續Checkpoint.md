@@ -1,4 +1,4 @@
-# 第一階段驗收完成 Checkpoint — 2026-12-04
+# 自主週期 Checkpoint — 2026-12-04
 
 ## 工作位置與版本
 
@@ -48,3 +48,19 @@ PR #17 首輪 CI 發現 Fixture 的 Windows 短路徑差異，已將暫存根目
 第一階段正式結束後，於獨立目錄與獨立 Session 開發 Private `Dune-Agent-Hooks` Repository。遷移通用 Core、永久回歸與安裝機制，擴充 Claude Code／Codex、Windows／Linux CI 與版本管理；各專案保留 Adapter。不得在目前 SF5 分支開發第二階段通用功能。
 
 2026-12-04 遷移後本機 Node 406/406、Python 28/28 通過，新增一項真實 checker 的全域整合測試。日誌 `開發資料/logs/dune-global-acceptance-20261204-022814-724/`。P4 的獨立 AST 分析見當日日誌；沒有新增未驗證配方。
+
+## 2026-12-04 自主週期狀態
+
+- P0 完成：實際唯一來源 Stop／SubagentStop 阻塞與正常 Stop 放行均通過；`3acc5647bfb8993910ffb4aab498e19e18cad856` 的 Node／Python CI 全通過，Run：https://github.com/GammaHH/OB-SF/actions/runs/47176794500 。PR #17 保持待審，未 Merge。
+- P1 初始化完成：獨立目錄 `D:/Dune-Agent-Hooks`，Private Repo `https://github.com/GammaHH/Dune-Agent-Hooks` 已建立，bootstrap main 已推送，功能分支為 `codex/portable-core`。經驗證的種子與來源雜湊位於該目錄 `.migration/seed`、`.migration/source-provenance.json`；這些來源種子不會被當作未測功能提交。
+- P1 Session 啟動 BLOCKED：自動安全審查拒絕含 `--approve-for-me` 的啟動腳本，理由為可能繞過逐項安全審查。未重試、未繞道啟動；腳本已加上立即停止防護。證據 `開發資料/dune-independent-session-review-rejection.txt`。
+- P2／P3 因獨立 Session 尚未建立而 BLOCKED，沒有在原 SF5 分支開發通用 Claude／Linux 功能。下一步需使用者批准不含遭拒旗標、採正常逐項審查的獨立 Session。
+- P4 分析完成：MASTER NOTE 已記錄 PostSetup 146 候選分組、五個呼叫位置、Conditional Subclass 缺少的控制流程結構，以及 Freezer true／OreWasher／Trace 的最小採集與嚴格驗收門檻。Parser 配方與指標未變。
+
+### 收尾時新觀測到的來源變動
+
+P0 的上述實際事件與 CI 證據在驗收當時成立。後續唯讀核對發現 `D:/OB-SF` 已切為 `codex/backup-before-main-20261129-merge`，並有未提交的 SF5 譯文變更；舊 `.codex/hooks.json` 再次出現，`.dune-hook.json` 不存在。來源變動原因未確認。本 Agent 不覆寫、切換或清理這個已有未提交工作的 checkout。
+
+因此目前 P0「穩定唯一來源」狀態重新列為 BLOCKED，不能將歷史驗收通過當作目前狀態仍有效。須先協調原始 checkout 的 Single Writer 與舊 Hook 來源，或由使用者透過正常 `/hooks` 流程停用其兩個舊定義，再做最小重驗。主要工作樹 `D:/OB-SF-Codex` 的遷移與已驗證程式成果不回退。
+
+獨立 Private Repo 的 bootstrap 提交為 `653039d`。新 Session 尚未啟動，沒有功能 PR、跨平台 CI 或 Claude／Linux 實作可宣稱完成。所有未完成項目保持未驗收，下一輪先解決上述兩項阻塞，不得重跑被拒絕的 launcher。
