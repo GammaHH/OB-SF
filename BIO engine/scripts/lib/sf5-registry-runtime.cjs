@@ -162,7 +162,8 @@ function compareRegistry(registry, snapshot, evidence) {
             id === 'slimefun:' + name || ['_2', '_3'].some(suffix => id === 'slimefun:' + name + suffix)))
             .map(([id, pointer]) => ({ id, pointer }));
         return [{ code: diagnostic.code, kind: diagnostic.kind, itemId: diagnostic.itemId ?? null,
-            source: diagnostic.source, message: diagnostic.message, resolution: 'Unresolved', classification,
+            source: diagnostic.source, message: diagnostic.message, resolution: diagnostic.inactiveSetting ? 'Not Applicable In Snapshot' : 'Unresolved', classification,
+            ...(diagnostic.inactiveSetting ? { inactiveSetting: diagnostic.inactiveSetting } : {}),
             ...(pointer ? { registration: 'Runtime Observed', pointer, enabled: item.enabled, className: item.className } : {}),
             ...(diagnostic.itemId && !pointer ? { registration: 'not-observed-in-this-registry' } : {}),
             ...(machinePointer ? { machinePointer } : {}),

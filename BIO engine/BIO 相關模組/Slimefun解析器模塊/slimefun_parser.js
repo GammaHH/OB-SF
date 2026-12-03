@@ -823,7 +823,7 @@ function normalizeSlimefunAST(ast, source, { localizedNames, modernMaterialIds, 
         const registered = [...items.values()].flatMap(item => item.recipes
             .filter(recipe => recipe.recipeKind === 'registration')
             .map(recipe => [item.id, recipe]));
-        const { covered, failures, multiOutput, helperDiagnostics, coverage, listPending } = resolveSF5MachineRecipes(ast, registered, {
+        const { covered, failures, multiOutput, helperDiagnostics, coverage, listPending, inactiveSettings } = resolveSF5MachineRecipes(ast, registered, {
             evaluate: (node, owner) => evaluate(node, {}, owner),
             identify: (stack, location) => stackIdentity(stack, 'SlimefunItemSetup', location).id,
             typeOf: machineArgumentType,
@@ -877,6 +877,7 @@ function normalizeSlimefunAST(ast, source, { localizedNames, modernMaterialIds, 
             code: 'MACHINE_RECIPE_CALL_PENDING', source: call.source,
             kind: call.owner + '.' + call.method, expression: call.expression,
             ...(listPending.has(call) ? { pendingSources: listPending.get(call) } : {}),
+            ...(inactiveSettings.has(call) ? { inactiveSetting: inactiveSettings.get(call) } : {}),
             message: failures.get(call) || '設備加工或動態配方呼叫，須核對投入、產量及適用設備' });
         
         
