@@ -64,3 +64,15 @@ P0 的上述實際事件與 CI 證據在驗收當時成立。後續唯讀核對�
 因此目前 P0「穩定唯一來源」狀態重新列為 BLOCKED，不能將歷史驗收通過當作目前狀態仍有效。須先協調原始 checkout 的 Single Writer 與舊 Hook 來源，或由使用者透過正常 `/hooks` 流程停用其兩個舊定義，再做最小重驗。主要工作樹 `D:/OB-SF-Codex` 的遷移與已驗證程式成果不回退。
 
 獨立 Private Repo 的 bootstrap 提交為 `653039d`。新 Session 尚未啟動，沒有功能 PR、跨平台 CI 或 Claude／Linux 實作可宣稱完成。所有未完成項目保持未驗收，下一輪先解決上述兩項阻塞，不得重跑被拒絕的 launcher。
+
+## 最新接續狀態與任務邊界（2026-12-04）
+
+- 使用者已確認工作目錄衝突解決，不再調查原因。已確認主要工作樹獨立，Desktop Agent 的 validation 位於 `C:/Users/Owner/.codex/worktrees/agents-validation-policy/OB-SF-Codex`。未修改該工作目錄或分支，也不在本分支整頓 AGENTS.md。
+- PR #17 的遠端手動解衝突 HEAD 為 `2ebce1323e63b9d8409a3e032ab6b74d00a0c062`；本機從 4523da3 安全 fast-forward，同步全部遠端變更，沒有強推或覆蓋使用者修改。
+- P0 去重採 Codex 正式 `enabled=false` 設定，僅停用 `D:/OB-SF/.codex/hooks.json` 的 Stop／SubagentStop 兩個舊來源。所有 trusted_hash 與其他使用者設定保留，未寫入翻譯檔。設定備份 `C:/Users/Owner/.codex/dune/backups/disable-legacy-20261203T193540599956Z`，收據 `開發資料/logs/dune-native-disable-20261204-033540-502/receipt.json`。
+- 最小真實重驗再次只出現 global `subagent-stop:0` 與 `stop:1`，證據 `開發資料/logs/dune-lifecycle-subagent-20261204-033739-972/`。probe 已移除，正常 Stop 放行、ExitCode 0，證據 `開發資料/logs/dune-lifecycle-allow-20261204-033931-767/`。不重做先前已完成實驗。
+- 新增原生 disabled／trusted state 在 install／update／remove 後保持原樣的永久回歸，專項 11/11 通過，日誌 `開發資料/logs/dune-native-state-20261204-034202-534/`。
+- 使用者已批准另一個正常逐項審查的 Session；新的 `Start-DuneNormalReviewSession.ps1` 不含 `--approve-for-me` 或 bypass。舊被拒絕腳本保持停止防護，未重跑。
+- 獨立 Session `01a23d6c-3092-7063-86cc-0df285f60bad` 已在 `D:/Dune-Agent-Hooks` 開發 P1–P3，分支 `codex/portable-core`，僅此 Session 寫入該 Repo。狀態／事件與最終報告位於該目錄 `.migration/`。父 Session 只在 OB-SF 收尾 P0 與後續整合驗收，不開發通用功能。
+- PR #17 只完成 P0 剩餘環境重驗與正式收尾。已納入的 P4 分析、MASTER NOTE 與 Checkpoint 保留，不新增 Parser 實作。
+- P4 後續實作須等使用者人工 Merge PR #17 後，從最新 main 建立 `feat/sf5-runtime-semantics-v2` 與獨立 PR，才接續 PostSetup、Conditional Subclass、Freezer、OreWasher。等待期間推進 P1–P3 等無相依工作，不自行 Merge。

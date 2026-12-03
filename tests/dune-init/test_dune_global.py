@@ -129,6 +129,18 @@ class GlobalHooks(unittest.TestCase):
         result = subprocess.run([sys.executable, str(core), 'run', '--home', str(self.home), '--core-sha', 'wrong'], input=json.dumps(self.payload()), text=True, encoding='utf-8', capture_output=True, check=True)
         self.assertFalse(json.loads(result.stdout)['continue'])
 
+    def test_install_preserves_native_legacy_disable_and_trust_state(self):
+        path = self.home / 'config.toml'
+        with path.open('a', encoding='utf-8') as stream:
+            stream.write('\n[hooks.state."legacy-source:stop:0:0"]\nenabled=false\ntrusted_hash="sha256:reviewed"\n')
+        original = path.read_bytes()
+        for action in ['install', 'install', 'remove']:
+            CORE.install(self.home, action, [])
+            self.assertEqual(path.read_bytes(), original)
+            state = CORE.tomllib.loads(path.read_text(encoding='utf-8'))['hooks']['state']['legacy-source:stop:0:0']
+            self.assertFalse(state['enabled'])
+            self.assertEqual(state['trusted_hash'], 'sha256:reviewed')
+
 
 if __name__ == '__main__':
     unittest.main()
