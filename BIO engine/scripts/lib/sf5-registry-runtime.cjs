@@ -75,6 +75,30 @@ function validateSnapshot(snapshot, { minecraftVersion, sourceCommit, jarSha256 
     return snapshot;
 }
 
+function verifyProcessingRows(evidenceRows, snapshot) {
+    const machines = new Map(snapshot.items.map((item, index) => ['slimefun:' + item.id, { item, index }]));
+    const equalStacks = (actual, expected) => actual.length === expected.length &&
+        actual.every((stack, index) => plain(stack) && stack.material === expected[index].id &&
+            stack.amount === expected[index].qty);
+    return evidenceRows.flatMap(row => row.machines.map(machine => {
+        const entry = machines.get(machine.id);
+        const result = { machineId: machine.id, source: row.source, machineSource: machine.source,
+            inputs: row.inputs, outputs: row.outputs, seconds: row.seconds, classification: 'Unresolved' };
+        if (!entry || entry.item.addon !== 'Slimefun' || !entry.item.enabled ||
+            entry.item.className.replaceAll('.', '/') + '.java' !== row.source.file ||
+            !Number.isSafeInteger(entry.item.speed) || entry.item.speed < 1 ||
+            !Number.isSafeInteger(row.seconds) || row.seconds <= 0 || !row.inputs.length || !row.outputs.length)
+            return { ...result, reason: 'machine-or-source-unverified' };
+        const matches = (entry.item.processingRecipes ?? []).flatMap((recipe, index) =>
+            equalStacks(recipe.inputs, row.inputs) ? [{ recipe, index }] : []);
+        if (matches.length !== 1) return { ...result, reason: matches.length ? 'ambiguous-match' : 'missing-input' };
+        const [{ recipe, index }] = matches;
+        const pointer = '/items/' + entry.index + '/processingRecipes/' + index;
+        if (!equalStacks(recipe.outputs, row.outputs) || recipe.ticks !== Math.floor(row.seconds * 2 / entry.item.speed))
+            return { ...result, pointer, reason: 'different-output-or-ticks' };
+        return { ...result, classification: 'Runtime Verified', pointer, ticks: recipe.ticks };
+    }));
+}
 function compareRegistry(registry, snapshot, evidence) {
     const evidenceId = index => '/items/' + index;
     const runtimeItems = new Map(snapshot.items.map((item, index) => ['slimefun:' + item.id, evidenceId(index)]));
@@ -171,6 +195,7 @@ function compareRegistry(registry, snapshot, evidence) {
     });
     return {
         schemaVersion: 1, evidence, recipeEvidence, processing, differences, diagnosticEvidence,
+        multiOutputEvidence: verifyProcessingRows(registry.multiOutputMachineEvidence ?? [], snapshot),
         registryOnlyItems: [...runtimeItems].filter(([id]) => !baselineItems.has(id)).map(([id, pointer]) => ({ id, pointer })),
         staticOnlyItems: [...baselineItems].filter(id => !runtimeItems.has(id)),
         changes: { addedRecipes, removedRecipes: [], modifiedRecipes: [] }
@@ -186,4 +211,4 @@ function stackSignature(stacks) {
     return JSON.stringify([stacks[0].material, stacks[0].amount]);
 }
 
-module.exports = { validateSnapshot, compareRegistry };
+module.exports = { validateSnapshot, compareRegistry, verifyProcessingRows };
