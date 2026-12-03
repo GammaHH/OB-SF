@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "checker": "BIO engine/scripts/dune-comments.py",
+  "timeout": 45,
+  "guidance": ["AGENTS.md"]
+}
