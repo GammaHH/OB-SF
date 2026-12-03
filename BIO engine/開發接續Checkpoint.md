@@ -1,4 +1,4 @@
-# 第一階段 Checkpoint — 2026-12-03
+# 第一階段 Checkpoint — 2026-12-04
 
 ## 工作位置與版本
 
@@ -20,13 +20,13 @@ PR #17 首輪 CI 發現 Fixture 的 Windows 短路徑差異，已將暫存根目
 
 原始使用者狀態備份為 `C:/Users/Owner/.codex/dune/backups/20261203T141228152602Z`。操作與回滾命令見 `BIO engine/Dune-User-Hooks.md`。
 
-**實際觸發驗收待正常人工信任審查。** 目前只有 `D:/OB-SF/.codex/hooks.json` 的舊信任紀錄；未代寫 trusted_hash。新全域定義需於 Codex CLI `/hooks` 審查。舊專案 Hook 仍保留，全域 Core 遇到已識別舊 Hook 時讓舊 Hook 單獨執行。
+2026-12-04 已確認全域兩個 Hook 均有正常信任紀錄。目前 Worktree 的舊 Codex handlers 已移除，原始備份 `C:/Users/Owner/.codex/dune/backups/20261203T182753593292Z`。實際 SubagentStop 與全新 CLI Stop 均成功攔截刻意違規，原始證據分別為 `開發資料/logs/dune-lifecycle-subagent-20261204/`、`開發資料/logs/dune-lifecycle-block-20261204-023424-748/`。但兩者仍載入 D:/OB-SF 原始 checkout 的舊來源，重複觸發尚須收尾。D:/OB-SF 已確認乾淨且 detached 於 18ff046，預定將這個既有 checkout 對齊驗證後提交，不移動 main 或 validation refs。
 
 後續第一階段收尾順序：
 
-1. 確認使用者已於 `/hooks` 信任兩個全域定義及命令雜湊。
-2. 依安裝器遷移舊專案註冊並備份，維持既有 regression 的有效覆蓋。
-3. 實際 Codex 生命週期確認正常 Stop 放行及違規 Stop 阻塞，移除 probe。SubagentStop 自動觸發需有允許子 Agent 的驗收安排；目前禁止委派仍有效。
+1. 保留已完成的正常信任審查、目前 Worktree 遷移及實際負向事件證據，不重做。
+2. 同步原始 checkout 的 Hook 設定來源，確認全新 Session 不再重複執行。
+3. 完成正常 Stop 放行、唯一來源的 Stop／SubagentStop 阻塞驗收。已移除第一個刻意違規 probe；任何後續 probe 必須清理。驗收子 Agent 僅唯讀測試事件，主 Agent 維持唯一寫入者。
 4. 保存實際觸發證據，確認最新 Commit SHA 的 PR CI 全通過，日誌及 Checkpoint 更新後推送。
 5. 工作樹乾淨、成果已推送且上述實際觸發驗收完成後，正式結束第一階段。不得自行 Merge。
 
@@ -46,3 +46,5 @@ PR #17 首輪 CI 發現 Fixture 的 Windows 短路徑差異，已將暫存根目
 ## 第二階段邊界
 
 待第一階段正式結束後，於獨立目錄與獨立 Session 開發 Private `Dune-Agent-Hooks` Repository。遷移通用 Core、永久回歸與安裝機制，擴充 Claude Code／Codex、Windows／Linux CI 與版本管理；各專案保留 Adapter。此工作尚未啟動，不能在目前 SF5 分支擴張。
+
+2026-12-04 遷移後本機 Node 406/406、Python 28/28 通過，新增一項真實 checker 的全域整合測試。日誌 `開發資料/logs/dune-global-acceptance-20261204-022814-724/`。P4 的獨立 AST 分析見當日日誌；沒有新增未驗證配方。
