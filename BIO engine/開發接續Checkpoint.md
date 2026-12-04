@@ -2,6 +2,42 @@
 
 ## 本輪有效入口
 
+### 最新進度：首份真實 Bundle 的離線根因修正
+
+使用者自行取得freezer-false Bundle後，明確要求只做離線根因／修正／重播，暫不重新採集、不重啟伺服器。本輪起點78aa143ea0801efb00841cfdc9f40a678c8c2e25，工作樹D:/OB-SF-Codex、分支feat/sf5-runtime-semantics-v2；初始乾淨，修改均屬本輪。已重新讀取目前全域 C:/Users/Owner/.codex/AGENTS.md，舊AGENTS-global-autonomous.md已不存在；不修改全域設定。
+
+原始Bundle保留於使用者指定路徑 `C:/Users/Owner/Desktop/遊戲相關/SlimeFun5/plugins/ObsfSf5Registry/bundle-2026-12-04T13-05-24.630586900Z-5b2c384d-e392-477d-8821-5bf4ef5c3982`，三檔SHA前後均一致。根因唯一目標ADVANCED_SMELTERY，InfinityExpansion、enabled=true、72筆processingRecipes，class卻與核心ElectricSmeltery相同；核心PostSetup:340→352確實向其註冊72次。原核心限定Fixture漏了混合addon目標。完整全部10台／516次事件及拒絕72次保存於 `開發資料/logs/probe-first-root-cause-20261204-212713-770/data/`。
+
+strict reconcileRegistrationTrace仍拒絕非核心／disabled／缺設備／缺processing；新增共用diagnostic模式明列rejectedTargets與完整rejectedEvents，所有事件包括拒絕設備仍驗證來源、順序、stacks及ticks。CLI有缺漏或拒絕仍Exit1；沒有靜默丟棄或提升配方。最終原Bundle重播：516=444 matched+0 mismatched+72 rejected；另2列為IngotPulverizer預設來源（事件4863/4864、registerDefaultRecipes:59/62），保留為PostSetup切片未歸因，不強行扣除。重播證據probe-first-replay-20261204-214956-986，原始hashes全部核對；整批驗收仍INCOMPLETE。
+
+永久真實反例約20KB，保留兩台真實設備／完整處理列及原始SHA、Pointer、captureSequence，明列裁剪。主控台啟動器已改前景Node三流轉送與日誌，保留ConsoleCommandSender、Ctrl+C正常stop；只用fake-child離線測試，不啟動Minecraft。初次fake-child stdin未關閉造成2個測試逾時，已修復資源收尾與逾時清理，未調整15秒門檻；只有兩個經身分核對的Node測試輔助程序被清理，沒有操作Java。失敗證據probe-first-fix-tests-20261204-213753-947，最終專項17/17：probe-first-fix-tests-20261204-214423-656。
+
+完整本機Node435/435、Python29/29；Parser530／1654／161／15／0，StructuredDiff1654 unchanged，新增／移除／修改0，PhaseD完成。證據p4-acceptance-20261204-214531-416、runtime-proof-final-20261204-214615-985。取消addon門檻與命令紀錄的隔離負向控制皆ERR_ASSERTION／Exit1，證據probe-first-fix-negative-1796391927444。PR22仍OPEN、遠端與本機基準一致，將正常更新既有PR；不Merge。
+
+接續界線：先完成本輪修正CI，再回報離線根因；不部署、不重新採集、不重啟、不切true。本Bundle47,271/50,000事件未截斷但接近上限，後續需另評估，這輪不擅自放寬上限。大Bundle、全量報告與其他來源證據留在既有證據目錄，不提交原始JAR或全量Snapshot。
+
+### 前一輪：統一 Runtime Probe（2026-12-04）
+
+PR #21 已由使用者合併，GitHub／遠端已核對；本輪起點 7ff3999a87e9bcfd8eff49ff8518fc9451e724f6，D:/OB-SF-Codex、feat/sf5-runtime-semantics-v2，初始工作樹乾淨，現有修改均屬本輪。沿用使用者明確自主開發／驗收／Commit／Push／PR 授權，不 Merge。
+
+統一 Probe 已實作於既有 sf5-registry：JDK 25 premain Agent、bootstrap Hooks、原 Exporter 自動／手動 Bundle、可重用 Manifest writer、Node Bundle 驗證與 PR21 Trace 對帳整合。26 筆 conditional target 精簡清單、七個 SF5 目標類別、五個 PostSetup callsite；Freezer context 隔離，OreWasher 原 handler／亂數 bound-index-output 與庫存觀察，Bukkit dispatch 玩家關聯。完整 source caller chain 與 raw frames 保留；直接呼叫不是 Player Interaction，networkOriginVerified=false。50000 事件上限、capture failures 或完整性錯誤不能驗收為完整；不推進正式配方。
+
+使用者提供測試服 `C:/Users/Owner/Desktop/遊戲相關/SlimeFun5`，已唯讀核對 104 libraries、Paper API 26.1.2.build.74、JDK25、三台 Freezer false。未部署、啟動、改 Items.yml 或操作世界。現行 SF5 SHA ba24c1eb2a5b148c4387457fa4dcfc710e48b0a9281cf5868715a3fa8807c4fc 與已還原基線相比僅 languages/zh-TW/messages.yml 不同，class 差異 0，完整證據 probe-jar-source-20261204-182202-333；加入此精確已稽核 hash，不放寬未知 JAR。
+
+最終完整 Node 428/428、Python 29/29；Structured Diff 1654 unchanged、added／removed／modified 皆0，Phase D 完成，證據 p4-acceptance-20261204-185208-472、runtime-proof-final-20261204-185248-876。初始窗口封存與 ServerLoad 階段分開記錄；CI 的無伺服器建置也編譯全部 JDK-only 類別，最後專項 7/7 見 p4-probe-focused-20261204-185436-199。負向控制 super-enter 遺失與玩家層級檢查失效都確實 ExitCode1／ERR_ASSERTION，保留 p4-probe-negative-20261204-184620-739、p4-probe-layer-negative-1796381185597。最初 JVM Fixture classpath 遮蔽 Agent JAR 的失敗已修正，沒有降低斷言，失敗日誌 p4-probe-focused-20261204-181741-309。
+
+三個可部署產物已建置於 `開發資料/probe-builds/runtime-probe-20261204-185202-332/`，真實 API 編譯與七類預檢 0 errors，完整 artifacts.json 在 `開發資料/logs/probe-build-20261204-185202-336/`。Exporter SHA b2084eb979bebffcbafa8eae45cf7d970db36e5149d4940f57d1bff9c559ba8a；Hooks f95b768c9371bf0ed7807c53e0efebfb6e1d5f46103365cd94248a2b8206e828；Agent 3aa36d224c8d3e2b824524403dd552a0e19f3178b1412aced69de1a44a491541。未將產物／第三方 JAR／原始 Snapshot 納入 Git。
+
+部署授權為真正待確認界線：本輪只有讀取實機路徑與本機建置權，沒有授權複製三個 JAR 到測試服、冷啟動或切換三個 Freezer 設定。MASTER NOTE 既有 P4 章節已補集中 SOP；所有程式與可建置產物先完成驗收／PR，最後集中請求部署與最多兩種設定冷啟動的明確授權。其他 Worktree、正式 BIO、翻譯工具鏈、全域 Hook 不修改。
+
+已推送實作 8130a7f226790046a9fc6e935068256aa42697fa，PR #22：https://github.com/GammaHH/OB-SF/pull/22 。此 SHA 的 CI Node／Python 全部 SUCCESS；Node428、Python29，新增7測試逐名確認實際執行，Run https://github.com/GammaHH/OB-SF/actions/runs/47320671600 。只保存摘要，不下載永久完整成功日誌。
+
+文件摘要收尾的新 SHA 仍須另驗收，不能使用8130a7f代替。最近驗證時間2026-12-04T19:03:17+08:00，保守最早下次狀態查詢19:08:18，沿用首次18:57:11的總等待截止19:57:11，不因文件提交延長。最終文件SHA結果記錄於PR22。
+
+已集中請求另外的實機授權：部署三個探針 JAR、最多兩次 false／true 冷啟動、只改三台Freezer設定並備份還原；不修改 SF5 JAR、翻譯、其他插件或start.bat。未收到明確回覆前不執行，授權問題等待使用者回覆；文件／CI收尾可獨立完成。
+
+### 前一輪已驗收增量（歷史）
+
 使用者確認 PR #17、#19、#20 已合併，本輪正式授權 GammaHH/OB-SF、D:/OB-SF-Codex、feat/sf5-runtime-semantics-v2 的 P4 開發與 Git／PR／CI 操作，基準 HEAD 5b65419ca416e13c20aaf43cb42126aac744f182。初始工作樹乾淨。其他 validation Worktree 不修改。
 
 下列舊週期的 PR17 等待合併、工作目錄衝突及 Dune Session 阻塞僅作歷史紀錄，不再作本輪阻塞。全域 Hook、Dune-Agent-Hooks、翻譯工具鏈與正式 BIO 均不在本輪寫入範圍。

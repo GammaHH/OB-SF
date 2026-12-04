@@ -1,0 +1,33 @@
+{
+  "sourceCommit": "3d284a62778991708f69274e4830c464e4aa8589",
+  "baseline": "530 items / 1654 recipes / 161 unresolved / 15 pending / 0 missing names",
+  "source": "PR21 retained Normalized Recipes SUBCLASS_BEHAVIOR diagnostics",
+  "conditional": {
+    "STAFF_ELEMENTAL_STORM": "LimitedUseItem",
+    "ELECTRIC_DUST_WASHER": "AContainer",
+    "ELECTRIC_DUST_WASHER_2": "AContainer",
+    "ELECTRIC_DUST_WASHER_3": "AContainer",
+    "HEATED_PRESSURE_CHAMBER": "AContainer",
+    "HEATED_PRESSURE_CHAMBER_2": "AContainer",
+    "COAL_GENERATOR": "AGenerator",
+    "COAL_GENERATOR_2": "AGenerator",
+    "BIO_REACTOR": "AGenerator",
+    "MAGNESIUM_GENERATOR": "AGenerator",
+    "AUTO_ENCHANTER": "AContainer",
+    "AUTO_ENCHANTER_2": "AContainer",
+    "AUTO_DISENCHANTER": "AContainer",
+    "AUTO_DISENCHANTER_2": "AContainer",
+    "BOOK_BINDER": "AContainer",
+    "OIL_PUMP": "AContainer",
+    "GEO_MINER": "GEOMiner",
+    "LAVA_GENERATOR": "AGenerator",
+    "LAVA_GENERATOR_2": "AGenerator",
+    "COMBUSTION_REACTOR": "AGenerator",
+    "ELECTRIC_SMELTERY": "AContainer",
+    "ELECTRIC_SMELTERY_2": "AContainer",
+    "VANILLA_AUTO_CRAFTER": "AbstractAutoCrafter",
+    "ENHANCED_AUTO_CRAFTER": "AbstractAutoCrafter",
+    "ARMOR_AUTO_CRAFTER": "AbstractAutoCrafter",
+    "PRODUCE_COLLECTOR": "AContainer"
+  }
+}

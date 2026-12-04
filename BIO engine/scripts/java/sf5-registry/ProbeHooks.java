@@ -1,0 +1,245 @@
+package obsf.probe;
+
+import java.lang.reflect.*;
+import java.nio.file.*;
+import java.security.MessageDigest;
+import java.time.Instant;
+import java.util.*;
+
+public final class ProbeHooks {
+    private static final List<Map<String,Object>> events = new ArrayList<>();
+    private static final ThreadLocal<String> interaction = new ThreadLocal<>();
+    private static final ThreadLocal<Integer> dispatchDepth = ThreadLocal.withInitial(() -> 0);
+    private static final Map<String,Object> metadata = new LinkedHashMap<>();
+    private static long sequence;
+    private static boolean truncated;
+    private static int failures;
+    private static volatile ClassLoader sfLoader;
+    private static volatile boolean serverReady;
+    private static volatile boolean startupSealed;
+
+    public static void sourceLoader(ClassLoader loader) { sfLoader=loader; }
+    public static void serverReady() { serverReady=true; }
+    public static synchronized void sealStartup() {
+        if(!startupSealed) { startupSealed=true; emit("startup-window-sealed","Instrumentation",Map.of()); }
+    }
+
+    public static synchronized void start(String agentHash, String sf5Hash, String hooksHash) {
+        metadata.put("schemaVersion",1); metadata.put("sessionId",UUID.randomUUID().toString());
+        metadata.put("startedAt",Instant.now().toString()); metadata.put("instrumentationSha256",agentHash);
+        metadata.put("jarSha256",sf5Hash); metadata.put("javaVersion",System.getProperty("java.version"));
+        metadata.put("hooksSha256",hooksHash);
+        metadata.put("sourceCommit","3d284a62778991708f69274e4830c464e4aa8589");
+        emit("agent-start","Instrumentation",Map.of());
+    }
+    public static synchronized void emit(String kind, String layer, Map<String,Object> values) {
+        if (events.size() >= 50000) { truncated=true; return; }
+        var row = new LinkedHashMap<String,Object>();
+        row.put("sequence",++sequence); row.put("capturedAt",Instant.now().toString());
+        row.put("kind",kind); row.put("layer",layer); row.put("thread",Thread.currentThread().threadId());
+        row.put("startupPhase",serverReady?"after-server-startup":"before-server-load");
+        row.put("interactionId",interaction.get()); row.putAll(values); events.add(row);
+    }
+    public static void transformed(String type, String before, String after) {
+        emit("class-transformed","Instrumentation",Map.of("className",type,"originalSha256",before,"transformedSha256",after));
+    }
+    public static synchronized void failure(String operation, Throwable error) {
+        failures++; emit("capture-error","Instrumentation",Map.of("operation",operation,"error",error.toString()));
+    }
+    public static String hash(byte[] bytes) throws Exception {
+        return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+    }
+    public static Object call(Object target, String name, Object... args) throws Exception {
+        Class<?> type = target instanceof Class<?> cls ? cls : target.getClass();
+        for (var method : type.getMethods()) {
+            if (!method.getName().equals(name) || method.getParameterCount()!=args.length) continue;
+            boolean match=true;
+            for (int i=0;i<args.length;i++) if(args[i]!=null && !method.getParameterTypes()[i].isInstance(args[i]) &&
+                !(method.getParameterTypes()[i]==int.class && args[i] instanceof Integer)) match=false;
+            if(match) return method.invoke(target instanceof Class<?> ? null : target,args);
+        }
+        throw new NoSuchMethodException(type.getName()+"."+name);
+    }
+    private static Class<?> sfClass(Object owner, String name) throws Exception {
+        try { return Class.forName(name,true,owner.getClass().getClassLoader()); }
+        catch(ClassNotFoundException error) {
+            if(sfLoader==null) throw error;
+            return Class.forName(name,true,sfLoader);
+        }
+    }
+    public static Map<String,Object> stack(Object item, Object owner) throws Exception {
+        if(item==null) return null;
+        var material=call(item,"getType");
+        var result=new LinkedHashMap<String,Object>();
+        result.put("material",call(material,"getKey").toString()); result.put("amount",call(item,"getAmount"));
+        var stackType=Class.forName("org.bukkit.inventory.ItemStack",true,item.getClass().getClassLoader());
+        var basic=stackType.getConstructor(material.getClass()).newInstance(material);
+        result.put("plain",!(boolean)call(material,"isAir") && (boolean)call(item,"isSimilar",basic));
+        var sf=call(sfClass(owner,"io.github.thebusybiscuit.slimefun5.api.items.SlimefunItem"),"getByItem",item);
+        result.put("slimefunId",sf==null?null:call(sf,"getId"));
+        result.put("bytes",Base64.getEncoder().encodeToString((byte[])call(item,"serializeAsBytes")));
+        return result;
+    }
+    public static List<Object> stacks(Object values, Object owner) throws Exception {
+        var result=new ArrayList<Object>();
+        for(int i=0;i<Array.getLength(values);i++) result.add(stack(Array.get(values,i),owner));
+        return result;
+    }
+    public static List<Map<String,Object>> chain() {
+        return StackWalker.getInstance(Set.of(StackWalker.Option.SHOW_REFLECT_FRAMES,StackWalker.Option.SHOW_HIDDEN_FRAMES))
+            .walk(stream -> stream.filter(f -> !f.getClassName().startsWith("obsf.probe."))
+            .filter(f -> f.getLineNumber()>0).map(f -> {
+                var row=new LinkedHashMap<String,Object>();
+                String cls=f.getClassName();
+                row.put("file",cls.substring(0,cls.lastIndexOf('.')+1).replace('.','/')+f.getFileName());
+                row.put("method",f.getMethodName()); row.put("line",f.getLineNumber()); return (Map<String,Object>)row;
+            }).toList());
+    }
+    public static List<Map<String,Object>> rawChain() {
+        return StackWalker.getInstance(Set.of(StackWalker.Option.SHOW_REFLECT_FRAMES,StackWalker.Option.SHOW_HIDDEN_FRAMES))
+            .walk(stream -> stream.filter(f -> !f.getClassName().startsWith("obsf.probe.")).map(f -> {
+                var row=new LinkedHashMap<String,Object>(); row.put("className",f.getClassName());
+                row.put("method",f.getMethodName()); row.put("fileName",f.getFileName());
+                row.put("line",f.getLineNumber()); row.put("native",f.isNativeMethod());
+                return (Map<String,Object>)row;
+            }).toList());
+    }
+    public static void lifecycle(Object owner, String point, String method) {
+        try { emit(point,"Instrumentation",Map.of("machineId",call(owner,"getId"),"method",method,"callerChain",chain())); }
+        catch(Throwable e) { failure(point,e); }
+    }
+    public static void compare(int left, int right, Object owner, String opcode, int line) {
+        boolean taken=switch(opcode) {
+            case "IFEQ","IF_ICMPEQ" -> left==right; case "IFNE","IF_ICMPNE" -> left!=right;
+            case "IFLT","IF_ICMPLT" -> left<right; case "IFGE","IF_ICMPGE" -> left>=right;
+            case "IFGT","IF_ICMPGT" -> left>right; case "IFLE","IF_ICMPLE" -> left<=right;
+            default -> throw new IllegalArgumentException(opcode);
+        };
+        try { emit("guard-branch","Instrumentation",Map.of("machineId",call(owner,"getId"),"opcode",opcode,
+            "left",left,"right",right,"branchTaken",taken,"line",line,"callerChain",chain())); }
+        catch(Throwable e) { failure("guard-branch",e); }
+    }
+    public static void referenceCompare(Object left,Object right,Object owner,String opcode,int line) {
+        try {
+            boolean equal=left==right;
+            boolean taken=switch(opcode) {
+                case "IFNULL","IF_ACMPEQ" -> equal;
+                case "IFNONNULL","IF_ACMPNE" -> !equal;
+                default -> throw new IllegalArgumentException(opcode);
+            };
+            emit("guard-branch","Instrumentation",Map.of("machineId",call(owner,"getId"),"opcode",opcode,
+                "leftNull",left==null,"rightNull",right==null,"branchTaken",taken,"line",line,"callerChain",chain()));
+        } catch(Throwable e) { failure("reference-guard",e); }
+    }
+    public static void registered(Object machine, Object recipe) {
+        try {
+            var callers=chain();
+            var sources=callers.stream().filter(f -> f.get("file").toString().endsWith("/PostSetup.java")).toList();
+            var row=new LinkedHashMap<String,Object>();
+            row.put("machineId",call(machine,"getId")); row.put("inputs",stacks(call(recipe,"getInput"),machine));
+            row.put("outputs",stacks(call(recipe,"getOutput"),machine)); row.put("ticks",call(recipe,"getTicks"));
+            row.put("callerChain",callers); row.put("postSetupSources",sources);
+            row.put("rawCallerChain",rawChain());
+            row.put("phase",!startupSealed&&!sources.isEmpty()?"startup-postsetup":"other-registration");
+            emit("processing-registration","Instrumentation",row);
+        } catch(Throwable e) { failure("processing-registration",e); }
+    }
+    private static Object inventory(Object block, Object owner) throws Exception {
+        Object inventory=null;
+        try {
+            var storage=sfClass(owner,"me.mrCookieSlime.Slimefun.api.BlockStorage");
+            var menu=call(storage,"getInventory",block);
+            if(menu!=null) inventory=call(menu,"toInventory");
+        } catch(ClassNotFoundException ignored) { }
+        if(inventory==null) {
+            var state=call(block,"getState");
+            try { inventory=call(state,"getInventory"); } catch(NoSuchMethodException ignored) { }
+        }
+        if(inventory==null) return Map.of("available",false);
+        return Map.of("available",true,"contents",stacks(call(inventory,"getContents"),owner));
+    }
+    public static void execution(Object machine, Object block, String point) {
+        try {
+            String id=call(machine,"getId").toString();
+            if(!id.startsWith("FREEZER") && !id.equals("ORE_WASHER")) return;
+            var row=new LinkedHashMap<String,Object>(); row.put("machineId",id);
+            row.put("location",call(block,"getLocation").toString()); row.put("inventory",inventory(block,machine));
+            row.put("callerChain",chain()); row.put("trigger","instrumented-original-method");
+            var operationState=new LinkedHashMap<String,Object>();
+            try {
+                Object operation=call(call(machine,"getMachineProcessor"),"getOperation",block);
+                operationState.put("available",true); operationState.put("active",operation!=null);
+                if(operation!=null) {
+                    for(String getter:List.of("getProgress","getTotalTicks","isFinished")) {
+                        try { operationState.put(getter,call(operation,getter)); } catch(NoSuchMethodException ignored) { }
+                    }
+                    operationState.put("results",stacks(call(operation,"getResults"),machine));
+                }
+            } catch(NoSuchMethodException ignored) { operationState.put("available",false); }
+            row.put("operation",operationState);
+            if(id.equals("ORE_WASHER")) {
+                var faceType=Class.forName("org.bukkit.block.BlockFace",true,block.getClass().getClassLoader());
+                Object up=Arrays.stream(faceType.getEnumConstants()).filter(v -> v.toString().equals("UP")).findFirst().orElseThrow();
+                Object dispenser=call(block,"getRelative",up);
+                var nearby=new ArrayList<Object>();
+                nearby.add(Map.of("location",call(dispenser,"getLocation").toString(),"inventory",inventory(dispenser,machine)));
+                for(Object face:faceType.getEnumConstants()) if(Set.of("UP","DOWN","NORTH","SOUTH","EAST","WEST").contains(face.toString())) {
+                    var neighbor=call(dispenser,"getRelative",face);
+                    nearby.add(Map.of("location",call(neighbor,"getLocation").toString(),"inventory",inventory(neighbor,machine)));
+                }
+                row.put("dispenserAndAdjacentInventories",nearby);
+            }
+            emit(point,"Machine Execution",row);
+        } catch(Throwable e) { failure(point,e); }
+    }
+    public static void randomResult(Object output,Object machine) {
+        try { emit("random-output-observation","Machine Execution",Map.of("machineId",call(machine,"getId"),
+            "output",stack(output,machine),"exactProbabilityProven",false,"callerChain",chain())); }
+        catch(Throwable e) { failure("random-output-observation",e); }
+    }
+    public static void randomInt(int value,Object machine,String point) {
+        try { emit(point,"Machine Execution",Map.of("machineId",call(machine,"getId"),"value",value,
+            "sourceRule","ThreadLocalRandom.nextInt(bound)","exactProbabilityProven",false,"callerChain",chain())); }
+        catch(Throwable e) { failure(point,e); }
+    }
+    public static void dispatch(Object event, String point) {
+        if(!event.getClass().getName().equals("org.bukkit.event.player.PlayerInteractEvent")) return;
+        try {
+            int depth=dispatchDepth.get();
+            if(point.equals("interaction-before")) {
+                dispatchDepth.set(depth+1); if(depth!=0) return;
+                interaction.set(UUID.randomUUID().toString());
+            } else { dispatchDepth.set(Math.max(0,depth-1)); if(depth!=1) return; }
+            var block=call(event,"getClickedBlock");
+            var player=call(event,"getPlayer");
+            var row=new LinkedHashMap<String,Object>();
+            row.put("playerId",call(player,"getUniqueId").toString()); row.put("action",call(event,"getAction").toString());
+            row.put("trigger","observed-bukkit-event-dispatch"); row.put("networkOriginVerified",false);
+            if(block!=null) {
+                row.put("location",call(block,"getLocation").toString()); row.put("blockType",call(block,"getType").toString());
+                row.put("inventory",inventory(block,event));
+            }
+            row.put("playerInventory",stacks(call(call(player,"getInventory"),"getContents"),event));
+            emit(point,"Player Interaction",row);
+        } catch(Throwable e) { failure(point,e); }
+        finally { if(point.equals("interaction-after") && dispatchDepth.get()==0) interaction.remove(); }
+    }
+    public static synchronized String snapshot() {
+        var result=new LinkedHashMap<>(metadata); result.put("capturedAt",Instant.now().toString());
+        result.put("truncated",truncated); result.put("failures",failures); result.put("events",new ArrayList<>(events));
+        return json(result);
+    }
+    public static String json(Object value) {
+        if(value==null) return "null";
+        if(value instanceof Boolean || value instanceof Number) return value.toString();
+        if(value instanceof Map<?,?> map) return "{"+String.join(",",map.entrySet().stream()
+            .map(e -> json(e.getKey().toString())+":"+json(e.getValue())).toList())+"}";
+        if(value instanceof Collection<?> list) return "["+String.join(",",list.stream().map(ProbeHooks::json).toList())+"]";
+        var out=new StringBuilder("\"");
+        for(char c:value.toString().toCharArray()) {
+            if(c=='"' || c=='\\') out.append('\\').append(c);
+            else if(c<32) out.append(String.format("\\u%04x",(int)c)); else out.append(c);
+        }
+        return out.append('"').toString();
+    }
+}
