@@ -460,3 +460,15 @@ Freezer true／false 分別保留快照及設定上下文，不混合為同一�
 Java AST 新增 `controlFlowVersion=1` 與方法 `controlFlow`，保存 block、if guard、return、throw、expression、empty；其餘語法明確為 unsupported。沿用原有 recipe mutation survey 與 neutral-member 門檻，新增共用 `sf5_control_flow.js`，對布林常數／布林參數 guard 的可達路徑證明恰好一次、原參數順序的 super 委派。未知 guard、提前 return／throw、迴圈、參數改寫、不完整結構與遍歷預算耗盡皆拒絕。舊 AST 不得用缺失的結構推論條件委派；既有無條件證明仍沿用。
 
 永久回歸包含真正 Java AST 產生端到端測試、兩分支委派、缺一分支、重複呼叫、提前返回、未知 guard、舊 AST、畸形節點與預算界線，沿用既有 Node CI 探索命令。隔離負向控制移除單次委派門檻時回歸確實失敗。Fixture 證明的是靜態證明器契約，不能宣稱真實 Minecraft 行為驗收。26 筆真實條件診斷仍保留，未以 Registry 啟用狀態替代行為證明。完整重播沿用已還原 AST／Runtime 證據；不是新來源 AST 或新實機快照。
+
+### P4.2 Trace 離線對帳契約與採集阻塞
+
+`BIO engine/scripts/lib/sf5-registration-trace.cjs` 的 `reconcileRegistrationTrace(trace, registryBytes, context)` 接收 Registry 原始 Buffer，重用 V1 來源與 ItemStack 驗證；以 SHA-256 綁定原始快照、SF5 JAR／source commit 與經審查的 instrumentation hash。context.sourceAnchors 必須來自已審查來源，不能直接採信 Trace 自述。Trace schemaVersion=1，phase=startup-postsetup；每個 event 保存連續 sequence、phase、來源 file/method/line、callerChain、machineId、完整 inputs／outputs 與整數 ticks。machineIds 使用 Registry 原始 ID，不加 slimefun: 前綴。
+
+對帳按設備、完整有序 stacks（material、amount、plain、slimefunId、bytes）及 ticks 消耗 Registry 多重集合中的一筆；重複內容不得共用同一 Pointer。少 Trace、多 Trace、缺共同產物、產物順序、數量、ticks 或 metadata 差異均不完整。範圍內尚未歸因的 Registry rows 明列於 unattributedRegistryRows，不能把五個 PostSetup 來源的部分覆蓋誤稱整台設備完整覆蓋。complete 僅代表所宣告範圍的離線內容與次數對帳，不證明採集器真實性、實際加工或配方可發布性；輸出 changes 永遠空，不接入正式配方提升流程。
+
+`tests/fixtures/sf5-registration-trace.cjs` 明確為精簡合成資料，AQID metadata 為占位資料；來源 anchor 參照既有 PostSetup:352 定位，並非偽裝實機採集。新增正常、重複／缺漏／內容邊界、來源／生命週期拒絕三組永久測試。隔離負向控制故意忽略 bytes 時測試確實失敗，完整保存於 p4-trace-negative-20261204-133905-173。
+
+目前不存在 `參考資料/Slimefun5-source`，因此不能以已還原但欠缺 guard 的 AST 重新推論真實條件。需要的固定來源版本仍為 3d284a62778991708f69274e4830c464e4aa8589，最小來源檔案為該目錄下 `src/main/java/io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java`、`src/main/java/me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AContainer.java` 與同目錄 `AGenerator.java`；實際來源樹布局須由交接來源核對，不以猜測重建。Trace Collector 仍未實作／部署，也尚無真實 Trace 可供 146 筆候選逐筆歸因。
+
+採集時沿用 Registry Exporter V1，不重建另一套 Snapshot：經來源審查後僅在五個已定位 callsite 及共用處理註冊 sink 記錄實際動態參數，保留完整 caller chain；在註冊之前啟用，完整保存啟動／refresh 階段，刷新清單或移除操作需另行明確記錄，不能把被覆寫的歷史呼叫直接當作最終有效註冊。最終匯出 Registry 後再綁定原始檔雜湊、批次對帳與列出未歸因列。這需要另外的測試服操作授權及來源／採集器驗證，本輪不修改外部伺服器。

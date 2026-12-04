@@ -14,6 +14,10 @@ P4.1 已新增 controlFlowVersion=1 方法流程樹，保留 if guard、return�
 
 剩餘工作：P4.1 的建構期能量／有效設定與真實 guard 求值；P4.2 最小 Trace 採集與完整 stack／ticks／重複次數對帳（146 筆仍候選）；P4.3 true 獨立設定上下文實機快照；P4.4 實際加工與來源機率規則的版本綁定。既有來源研究與採集表沿用 MASTER NOTE，不重跑 false Snapshot、不新增未證明路線。實機／外部系統未新增操作授權，不部署測試服或更改其設定。
 
+P4.1 已推送提交 352bdc380d07ee1912652a335effbae323d04f07，PR https://github.com/GammaHH/OB-SF/pull/21 。首次 CI 查詢 2026-12-04T13:36:55+08:00，Run 47275132643 當時 Node／Python IN_PROGRESS；同 PR 最早下次查詢 13:41:55，原等待期限 14:36:55。不得把舊 SHA CI 代替後續新提交驗收。
+
+P4.2 新增只讀離線 Trace 對帳模組，沿用 Registry V1 驗證與完整 stack bytes，比對最終 Registry 多重集合；無來源／hash／caller chain／階段或順序不符明確拒絕，不完整覆蓋列出剩餘 Pointer。專項 3/3 通過；負向控制忽略 metadata bytes 時 ExitCode 1／ERR_ASSERTION。這不是實機 Trace，Collector 未實作／部署，146 筆仍未歸因。三個缺失固定版本來源檔的確切預定位置與最小採集程序已補於 MASTER NOTE 既有 P4 章節；不重建來源／快照。第二增量完整 Node 421/421、Python 29/29；重播、Phase D 與 Structured Diff 通過，1654 unchanged／0 added／0 removed／0 modified；證據 p4-acceptance-20261204-133926-036、runtime-proof-final-20261204-134006-448。
+
 ## 舊週期工作位置與版本（歷史）
 
 - 工作樹：`D:/OB-SF-Codex`
