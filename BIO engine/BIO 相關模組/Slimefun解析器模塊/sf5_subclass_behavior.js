@@ -1,4 +1,5 @@
 'use strict';
+const { proveControlFlowDelegation } = require('./sf5_control_flow');
 
 const BUDGET = 40000;
 const shortType = value => String(value).split('.').at(-1).replace(/<.*>/, '');
@@ -242,10 +243,13 @@ function createSubclassBehaviorProver({ ast, classes, basePackage }) {
                     return { reason: '子類別覆寫的註冊流程成員無法證明與配方無關：' + type + '.' + method.name };
                 const baseStatements = Math.max(...(byName.get(method.name) || [])
                     .filter(entry => (entry.params || []).length === argc).map(entry => entry.statements ?? 0));
-                const delegates = method.delegatesToSuper === true;
+                const flowProof = method.delegatesToSuper === true ? null :
+                    proveControlFlowDelegation(method, ast.controlFlowVersion);
+                const delegates = method.delegatesToSuper === true || flowProof?.proven === true;
                 if (baseStatements > 0 && !delegates)
                     return { reason: '子類別覆寫的註冊流程成員未無條件委派父類別：' + type + '.' + method.name };
-                overrides.push({ type, member: method.name, source: method.source, delegates });
+                overrides.push({ type, member: method.name, source: method.source, delegates,
+                    ...(flowProof?.proven ? { controlFlow: flowProof.basis } : {}) });
             }
         }
 

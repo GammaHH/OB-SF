@@ -43,6 +43,34 @@ function fixtureAst() {
 
 const classIndex = ast => new Map(ast.classes.map(cls => [cls.name, cls]));
 
+test('guarded forwarding uses fresh control flow and rejects the same old AST without it', () => {
+    const ast = fixtureAst();
+    const classes = classIndex(ast);
+    const prove = () => createSubclassBehaviorProver({ ast, classes, basePackage })
+        .prove(resolvedChain(classes, 'GuardedForwardingFixtureItem'), 'slimefun:NEUTRAL_FIXTURE');
+    const result = prove();
+    assert.equal(result.reason, undefined);
+    assert.ok(result.evidence.overrides.some(row => row.controlFlow === 'ALL_BRANCHES_FORWARD_ONCE'));
+    delete ast.controlFlowVersion;
+    assert.match(prove().reason, /未無條件委派父類別/);
+});
+
+test('method control flow preserves early return guards and following delegation separately', () => {
+    const classes = classIndex(fixtureAst());
+    const method = classes.get('EarlyReturnFixtureItem').methods.find(row => row.name === 'register');
+    assert.equal(method.delegatesToSuper, false);
+    assert.equal(method.controlFlow.kind, 'block');
+    const [guard, delegate] = method.controlFlow.statements;
+    assert.equal(guard.kind, 'if');
+    assert.ok(guard.condition);
+    assert.equal(guard.then.kind, 'return');
+    assert.equal(guard.else, null);
+    assert.equal(delegate.kind, 'expression');
+    assert.equal(delegate.expression.name, 'register');
+    assert.equal(delegate.expression.receiver.name, 'super');
+    assert.ok(guard.source.line < delegate.source.line);
+});
+
 function resolvedChain(classes, type) {
     const chain = [];
     const blockers = [];

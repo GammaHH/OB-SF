@@ -239,6 +239,19 @@ public class SlimefunAst {
                         }.scan(body,null);
                         return out;
                     }
+                    Object controlFlow(StatementTree statement) {
+                        if(statement instanceof BlockTree block) return obj("kind","block","statements",
+                            block.getStatements().stream().map(this::controlFlow).toList());
+                        if(statement instanceof IfTree branch) return obj("kind","if","condition",expr(branch.getCondition()),
+                            "then",controlFlow(branch.getThenStatement()),"else",
+                            branch.getElseStatement()==null?null:controlFlow(branch.getElseStatement()),"source",location(statement));
+                        if(statement instanceof ReturnTree exit) return obj("kind","return","value",expr(exit.getExpression()),"source",location(statement));
+                        if(statement instanceof ThrowTree exit) return obj("kind","throw","value",expr(exit.getExpression()),"source",location(statement));
+                        if(statement instanceof ExpressionStatementTree expression) return obj("kind","expression",
+                            "expression",expr(expression.getExpression()),"source",location(statement));
+                        if(statement instanceof EmptyStatementTree) return obj("kind","empty");
+                        return obj("kind","unsupported-control-flow","syntax",statement.getKind().name(),"source",location(statement));
+                    }
                     boolean delegatesToSuper(MethodTree method) {
                         if(method.getBody()==null) return false;
                         for(StatementTree statement:method.getBody().getStatements()) {
@@ -337,7 +350,8 @@ public class SlimefunAst {
                                     "params",m.getParameters().stream().map(v->obj("name",v.getName().toString(),
                                         "type",v.getType().toString(),"varargs",v.toString().contains("..."))).toList(),
                                     "statements",m.getBody()==null?null:m.getBody().getStatements().size(),
-                                    "effects",effects(m.getBody()),"delegatesToSuper",delegatesToSuper(m),"source",location(m)));
+                                    "effects",effects(m.getBody()),"delegatesToSuper",delegatesToSuper(m),
+                                    "controlFlow",m.getBody()==null?null:controlFlow(m.getBody()),"source",location(m)));
                             }
                             if(member instanceof MethodTree m && m.getReturnType()==null) {
                                 List<Object> body=new ArrayList<>();
@@ -414,7 +428,7 @@ public class SlimefunAst {
         for(var d:diagnostics.getDiagnostics()) if(d.getKind()==Diagnostic.Kind.ERROR)
             errors.add(obj("status","ERROR","file",d.getSource()==null?null:root.relativize(Path.of(d.getSource().toUri())).toString().replace('\\','/'),
                 "line",d.getLineNumber(),"message",d.getMessage(Locale.ROOT)));
-        var result=obj("schema","OB-SF Java AST V1","subclassEffectsVersion",1,"files",paths.size(),"classes",classes,"registrations",registrations,
+        var result=obj("schema","OB-SF Java AST V1","subclassEffectsVersion",1,"controlFlowVersion",1,"files",paths.size(),"classes",classes,"registrations",registrations,
             "machineRecipeCalls",machineRecipeCalls,"machinePrograms",machinePrograms,"diagnostics",errors);
         Files.createDirectories(output.getParent());
         try(var writer=Files.newBufferedWriter(output,StandardCharsets.UTF_8,StandardOpenOption.CREATE_NEW)) { writer.write(json(result)); }

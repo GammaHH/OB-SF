@@ -1,6 +1,30 @@
-# 自主週期 Checkpoint — 2026-12-04
+# P4 v2 自主週期 Checkpoint — 2026-12-04
 
-## 工作位置與版本
+## 本輪有效入口
+
+使用者確認 PR #17、#19、#20 已合併，本輪正式授權 GammaHH/OB-SF、D:/OB-SF-Codex、feat/sf5-runtime-semantics-v2 的 P4 開發與 Git／PR／CI 操作，基準 HEAD 5b65419ca416e13c20aaf43cb42126aac744f182。初始工作樹乾淨。其他 validation Worktree 不修改。
+
+下列舊週期的 PR17 等待合併、工作目錄衝突及 Dune Session 阻塞僅作歷史紀錄，不再作本輪阻塞。全域 Hook、Dune-Agent-Hooks、翻譯工具鏈與正式 BIO 均不在本輪寫入範圍。
+
+P4.1 已新增 controlFlowVersion=1 方法流程樹，保留 if guard、return、throw、表達式及來源；不支援敘述明確標記。證明器只接受可支持的所有路徑恰好一次、原參數順序的父類委派；不完整舊 AST、未知 guard、提前退出、重複委派及不支援流程拒絕。這是保守的第一個可驗收增量，不代表已解出真實 26 筆條件診斷。
+
+本輪本機測試、編譯、語法檢查、Parser 驗證及至多三次必要修復重驗已獲使用者明確授權，Agent 自主執行，不要求逐次人工回傳。全域新版規範實際檔名為 `C:/Users/Owner/.codex/AGENTS-global-autonomous.md`；本輪唯讀核對，未修改全域設定。專案 AGENTS 直接修訂既有條款，其他限制維持。
+
+最終完整 Node 418/418、Python 29/29；重播及 Phase D ExitCode 0，Structured Diff unchanged 1654、added/removed/modified 均 0，證據 `開發資料/logs/p4-acceptance-20261204-133436-864/`、`開發資料/logs/runtime-proof-final-20261204-133517-459/`。包含畸形 AST／遍歷上限測試。隔離負向控制取消單次委派條件後確實 ExitCode 1／ERR_ASSERTION，完整證據 `開發資料/logs/p4-negative-20261204-133330-947/`，正式程式未被突變。
+
+剩餘工作：P4.1 的建構期能量／有效設定與真實 guard 求值；P4.2 最小 Trace 採集與完整 stack／ticks／重複次數對帳（146 筆仍候選）；P4.3 true 獨立設定上下文實機快照；P4.4 實際加工與來源機率規則的版本綁定。既有來源研究與採集表沿用 MASTER NOTE，不重跑 false Snapshot、不新增未證明路線。實機／外部系統未新增操作授權，不部署測試服或更改其設定。
+
+P4.1 已推送提交 352bdc380d07ee1912652a335effbae323d04f07，PR https://github.com/GammaHH/OB-SF/pull/21 。首次 CI 查詢 2026-12-04T13:36:55+08:00，Run 47275132643 當時 Node／Python IN_PROGRESS；同 PR 最早下次查詢 13:41:55，原等待期限 14:36:55。不得把舊 SHA CI 代替後續新提交驗收。
+
+P4.2 新增只讀離線 Trace 對帳模組，沿用 Registry V1 驗證與完整 stack bytes，比對最終 Registry 多重集合；無來源／hash／caller chain／階段或順序不符明確拒絕，不完整覆蓋列出剩餘 Pointer。專項 3/3 通過；負向控制忽略 metadata bytes 時 ExitCode 1／ERR_ASSERTION。這不是實機 Trace，Collector 未實作／部署，146 筆仍未歸因。三個缺失固定版本來源檔的確切預定位置與最小採集程序已補於 MASTER NOTE 既有 P4 章節；不重建來源／快照。第二增量完整 Node 421/421、Python 29/29；重播、Phase D 與 Structured Diff 通過，1654 unchanged／0 added／0 removed／0 modified；證據 p4-acceptance-20261204-133926-036、runtime-proof-final-20261204-134006-448。
+
+第二增量已推送 ffbdf0d3eb1063cba74494a6a66a31a35ffd1056，來源文件收尾為 067a55f99a4414d466d4400bdcfd95a225e9ac76；同一 PR #21。067a55f 的 CI 已驗收成功：https://github.com/GammaHH/OB-SF/actions/runs/47276397079 ，Node 421/421、Python 29，9 項新增 Node 永久回歸均由 gh 串流摘要確認實際執行，未保存完整成功日誌。
+
+最近查詢 2026-12-04T13:52:53+08:00。本文 CI 摘要收尾提交仍須核對自己的新 HEAD；最早下次同 PR 狀態查詢 13:57:53，保守沿用首次查詢 13:36:55 的總等待截止 14:36:55，不因文件提交延長等待上限。最終文件 SHA 的驗收結果記錄於 PR #21；恢復時先查 PR 精確 HEAD，不以本段的 067a55f 結果代替新 SHA。
+
+來源阻塞更新：Parser 已固定官方 Repository，可直接取得來源，不必要求人工搬運。三個最小來源節錄已保存於 `開發資料/source-excerpts/sf5-20261204-134500-966/`（provenance.json 綁定 commit、blob、SHA-256），不再列為缺失；完整 source checkout 仍未建立。新 AST 對三檔成功，AContainer／AGenerator 的真實 guard 結構已保存於 `開發資料/logs/p4-source-flow-20261204-134550-257/`。沒有把片段拼入基線 AST 或解除 26 個拒絕。接續可直接使用這些節錄，不重取同版檔案；Collector 本機實作仍待完成，不誤稱權限阻塞。真實採集／外部測試服設定仍需獨立授權。
+
+## 舊週期工作位置與版本（歷史）
 
 - 工作樹：`D:/OB-SF-Codex`
 - 分支：`feat/sf5-runtime-semantics`

@@ -160,6 +160,18 @@ class DoubleOutputFixtureSetting {
     }
 }
 
+class GuardedForwardingFixtureItem extends NeutralFixtureItem {
+    GuardedForwardingFixtureItem(ItemGroup group, SlimefunItemStack item, RecipeType type, ItemStack[] recipe) {
+        super(group, item, type, recipe);
+    }
+
+    @Override
+    public void register(SlimefunAddon addon) {
+        if (true) super.register(addon);
+        else super.register(addon);
+    }
+}
+
 class EarlyReturnFixtureItem extends NeutralFixtureItem {
     EarlyReturnFixtureItem(ItemGroup group, SlimefunItemStack item, RecipeType type, ItemStack[] recipe) {
         super(group, item, type, recipe);
