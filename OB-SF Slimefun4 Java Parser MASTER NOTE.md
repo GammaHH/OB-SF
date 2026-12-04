@@ -474,3 +474,5 @@ Java AST 新增 `controlFlowVersion=1` 與方法 `controlFlow`，保存 block、
 新 AST 對三檔來源節錄驗證成功，證據 `開發資料/logs/p4-source-flow-20261204-134550-257/`：AContainer.register:226 保存四個 if 區塊、AGenerator.register:267 保存三個，兩者 delegatesToSuper=false；不是修改基線 AST 或將片段拼成完整證明。AContainer 委派 guard 為 capacity>0、energyConsumption>0、speed>0；AGenerator 為 capacity>=0、energyProduction>0。PostSetup 會排序研磨來源及最終熔爐配方，因此 Trace 保存呼叫順序，而最終對帳採完整內容多重集合，不要求最終 Registry 順序與註冊序列相同。
 
 採集時沿用 Registry Exporter V1，不重建另一套 Snapshot：經來源審查後僅在五個已定位 callsite 及共用處理註冊 sink 記錄實際動態參數，保留完整 caller chain；在註冊之前啟用，完整保存啟動／refresh 階段，刷新清單或移除操作需另行明確記錄，不能把被覆寫的歷史呼叫直接當作最終有效註冊。最終匯出 Registry 後再綁定原始檔雜湊、批次對帳與列出未歸因列。這需要另外的測試服操作授權及來源／採集器驗證，本輪不修改外部伺服器。
+
+本輪可驗收增量 PR #21：https://github.com/GammaHH/OB-SF/pull/21 。提交 067a55f99a4414d466d4400bdcfd95a225e9ac76 的 CI Node 421/421、Python 29 通過，9 項新增永久回歸已實際執行，Run：https://github.com/GammaHH/OB-SF/actions/runs/47276397079 。Parser 530／1654／161／15／0，配方零變動，六筆既有 Freezer false 完整共同產物仍 Runtime Verified。這些是本輪靜態證明器／離線 Trace 契約的驗收，不宣稱 P4 全部完成。文件收尾的新 SHA 須另核對其 CI，最終結果見 PR。

@@ -18,7 +18,9 @@ P4.1 已推送提交 352bdc380d07ee1912652a335effbae323d04f07，PR https://githu
 
 P4.2 新增只讀離線 Trace 對帳模組，沿用 Registry V1 驗證與完整 stack bytes，比對最終 Registry 多重集合；無來源／hash／caller chain／階段或順序不符明確拒絕，不完整覆蓋列出剩餘 Pointer。專項 3/3 通過；負向控制忽略 metadata bytes 時 ExitCode 1／ERR_ASSERTION。這不是實機 Trace，Collector 未實作／部署，146 筆仍未歸因。三個缺失固定版本來源檔的確切預定位置與最小採集程序已補於 MASTER NOTE 既有 P4 章節；不重建來源／快照。第二增量完整 Node 421/421、Python 29/29；重播、Phase D 與 Structured Diff 通過，1654 unchanged／0 added／0 removed／0 modified；證據 p4-acceptance-20261204-133926-036、runtime-proof-final-20261204-134006-448。
 
-第二增量已推送 ffbdf0d3eb1063cba74494a6a66a31a35ffd1056；同一 PR #21。最新 CI 查詢 2026-12-04T13:42:29+08:00，Run 47275799502 當時 Node／Python IN_PROGRESS，最早下次查詢 13:47:29。這是實際新提交的驗收週期，截止 14:42:29，不重設舊提交的等待期限。
+第二增量已推送 ffbdf0d3eb1063cba74494a6a66a31a35ffd1056，來源文件收尾為 067a55f99a4414d466d4400bdcfd95a225e9ac76；同一 PR #21。067a55f 的 CI 已驗收成功：https://github.com/GammaHH/OB-SF/actions/runs/47276397079 ，Node 421/421、Python 29，9 項新增 Node 永久回歸均由 gh 串流摘要確認實際執行，未保存完整成功日誌。
+
+最近查詢 2026-12-04T13:52:53+08:00。本文 CI 摘要收尾提交仍須核對自己的新 HEAD；最早下次同 PR 狀態查詢 13:57:53，保守沿用首次查詢 13:36:55 的總等待截止 14:36:55，不因文件提交延長等待上限。最終文件 SHA 的驗收結果記錄於 PR #21；恢復時先查 PR 精確 HEAD，不以本段的 067a55f 結果代替新 SHA。
 
 來源阻塞更新：Parser 已固定官方 Repository，可直接取得來源，不必要求人工搬運。三個最小來源節錄已保存於 `開發資料/source-excerpts/sf5-20261204-134500-966/`（provenance.json 綁定 commit、blob、SHA-256），不再列為缺失；完整 source checkout 仍未建立。新 AST 對三檔成功，AContainer／AGenerator 的真實 guard 結構已保存於 `開發資料/logs/p4-source-flow-20261204-134550-257/`。沒有把片段拼入基線 AST 或解除 26 個拒絕。接續可直接使用這些節錄，不重取同版檔案；Collector 本機實作仍待完成，不誤稱權限阻塞。真實採集／外部測試服設定仍需獨立授權。
 
