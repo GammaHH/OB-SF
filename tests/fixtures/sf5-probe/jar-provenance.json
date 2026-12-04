@@ -1,0 +1,15 @@
+{
+  "sourceCommit": "3d284a62778991708f69274e4830c464e4aa8589",
+  "baselineSha256": "5dca3ca6f1bc4995ed1518a8caf22da73280e6dd8ff3b4ed0ff345d4b45ff261",
+  "candidateSha256": "ba24c1eb2a5b148c4387457fa4dcfc710e48b0a9281cf5868715a3fa8807c4fc",
+  "classDifferences": 0,
+  "differences": [
+    {
+      "path": "languages/zh-TW/messages.yml",
+      "before": "9bbe7a3ac3332af3317d6f4409fa8edf4299c61f175913669b7c9d0a1f716755",
+      "after": "156be8a8516e1afb13cee748ce9bb1103ea2c1a38f0d83b9e103c59ee8f4f1d8"
+    }
+  ],
+  "evidence": "probe-jar-source-20261204-182202-333/audit.json",
+  "scope": "Byte equality audit summary; CI fixture does not repeat the real JAR audit"
+}

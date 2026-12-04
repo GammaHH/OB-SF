@@ -30,6 +30,12 @@ jobs:
         shell: cmd
         run: call npm ci
 
+      - uses: actions/setup-java@v5
+        if: matrix.suite == 'Node'
+        with:
+          distribution: temurin
+          java-version: '25'
+
       - name: Run Node regression
         if: matrix.suite == 'Node'
         run: node --test (Get-ChildItem -LiteralPath 'tests' -Recurse -File -Filter '*.test.cjs' | Sort-Object FullName).FullName

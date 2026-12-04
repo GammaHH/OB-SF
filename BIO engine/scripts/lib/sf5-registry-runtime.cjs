@@ -1,5 +1,6 @@
 const RELEASE = 'f55657a8f6158957f301ff925c9f2481eef7d871712fbbbaa2687be29371b914';
 const LOCALE_REPACK = '5dca3ca6f1bc4995ed1518a8caf22da73280e6dd8ff3b4ed0ff345d4b45ff261';
+const PROBE_LOCALE_REPACK = 'ba24c1eb2a5b148c4387457fa4dcfc710e48b0a9281cf5868715a3fa8807c4fc';
 const COMMIT = '3d284a62778991708f69274e4830c464e4aa8589';
 const PHASE = 'after-startup-postsetup-recipe-refresh';
 const key = /^[a-z0-9_.-]+:[a-z0-9_./-]+$/;
@@ -34,7 +35,7 @@ function validateSnapshot(snapshot, { minecraftVersion, sourceCommit, jarSha256 
         snapshot.sf5Commit === sourceCommit, 'SF5 version or commit');
     requireValue(snapshot.jarSha256 === jarSha256 &&
         ((jarSha256 === RELEASE && snapshot.descriptorVersion === '5.3.3') ||
-            (jarSha256 === LOCALE_REPACK && snapshot.descriptorVersion === '5.0.0-UNOFFICIAL')), 'SF5 JAR provenance');
+            ([LOCALE_REPACK, PROBE_LOCALE_REPACK].includes(jarSha256) && snapshot.descriptorVersion === '5.0.0-UNOFFICIAL')), 'SF5 JAR provenance');
     requireValue(nonempty(snapshot.capturedAt) && Number.isFinite(Date.parse(snapshot.capturedAt)), 'capturedAt');
     requireValue(Array.isArray(snapshot.items) && snapshot.items.length, 'items');
     const ids = new Set();

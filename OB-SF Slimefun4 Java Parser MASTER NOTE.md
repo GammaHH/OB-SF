@@ -476,3 +476,69 @@ Java AST 新增 `controlFlowVersion=1` 與方法 `controlFlow`，保存 block、
 採集時沿用 Registry Exporter V1，不重建另一套 Snapshot：經來源審查後僅在五個已定位 callsite 及共用處理註冊 sink 記錄實際動態參數，保留完整 caller chain；在註冊之前啟用，完整保存啟動／refresh 階段，刷新清單或移除操作需另行明確記錄，不能把被覆寫的歷史呼叫直接當作最終有效註冊。最終匯出 Registry 後再綁定原始檔雜湊、批次對帳與列出未歸因列。這需要另外的測試服操作授權及來源／採集器驗證，本輪不修改外部伺服器。
 
 本輪可驗收增量 PR #21：https://github.com/GammaHH/OB-SF/pull/21 。提交 067a55f99a4414d466d4400bdcfd95a225e9ac76 的 CI Node 421/421、Python 29 通過，9 項新增永久回歸已實際執行，Run：https://github.com/GammaHH/OB-SF/actions/runs/47276397079 。Parser 530／1654／161／15／0，配方零變動，六筆既有 Freezer false 完整共同產物仍 Runtime Verified。這些是本輪靜態證明器／離線 Trace 契約的驗收，不宣稱 P4 全部完成。文件收尾的新 SHA 須另核對其 CI，最終結果見 PR。
+
+### 2026-12-04 統一 SF5 Runtime Probe 實作
+
+PR #21 已由使用者合併；本輪基準為 7ff3999a87e9bcfd8eff49ff8518fc9451e724f6，沿用 feat/sf5-runtime-semantics-v2。實作放在既有 `scripts/java/sf5-registry`：Registry Exporter V1 保留原命令與 Snapshot V1，Agent 啟用時同一匯出入口改寫為帶 Manifest 的 Bundle，並於 ServerLoad 後延遲 40 ticks 自動採集一次。失敗會明確記錄，不以無限重試掩蓋啟動未完成。
+
+`RuntimeProbeAgent` 使用 JDK 25 正式 Class-File API，在 premain 登記 transformer；若目標已載入或 SF5 JAR 雜湊未知，拒絕啟用。使用目標 ClassLoader 的 resource-based hierarchy resolver，不提前初始化 SF5 類別。API 依據：[ClassHierarchyResolver](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/classfile/ClassHierarchyResolver.html)。不使用反編譯器、ASM 額外依賴或修改原始 SF5 JAR。Agent／Hooks／Exporter 共三個小型交付 JAR，維持既有 Exporter 架構。
+
+- PostSetup：攔截 `AContainer.registerRecipe(MachineRecipe)` 正常返回，保存速度換算後的實際 ticks、完整有序 inputs／outputs／數量／serialized bytes、呼叫序列與時間。保存有來源位置的 callerChain，以及保留 hidden／reflection／native／未知行號資訊的 rawCallerChain。五個既有 callsite 290／337／338／340／352 由 caller chain 歸因，重用 PR #21 多重集合對帳。ServerLoad 前後階段與初始採集窗口分別記錄；窗口在第一份有效 Registry 採集後封存，晚到的註冊另列，不冒充初始證據。
+- Conditional：對 AContainer、AGenerator、LimitedUseItem、GEOMiner、AbstractAutoCrafter 及父類 SlimefunItem 註冊入口採集。記錄真正分支指令消耗的整數／參考值比較、來源行、實際 branchTaken、super 進入／正常返回、register 返回／明確 throw。未完成呼叫維持 Incomplete；未知例外不推論成功。`probe-targets.json` 精簡保存既有 26 筆診斷及所屬父類，報告逐 ID 列出觀測與有效 runtimeConfiguration，不憑 Registry 啟用狀態推論委派。
+- Freezer：攔截原始 tick 的前後庫存、可用的 operation progress／ticks／完整 results；不直接執行 tick。true／false 使用不同 VM session 與 context，驗證三台有效 use-vanilla-ratios 均符合指定上下文，不混合路線。
+- OreWasher：攔截原始 onInteract、getRandomDust，以及其原本 nextInt 呼叫的 bound／index，不追加亂數呼叫。保存 dispenser 與鄰接庫存前後、保證／隨機結果的原始觀察、legacyMode 及完整隨機候選清單。sample 只標為觀察，不能證明精確機率；來源規則另外綁定固定版本，未直接發布機率路線。
+- Player Interaction：在 Bukkit／Paper callEvent 外圍記錄真正經過事件 dispatch 的 before／after、player UUID 與 interactionId，關聯原 handler／machine execution。直接呼叫方法只產生 Machine Execution。Bukkit 事件也可能由插件合成，因此 networkOriginVerified 固定 false；真實玩家操作仍需集中 SOP／玩家確認，不將測試指令或 Fixture 冒充封包來源證明。
+
+Bundle 為 registry.json、instrumentation.json、最後寫出的 manifest.json。自動保存 SF5 commit／JAR SHA-256、Agent 與 Hooks SHA-256、JDK、啟動 session、時間、有效設定及插件版本／JAR inventory；Manifest 核對檔案大小與 SHA-256。拒絕覆寫、路徑跳脫、未知檔案、symlink、缺檔、損毀、截斷、capture-error、不正確層級及混合 Freezer 設定。最多保留 50,000 個事件；達上限標為 truncated，不能驗收為完整。`verify-sf5-runtime-probe.cjs` 重用 Registry V1 與 Registration Trace 對帳器；所有輸出 recipePromotionAllowed=false，剩餘配方證明必須另行審查。
+
+CI 使用精簡 Java API Fixture，不依賴 Minecraft、絕對路徑或未提交的 libraries。Fixture 是合成類別與庫存，不是真實 Bukkit／Minecraft 行為。永久測試實際編譯、封裝、啟動 JVM Agent，驗證分支、提前返回、throw、完整註冊產物與 ticks、事件層級、Bundle 寫出與完整性；原 PR regression 僅新增 Node job 的 JDK 25 安裝，仍用原本遞迴測試指令。
+
+#### 測試服與最少人工操作 SOP
+
+使用者提供的隔離服為 `C:/Users/Owner/Desktop/遊戲相關/SlimeFun5`。已唯讀確認 Paper API 26.1.2.build.74、JDK 25、三台 Freezer 目前皆 false。未部署、啟動、變更 Items.yml 或操作世界。當前 SF5 JAR `ba24c1eb2a5b148c4387457fa4dcfc710e48b0a9281cf5868715a3fa8807c4fc` 已逐 ZIP entry 對照舊來源證明：所有 class 相同，唯一差異 languages/zh-TW/messages.yml；完整稽核 `開發資料/logs/probe-jar-source-20261204-182202-333/audit.json`，精簡摘要納入 Fixture。只增加此精確雜湊，未知 JAR 仍拒絕。
+
+1. 經另外授權後，在伺服器停止時將 Exporter JAR 放入 plugins；Agent 與 Hooks 放入同一個 `obsf-runtime-probe` 目錄，不能放進 plugins。保留舊 Exporter／Items.yml 備份，不改 start.bat、翻譯內容或 SF5 JAR。以下命令可重新建置，輸出永遠為新目錄：
+
+```powershell
+Set-Location -LiteralPath 'D:\OB-SF-Codex'
+$serverRoot = 'C:\Users\Owner\Desktop\遊戲相關\SlimeFun5'
+$jdk = 'C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot'
+$probeBuild = Join-Path $PWD ('開發資料/probe-builds/runtime-probe-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))
+$classpath = (@((Get-ChildItem -LiteralPath (Join-Path $serverRoot 'libraries') -Recurse -File -Filter '*.jar').FullName) + (Join-Path $serverRoot 'plugins/Slimefun-5.0.0-UNOFFICIAL.jar')) -join [IO.Path]::PathSeparator
+& 'C:\Program Files\nodejs\node.exe' 'BIO engine/scripts/build-sf5-runtime-probe.cjs' "--jdk=$jdk" "--output=$probeBuild" "--api-classpath=$classpath"
+if ($LASTEXITCODE -ne 0) { throw 'Probe build failed' }
+```
+
+2. 第一輪保留目前 false 設定，經授權後用以下 JVM 參數冷啟動。第二輪停止伺服器、備份 Items.yml，僅將 FREEZER／FREEZER_2／FREEZER_3 的 use-vanilla-ratios 設為 true；把 context 改成 freezer-true 後再次冷啟動。不得用 reload 或同一 session 混合兩種上下文。
+
+```powershell
+$serverRoot = 'C:\Users\Owner\Desktop\遊戲相關\SlimeFun5'
+$javaExe = 'C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot\bin\java.exe'
+$agent = Join-Path $serverRoot 'obsf-runtime-probe/runtime-probe-agent.jar'
+$log = Join-Path 'D:\OB-SF-Codex\開發資料\logs' ('probe-live-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))
+New-Item -ItemType Directory -Path $log | Out-Null
+$arguments = @("-javaagent:$agent", '-Dobsf.probe.sf5-sha256=ba24c1eb2a5b148c4387457fa4dcfc710e48b0a9281cf5868715a3fa8807c4fc', '-Dobsf.probe.context=freezer-false', '-Xms2G', '-Xmx4G', '-jar', 'paper.jar', 'nogui')
+$exitCode = $null
+$completed = $false
+$process = Start-Process -FilePath $javaExe -WorkingDirectory $serverRoot -ArgumentList @($arguments | ForEach-Object { '"' + $_ + '"' }) -Wait -PassThru -NoNewWindow -RedirectStandardOutput "$log/server.stdout.log" -RedirectStandardError "$log/server.stderr.log"
+$completed = $true
+$exitCode = $process.ExitCode
+"Completed=$completed ExitCode=$exitCode"
+```
+
+3. 啟動後 Registry、26 筆註冊 guard 與 PostSetup 自動採集，不需玩家重做註冊。每輪玩家只需一次進入：在已充電的三階 Freezer 分別投入待驗路線，等待自然加工；false 至少保存水桶／岩漿桶的完整共同產物，true 追加 9 ice／9 packed ice 的兩條路線。投入前清楚記錄庫存，避免多人或物流同時改動；另做一次輸出塞滿的拒絕案例。沒有建置好的機器時先準備機器，不用直接呼叫 tick 冒充執行。
+4. 同一輪集中操作 OreWasher：SIFTED_ORE、2 sand、PULVERIZED_ORE 各一個成功案例，另做一次輸出塞滿／取消案例。保存分支、投入數量與前後庫存；採樣數與觀察結果另記，不從少量結果反推精確機率。observer 會保存實際原 handler 與隨機抽取；抽到結果不等於事件未取消或產物已成功送入庫存。
+5. 完成後在 Java 前景主控台輸入 `obsfsf5registry`，把本輪資料再次匯出；等待訊息寫入 server.stdout.log 後正常 `stop`。auto 與 manual Bundle 依 session／時間區分。設定 true 測試後還原原 Items.yml 備份；不刪除既有證據。伺服器自己的 latest.log 可用於確認 Done 與停止完成，未建立額外監控服務。
+
+```powershell
+Set-Location -LiteralPath 'D:\OB-SF-Codex'
+$bundle = '填入本輪 plugins/ObsfSf5Registry/bundle-... 的完整路徑'
+$agent = 'C:\Users\Owner\Desktop\遊戲相關\SlimeFun5\obsf-runtime-probe\runtime-probe-agent.jar'
+$hooks = Join-Path (Split-Path -Parent $agent) 'probe-hooks.jar'
+& 'C:\Program Files\nodejs\node.exe' 'BIO engine/scripts/verify-sf5-runtime-probe.cjs' "--bundle=$bundle" '--sf5-sha256=ba24c1eb2a5b148c4387457fa4dcfc710e48b0a9281cf5868715a3fa8807c4fc' "--agent-sha256=$((Get-FileHash -LiteralPath $agent -Algorithm SHA256).Hash.ToLowerInvariant())" "--hooks-sha256=$((Get-FileHash -LiteralPath $hooks -Algorithm SHA256).Hash.ToLowerInvariant())"
+if ($LASTEXITCODE -ne 0) { throw 'Probe Bundle validation failed' }
+```
+
+技術上可用測試指令配置庫存，之後讓自然 ticker 加工，屬 Machine Execution；目前未實作庫存配置命令，也沒有直接呼叫 handler／tick 的偽玩家命令。真實右鍵互動需玩家操作與確認，Bukkit dispatch 自身不能證明封包來源。尚未獲准的實機部署／啟動屬正式阻塞；本機程式建置、Fixture／負向控制與離線真實 classfile 預檢不受此阻塞影響。取得真實 Bundle 後再推進 146 候選與剩餘配方證明，維持 1654 保留 Gate。
+
+本輪完整 Node 428/428（較基底+7）、Python 29/29；Parser 基線與 1654 Recipe IDs 不變。真實 API 建置及七類 classfile verify 為0 errors，產物 `開發資料/probe-builds/runtime-probe-20261204-185202-332/`；完整 artifacts.json／預檢在 probe-build-20261204-185202-336。這些尚不是 Minecraft 啟動／機器／玩家實測通過。CI 與最終 SHA 待 PR 驗收。

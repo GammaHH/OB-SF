@@ -36,6 +36,7 @@ public final class Sf5RegistryExporter extends JavaPlugin implements Listener {
     private static final String COMMIT = "3d284a62778991708f69274e4830c464e4aa8589";
     private static final String OFFICIAL = "f55657a8f6158957f301ff925c9f2481eef7d871712fbbbaa2687be29371b914";
     private static final String TRANSLATED = "5dca3ca6f1bc4995ed1518a8caf22da73280e6dd8ff3b4ed0ff345d4b45ff261";
+    private static final String PROBE_TRANSLATED = "ba24c1eb2a5b148c4387457fa4dcfc710e48b0a9281cf5868715a3fa8807c4fc";
     private boolean startupComplete;
 
     @Override
@@ -46,7 +47,17 @@ public final class Sf5RegistryExporter extends JavaPlugin implements Listener {
     @EventHandler
     public void onServerLoad(ServerLoadEvent event) {
         if (event.getType() == ServerLoadEvent.LoadType.STARTUP) {
-            Bukkit.getScheduler().runTask(this, () -> startupComplete = true);
+            Bukkit.getScheduler().runTask(this, () -> {
+                startupComplete = true;
+                if(Boolean.getBoolean("obsf.probe.active")) {
+                    try { Class.forName("obsf.probe.ProbeHooks",true,null).getMethod("serverReady").invoke(null); }
+                    catch(Exception error) { getLogger().log(Level.SEVERE,"Probe startup phase transition failed",error); }
+                }
+                if (Boolean.getBoolean("obsf.probe.active")) Bukkit.getScheduler().runTaskLater(this, () -> {
+                    try { writeCapture(null); }
+                    catch (Exception error) { getLogger().log(Level.SEVERE,"Automatic runtime probe capture failed",error); }
+                },40L);
+            });
         }
     }
 
@@ -54,17 +65,48 @@ public final class Sf5RegistryExporter extends JavaPlugin implements Listener {
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof ConsoleCommandSender) || args.length != 0) return false;
         try {
-            var evidence = capture();
-            Path directory = getDataFolder().toPath();
-            Files.createDirectories(directory);
-            Path output = directory.resolve("registry-" + Instant.now().toString().replace(':', '-') + "-" + UUID.randomUUID() + ".json");
-            String json = new GsonBuilder().serializeNulls().setPrettyPrinting().create().toJson(evidence);
-            Files.writeString(output, json + "\n", StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
-            sender.sendMessage("SF5 registry: " + output.toAbsolutePath());
+            writeCapture(sender);
         } catch (Exception error) {
             getLogger().log(Level.SEVERE, "SF5 registry capture failed", error);
         }
         return true;
+    }
+
+    private void writeCapture(CommandSender sender) throws Exception {
+        var evidence=capture();
+        var gson=new GsonBuilder().serializeNulls().setPrettyPrinting().create();
+        String json=gson.toJson(evidence)+"\n";
+        Path directory=getDataFolder().toPath(); Files.createDirectories(directory);
+        String suffix=Instant.now().toString().replace(':','-')+"-"+UUID.randomUUID();
+        if(!Boolean.getBoolean("obsf.probe.active")) {
+            Path output=directory.resolve("registry-"+suffix+".json");
+            Files.writeString(output,json,StandardOpenOption.CREATE_NEW);
+            if(sender!=null) sender.sendMessage("SF5 registry: "+output.toAbsolutePath()); return;
+        }
+        var hooks=Class.forName("obsf.probe.ProbeHooks",true,null);
+        hooks.getMethod("sealStartup").invoke(null);
+        String instrumentation=(String)hooks.getMethod("snapshot").invoke(null);
+        var manifest=new LinkedHashMap<String,Object>(); manifest.put("schemaVersion",1);
+        manifest.put("bundle","SF5 Runtime Probe V1"); manifest.put("capturedAt",Instant.now().toString());
+        manifest.put("sf5Commit",COMMIT); manifest.put("jarSha256",evidence.get("jarSha256"));
+        manifest.put("context",System.getProperty("obsf.probe.context","observe"));
+        var pluginInventory=new ArrayList<Object>();
+        for(var loaded:Bukkit.getPluginManager().getPlugins()) {
+            var entry=new LinkedHashMap<String,Object>();
+            entry.put("name",loaded.getName()); entry.put("version",loaded.getDescription().getVersion());
+            entry.put("enabled",loaded.isEnabled());
+            try {
+                Path jar=Path.of(loaded.getClass().getProtectionDomain().getCodeSource().getLocation().toURI());
+                entry.put("sha256",HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(jar))));
+            } catch(Exception error) { entry.put("issue",error.toString()); }
+            pluginInventory.add(entry);
+        }
+        manifest.put("plugins",pluginInventory);
+        manifest.put("effectiveSettingsSource","registry.json#/items");
+        manifest.put("layers",List.of("Registry","Instrumentation","Machine Execution","Player Interaction"));
+        Path bundle=ProbeBundle.write(directory,suffix,json,instrumentation,manifest,gson::toJson);
+        getLogger().info("SF5 Runtime Probe bundle: "+bundle.toAbsolutePath());
+        if(sender!=null) sender.sendMessage("SF5 Runtime Probe bundle: "+bundle.toAbsolutePath());
     }
 
     private Map<String, Object> capture() throws Exception {
@@ -82,7 +124,7 @@ public final class Sf5RegistryExporter extends JavaPlugin implements Listener {
         String sha = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(jar)));
         String version = plugin.getDescription().getVersion();
         if (!(OFFICIAL.equals(sha) && version.equals("5.3.3"))
-            && !(TRANSLATED.equals(sha) && version.equals("5.0.0-UNOFFICIAL"))) {
+            && !((TRANSLATED.equals(sha)||PROBE_TRANSLATED.equals(sha)) && version.equals("5.0.0-UNOFFICIAL"))) {
             throw new IllegalStateException("Unexpected loaded SF5 JAR or descriptor: " + sha + " / " + version);
         }
         var registry = Slimefun.getRegistry();
@@ -117,6 +159,35 @@ public final class Sf5RegistryExporter extends JavaPlugin implements Listener {
         row.put("settings", settings);
         for (var setting : item.getItemSettings()) {
             read(settings, issues, setting.getKey(), () -> settingValue(setting.getValue()));
+        }
+        Map<String,Object> runtimeConfiguration=new LinkedHashMap<>();
+        row.put("runtimeConfiguration",runtimeConfiguration);
+        for(String name:List.of("getCapacity","getEnergyConsumption","getEnergyProduction","getSpeed","getMaxUseCount")) {
+            try {
+                var method=item.getClass().getMethod(name);
+                read(runtimeConfiguration,issues,name,() -> {
+                    try { return method.invoke(item); }
+                    catch(ReflectiveOperationException error) { throw new IllegalStateException(error); }
+                });
+            } catch(NoSuchMethodException ignored) { }
+        }
+        if(item.getClass().getName().equals("io.github.thebusybiscuit.slimefun5.implementation.items.multiblocks.OreWasher")) {
+            try {
+                var legacy=item.getClass().getDeclaredField("legacyMode");
+                var candidates=item.getClass().getDeclaredField("dusts");
+                if(!legacy.trySetAccessible()||!candidates.trySetAccessible()) throw new IllegalAccessException("OreWasher fields");
+                runtimeConfiguration.put("legacyMode",legacy.get(item));
+                var dusts=candidates.get(item); var rows=new ArrayList<Object>();
+                for(int i=0;i<java.lang.reflect.Array.getLength(dusts);i++) {
+                    var candidate=java.lang.reflect.Array.get(dusts,i);
+                    rows.add(stack((ItemStack)candidate.getClass().getMethod("item").invoke(candidate)));
+                }
+                runtimeConfiguration.put("randomCandidates",rows);
+                runtimeConfiguration.put("sourceRandomRule","ThreadLocalRandom.nextInt(dusts.length)");
+                runtimeConfiguration.put("probabilityProvenBySamples",false);
+            } catch(ReflectiveOperationException error) {
+                issues.add(Map.of("field","runtimeConfiguration","reason",error.toString()));
+            }
         }
         if (item instanceof AContainer machine) {
             read(row, issues, "speed", machine::getSpeed);

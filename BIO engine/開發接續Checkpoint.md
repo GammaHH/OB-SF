@@ -2,6 +2,22 @@
 
 ## 本輪有效入口
 
+### 最新週期：統一 Runtime Probe（2026-12-04）
+
+PR #21 已由使用者合併，GitHub／遠端已核對；本輪起點 7ff3999a87e9bcfd8eff49ff8518fc9451e724f6，D:/OB-SF-Codex、feat/sf5-runtime-semantics-v2，初始工作樹乾淨，現有修改均屬本輪。沿用使用者明確自主開發／驗收／Commit／Push／PR 授權，不 Merge。
+
+統一 Probe 已實作於既有 sf5-registry：JDK 25 premain Agent、bootstrap Hooks、原 Exporter 自動／手動 Bundle、可重用 Manifest writer、Node Bundle 驗證與 PR21 Trace 對帳整合。26 筆 conditional target 精簡清單、七個 SF5 目標類別、五個 PostSetup callsite；Freezer context 隔離，OreWasher 原 handler／亂數 bound-index-output 與庫存觀察，Bukkit dispatch 玩家關聯。完整 source caller chain 與 raw frames 保留；直接呼叫不是 Player Interaction，networkOriginVerified=false。50000 事件上限、capture failures 或完整性錯誤不能驗收為完整；不推進正式配方。
+
+使用者提供測試服 `C:/Users/Owner/Desktop/遊戲相關/SlimeFun5`，已唯讀核對 104 libraries、Paper API 26.1.2.build.74、JDK25、三台 Freezer false。未部署、啟動、改 Items.yml 或操作世界。現行 SF5 SHA ba24c1eb2a5b148c4387457fa4dcfc710e48b0a9281cf5868715a3fa8807c4fc 與已還原基線相比僅 languages/zh-TW/messages.yml 不同，class 差異 0，完整證據 probe-jar-source-20261204-182202-333；加入此精確已稽核 hash，不放寬未知 JAR。
+
+最終完整 Node 428/428、Python 29/29；Structured Diff 1654 unchanged、added／removed／modified 皆0，Phase D 完成，證據 p4-acceptance-20261204-185208-472、runtime-proof-final-20261204-185248-876。初始窗口封存與 ServerLoad 階段分開記錄；CI 的無伺服器建置也編譯全部 JDK-only 類別，最後專項 7/7 見 p4-probe-focused-20261204-185436-199。負向控制 super-enter 遺失與玩家層級檢查失效都確實 ExitCode1／ERR_ASSERTION，保留 p4-probe-negative-20261204-184620-739、p4-probe-layer-negative-1796381185597。最初 JVM Fixture classpath 遮蔽 Agent JAR 的失敗已修正，沒有降低斷言，失敗日誌 p4-probe-focused-20261204-181741-309。
+
+三個可部署產物已建置於 `開發資料/probe-builds/runtime-probe-20261204-185202-332/`，真實 API 編譯與七類預檢 0 errors，完整 artifacts.json 在 `開發資料/logs/probe-build-20261204-185202-336/`。Exporter SHA b2084eb979bebffcbafa8eae45cf7d970db36e5149d4940f57d1bff9c559ba8a；Hooks f95b768c9371bf0ed7807c53e0efebfb6e1d5f46103365cd94248a2b8206e828；Agent 3aa36d224c8d3e2b824524403dd552a0e19f3178b1412aced69de1a44a491541。未將產物／第三方 JAR／原始 Snapshot 納入 Git。
+
+部署授權為真正待確認界線：本輪只有讀取實機路徑與本機建置權，沒有授權複製三個 JAR 到測試服、冷啟動或切換三個 Freezer 設定。MASTER NOTE 既有 P4 章節已補集中 SOP；所有程式與可建置產物先完成驗收／PR，最後集中請求部署與最多兩種設定冷啟動的明確授權。其他 Worktree、正式 BIO、翻譯工具鏈、全域 Hook 不修改。
+
+### 前一輪已驗收增量（歷史）
+
 使用者確認 PR #17、#19、#20 已合併，本輪正式授權 GammaHH/OB-SF、D:/OB-SF-Codex、feat/sf5-runtime-semantics-v2 的 P4 開發與 Git／PR／CI 操作，基準 HEAD 5b65419ca416e13c20aaf43cb42126aac744f182。初始工作樹乾淨。其他 validation Worktree 不修改。
 
 下列舊週期的 PR17 等待合併、工作目錄衝突及 Dune Session 阻塞僅作歷史紀錄，不再作本輪阻塞。全域 Hook、Dune-Agent-Hooks、翻譯工具鏈與正式 BIO 均不在本輪寫入範圍。
