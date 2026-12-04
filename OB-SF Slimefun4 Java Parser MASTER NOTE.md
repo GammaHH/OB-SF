@@ -558,3 +558,5 @@ if ($LASTEXITCODE -ne 0) { throw 'Probe Bundle validation failed' }
 永久反例 `tests/fixtures/sf5-probe/postsetup-addon-target.json` 約20KB，保留兩台真實設備、一筆完整處理列／事件各一、原始SHA／Pointer／captureSequence與裁剪說明；不是重新採集或在CI啟動伺服器。新增7項Node回歸含混合目標／缺設備／disabled／缺processing／拒絕設備壞證據、完整與不完整CLI，以及即時主控台／三流日誌／中斷。刻意移除addon門檻或命令紀錄的隔離負向控制都確實失敗，證據probe-first-fix-negative-1796391927444。完整本機Node435/435、Python29/29，既有1654配方／Recipe IDs零變動；證據p4-acceptance-20261204-214531-416、runtime-proof-final-20261204-214615-985。
 
 尚餘診斷：初始採集已用47,271／50,000事件容量，不能把後續截斷當通過；本輪不修改限制、不重採、不重啟、不部署新JAR。程式的離線修正驗收與真實Bundle的整批INCOMPLETE是兩個結果，不能混為PASS。
+
+2026-12-04 23:17恢復核對：56ecb579已推送且PR #22已由人工合併；該SHA的CI Node435／Python29均SUCCESS（https://github.com/GammaHH/OB-SF/actions/runs/47351176460），新增診斷及主控台案例已核對實際執行。沿用有效本機與Structured Diff證據。最新授權允許隔離服互動launcher驗收；啟動前無Java／25565監聽，但工具建立pwsh.exe互動程序即遭CreateProcessW存取被拒，Java未啟動，實機驗收BLOCKED。未繞過或重試；恢復條件及範圍以Checkpoint最新條目為準，CI Fixture不能取代實機結果。

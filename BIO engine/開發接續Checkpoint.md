@@ -2,6 +2,15 @@
 
 ## 本輪有效入口
 
+### 23:17 恢復核對：已合併成果與實機權限阻塞
+
+- 工作樹 D:/OB-SF-Codex，分支 feat/sf5-runtime-semantics-v2，恢復時乾淨，HEAD 56ecb579c9e6a942a4488ac5db9e66107034bae2；遠端同 SHA。Single Writer 範圍限本工作樹；validation 未操作。已重讀現行全域／專案 AGENTS、MASTER NOTE 與本文件。
+- PR #22 已人工合併，不再是 OPEN。精確 SHA 56ecb579 的 PR regression 兩個 job 均 SUCCESS：Node435/435、Python29/29；新增混合目標診斷與主控台回歸已在 gh run view 的實際輸出核對。Run：https://github.com/GammaHH/OB-SF/actions/runs/47351176460 。只保存摘要，未下載完整成功日誌。本機既有435／29、首份Bundle重播與1654配方零變動證據沿用，沒有重跑。
+- 本輪最新授權允許隔離測試服的互動啟動器驗收，取代先前「暫不重啟」界線，但不包含新設定／新功能。啟動前提升權限唯讀核對：沒有 java.exe，25565沒有監聽，既有latest.log顯示21:21:43正常關閉。
+- BLOCKED：唯一一次 tty 前景啟動呼叫在 CreateProcessW 建立 pwsh.exe 時回報「存取被拒」(os error 5)；Java 尚未啟動，沒有新Bundle／實機驗收結果。未改用其他方式重試或繞過權限。這是執行工具程序建立失敗，不是探針、Minecraft或自動安全審查拒絕的已確認故障。
+- 恢復條件：使用者在正常互動PowerShell執行 MASTER NOTE 的既有 launcher 命令（指定新output），輸入 obsfsf5registry，確認新Bundle後輸入 stop；或修復工具的互動程序權限後再授權續驗。開始前仍須檢查既有伺服器，禁止重複啟動。必須核對三流日誌與process.json完成／退出狀態，不能用fake-child CI冒充實機PASS。
+- 原始Bundle仍維持INCOMPLETE：516=444 matched+0 mismatched+72 rejected，另2筆非PostSetup來源；本輪未改原始Bundle或放寬驗收。其餘P4證明暫不擴張，優先解除主控台實機驗收阻塞。
+
 ### 最新進度：首份真實 Bundle 的離線根因修正
 
 使用者自行取得freezer-false Bundle後，明確要求只做離線根因／修正／重播，暫不重新採集、不重啟伺服器。本輪起點78aa143ea0801efb00841cfdc9f40a678c8c2e25，工作樹D:/OB-SF-Codex、分支feat/sf5-runtime-semantics-v2；初始乾淨，修改均屬本輪。已重新讀取目前全域 C:/Users/Owner/.codex/AGENTS.md，舊AGENTS-global-autonomous.md已不存在；不修改全域設定。
