@@ -16,6 +16,12 @@ PR #21 已由使用者合併，GitHub／遠端已核對；本輪起點 7ff3999a8
 
 部署授權為真正待確認界線：本輪只有讀取實機路徑與本機建置權，沒有授權複製三個 JAR 到測試服、冷啟動或切換三個 Freezer 設定。MASTER NOTE 既有 P4 章節已補集中 SOP；所有程式與可建置產物先完成驗收／PR，最後集中請求部署與最多兩種設定冷啟動的明確授權。其他 Worktree、正式 BIO、翻譯工具鏈、全域 Hook 不修改。
 
+已推送實作 8130a7f226790046a9fc6e935068256aa42697fa，PR #22：https://github.com/GammaHH/OB-SF/pull/22 。此 SHA 的 CI Node／Python 全部 SUCCESS；Node428、Python29，新增7測試逐名確認實際執行，Run https://github.com/GammaHH/OB-SF/actions/runs/47320671600 。只保存摘要，不下載永久完整成功日誌。
+
+文件摘要收尾的新 SHA 仍須另驗收，不能使用8130a7f代替。最近驗證時間2026-12-04T19:03:17+08:00，保守最早下次狀態查詢19:08:18，沿用首次18:57:11的總等待截止19:57:11，不因文件提交延長。最終文件SHA結果記錄於PR22。
+
+已集中請求另外的實機授權：部署三個探針 JAR、最多兩次 false／true 冷啟動、只改三台Freezer設定並備份還原；不修改 SF5 JAR、翻譯、其他插件或start.bat。未收到明確回覆前不執行，授權問題等待使用者回覆；文件／CI收尾可獨立完成。
+
 ### 前一輪已驗收增量（歷史）
 
 使用者確認 PR #17、#19、#20 已合併，本輪正式授權 GammaHH/OB-SF、D:/OB-SF-Codex、feat/sf5-runtime-semantics-v2 的 P4 開發與 Git／PR／CI 操作，基準 HEAD 5b65419ca416e13c20aaf43cb42126aac744f182。初始工作樹乾淨。其他 validation Worktree 不修改。

@@ -541,4 +541,4 @@ if ($LASTEXITCODE -ne 0) { throw 'Probe Bundle validation failed' }
 
 技術上可用測試指令配置庫存，之後讓自然 ticker 加工，屬 Machine Execution；目前未實作庫存配置命令，也沒有直接呼叫 handler／tick 的偽玩家命令。真實右鍵互動需玩家操作與確認，Bukkit dispatch 自身不能證明封包來源。尚未獲准的實機部署／啟動屬正式阻塞；本機程式建置、Fixture／負向控制與離線真實 classfile 預檢不受此阻塞影響。取得真實 Bundle 後再推進 146 候選與剩餘配方證明，維持 1654 保留 Gate。
 
-本輪完整 Node 428/428（較基底+7）、Python 29/29；Parser 基線與 1654 Recipe IDs 不變。真實 API 建置及七類 classfile verify 為0 errors，產物 `開發資料/probe-builds/runtime-probe-20261204-185202-332/`；完整 artifacts.json／預檢在 probe-build-20261204-185202-336。這些尚不是 Minecraft 啟動／機器／玩家實測通過。CI 與最終 SHA 待 PR 驗收。
+本輪完整 Node 428/428（較基底+7）、Python 29/29；Parser 基線與 1654 Recipe IDs 不變。真實 API 建置及七類 classfile verify 為0 errors，產物 `開發資料/probe-builds/runtime-probe-20261204-185202-332/`；完整 artifacts.json／預檢在 probe-build-20261204-185202-336。這些尚不是 Minecraft 啟動／機器／玩家實測通過。PR22 https://github.com/GammaHH/OB-SF/pull/22 的8130a7f已通過CI（428／29、新增7均實際執行），Run https://github.com/GammaHH/OB-SF/actions/runs/47320671600 ；文件收尾新SHA另驗收，結果見PR。
