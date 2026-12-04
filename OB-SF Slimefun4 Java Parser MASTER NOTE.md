@@ -469,6 +469,8 @@ Java AST 新增 `controlFlowVersion=1` 與方法 `controlFlow`，保存 block、
 
 `tests/fixtures/sf5-registration-trace.cjs` 明確為精簡合成資料，AQID metadata 為占位資料；來源 anchor 參照既有 PostSetup:352 定位，並非偽裝實機採集。新增正常、重複／缺漏／內容邊界、來源／生命週期拒絕三組永久測試。隔離負向控制故意忽略 bytes 時測試確實失敗，完整保存於 p4-trace-negative-20261204-133905-173。
 
-目前不存在 `參考資料/Slimefun5-source`，因此不能以已還原但欠缺 guard 的 AST 重新推論真實條件。需要的固定來源版本仍為 3d284a62778991708f69274e4830c464e4aa8589，最小來源檔案為該目錄下 `src/main/java/io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java`、`src/main/java/me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AContainer.java` 與同目錄 `AGenerator.java`；實際來源樹布局須由交接來源核對，不以猜測重建。Trace Collector 仍未實作／部署，也尚無真實 Trace 可供 146 筆候選逐筆歸因。
+目前不存在完整 `參考資料/Slimefun5-source` checkout，不能以已還原但欠缺 guard 的 AST 重新推論真實條件。Parser sourceProfiles 明定來源 Slimefun5/Slimefun5、commit 3d284a62778991708f69274e4830c464e4aa8589、prefix `core/src/main/java`。已用 GitHub CLI 從此固定 commit 取回最小三檔：`io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java`、`me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AContainer.java` 與同目錄 `AGenerator.java`。節錄及 Git blob／SHA-256 保存在 `開發資料/source-excerpts/sf5-20261204-134500-966/provenance.json`，未重建 Runtime Snapshot、未建立 Worktree、未將第三方來源加入版本控制。這三檔不再列為缺失／權限阻塞；完整建構與設定來源證明仍待接續。Trace Collector 仍未實作／部署，也尚無真實 Trace 可供 146 筆候選逐筆歸因。
+
+新 AST 對三檔來源節錄驗證成功，證據 `開發資料/logs/p4-source-flow-20261204-134550-257/`：AContainer.register:226 保存四個 if 區塊、AGenerator.register:267 保存三個，兩者 delegatesToSuper=false；不是修改基線 AST 或將片段拼成完整證明。AContainer 委派 guard 為 capacity>0、energyConsumption>0、speed>0；AGenerator 為 capacity>=0、energyProduction>0。PostSetup 會排序研磨來源及最終熔爐配方，因此 Trace 保存呼叫順序，而最終對帳採完整內容多重集合，不要求最終 Registry 順序與註冊序列相同。
 
 採集時沿用 Registry Exporter V1，不重建另一套 Snapshot：經來源審查後僅在五個已定位 callsite 及共用處理註冊 sink 記錄實際動態參數，保留完整 caller chain；在註冊之前啟用，完整保存啟動／refresh 階段，刷新清單或移除操作需另行明確記錄，不能把被覆寫的歷史呼叫直接當作最終有效註冊。最終匯出 Registry 後再綁定原始檔雜湊、批次對帳與列出未歸因列。這需要另外的測試服操作授權及來源／採集器驗證，本輪不修改外部伺服器。
