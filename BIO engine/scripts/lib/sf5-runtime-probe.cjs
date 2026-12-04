@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { validateSnapshot } = require('./sf5-registry-runtime.cjs');
-const { reconcileRegistrationTrace } = require('./sf5-registration-trace.cjs');
+const { diagnoseRegistrationTrace } = require('./sf5-registration-trace.cjs');
 const targets = require('../java/sf5-registry/probe-targets.json');
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const POST = 'io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java';
@@ -66,7 +66,7 @@ function validateBundle(directory, context) {
         events: registrationEvents.map((event, index) => ({ ...event, sequence: index + 1, captureSequence: event.sequence,
             phase: 'startup-postsetup', source: [...event.postSetupSources].reverse().find(reviewedFrame) })) };
     const sourceAnchors = registrationEvents.flatMap(event => event.postSetupSources).filter(reviewedFrame);
-    const registration = trace.events.length ? reconcileRegistrationTrace(trace, registryBytes, { ...context, sourceAnchors }) : null;
+    const registration = trace.events.length ? diagnoseRegistrationTrace(trace, registryBytes, { ...context, sourceAnchors }) : null;
     const callsiteCoverage = anchors.map(line => ({ file: POST, line,
         observed: registrationEvents.some(event => event.postSetupSources.some(source => source.file === POST && source.line === line)) }));
     const outcomes = [];

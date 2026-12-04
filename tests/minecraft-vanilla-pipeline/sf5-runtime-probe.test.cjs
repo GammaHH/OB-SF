@@ -114,6 +114,44 @@ test('probe bundle reuses Registry and Trace contracts, preserving multiplicity 
         assert.equal(report.recipePromotionAllowed, false);
         assert.equal(report.exactProbabilityProvenBySamples, false);
         assert.equal(report.callsiteCoverage.filter(row => row.observed).length, 1);
+        const child = spawnSync(process.execPath, [path.join(root, 'BIO engine/scripts/verify-sf5-runtime-probe.cjs'),
+            '--bundle=' + directory, '--sf5-sha256=' + f.context.jarSha256,
+            '--agent-sha256=' + f.context.instrumentationSha256, '--hooks-sha256=' + f.context.hooksSha256],
+        { encoding: 'utf8', windowsHide: true });
+        assert.equal(child.status, 0, child.stderr);
+        assert.equal(JSON.parse(child.stdout).registration.complete, true);
+    } finally { fs.rmSync(directory, { recursive: true, force: true }); }
+});
+
+test('mixed real target bundle reports incomplete with all events and the CLI refuses acceptance', () => {
+    const directory = temp();
+    try {
+        const f = bundle(directory);
+        const real = require('../fixtures/sf5-probe/postsetup-addon-target.json');
+        f.context = { ...real.context, hooksSha256: f.context.hooksSha256 };
+        f.registryBytes = Buffer.from(JSON.stringify(real.snapshot));
+        Object.assign(f.manifest, { jarSha256: real.context.jarSha256 });
+        Object.assign(f.instrumentation, { jarSha256: real.context.jarSha256,
+            instrumentationSha256: real.context.instrumentationSha256 });
+        f.instrumentation.events = [f.instrumentation.events[0], ...real.trace.events.map((event, index) => ({
+            ...event, sequence: index + 2, capturedAt: f.instrumentation.capturedAt, layer: 'Instrumentation',
+            kind: 'processing-registration', postSetupSources: [event.source] }))];
+        rewrite(directory, f);
+        const report = validateBundle(directory, f.context);
+        assert.equal(report.registration.complete, false);
+        assert.equal(report.trace.events.length, 2);
+        assert.equal(report.registration.rejectedEvents.length, 1);
+        const args = [path.join(root, 'BIO engine/scripts/verify-sf5-runtime-probe.cjs'), '--bundle=' + directory,
+            '--sf5-sha256=' + f.context.jarSha256, '--agent-sha256=' + f.context.instrumentationSha256,
+            '--hooks-sha256=' + f.context.hooksSha256];
+        const child = spawnSync(process.execPath, args, { encoding: 'utf8', windowsHide: true });
+        assert.equal(child.status, 1);
+        assert.equal(JSON.parse(child.stdout).registration.eventAccounting.rejected, 1);
+        assert.match(child.stderr, /remains incomplete/);
+        f.instrumentation.events = [f.instrumentation.events[0]]; rewrite(directory, f);
+        const missing = spawnSync(process.execPath, args, { encoding: 'utf8', windowsHide: true });
+        assert.equal(missing.status, 1);
+        assert.equal(JSON.parse(missing.stdout).registration, null);
     } finally { fs.rmSync(directory, { recursive: true, force: true }); }
 });
 

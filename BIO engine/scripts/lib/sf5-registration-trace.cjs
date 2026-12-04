@@ -1,5 +1,5 @@
 const { createHash } = require('node:crypto');
-const { validateSnapshot } = require('./sf5-registry-runtime.cjs');
+const { validateSnapshot, validateProcessingRecipe } = require('./sf5-registry-runtime.cjs');
 
 const nonempty = value => typeof value === 'string' && value.trim().length > 0;
 const frameKey = frame => JSON.stringify([frame?.file, frame?.method, frame?.line]);
@@ -11,6 +11,14 @@ function requireValue(condition, field) {
 }
 
 function reconcileRegistrationTrace(trace, registryBytes, context) {
+    return reconcile(trace, registryBytes, context, false);
+}
+
+function diagnoseRegistrationTrace(trace, registryBytes, context) {
+    return reconcile(trace, registryBytes, context, true);
+}
+
+function reconcile(trace, registryBytes, context, collectRejections) {
     requireValue(Buffer.isBuffer(registryBytes), 'original registry bytes');
     const snapshot = validateSnapshot(JSON.parse(registryBytes.toString('utf8')), context);
     requireValue(trace?.schemaVersion === 1 && trace.phase === 'startup-postsetup' &&
@@ -31,10 +39,28 @@ function reconcileRegistrationTrace(trace, registryBytes, context) {
     const stacks = rows => rows.map(stack => stack === null ? null :
         [stack.material, stack.amount, stack.plain, stack.slimefunId, stack.bytes]);
     const recipeKey = (id, row) => signature(id, { inputs: stacks(row.inputs), outputs: stacks(row.outputs), ticks: row.ticks });
+    const rejectedTargets = [];
+    const rejectedById = new Map();
     for (const id of trace.machineIds) {
         const machine = machines.get(id);
-        requireValue(machine?.item.enabled === true && machine.item.addon === 'Slimefun' &&
-            Array.isArray(machine.item.processingRecipes), 'target machine');
+        const item = machine?.item;
+        const reasons = !item ? ['missing-machine'] : [
+            ...(item.enabled === true ? [] : ['machine-not-enabled']),
+            ...(item.addon === 'Slimefun' ? [] : ['addon-not-core-slimefun']),
+            ...(Array.isArray(item.processingRecipes) ? [] : ['processing-recipes-unavailable'])
+        ];
+        if (reasons.length) {
+            requireValue(collectRejections, 'target machine');
+            const rejection = { machineId: id, addon: item?.addon ?? null, enabled: item?.enabled ?? null,
+                state: item?.state ?? null, className: item?.className ?? null,
+                registryPointer: machine ? `/items/${machine.index}` : null,
+                issues: item?.issues ?? [],
+                processingRecipes: { state: Array.isArray(item?.processingRecipes) ? 'array' : 'missing',
+                    count: item?.processingRecipes?.length ?? null },
+                reasons, eventSequences: [], captureSequences: [] };
+            rejectedTargets.push(rejection); rejectedById.set(id, rejection);
+            continue;
+        }
         machine.item.processingRecipes.forEach((row, index) => {
             const key = recipeKey(id, row);
             if (!available.has(key)) available.set(key, []);
@@ -43,6 +69,7 @@ function reconcileRegistrationTrace(trace, registryBytes, context) {
     }
     const matches = [];
     const mismatches = [];
+    const rejectedEvents = [];
     trace.events.forEach((event, index) => {
         requireValue(event?.sequence === index + 1 && event.phase === trace.phase &&
             trace.machineIds.includes(event.machineId), 'sequence, phase or target scope');
@@ -50,9 +77,15 @@ function reconcileRegistrationTrace(trace, registryBytes, context) {
             Array.isArray(event.callerChain) && event.callerChain.length >= 2 &&
             event.callerChain.every(isFrame) && event.callerChain.some(frame => frameKey(frame) === frameKey(event.source)),
         'source or caller chain');
-        const probe = { ...snapshot, items: [{ ...machines.get(event.machineId).item, processingRecipes: [event] }] };
-        validateSnapshot(probe, context);
+        validateProcessingRecipe(event);
         requireValue(event.inputs.length > 0 && event.outputs.length > 0, 'empty processing content');
+        const rejection = rejectedById.get(event.machineId);
+        if (rejection) {
+            rejection.eventSequences.push(event.sequence);
+            rejection.captureSequences.push(event.captureSequence ?? event.sequence);
+            rejectedEvents.push({ ...event, classification: 'Rejected Target', reasons: rejection.reasons });
+            return;
+        }
         const pointer = available.get(recipeKey(event.machineId, event))?.shift();
         const row = { sequence: event.sequence, phase: event.phase, source: event.source,
             callerChain: event.callerChain, machineId: event.machineId,
@@ -64,9 +97,13 @@ function reconcileRegistrationTrace(trace, registryBytes, context) {
     return { schemaVersion: 1, classification: 'Offline Trace Reconciliation',
         registrySha256: trace.registrySha256, sourceCommit: trace.sourceCommit,
         jarSha256: trace.jarSha256, instrumentationSha256: trace.instrumentationSha256,
-        complete: mismatches.length === 0 && unattributedRegistryRows.length === 0,
-        matches, mismatches, unattributedRegistryRows,
+        complete: rejectedTargets.length === 0 && mismatches.length === 0 && unattributedRegistryRows.length === 0,
+        eligibleComplete: trace.machineIds.length > rejectedTargets.length && mismatches.length === 0 && unattributedRegistryRows.length === 0,
+        targetPolicy: { addon: 'Slimefun', enabled: true, processingRecipes: 'array' },
+        eventAccounting: { total: trace.events.length, matched: matches.length, mismatched: mismatches.length,
+            rejected: rejectedEvents.length },
+        matches, mismatches, unattributedRegistryRows, rejectedTargets, rejectedEvents,
         changes: { addedRecipes: [], removedRecipes: [], modifiedRecipes: [] } };
 }
 
-module.exports = { reconcileRegistrationTrace };
+module.exports = { reconcileRegistrationTrace, diagnoseRegistrationTrace };

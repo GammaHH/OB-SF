@@ -2,7 +2,21 @@
 
 ## 本輪有效入口
 
-### 最新週期：統一 Runtime Probe（2026-12-04）
+### 最新進度：首份真實 Bundle 的離線根因修正
+
+使用者自行取得freezer-false Bundle後，明確要求只做離線根因／修正／重播，暫不重新採集、不重啟伺服器。本輪起點78aa143ea0801efb00841cfdc9f40a678c8c2e25，工作樹D:/OB-SF-Codex、分支feat/sf5-runtime-semantics-v2；初始乾淨，修改均屬本輪。已重新讀取目前全域 C:/Users/Owner/.codex/AGENTS.md，舊AGENTS-global-autonomous.md已不存在；不修改全域設定。
+
+原始Bundle保留於使用者指定路徑 `C:/Users/Owner/Desktop/遊戲相關/SlimeFun5/plugins/ObsfSf5Registry/bundle-2026-12-04T13-05-24.630586900Z-5b2c384d-e392-477d-8821-5bf4ef5c3982`，三檔SHA前後均一致。根因唯一目標ADVANCED_SMELTERY，InfinityExpansion、enabled=true、72筆processingRecipes，class卻與核心ElectricSmeltery相同；核心PostSetup:340→352確實向其註冊72次。原核心限定Fixture漏了混合addon目標。完整全部10台／516次事件及拒絕72次保存於 `開發資料/logs/probe-first-root-cause-20261204-212713-770/data/`。
+
+strict reconcileRegistrationTrace仍拒絕非核心／disabled／缺設備／缺processing；新增共用diagnostic模式明列rejectedTargets與完整rejectedEvents，所有事件包括拒絕設備仍驗證來源、順序、stacks及ticks。CLI有缺漏或拒絕仍Exit1；沒有靜默丟棄或提升配方。最終原Bundle重播：516=444 matched+0 mismatched+72 rejected；另2列為IngotPulverizer預設來源（事件4863/4864、registerDefaultRecipes:59/62），保留為PostSetup切片未歸因，不強行扣除。重播證據probe-first-replay-20261204-214956-986，原始hashes全部核對；整批驗收仍INCOMPLETE。
+
+永久真實反例約20KB，保留兩台真實設備／完整處理列及原始SHA、Pointer、captureSequence，明列裁剪。主控台啟動器已改前景Node三流轉送與日誌，保留ConsoleCommandSender、Ctrl+C正常stop；只用fake-child離線測試，不啟動Minecraft。初次fake-child stdin未關閉造成2個測試逾時，已修復資源收尾與逾時清理，未調整15秒門檻；只有兩個經身分核對的Node測試輔助程序被清理，沒有操作Java。失敗證據probe-first-fix-tests-20261204-213753-947，最終專項17/17：probe-first-fix-tests-20261204-214423-656。
+
+完整本機Node435/435、Python29/29；Parser530／1654／161／15／0，StructuredDiff1654 unchanged，新增／移除／修改0，PhaseD完成。證據p4-acceptance-20261204-214531-416、runtime-proof-final-20261204-214615-985。取消addon門檻與命令紀錄的隔離負向控制皆ERR_ASSERTION／Exit1，證據probe-first-fix-negative-1796391927444。PR22仍OPEN、遠端與本機基準一致，將正常更新既有PR；不Merge。
+
+接續界線：先完成本輪修正CI，再回報離線根因；不部署、不重新採集、不重啟、不切true。本Bundle47,271/50,000事件未截斷但接近上限，後續需另評估，這輪不擅自放寬上限。大Bundle、全量報告與其他來源證據留在既有證據目錄，不提交原始JAR或全量Snapshot。
+
+### 前一輪：統一 Runtime Probe（2026-12-04）
 
 PR #21 已由使用者合併，GitHub／遠端已核對；本輪起點 7ff3999a87e9bcfd8eff49ff8518fc9451e724f6，D:/OB-SF-Codex、feat/sf5-runtime-semantics-v2，初始工作樹乾淨，現有修改均屬本輪。沿用使用者明確自主開發／驗收／Commit／Push／PR 授權，不 Merge。
 

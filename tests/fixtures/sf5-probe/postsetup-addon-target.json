@@ -1,0 +1,429 @@
+{
+  "provenance": {
+    "bundle": "bundle-2026-12-04T13-05-24.630586900Z-5b2c384d-e392-477d-8821-5bf4ef5c3982",
+    "hashes": {
+      "manifest.json": {
+        "bytes": 4880,
+        "sha256": "859f72342059473dff096fd3d06172a89fa59466fc9de2d0394c2bd069d1721e"
+      },
+      "registry.json": {
+        "bytes": 29887917,
+        "sha256": "516c0a8a8db551e18d96de47e41aab50120294966d19111c10d6f7a33a696124"
+      },
+      "instrumentation.json": {
+        "bytes": 93029444,
+        "sha256": "b0b449cf6a5f27408976863bb8ce1e798d41abefc02fd04ad1b99e4d8da1ba04"
+      }
+    },
+    "origins": [
+      {
+        "machineId": "ELECTRIC_SMELTERY",
+        "registryPointer": "/items/757/processingRecipes/61",
+        "captureSequence": 47019,
+        "originalProcessingRecipesCount": 72
+      },
+      {
+        "machineId": "ADVANCED_SMELTERY",
+        "registryPointer": "/items/28/processingRecipes/61",
+        "captureSequence": 47021,
+        "originalProcessingRecipesCount": 72
+      }
+    ],
+    "reduction": "Two actual items and one exact processing row/event each. Other rows omitted; source caller chains retain AContainer/PostSetup frames. Registry metadata retained; SHA rebound to reduced bytes. CI is not a new Runtime capture."
+  },
+  "context": {
+    "minecraftVersion": "26.1.2",
+    "sourceCommit": "3d284a62778991708f69274e4830c464e4aa8589",
+    "jarSha256": "ba24c1eb2a5b148c4387457fa4dcfc710e48b0a9281cf5868715a3fa8807c4fc",
+    "instrumentationSha256": "3aa36d224c8d3e2b824524403dd552a0e19f3178b1412aced69de1a44a491541",
+    "sourceAnchors": [
+      {
+        "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java",
+        "method": "addSmelteryRecipe",
+        "line": 340
+      },
+      {
+        "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java",
+        "method": "addSmelteryRecipe",
+        "line": 340
+      }
+    ]
+  },
+  "snapshot": {
+    "jarSha256": "ba24c1eb2a5b148c4387457fa4dcfc710e48b0a9281cf5868715a3fa8807c4fc",
+    "phase": "after-startup-postsetup-recipe-refresh",
+    "sf5Commit": "3d284a62778991708f69274e4830c464e4aa8589",
+    "minecraftVersion": "26.1.2",
+    "schemaVersion": 1,
+    "capturedAt": "2026-12-04T13:05:24.495202800Z",
+    "paperBuild": "26.1.2-74-e4e17fc (MC: 26.1.2)",
+    "sf5Version": "5.3.3",
+    "items": [
+      {
+        "id": "ELECTRIC_SMELTERY",
+        "addon": "Slimefun",
+        "className": "io.github.thebusybiscuit.slimefun5.implementation.items.electric.machines.ElectricSmeltery",
+        "enabled": true,
+        "state": "ENABLED",
+        "item": {
+          "material": "minecraft:furnace",
+          "amount": 1,
+          "plain": false,
+          "slimefunId": "ELECTRIC_SMELTERY",
+          "bytes": "H4sIAAAAAAAA/22OsQrCMBiET6tQ46SgD+OoZhAqiJaCU4npXwg2iSR/wCfz+YyDuLgd3N13J4AC871i1VCIxjtg+SoxNh0W1jjSQfW86VNwSlOBqfbJMYCRgNDePrwjx1Fg9QvrFNnb1ilLM0zpyUGVnwYWspK7+nzYtZejrGp5vpaYcA5k9x+hy68Elqd0G4zepvvdcKOGRLHEOg7GUp/c5itaw2T/TGQ23rTzeiPlAAAA"
+        },
+        "recipeType": "slimefun:enhanced_crafting_table",
+        "ingredients": [
+          {
+            "material": "minecraft:nether_bricks",
+            "amount": 1,
+            "plain": true,
+            "slimefunId": null,
+            "bytes": "H4sIAAAAAAAA/+NiYGBm4HZJLEkMSy0qzszPY2AQ2sbBwJSZwiCem5mXmlyUmFZilZdakpFaFJ9UlJmcXczMwJqcX5pXwsDAwMgAANx6rpFAAAAA"
+          },
+          {
+            "material": "minecraft:player_head",
+            "amount": 1,
+            "plain": false,
+            "slimefunId": "ELECTRIC_MOTOR",
+            "bytes": "H4sIAAAAAAAA/22R3UrcQBTHT6sL2REKCvYthGBXWwVvjOuaZZO4Opts5mbJxyyZ7EyyJDPq7JN44TOUXpQWfArBa9/F2YJFSu/O4f8B53cQwAZsnSUyCWnTsroC2PllwUeWw65gFc2aZC6PlzzRtJkVNMk3oJPVqpIA8AEBymqxrCtayRbB9rtAU88ZpxZsVomggJzrPadu6IilXUBGXNJGMmoypuXNZEl6J1VDWws6NwlXFH5QPbTJtLDz6ZBn2j00O762eeCWy69uFerUcQ9dYfSL01XAvt3kg7CXX4SaTD2VRlyRyNdxROyROOC5c/S3a7Qqylj4hXfW16SMvxA8sclgchBHIfdXQ0HKsfYHk1sfk9IT59zHxYLgkMeRXwZ4bHyuNvlFgOOet+/zWA+P5lP7BLb+kAPY/Ok8vNznJ78fn74/o85+Cug9z0y1shaz9dld6Jizm8Rao4BP/VHfwVeuM/MCHFwZNGsoRvpfPDdfQ7BzqVLOslO1WDAZrrkZgJ9bzgSdq+r4bZgxScW//aYYXgHgrSGrAgIAAA=="
+          },
+          {
+            "material": "minecraft:nether_bricks",
+            "amount": 1,
+            "plain": true,
+            "slimefunId": null,
+            "bytes": "H4sIAAAAAAAA/+NiYGBm4HZJLEkMSy0qzszPY2AQ2sbBwJSZwiCem5mXmlyUmFZilZdakpFaFJ9UlJmcXczMwJqcX5pXwsDAwMgAANx6rpFAAAAA"
+          },
+          {
+            "material": "minecraft:player_head",
+            "amount": 1,
+            "plain": false,
+            "slimefunId": "HEATING_COIL",
+            "bytes": "H4sIAAAAAAAA/22RwU7bQBCGp0AkY3opUniLSm4gtEHiAHZJHMU2AuPEe4nW3g1eZ9eO1rsoziv1goTUS5+Jd2CDRAUSp5nRP/8vzTc2wC4ceFjhhMqG1RXA4V8LdhiBrmAVzSVeqLMVxy2V84JisgudvNaVAoAvNth5LVZ1RSvV2PDtnUHWC8apBXsVFhRs9/a7W0s6Ydk+2EZcUakYNR6T8rZkKbpWWtLGgs4D5prCI23HDpoVDpmNed76p2aObx0e+eXqp18lbeb6p74w+uhyE7FfD2SYnJBR0qJZoLMp12gatukUORPR58Qd/M+abAgPeuMy9O77phahd1UEvfQ46CU8KO/X4eamRMPUQSIRofDXoZdwsyNQjMrIG5dpSRiKi2U0vOuHm3ydxndsMfsxgINXcgB7x/hcsqvB059ur5v9c5/Bfs8z142qxXx79j50zNkSW1sU8HX0+yL2w+HcjfyJAbNFYoTPzMT8zIbDa51xll/q5ZKpZEvN4DtqOBN0oauzt2bOFBUf000svABxyh5+/gEAAA=="
+          },
+          {
+            "material": "minecraft:red_terracotta",
+            "amount": 1,
+            "plain": false,
+            "slimefunId": "ELECTRIC_INGOT_FACTORY",
+            "bytes": "H4sIAAAAAAAA/3WOywrCMBRExxfUuBMUv8Wd1iqCqEgRXIWYXiG0SSS5Ab/M77MuxI3uZnFmzgigh9FKsTpTiMY7YPzM0DUVZtY40kHdeB6okkwhKO2ZVQ8D7ZNjAB0Bob29e0eOo8Dk29EpsrfSKUtDDOjBQWXvBqbFrsjL0zaX2/3mUMr1Ii8Pp0uGPrdUi/yaqdqHAuNjujZGL1NdGz6rJlHMMI2NsXRLbv4J0jDZf55WgBejvpkR9gAAAA=="
+          },
+          {
+            "material": "minecraft:player_head",
+            "amount": 1,
+            "plain": false,
+            "slimefunId": "HEATING_COIL",
+            "bytes": "H4sIAAAAAAAA/22RwU7bQBCGp0AkY3opUniLSm4gtEHiAHZJHMU2AuPEe4nW3g1eZ9eO1rsoziv1goTUS5+Jd2CDRAUSp5nRP/8vzTc2wC4ceFjhhMqG1RXA4V8LdhiBrmAVzSVeqLMVxy2V84JisgudvNaVAoAvNth5LVZ1RSvV2PDtnUHWC8apBXsVFhRs9/a7W0s6Ydk+2EZcUakYNR6T8rZkKbpWWtLGgs4D5prCI23HDpoVDpmNed76p2aObx0e+eXqp18lbeb6p74w+uhyE7FfD2SYnJBR0qJZoLMp12gatukUORPR58Qd/M+abAgPeuMy9O77phahd1UEvfQ46CU8KO/X4eamRMPUQSIRofDXoZdwsyNQjMrIG5dpSRiKi2U0vOuHm3ydxndsMfsxgINXcgB7x/hcsqvB059ur5v9c5/Bfs8z142qxXx79j50zNkSW1sU8HX0+yL2w+HcjfyJAbNFYoTPzMT8zIbDa51xll/q5ZKpZEvN4DtqOBN0oauzt2bOFBUf000svABxyh5+/gEAAA=="
+          },
+          {
+            "material": "minecraft:gold_ingot",
+            "amount": 1,
+            "plain": false,
+            "slimefunId": "GILDED_IRON",
+            "bytes": "H4sIAAAAAAAA/22OzQrCMBzDo3NQu9tQH8ajTGQgKh52HbXrRlk/ZP0XfDKfz3oQEbyFJL8QDmQoKkGiUVPQ3gHlk2GuO6ysdkpOoqft4E3Xajd4ypBLHx0BmHFw6e3dO+UocKy/fRkDeds6YdUSuXrQJNibQHGoj9W+auvr+cSwoBQl/x/bpUsc5SXejJa7OI6aGmGiCgybYLRVfXTbj2g1KfsznlbxAo8mWdbcAAAA"
+          },
+          {
+            "material": "minecraft:player_head",
+            "amount": 1,
+            "plain": false,
+            "slimefunId": "ELECTRIC_MOTOR",
+            "bytes": "H4sIAAAAAAAA/22R3UrcQBTHT6sL2REKCvYthGBXWwVvjOuaZZO4Opts5mbJxyyZ7EyyJDPq7JN44TOUXpQWfArBa9/F2YJFSu/O4f8B53cQwAZsnSUyCWnTsroC2PllwUeWw65gFc2aZC6PlzzRtJkVNMk3oJPVqpIA8AEBymqxrCtayRbB9rtAU88ZpxZsVomggJzrPadu6IilXUBGXNJGMmoypuXNZEl6J1VDWws6NwlXFH5QPbTJtLDz6ZBn2j00O762eeCWy69uFerUcQ9dYfSL01XAvt3kg7CXX4SaTD2VRlyRyNdxROyROOC5c/S3a7Qqylj4hXfW16SMvxA8sclgchBHIfdXQ0HKsfYHk1sfk9IT59zHxYLgkMeRXwZ4bHyuNvlFgOOet+/zWA+P5lP7BLb+kAPY/Ok8vNznJ78fn74/o85+Cug9z0y1shaz9dld6Jizm8Rao4BP/VHfwVeuM/MCHFwZNGsoRvpfPDdfQ7BzqVLOslO1WDAZrrkZgJ9bzgSdq+r4bZgxScW//aYYXgHgrSGrAgIAAA=="
+          },
+          {
+            "material": "minecraft:gold_ingot",
+            "amount": 1,
+            "plain": false,
+            "slimefunId": "GILDED_IRON",
+            "bytes": "H4sIAAAAAAAA/22OzQrCMBzDo3NQu9tQH8ajTGQgKh52HbXrRlk/ZP0XfDKfz3oQEbyFJL8QDmQoKkGiUVPQ3gHlk2GuO6ysdkpOoqft4E3Xajd4ypBLHx0BmHFw6e3dO+UocKy/fRkDeds6YdUSuXrQJNibQHGoj9W+auvr+cSwoBQl/x/bpUsc5SXejJa7OI6aGmGiCgybYLRVfXTbj2g1KfsznlbxAo8mWdbcAAAA"
+          }
+        ],
+        "recipeOutput": {
+          "material": "minecraft:furnace",
+          "amount": 1,
+          "plain": false,
+          "slimefunId": "ELECTRIC_SMELTERY",
+          "bytes": "H4sIAAAAAAAA/22OsQrCMBiET6tQ46SgD+OoZhAqiJaCU4npXwg2iSR/wCfz+YyDuLgd3N13J4AC871i1VCIxjtg+SoxNh0W1jjSQfW86VNwSlOBqfbJMYCRgNDePrwjx1Fg9QvrFNnb1ilLM0zpyUGVnwYWspK7+nzYtZejrGp5vpaYcA5k9x+hy68Elqd0G4zepvvdcKOGRLHEOg7GUp/c5itaw2T/TGQ23rTzeiPlAAAA"
+        },
+        "settings": {},
+        "issues": [],
+        "speed": 1,
+        "processingRecipes": [
+          {
+            "outputs": [
+              {
+                "material": "minecraft:lapis_lazuli",
+                "amount": 1,
+                "plain": true,
+                "slimefunId": null,
+                "bytes": "H4sIAAAAAAAA/+NiYGBm4HZJLEkMSy0qzszPY2AQ2sbBwJSZwiCWm5mXmlyUmFZilZNYkFkcn5NYVZqTyczAmpxfmlfCwMDAyAAA6mbYDz8AAAA="
+              }
+            ],
+            "ticks": 24,
+            "inputs": [
+              {
+                "material": "minecraft:purple_dye",
+                "amount": 1,
+                "plain": false,
+                "slimefunId": null,
+                "bytes": "H4sIAAAAAAAA/22OzwqCQBjEp0yw7SbVw3grvAQdBMurbOsnLO4fcb+FerGeLztEHboNM/MbRgAJNqVk2dAUtHdA/syw1B22VjtSk+y5GOM0Gmq7ByVIlY+OASwEhPJ29I4cB4Hdt69iYG9bJy2tkdKdJ5m9CYjzoTrVbXmtLxlWPCez/Q/t5kcCeRVvRqtjHAbNjTSRQoZ9MNpSH13xEa1msr/b8yhe90Z4ptoAAAA="
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ADVANCED_SMELTERY",
+        "addon": "InfinityExpansion",
+        "className": "io.github.thebusybiscuit.slimefun5.implementation.items.electric.machines.ElectricSmeltery",
+        "enabled": true,
+        "state": "ENABLED",
+        "item": {
+          "material": "minecraft:furnace",
+          "amount": 1,
+          "plain": false,
+          "slimefunId": "ADVANCED_SMELTERY",
+          "bytes": "H4sIAAAAAAAA/22OwQqCQBiEp0yw7aRQD+PN0ltFVAidZFt/YdHdDfdf6Ml6vuwQXboNzMw3I4AIq1KyrGn02lkgeyWY6xap0ZbUKDvOuzBaqShCrFywDGAmIJQzD2fJshdY/8IqeHamsdLQEjE9eZTJp4G0KOviuKvK5nKo9tfqfEuw4Ckwuf8I7fRKIDuF+6DVNvS95loOgXyCjR+0oS7Y/CsazWT+TExsvAFaqcGx5QAAAA=="
+        },
+        "recipeType": "slimefun:enhanced_crafting_table",
+        "ingredients": [
+          {
+            "material": "minecraft:furnace",
+            "amount": 1,
+            "plain": false,
+            "slimefunId": "ELECTRIC_SMELTERY_2",
+            "bytes": "H4sIAAAAAAAA/22OPQoCMRSEx5+FNVYqehBLSzWFoCCrCFZLzL6F4CaR5AU8meczFmJjNzAz34wABhhvFasLhWi8A6avEn3TYGKNIx1Uy6s2Bac0DVBonxwD6AkI7e3DO3IcBea/sE6Rva2dsjRCQU8Oqvw0MJN7uTlXu019Osj9WVbXelliyDmS/X+MJv8SmB7TrTN6ne53wxfVJYolFrEzltrkVl9RGyb7dyTT8QZzWLhf6QAAAA=="
+          },
+          {
+            "material": "minecraft:furnace",
+            "amount": 1,
+            "plain": false,
+            "slimefunId": "ELECTRIC_SMELTERY_2",
+            "bytes": "H4sIAAAAAAAA/22OPQoCMRSEx5+FNVYqehBLSzWFoCCrCFZLzL6F4CaR5AU8meczFmJjNzAz34wABhhvFasLhWi8A6avEn3TYGKNIx1Uy6s2Bac0DVBonxwD6AkI7e3DO3IcBea/sE6Rva2dsjRCQU8Oqvw0MJN7uTlXu019Osj9WVbXelliyDmS/X+MJv8SmB7TrTN6ne53wxfVJYolFrEzltrkVl9RGyb7dyTT8QZzWLhf6QAAAA=="
+          },
+          {
+            "material": "minecraft:furnace",
+            "amount": 1,
+            "plain": false,
+            "slimefunId": "ELECTRIC_SMELTERY_2",
+            "bytes": "H4sIAAAAAAAA/22OPQoCMRSEx5+FNVYqehBLSzWFoCCrCFZLzL6F4CaR5AU8meczFmJjNzAz34wABhhvFasLhWi8A6avEn3TYGKNIx1Uy6s2Bac0DVBonxwD6AkI7e3DO3IcBea/sE6Rva2dsjRCQU8Oqvw0MJN7uTlXu019Osj9WVbXelliyDmS/X+MJv8SmB7TrTN6ne53wxfVJYolFrEzltrkVl9RGyb7dyTT8QZzWLhf6QAAAA=="
+          },
+          {
+            "material": "minecraft:furnace",
+            "amount": 1,
+            "plain": false,
+            "slimefunId": "ELECTRIC_SMELTERY_2",
+            "bytes": "H4sIAAAAAAAA/22OPQoCMRSEx5+FNVYqehBLSzWFoCCrCFZLzL6F4CaR5AU8meczFmJjNzAz34wABhhvFasLhWi8A6avEn3TYGKNIx1Uy6s2Bac0DVBonxwD6AkI7e3DO3IcBea/sE6Rva2dsjRCQU8Oqvw0MJN7uTlXu019Osj9WVbXelliyDmS/X+MJv8SmB7TrTN6ne53wxfVJYolFrEzltrkVl9RGyb7dyTT8QZzWLhf6QAAAA=="
+          },
+          {
+            "material": "minecraft:furnace",
+            "amount": 1,
+            "plain": false,
+            "slimefunId": "ELECTRIC_SMELTERY_2",
+            "bytes": "H4sIAAAAAAAA/22OPQoCMRSEx5+FNVYqehBLSzWFoCCrCFZLzL6F4CaR5AU8meczFmJjNzAz34wABhhvFasLhWi8A6avEn3TYGKNIx1Uy6s2Bac0DVBonxwD6AkI7e3DO3IcBea/sE6Rva2dsjRCQU8Oqvw0MJN7uTlXu019Osj9WVbXelliyDmS/X+MJv8SmB7TrTN6ne53wxfVJYolFrEzltrkVl9RGyb7dyTT8QZzWLhf6QAAAA=="
+          },
+          {
+            "material": "minecraft:furnace",
+            "amount": 1,
+            "plain": false,
+            "slimefunId": "ELECTRIC_SMELTERY_2",
+            "bytes": "H4sIAAAAAAAA/22OPQoCMRSEx5+FNVYqehBLSzWFoCCrCFZLzL6F4CaR5AU8meczFmJjNzAz34wABhhvFasLhWi8A6avEn3TYGKNIx1Uy6s2Bac0DVBonxwD6AkI7e3DO3IcBea/sE6Rva2dsjRCQU8Oqvw0MJN7uTlXu019Osj9WVbXelliyDmS/X+MJv8SmB7TrTN6ne53wxfVJYolFrEzltrkVl9RGyb7dyTT8QZzWLhf6QAAAA=="
+          },
+          {
+            "material": "minecraft:gold_ingot",
+            "amount": 1,
+            "plain": false,
+            "slimefunId": "MACHINE_CIRCUIT",
+            "bytes": "H4sIAAAAAAAA/22OvQrCMBzET2uhxkEo6sN00yrYQRHRriWmaQnNhzT/gE/m81kHcdDt4O53dwyIMNty4qXsvXIWSJ8JxqrGwigrRc8bylqn60rZ1lGEWLhgCcCIgQln7s5KS55h+c2L4MmZynIjp4jlg3qevAnMD+t8Xxx3VV6c82txSTChwR68f3w93GJIT+GmldiErlNUch2kT7DyWhnZBJt9RKVImp+BoRkv2OwiEuQAAAA="
+          },
+          {
+            "material": "minecraft:iron_block",
+            "amount": 1,
+            "plain": false,
+            "slimefunId": "MACHINE_CORE",
+            "bytes": "H4sIAAAAAAAA/22OTQrCMBhER2shRldFPUx3Wgu68AcX3YY0TSG0SaT5Ap7M81kXIoK7gTdvGA4kWOwlyUoPwXgHZE+GqWmwssZpNciWcjN4J+reqy5Bqnx0BGDCwZW3d++0o8Cx/vZVDOStcNLqOVL9oEGyt4HlaVscjudSFJdbyTCjkY3gn9yMnziya6x7o3ax6wxVso86MGxCb6xuo8s/QRjS9nd9nMULmIHd994AAAA="
+          },
+          {
+            "material": "minecraft:gold_ingot",
+            "amount": 1,
+            "plain": false,
+            "slimefunId": "MACHINE_CIRCUIT",
+            "bytes": "H4sIAAAAAAAA/22OvQrCMBzET2uhxkEo6sN00yrYQRHRriWmaQnNhzT/gE/m81kHcdDt4O53dwyIMNty4qXsvXIWSJ8JxqrGwigrRc8bylqn60rZ1lGEWLhgCcCIgQln7s5KS55h+c2L4MmZynIjp4jlg3qevAnMD+t8Xxx3VV6c82txSTChwR68f3w93GJIT+GmldiErlNUch2kT7DyWhnZBJt9RKVImp+BoRkv2OwiEuQAAAA="
+          }
+        ],
+        "recipeOutput": {
+          "material": "minecraft:furnace",
+          "amount": 1,
+          "plain": false,
+          "slimefunId": "ADVANCED_SMELTERY",
+          "bytes": "H4sIAAAAAAAA/22OwQqCQBiEp0yw7aRQD+PN0ltFVAidZFt/YdHdDfdf6Ml6vuwQXboNzMw3I4AIq1KyrGn02lkgeyWY6xap0ZbUKDvOuzBaqShCrFywDGAmIJQzD2fJshdY/8IqeHamsdLQEjE9eZTJp4G0KOviuKvK5nKo9tfqfEuw4Ckwuf8I7fRKIDuF+6DVNvS95loOgXyCjR+0oS7Y/CsazWT+TExsvAFaqcGx5QAAAA=="
+        },
+        "settings": {},
+        "issues": [],
+        "speed": 24,
+        "processingRecipes": [
+          {
+            "outputs": [
+              {
+                "material": "minecraft:lapis_lazuli",
+                "amount": 1,
+                "plain": true,
+                "slimefunId": null,
+                "bytes": "H4sIAAAAAAAA/+NiYGBm4HZJLEkMSy0qzszPY2AQ2sbBwJSZwiCWm5mXmlyUmFZilZNYkFkcn5NYVZqTyczAmpxfmlfCwMDAyAAA6mbYDz8AAAA="
+              }
+            ],
+            "ticks": 1,
+            "inputs": [
+              {
+                "material": "minecraft:purple_dye",
+                "amount": 1,
+                "plain": false,
+                "slimefunId": null,
+                "bytes": "H4sIAAAAAAAA/22OzwqCQBjEp0yw7SbVw3grvAQdBMurbOsnLO4fcb+FerGeLztEHboNM/MbRgAJNqVk2dAUtHdA/syw1B22VjtSk+y5GOM0Gmq7ByVIlY+OASwEhPJ29I4cB4Hdt69iYG9bJy2tkdKdJ5m9CYjzoTrVbXmtLxlWPCez/Q/t5kcCeRVvRqtjHAbNjTSRQoZ9MNpSH13xEa1msr/b8yhe90Z4ptoAAAA="
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "descriptorVersion": "5.0.0-UNOFFICIAL"
+  },
+  "trace": {
+    "schemaVersion": 1,
+    "phase": "startup-postsetup",
+    "sourceCommit": "3d284a62778991708f69274e4830c464e4aa8589",
+    "jarSha256": "ba24c1eb2a5b148c4387457fa4dcfc710e48b0a9281cf5868715a3fa8807c4fc",
+    "instrumentationSha256": "3aa36d224c8d3e2b824524403dd552a0e19f3178b1412aced69de1a44a491541",
+    "registrySha256": "35809df5fa9327e41ccbab9cc48535bfd94603dc229db11475179546617bc858",
+    "machineIds": [
+      "ELECTRIC_SMELTERY",
+      "ADVANCED_SMELTERY"
+    ],
+    "events": [
+      {
+        "sequence": 1,
+        "captureSequence": 47019,
+        "phase": "startup-postsetup",
+        "machineId": "ELECTRIC_SMELTERY",
+        "source": {
+          "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java",
+          "method": "addSmelteryRecipe",
+          "line": 340
+        },
+        "callerChain": [
+          {
+            "file": "me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AContainer.java",
+            "method": "registerRecipe",
+            "line": 312
+          },
+          {
+            "file": "me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AContainer.java",
+            "method": "registerRecipe",
+            "line": 315
+          },
+          {
+            "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java",
+            "method": "registerMachineRecipe",
+            "line": 352
+          },
+          {
+            "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java",
+            "method": "addSmelteryRecipe",
+            "line": 340
+          },
+          {
+            "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java",
+            "method": "loadSmelteryRecipes",
+            "line": 305
+          },
+          {
+            "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java",
+            "method": "loadItems",
+            "line": 174
+          }
+        ],
+        "inputs": [
+          {
+            "material": "minecraft:purple_dye",
+            "amount": 1,
+            "plain": false,
+            "slimefunId": null,
+            "bytes": "H4sIAAAAAAAA/22OzwqCQBjEp0yw7SbVw3grvAQdBMurbOsnLO4fcb+FerGeLztEHboNM/MbRgAJNqVk2dAUtHdA/syw1B22VjtSk+y5GOM0Gmq7ByVIlY+OASwEhPJ29I4cB4Hdt69iYG9bJy2tkdKdJ5m9CYjzoTrVbXmtLxlWPCez/Q/t5kcCeRVvRqtjHAbNjTSRQoZ9MNpSH13xEa1msr/b8yhe90Z4ptoAAAA="
+          }
+        ],
+        "outputs": [
+          {
+            "material": "minecraft:lapis_lazuli",
+            "amount": 1,
+            "plain": true,
+            "slimefunId": null,
+            "bytes": "H4sIAAAAAAAA/+NiYGBm4HZJLEkMSy0qzszPY2AQ2sbBwJSZwiCWm5mXmlyUmFZilZNYkFkcn5NYVZqTyczAmpxfmlfCwMDAyAAA6mbYDz8AAAA="
+          }
+        ],
+        "ticks": 24
+      },
+      {
+        "sequence": 2,
+        "captureSequence": 47021,
+        "phase": "startup-postsetup",
+        "machineId": "ADVANCED_SMELTERY",
+        "source": {
+          "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java",
+          "method": "addSmelteryRecipe",
+          "line": 340
+        },
+        "callerChain": [
+          {
+            "file": "me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AContainer.java",
+            "method": "registerRecipe",
+            "line": 312
+          },
+          {
+            "file": "me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AContainer.java",
+            "method": "registerRecipe",
+            "line": 315
+          },
+          {
+            "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java",
+            "method": "registerMachineRecipe",
+            "line": 352
+          },
+          {
+            "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java",
+            "method": "addSmelteryRecipe",
+            "line": 340
+          },
+          {
+            "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java",
+            "method": "loadSmelteryRecipes",
+            "line": 305
+          },
+          {
+            "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java",
+            "method": "loadItems",
+            "line": 174
+          }
+        ],
+        "inputs": [
+          {
+            "material": "minecraft:purple_dye",
+            "amount": 1,
+            "plain": false,
+            "slimefunId": null,
+            "bytes": "H4sIAAAAAAAA/22OzwqCQBjEp0yw7SbVw3grvAQdBMurbOsnLO4fcb+FerGeLztEHboNM/MbRgAJNqVk2dAUtHdA/syw1B22VjtSk+y5GOM0Gmq7ByVIlY+OASwEhPJ29I4cB4Hdt69iYG9bJy2tkdKdJ5m9CYjzoTrVbXmtLxlWPCez/Q/t5kcCeRVvRqtjHAbNjTSRQoZ9MNpSH13xEa1msr/b8yhe90Z4ptoAAAA="
+          }
+        ],
+        "outputs": [
+          {
+            "material": "minecraft:lapis_lazuli",
+            "amount": 1,
+            "plain": true,
+            "slimefunId": null,
+            "bytes": "H4sIAAAAAAAA/+NiYGBm4HZJLEkMSy0qzszPY2AQ2sbBwJSZwiCWm5mXmlyUmFZilZNYkFkcn5NYVZqTyczAmpxfmlfCwMDAyAAA6mbYDz8AAAA="
+          }
+        ],
+        "ticks": 1
+      }
+    ]
+  }
+}

@@ -26,6 +26,13 @@ function validateStacks(stacks) {
     stacks.forEach(validateStack);
 }
 
+function validateProcessingRecipe(recipe) {
+    requireValue(record(recipe), 'processingRecipes');
+    validateStacks(recipe.inputs);
+    validateStacks(recipe.outputs);
+    requireValue(Number.isSafeInteger(recipe.ticks) && recipe.ticks >= 0, 'processing ticks');
+}
+
 function validateSnapshot(snapshot, { minecraftVersion, sourceCommit, jarSha256 }) {
     requireValue(record(snapshot) && snapshot.schemaVersion === 1, 'schemaVersion');
     requireValue(snapshot.phase === PHASE, 'phase');
@@ -63,12 +70,13 @@ function validateSnapshot(snapshot, { minecraftVersion, sourceCommit, jarSha256 
             if (!Object.hasOwn(item, field)) continue;
             requireValue(Array.isArray(item[field]), field);
             for (const recipe of item[field]) {
+                if (field === 'processingRecipes') {
+                    validateProcessingRecipe(recipe);
+                    continue;
+                }
                 requireValue(record(recipe), field);
                 validateStacks(recipe.inputs);
                 validateStacks(recipe.outputs);
-                if (field === 'processingRecipes') {
-                    requireValue(Number.isSafeInteger(recipe.ticks) && recipe.ticks >= 0, 'processing ticks');
-                }
             }
         }
     }
@@ -212,4 +220,4 @@ function stackSignature(stacks) {
     return JSON.stringify([stacks[0].material, stacks[0].amount]);
 }
 
-module.exports = { validateSnapshot, compareRegistry, verifyProcessingRows };
+module.exports = { validateSnapshot, compareRegistry, verifyProcessingRows, validateProcessingRecipe };
