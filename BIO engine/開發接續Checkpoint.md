@@ -1,6 +1,20 @@
-# 自主週期 Checkpoint — 2026-12-04
+# P4 v2 自主週期 Checkpoint — 2026-12-04
 
-## 工作位置與版本
+## 本輪有效入口
+
+使用者確認 PR #17、#19、#20 已合併，本輪正式授權 GammaHH/OB-SF、D:/OB-SF-Codex、feat/sf5-runtime-semantics-v2 的 P4 開發與 Git／PR／CI 操作，基準 HEAD 5b65419ca416e13c20aaf43cb42126aac744f182。初始工作樹乾淨。其他 validation Worktree 不修改。
+
+下列舊週期的 PR17 等待合併、工作目錄衝突及 Dune Session 阻塞僅作歷史紀錄，不再作本輪阻塞。全域 Hook、Dune-Agent-Hooks、翻譯工具鏈與正式 BIO 均不在本輪寫入範圍。
+
+P4.1 已新增 controlFlowVersion=1 方法流程樹，保留 if guard、return、throw、表達式及來源；不支援敘述明確標記。證明器只接受可支持的所有路徑恰好一次、原參數順序的父類委派；不完整舊 AST、未知 guard、提前退出、重複委派及不支援流程拒絕。這是保守的第一個可驗收增量，不代表已解出真實 26 筆條件診斷。
+
+本輪本機測試、編譯、語法檢查、Parser 驗證及至多三次必要修復重驗已獲使用者明確授權，Agent 自主執行，不要求逐次人工回傳。全域新版規範實際檔名為 `C:/Users/Owner/.codex/AGENTS-global-autonomous.md`；本輪唯讀核對，未修改全域設定。專案 AGENTS 直接修訂既有條款，其他限制維持。
+
+最終完整 Node 418/418、Python 29/29；重播及 Phase D ExitCode 0，Structured Diff unchanged 1654、added/removed/modified 均 0，證據 `開發資料/logs/p4-acceptance-20261204-133436-864/`、`開發資料/logs/runtime-proof-final-20261204-133517-459/`。包含畸形 AST／遍歷上限測試。隔離負向控制取消單次委派條件後確實 ExitCode 1／ERR_ASSERTION，完整證據 `開發資料/logs/p4-negative-20261204-133330-947/`，正式程式未被突變。
+
+剩餘工作：P4.1 的建構期能量／有效設定與真實 guard 求值；P4.2 最小 Trace 採集與完整 stack／ticks／重複次數對帳（146 筆仍候選）；P4.3 true 獨立設定上下文實機快照；P4.4 實際加工與來源機率規則的版本綁定。既有來源研究與採集表沿用 MASTER NOTE，不重跑 false Snapshot、不新增未證明路線。實機／外部系統未新增操作授權，不部署測試服或更改其設定。
+
+## 舊週期工作位置與版本（歷史）
 
 - 工作樹：`D:/OB-SF-Codex`
 - 分支：`feat/sf5-runtime-semantics`

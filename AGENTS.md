@@ -1,9 +1,11 @@
 # Global user execution preferences
 
-- Do not directly execute analysis scripts.
-- Do not directly execute Python compilation or syntax-check commands such as
-  `python -m py_compile`.
-- Instead, provide a complete PowerShell command block for the user to run.
+- For ordinary manual maintenance, do not directly execute analysis, compilation
+  or syntax-check commands; provide a complete PowerShell command block instead.
+- In an explicitly authorized, scoped autonomous development cycle, the agent
+  may execute focused tests, full regression, compilation, syntax checks and
+  existing Parser validation, including necessary reruns within at most three
+  repair attempts, without requesting execution by the user each time.
 - For long-running analysis, keep the command in the foreground and redirect
   stdout and stderr to clearly named log files when appropriate.
 - Continue analysis after the user provides the command output or logs.
@@ -72,19 +74,17 @@
   and wait for the user's evidence. PR merge remains a user decision unless
   separately and explicitly authorized.
 
-Git authority does not override the user-run analysis, Python compilation and
-syntax-check, or reverse-engineering policies. Long-running tests also remain
-user-run by default. Ordinary project regression may be run by the agent only
-when explicitly authorized and permitted by all applicable execution and
-security rules. A single-run authorization covers only that run. An explicit
-authorization for a scoped repair/acceptance cycle covers the initial run and
-necessary reruns of the same acceptance procedure within the authorized repair
-limit (default three repair attempts), without asking again for each round. New
-scope, commands, changed acceptance criteria or exhausted limits require renewed
-authorization. User-run procedures remain user-run in every round; provide
-commands and obtain results instead of executing them. No cycle authorization
-permits otherwise prohibited commands or overrides normal tool permissions and
-safety review.
+Git authority alone does not grant local execution authority. Ordinary manual
+maintenance remains user-run by default. Explicit authorization for a scoped
+autonomous repair/acceptance cycle includes focused tests, full regression,
+compilation, syntax checks and existing Parser validation, including necessary
+reruns within the authorized repair limit (default three attempts). Do not ask
+the user to execute each round. New scope, changed acceptance criteria or
+exhausted limits require renewed authorization. Ghidra, reverse engineering,
+production deployment and other restricted operations retain their separate
+authorization requirements. Sandbox, tool permissions and safety review remain
+in force. Request intervention for actual permission blockers and continue
+independent authorized work. Explicitly user-run procedures remain user-run.
 
 Existing, normally enabled Git/agent hooks triggered automatically by an
 otherwise authorized operation are not direct agent execution of analysis

@@ -454,3 +454,9 @@ Freezer true 與 OreWasher 的最小實機採集要求沿用前節，不重建�
 若需要完整 Java 來源，預定位置仍為 `參考資料/Slimefun5-source`，版本固定 `3d284a62778991708f69274e4830c464e4aa8589`。原始 Runtime Snapshot 不重建。任何新增 Trace 都須保存原始 JAR／class 來源雜湊及採集條件，且不能只由「執行期存在」推論可發布語義。路線新增前維持既有 Structured Diff retain gate，並驗證 Review、Generator、V4 與 Publication 的完整產物語義。
 
 Freezer true／false 分別保留快照及設定上下文，不混合為同一伺服器的有效設定。既有 false 基線與 Recipe IDs 保留門檻不變；true 採集先作獨立 Proof，待設定上下文契約確認後才評估納入路線。
+
+### 2026-12-04 P4.1 控制流程第一增量
+
+Java AST 新增 `controlFlowVersion=1` 與方法 `controlFlow`，保存 block、if guard、return、throw、expression、empty；其餘語法明確為 unsupported。沿用原有 recipe mutation survey 與 neutral-member 門檻，新增共用 `sf5_control_flow.js`，對布林常數／布林參數 guard 的可達路徑證明恰好一次、原參數順序的 super 委派。未知 guard、提前 return／throw、迴圈、參數改寫、不完整結構與遍歷預算耗盡皆拒絕。舊 AST 不得用缺失的結構推論條件委派；既有無條件證明仍沿用。
+
+永久回歸包含真正 Java AST 產生端到端測試、兩分支委派、缺一分支、重複呼叫、提前返回、未知 guard、舊 AST、畸形節點與預算界線，沿用既有 Node CI 探索命令。隔離負向控制移除單次委派門檻時回歸確實失敗。Fixture 證明的是靜態證明器契約，不能宣稱真實 Minecraft 行為驗收。26 筆真實條件診斷仍保留，未以 Registry 啟用狀態替代行為證明。完整重播沿用已還原 AST／Runtime 證據；不是新來源 AST 或新實機快照。
