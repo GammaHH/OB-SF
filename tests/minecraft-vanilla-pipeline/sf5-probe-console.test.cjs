@@ -66,6 +66,11 @@ test('probe launch arguments retain startup instrumentation, safe context and pl
     assert.equal(args[0], '-javaagent:' + agent);
     assert.ok(args.includes('-Dterminal.jline=false'));
     assert.ok(args.includes('-Dobsf.probe.context=freezer-false'));
+    assert.ok(!args.some(arg => arg.startsWith('-Dobsf.probe.lifecycle-targets=')));
+    const scoped = probeArguments({ agent, context: 'freezer-true', sf5Hash: 'a'.repeat(64), captureScope: 'p4-targets' });
+    assert.equal(scoped.find(arg => arg.startsWith('-Dobsf.probe.lifecycle-targets=')).split('=')[1].split(',').length, 26);
+    assert.throws(() => probeArguments({ agent, context: 'observe', sf5Hash: 'a'.repeat(64), captureScope: 'unknown' }), /Invalid probe/);
+    assert.throws(() => probeArguments({ agent, context: 'observe', sf5Hash: 'a'.repeat(64), captureScope: '' }), /Invalid probe/);
     assert.throws(() => probeArguments({ agent, context: 'mixed', sf5Hash: 'a'.repeat(64) }), /Invalid probe/);
     assert.throws(() => probeArguments({ agent, context: 'freezer-true', sf5Hash: 'unknown' }), /Invalid probe/);
 });

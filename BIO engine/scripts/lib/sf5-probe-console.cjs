@@ -52,10 +52,12 @@ async function runConsole({ executable, args, cwd, output, input = process.stdin
     return state;
 }
 
-function probeArguments({ agent, context, sf5Hash }) {
+function probeArguments({ agent, context, sf5Hash, captureScope = 'all' }) {
     if (!path.isAbsolute(agent) || !['observe', 'freezer-false', 'freezer-true'].includes(context) ||
-        !/^[a-f0-9]{64}$/.test(sf5Hash)) throw new Error('Invalid probe launch context');
+        !/^[a-f0-9]{64}$/.test(sf5Hash) || !['all', 'p4-targets'].includes(captureScope)) throw new Error('Invalid probe launch context');
     return ['-javaagent:' + agent, '-Dobsf.probe.sf5-sha256=' + sf5Hash, '-Dobsf.probe.context=' + context,
+        ...(captureScope === 'p4-targets' ? ['-Dobsf.probe.lifecycle-targets=' +
+            Object.keys(require('../java/sf5-registry/probe-targets.json').conditional).join(',')] : []),
         '-Dterminal.jline=false', '-Dterminal.ansi=false', '-Xms2G', '-Xmx4G', '-jar', 'paper.jar', 'nogui'];
 }
 

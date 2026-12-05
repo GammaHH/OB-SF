@@ -11,6 +11,10 @@ public final class ProbeHooks {
     private static final ThreadLocal<String> interaction = new ThreadLocal<>();
     private static final ThreadLocal<Integer> dispatchDepth = ThreadLocal.withInitial(() -> 0);
     private static final Map<String,Object> metadata = new LinkedHashMap<>();
+    private static Set<String> lifecycleTargets;
+    private static final Map<String,Integer> excludedEvents = new LinkedHashMap<>();
+    private static final Set<String> LIFECYCLE = Set.of("register-enter","register-return","register-throw",
+        "super-enter","super-return","guard-branch");
     private static long sequence;
     private static boolean truncated;
     private static int failures;
@@ -25,6 +29,14 @@ public final class ProbeHooks {
     }
 
     public static synchronized void start(String agentHash, String sf5Hash, String hooksHash) {
+        String configured=System.getProperty("obsf.probe.lifecycle-targets","");
+        if(!configured.isEmpty()) {
+            if(!configured.matches("[A-Z0-9_]+(,[A-Z0-9_]+)*")) throw new IllegalArgumentException("Invalid lifecycle targets");
+            var ids=List.of(configured.split(","));
+            lifecycleTargets=Set.copyOf(ids);
+            if(lifecycleTargets.size()!=ids.size()) throw new IllegalArgumentException("Duplicate lifecycle targets");
+            metadata.put("collectionPolicy",Map.of("name","conditional-targets-v1","lifecycleTargets",ids,"eventLimit",50000));
+        }
         metadata.put("schemaVersion",1); metadata.put("sessionId",UUID.randomUUID().toString());
         metadata.put("startedAt",Instant.now().toString()); metadata.put("instrumentationSha256",agentHash);
         metadata.put("jarSha256",sf5Hash); metadata.put("javaVersion",System.getProperty("java.version"));
@@ -33,6 +45,9 @@ public final class ProbeHooks {
         emit("agent-start","Instrumentation",Map.of());
     }
     public static synchronized void emit(String kind, String layer, Map<String,Object> values) {
+        if(lifecycleTargets!=null && LIFECYCLE.contains(kind) && !lifecycleTargets.contains(values.get("machineId"))) {
+            excludedEvents.merge(kind,1,Integer::sum); return;
+        }
         if (events.size() >= 50000) { truncated=true; return; }
         var row = new LinkedHashMap<String,Object>();
         row.put("sequence",++sequence); row.put("capturedAt",Instant.now().toString());
@@ -227,6 +242,7 @@ public final class ProbeHooks {
     public static synchronized String snapshot() {
         var result=new LinkedHashMap<>(metadata); result.put("capturedAt",Instant.now().toString());
         result.put("truncated",truncated); result.put("failures",failures); result.put("events",new ArrayList<>(events));
+        if(lifecycleTargets!=null) result.put("excludedEvents",new LinkedHashMap<>(excludedEvents));
         return json(result);
     }
     public static String json(Object value) {
