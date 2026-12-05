@@ -5,6 +5,7 @@ public class Block {
     public Block(Inventory contents) { this.contents=contents; }
     public Block getState() { return this; }
     public Inventory getInventory() { return contents; }
-    public String getLocation() { return "synthetic:0,0,0"; }
+    public org.bukkit.Location getLocation() { return new org.bukkit.Location(); }
+    public org.bukkit.World getWorld() { return new org.bukkit.World(); }
     public String getType() { return "DISPENSER"; }
 }

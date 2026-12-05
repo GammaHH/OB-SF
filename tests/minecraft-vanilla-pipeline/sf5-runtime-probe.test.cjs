@@ -6,7 +6,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
 const { build } = require('../../BIO engine/scripts/build-sf5-runtime-probe.cjs');
-const { validateBundle } = require('../../BIO engine/scripts/lib/sf5-runtime-probe.cjs');
+const { validateBundle, summarizeExecution } = require('../../BIO engine/scripts/lib/sf5-runtime-probe.cjs');
 const fixture = require('../fixtures/sf5-registration-trace.cjs');
 const jarProof = require('../fixtures/sf5-probe/jar-provenance.json');
 const { validateSnapshot } = require('../../BIO engine/scripts/lib/sf5-registry-runtime.cjs');
@@ -29,6 +29,7 @@ test('JDK probe transforms real branch bytecode without changing early returns o
             const child = spawnSync(bin(name), args, { encoding: 'utf8', windowsHide: true, timeout: 120000, maxBuffer: 32 * 1024 * 1024 });
             assert.equal(child.status, 0, child.error?.message || child.stderr); return child.stdout;
         };
+        assert.match(run('jar', ['--list', '--file', result.hooks]), /ProbeHooks\$Execution\.class/);
         run('javac', ['-g', '-cp', result.classes, '-d', fixtureClasses,
             ...fs.readdirSync(sources, { recursive: true }).filter(name => name.endsWith('.java')).map(name => path.join(sources, name))]);
         const data = JSON.parse(run('java', ['-Xverify:all', '-cp', classpath, 'ProbeHarness', fixtureClasses]));
@@ -53,6 +54,46 @@ test('JDK probe transforms real branch bytecode without changing early returns o
         assert.equal(data.events.filter(e => e.layer === 'Player Interaction').length, 2);
         assert.equal(data.events.find(e => e.kind === 'random-output-observation').exactProbabilityProven, false);
         assert.ok(data.events.filter(e => e.layer === 'Player Interaction').every(e => e.networkOriginVerified === false));
+        const machines = JSON.parse(run('java', ['-Xverify:all', '-cp', classpath, 'MachineExecutionHarness', fixtureClasses]));
+        assert.equal(machines.completed.failures, 0);
+        assert.equal(machines.heldAmount, 4);
+        assert.equal(machines.selections, 5, 'four panning selections plus one independent provider call; probe must not add any');
+        assert.equal(machines.exceptionPreserved, true);
+        const electric = machines.completed.events.filter(e => e.machineId === 'ELECTRIC_DUST_WASHER');
+        assert.equal(electric.filter(e => e.kind === 'execution-before').length, 2);
+        assert.equal(electric.find(e => e.kind === 'execution-before').effectiveConfiguration.legacyMode, false);
+        assert.equal(electric.find(e => e.kind === 'dynamic-recipe-selection').outputs.length, 1);
+        assert.equal(electric.find(e => e.kind === 'dynamic-recipe-selection').ticks, 2);
+        assert.equal(electric.find(e => e.kind === 'random-output-observation').providerId, 'ORE_WASHER');
+        assert.equal(electric.filter(e => e.kind === 'execution-after')[0].operation.active, true);
+        assert.equal(electric.filter(e => e.kind === 'execution-after')[1].operation.active, false);
+        assert.equal(machines.pending.events.filter(e => e.kind === 'panning-callback-return').length, 0);
+        const linked = machines.completed.events.find(e => e.kind === 'panning-callback-linked');
+        const callback = machines.completed.events.find(e => e.kind === 'panning-callback-return');
+        assert.equal(linked.callbackId, callback.callbackId);
+        assert.equal(linked.executionId, callback.executionId);
+        assert.equal(linked.interactionId, callback.interactionId);
+        assert.equal(linked.interactionId.length, 36);
+        assert.notEqual(linked.thread, callback.thread);
+        assert.equal(machines.completed.events.filter(e => e.kind === 'panning-inventory-delivery').length, 2);
+        assert.ok(machines.completed.events.some(e => e.kind === 'panning-world-delivery' && e.entityValid && !e.entityDead));
+        assert.ok(machines.completed.events.some(e => e.kind === 'panning-inventory-delivery' && Object.keys(e.leftovers).length === 1));
+        assert.equal(machines.completed.events.filter(e => e.kind === 'panning-callback-abrupt').length, 1);
+        assert.ok(machines.completed.events.some(e => e.kind === 'random-output-observation' &&
+            e.machineId === 'AUTOMATED_PANNING_MACHINE' && e.providerId === 'NETHER_GOLD_PAN'));
+        const independentRandom = machines.completed.events.filter(e => e.kind === 'random-output-observation').at(-1);
+        assert.equal(independentRandom.consumerMachineId, null, 'a failed handler must not leak consumer context');
+        assert.equal(independentRandom.executionContextVerified, false);
+        assert.equal(summarizeExecution(machines.pending).pendingCallbacks, 1);
+        const observations = summarizeExecution(machines.completed);
+        assert.equal(observations.capabilities.electricDustWasher.instrumented, true);
+        assert.equal(observations.capabilities.automatedPanningMachine.instrumented, true);
+        assert.equal(observations.electricDustWasher.calls.length, 2);
+        assert.equal(observations.electricDustWasher.calls[0].randomSelections[0].consumerMachineId, 'ELECTRIC_DUST_WASHER');
+        assert.equal(observations.panningOperations[0].randomSelections[0].providerId, 'GOLD_PAN');
+        assert.deepEqual(observations.panningOperations.map(row => row.state), [
+            'Callback Returned; Inventory Result Recorded', 'Callback Returned; World Entity Recorded',
+            'Callback Returned With Leftovers', 'Callback Abrupt', 'Handler Without Linked Callback', 'Handler Incomplete']);
         const scoped = JSON.parse(run('java', ['-Dobsf.probe.lifecycle-targets=SELECTED', '-cp', classpath, 'ProbeHarness', 'scope']));
         assert.deepEqual(scoped.excludedEvents, { 'register-enter': 1, 'guard-branch': 1 });
         assert.equal(scoped.events.filter(e => e.kind === 'register-enter').length, 1);
@@ -152,6 +193,12 @@ test('probe bundle reuses Registry and Trace contracts, preserving multiplicity 
         assert.equal(report.trace.events.length, 2);
         assert.equal(report.trace.events[0].captureSequence, 2);
         assert.equal(report.recipePromotionAllowed, false);
+        assert.equal(report.captureTrigger, 'unspecified-legacy');
+        f.manifest.captureTrigger = 'console-command'; rewrite(directory, f);
+        assert.equal(validateBundle(directory, f.context).captureTrigger, 'console-command');
+        f.manifest.captureTrigger = 'player-command'; rewrite(directory, f);
+        assert.throws(() => validateBundle(directory, f.context), /manifest provenance/);
+        delete f.manifest.captureTrigger; rewrite(directory, f);
         assert.equal(report.conditionalProof.total, 26);
         assert.equal(report.conditionalProof.verified, 0);
         assert.equal(report.conditionalProof.constructionNeutralityProven, false);
