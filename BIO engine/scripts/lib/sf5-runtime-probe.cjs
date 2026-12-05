@@ -3,6 +3,7 @@ const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { validateSnapshot } = require('./sf5-registry-runtime.cjs');
 const { diagnoseRegistrationTrace } = require('./sf5-registration-trace.cjs');
+const { verifyConditionalRuntime } = require('./sf5-conditional-runtime.cjs');
 const targets = require('../java/sf5-registry/probe-targets.json');
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const POST = 'io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java';
@@ -93,6 +94,7 @@ function validateBundle(directory, context) {
             outcome.superEntered === 1 && outcome.superReturned === 1 ? 'Super Delegation Completed' : 'Ambiguous Delegation';
     return { schemaVersion: 1, sessionId: probe.sessionId, context: manifest.context, trace, registration, callsiteCoverage,
         conditionalInvocations: outcomes,
+        conditionalProof: verifyConditionalRuntime(probe.events, snapshot, context),
         conditionalCoverage: Object.entries(targets.conditional).map(([machineId, owner]) => ({ machineId, owner,
             effectiveConfiguration: snapshot.items.find(item => item.id === machineId)?.runtimeConfiguration ?? null,
             observations: outcomes.filter(row => row.machineId === machineId && row.method.endsWith('/' + owner + '.register')) })),

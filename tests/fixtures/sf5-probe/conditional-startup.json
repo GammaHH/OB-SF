@@ -1,0 +1,1988 @@
+{
+  "provenance": {
+    "bundle": "bundle-2026-12-04T13-05-24.630586900Z-5b2c384d-e392-477d-8821-5bf4ef5c3982",
+    "sessionId": "b1c9b3f3-ee48-4748-a5d8-fc9d898d074c",
+    "sourceCommit": "3d284a62778991708f69274e4830c464e4aa8589",
+    "files": {
+      "instrumentation.json": "b0b449cf6a5f27408976863bb8ce1e798d41abefc02fd04ad1b99e4d8da1ba04",
+      "registry.json": "516c0a8a8db551e18d96de47e41aab50120294966d19111c10d6f7a33a696124",
+      "manifest.json": "859f72342059473dff096fd3d06172a89fa59466fc9de2d0394c2bd069d1721e"
+    },
+    "reduction": "Five representative IDs (one per owner); retain original event sequence/operands/phase/thread/method and first caller frame; omit other IDs/events, caller tails and timestamps. Registry reduced to id/addon/enabled/runtimeConfiguration. Fixture is not a complete Bundle or new live capture."
+  },
+  "context": {
+    "sourceCommit": "3d284a62778991708f69274e4830c464e4aa8589"
+  },
+  "snapshot": {
+    "items": [
+      {
+        "id": "COAL_GENERATOR",
+        "addon": "Slimefun",
+        "enabled": true,
+        "runtimeConfiguration": {
+          "getCapacity": 64,
+          "getEnergyProduction": 8
+        }
+      },
+      {
+        "id": "ELECTRIC_DUST_WASHER",
+        "addon": "Slimefun",
+        "enabled": true,
+        "runtimeConfiguration": {
+          "getCapacity": 128,
+          "getEnergyConsumption": 3,
+          "getSpeed": 1
+        }
+      },
+      {
+        "id": "GEO_MINER",
+        "addon": "Slimefun",
+        "enabled": true,
+        "runtimeConfiguration": {
+          "getCapacity": 512,
+          "getEnergyConsumption": 24,
+          "getSpeed": 1
+        }
+      },
+      {
+        "id": "STAFF_ELEMENTAL_STORM",
+        "addon": "Slimefun",
+        "enabled": true,
+        "runtimeConfiguration": {
+          "getMaxUseCount": 8
+        }
+      },
+      {
+        "id": "VANILLA_AUTO_CRAFTER",
+        "addon": "Slimefun",
+        "enabled": true,
+        "runtimeConfiguration": {
+          "getCapacity": 256,
+          "getEnergyConsumption": 16
+        }
+      }
+    ]
+  },
+  "events": [
+    {
+      "sequence": 6,
+      "kind": "method-instrumented",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "descriptor": "(Lio/github/thebusybiscuit/slimefun5/api/SlimefunAddon;)V",
+      "method": "register",
+      "className": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem"
+    },
+    {
+      "sequence": 1806,
+      "kind": "method-instrumented",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "descriptor": "(Lio/github/thebusybiscuit/slimefun5/api/SlimefunAddon;)V",
+      "method": "register",
+      "className": "io/github/thebusybiscuit/slimefun5/implementation/items/LimitedUseItem"
+    },
+    {
+      "sequence": 1808,
+      "kind": "register-enter",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "machineId": "STAFF_ELEMENTAL_STORM",
+      "method": "io/github/thebusybiscuit/slimefun5/implementation/items/LimitedUseItem.register",
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java",
+          "method": "setup",
+          "line": 837
+        }
+      ]
+    },
+    {
+      "sequence": 1809,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 1,
+      "branchTaken": true,
+      "opcode": "IF_ICMPGE",
+      "left": 8,
+      "machineId": "STAFF_ELEMENTAL_STORM",
+      "line": 101,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/implementation/items/LimitedUseItem.java",
+          "method": "register",
+          "line": 101
+        }
+      ]
+    },
+    {
+      "sequence": 1810,
+      "kind": "super-enter",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "machineId": "STAFF_ELEMENTAL_STORM",
+      "method": "io/github/thebusybiscuit/slimefun5/implementation/items/LimitedUseItem.register",
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/implementation/items/LimitedUseItem.java",
+          "method": "register",
+          "line": 104
+        }
+      ]
+    },
+    {
+      "sequence": 1811,
+      "kind": "register-enter",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "machineId": "STAFF_ELEMENTAL_STORM",
+      "method": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.register",
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/implementation/items/LimitedUseItem.java",
+          "method": "register",
+          "line": 104
+        }
+      ]
+    },
+    {
+      "sequence": 1812,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "branchTaken": true,
+      "opcode": "IFNONNULL",
+      "rightNull": true,
+      "machineId": "STAFF_ELEMENTAL_STORM",
+      "line": 535,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 535
+        }
+      ],
+      "leftNull": false
+    },
+    {
+      "sequence": 1813,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 9,
+      "branchTaken": true,
+      "opcode": "IF_ICMPGE",
+      "left": 9,
+      "machineId": "STAFF_ELEMENTAL_STORM",
+      "line": 537,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 537
+        }
+      ]
+    },
+    {
+      "sequence": 1814,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": false,
+      "opcode": "IFNE",
+      "left": 0,
+      "machineId": "STAFF_ELEMENTAL_STORM",
+      "line": 545,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 545
+        }
+      ]
+    },
+    {
+      "sequence": 1815,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": true,
+      "opcode": "IFEQ",
+      "left": 0,
+      "machineId": "STAFF_ELEMENTAL_STORM",
+      "line": 553,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 553
+        }
+      ]
+    },
+    {
+      "sequence": 1816,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": true,
+      "opcode": "IFEQ",
+      "left": 0,
+      "machineId": "STAFF_ELEMENTAL_STORM",
+      "line": 558,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 558
+        }
+      ]
+    },
+    {
+      "sequence": 1817,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": true,
+      "opcode": "IFEQ",
+      "left": 0,
+      "machineId": "STAFF_ELEMENTAL_STORM",
+      "line": 563,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 563
+        }
+      ]
+    },
+    {
+      "sequence": 1818,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": false,
+      "opcode": "IFEQ",
+      "left": 1,
+      "machineId": "STAFF_ELEMENTAL_STORM",
+      "line": 569,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 569
+        }
+      ]
+    },
+    {
+      "sequence": 1819,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "branchTaken": false,
+      "opcode": "IF_ACMPNE",
+      "rightNull": false,
+      "machineId": "STAFF_ELEMENTAL_STORM",
+      "line": 585,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 585
+        }
+      ],
+      "leftNull": false
+    },
+    {
+      "sequence": 1820,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": true,
+      "opcode": "IFEQ",
+      "left": 0,
+      "machineId": "STAFF_ELEMENTAL_STORM",
+      "line": 600,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 600
+        }
+      ]
+    },
+    {
+      "sequence": 1821,
+      "kind": "register-return",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "machineId": "STAFF_ELEMENTAL_STORM",
+      "method": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.register",
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 613
+        }
+      ]
+    },
+    {
+      "sequence": 1822,
+      "kind": "super-return",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "machineId": "STAFF_ELEMENTAL_STORM",
+      "method": "io/github/thebusybiscuit/slimefun5/implementation/items/LimitedUseItem.register",
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/implementation/items/LimitedUseItem.java",
+          "method": "register",
+          "line": 104
+        }
+      ]
+    },
+    {
+      "sequence": 1823,
+      "kind": "register-return",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "machineId": "STAFF_ELEMENTAL_STORM",
+      "method": "io/github/thebusybiscuit/slimefun5/implementation/items/LimitedUseItem.register",
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/implementation/items/LimitedUseItem.java",
+          "method": "register",
+          "line": 106
+        }
+      ]
+    },
+    {
+      "sequence": 4243,
+      "kind": "method-instrumented",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "descriptor": "(Lio/github/thebusybiscuit/slimefun5/api/SlimefunAddon;)V",
+      "method": "register",
+      "className": "me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AContainer"
+    },
+    {
+      "sequence": 4404,
+      "kind": "register-enter",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "machineId": "ELECTRIC_DUST_WASHER",
+      "method": "me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AContainer.register",
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java",
+          "method": "setup",
+          "line": 1669
+        }
+      ]
+    },
+    {
+      "sequence": 4405,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": true,
+      "opcode": "IFGT",
+      "left": 128,
+      "machineId": "ELECTRIC_DUST_WASHER",
+      "line": 230,
+      "callerChain": [
+        {
+          "file": "me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AContainer.java",
+          "method": "register",
+          "line": 230
+        }
+      ]
+    },
+    {
+      "sequence": 4406,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": true,
+      "opcode": "IFGT",
+      "left": 3,
+      "machineId": "ELECTRIC_DUST_WASHER",
+      "line": 235,
+      "callerChain": [
+        {
+          "file": "me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AContainer.java",
+          "method": "register",
+          "line": 235
+        }
+      ]
+    },
+    {
+      "sequence": 4407,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": true,
+      "opcode": "IFGT",
+      "left": 1,
+      "machineId": "ELECTRIC_DUST_WASHER",
+      "line": 240,
+      "callerChain": [
+        {
+          "file": "me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AContainer.java",
+          "method": "register",
+          "line": 240
+        }
+      ]
+    },
+    {
+      "sequence": 4408,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": false,
+      "opcode": "IFLE",
+      "left": 128,
+      "machineId": "ELECTRIC_DUST_WASHER",
+      "line": 245,
+      "callerChain": [
+        {
+          "file": "me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AContainer.java",
+          "method": "register",
+          "line": 245
+        }
+      ]
+    },
+    {
+      "sequence": 4409,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": false,
+      "opcode": "IFLE",
+      "left": 3,
+      "machineId": "ELECTRIC_DUST_WASHER",
+      "line": 245,
+      "callerChain": [
+        {
+          "file": "me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AContainer.java",
+          "method": "register",
+          "line": 245
+        }
+      ]
+    },
+    {
+      "sequence": 4410,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": false,
+      "opcode": "IFLE",
+      "left": 1,
+      "machineId": "ELECTRIC_DUST_WASHER",
+      "line": 245,
+      "callerChain": [
+        {
+          "file": "me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AContainer.java",
+          "method": "register",
+          "line": 245
+        }
+      ]
+    },
+    {
+      "sequence": 4411,
+      "kind": "super-enter",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "machineId": "ELECTRIC_DUST_WASHER",
+      "method": "me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AContainer.register",
+      "callerChain": [
+        {
+          "file": "me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AContainer.java",
+          "method": "register",
+          "line": 246
+        }
+      ]
+    },
+    {
+      "sequence": 4412,
+      "kind": "register-enter",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "machineId": "ELECTRIC_DUST_WASHER",
+      "method": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.register",
+      "callerChain": [
+        {
+          "file": "me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AContainer.java",
+          "method": "register",
+          "line": 246
+        }
+      ]
+    },
+    {
+      "sequence": 4413,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "branchTaken": true,
+      "opcode": "IFNONNULL",
+      "rightNull": true,
+      "machineId": "ELECTRIC_DUST_WASHER",
+      "line": 535,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 535
+        }
+      ],
+      "leftNull": false
+    },
+    {
+      "sequence": 4414,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 9,
+      "branchTaken": true,
+      "opcode": "IF_ICMPGE",
+      "left": 9,
+      "machineId": "ELECTRIC_DUST_WASHER",
+      "line": 537,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 537
+        }
+      ]
+    },
+    {
+      "sequence": 4415,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": false,
+      "opcode": "IFNE",
+      "left": 0,
+      "machineId": "ELECTRIC_DUST_WASHER",
+      "line": 545,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 545
+        }
+      ]
+    },
+    {
+      "sequence": 4416,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": true,
+      "opcode": "IFEQ",
+      "left": 0,
+      "machineId": "ELECTRIC_DUST_WASHER",
+      "line": 553,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 553
+        }
+      ]
+    },
+    {
+      "sequence": 4417,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": false,
+      "opcode": "IFEQ",
+      "left": 1,
+      "machineId": "ELECTRIC_DUST_WASHER",
+      "line": 558,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 558
+        }
+      ]
+    },
+    {
+      "sequence": 4418,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": true,
+      "opcode": "IFNE",
+      "left": 1,
+      "machineId": "ELECTRIC_DUST_WASHER",
+      "line": 558,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 558
+        }
+      ]
+    },
+    {
+      "sequence": 4419,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": true,
+      "opcode": "IFEQ",
+      "left": 0,
+      "machineId": "ELECTRIC_DUST_WASHER",
+      "line": 563,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 563
+        }
+      ]
+    },
+    {
+      "sequence": 4420,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": false,
+      "opcode": "IFEQ",
+      "left": 1,
+      "machineId": "ELECTRIC_DUST_WASHER",
+      "line": 569,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 569
+        }
+      ]
+    },
+    {
+      "sequence": 4421,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "branchTaken": false,
+      "opcode": "IF_ACMPNE",
+      "rightNull": false,
+      "machineId": "ELECTRIC_DUST_WASHER",
+      "line": 585,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 585
+        }
+      ],
+      "leftNull": false
+    },
+    {
+      "sequence": 4422,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": true,
+      "opcode": "IFEQ",
+      "left": 0,
+      "machineId": "ELECTRIC_DUST_WASHER",
+      "line": 600,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 600
+        }
+      ]
+    },
+    {
+      "sequence": 4423,
+      "kind": "register-return",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "machineId": "ELECTRIC_DUST_WASHER",
+      "method": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.register",
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 613
+        }
+      ]
+    },
+    {
+      "sequence": 4424,
+      "kind": "super-return",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "machineId": "ELECTRIC_DUST_WASHER",
+      "method": "me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AContainer.register",
+      "callerChain": [
+        {
+          "file": "me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AContainer.java",
+          "method": "register",
+          "line": 246
+        }
+      ]
+    },
+    {
+      "sequence": 4425,
+      "kind": "register-return",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "machineId": "ELECTRIC_DUST_WASHER",
+      "method": "me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AContainer.register",
+      "callerChain": [
+        {
+          "file": "me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AContainer.java",
+          "method": "register",
+          "line": 251
+        }
+      ]
+    },
+    {
+      "sequence": 4866,
+      "kind": "method-instrumented",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "descriptor": "(Lio/github/thebusybiscuit/slimefun5/api/SlimefunAddon;)V",
+      "method": "register",
+      "className": "me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AGenerator"
+    },
+    {
+      "sequence": 4868,
+      "kind": "register-enter",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "machineId": "COAL_GENERATOR",
+      "method": "me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AGenerator.register",
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java",
+          "method": "setup",
+          "line": 1773
+        }
+      ]
+    },
+    {
+      "sequence": 4869,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": true,
+      "opcode": "IFGE",
+      "left": 64,
+      "machineId": "COAL_GENERATOR",
+      "line": 271,
+      "callerChain": [
+        {
+          "file": "me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AGenerator.java",
+          "method": "register",
+          "line": 271
+        }
+      ]
+    },
+    {
+      "sequence": 4870,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": true,
+      "opcode": "IFGT",
+      "left": 8,
+      "machineId": "COAL_GENERATOR",
+      "line": 276,
+      "callerChain": [
+        {
+          "file": "me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AGenerator.java",
+          "method": "register",
+          "line": 276
+        }
+      ]
+    },
+    {
+      "sequence": 4871,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": false,
+      "opcode": "IFLT",
+      "left": 64,
+      "machineId": "COAL_GENERATOR",
+      "line": 281,
+      "callerChain": [
+        {
+          "file": "me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AGenerator.java",
+          "method": "register",
+          "line": 281
+        }
+      ]
+    },
+    {
+      "sequence": 4872,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": false,
+      "opcode": "IFLE",
+      "left": 8,
+      "machineId": "COAL_GENERATOR",
+      "line": 281,
+      "callerChain": [
+        {
+          "file": "me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AGenerator.java",
+          "method": "register",
+          "line": 281
+        }
+      ]
+    },
+    {
+      "sequence": 4873,
+      "kind": "super-enter",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "machineId": "COAL_GENERATOR",
+      "method": "me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AGenerator.register",
+      "callerChain": [
+        {
+          "file": "me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AGenerator.java",
+          "method": "register",
+          "line": 282
+        }
+      ]
+    },
+    {
+      "sequence": 4874,
+      "kind": "register-enter",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "machineId": "COAL_GENERATOR",
+      "method": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.register",
+      "callerChain": [
+        {
+          "file": "me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AGenerator.java",
+          "method": "register",
+          "line": 282
+        }
+      ]
+    },
+    {
+      "sequence": 4875,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "branchTaken": true,
+      "opcode": "IFNONNULL",
+      "rightNull": true,
+      "machineId": "COAL_GENERATOR",
+      "line": 535,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 535
+        }
+      ],
+      "leftNull": false
+    },
+    {
+      "sequence": 4876,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 9,
+      "branchTaken": true,
+      "opcode": "IF_ICMPGE",
+      "left": 9,
+      "machineId": "COAL_GENERATOR",
+      "line": 537,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 537
+        }
+      ]
+    },
+    {
+      "sequence": 4877,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": false,
+      "opcode": "IFNE",
+      "left": 0,
+      "machineId": "COAL_GENERATOR",
+      "line": 545,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 545
+        }
+      ]
+    },
+    {
+      "sequence": 4878,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": true,
+      "opcode": "IFEQ",
+      "left": 0,
+      "machineId": "COAL_GENERATOR",
+      "line": 553,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 553
+        }
+      ]
+    },
+    {
+      "sequence": 4879,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": true,
+      "opcode": "IFEQ",
+      "left": 0,
+      "machineId": "COAL_GENERATOR",
+      "line": 558,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 558
+        }
+      ]
+    },
+    {
+      "sequence": 4880,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": true,
+      "opcode": "IFEQ",
+      "left": 0,
+      "machineId": "COAL_GENERATOR",
+      "line": 563,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 563
+        }
+      ]
+    },
+    {
+      "sequence": 4881,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": false,
+      "opcode": "IFEQ",
+      "left": 1,
+      "machineId": "COAL_GENERATOR",
+      "line": 569,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 569
+        }
+      ]
+    },
+    {
+      "sequence": 4882,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "branchTaken": false,
+      "opcode": "IF_ACMPNE",
+      "rightNull": false,
+      "machineId": "COAL_GENERATOR",
+      "line": 585,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 585
+        }
+      ],
+      "leftNull": false
+    },
+    {
+      "sequence": 4883,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": true,
+      "opcode": "IFEQ",
+      "left": 0,
+      "machineId": "COAL_GENERATOR",
+      "line": 600,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 600
+        }
+      ]
+    },
+    {
+      "sequence": 4884,
+      "kind": "register-return",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "machineId": "COAL_GENERATOR",
+      "method": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.register",
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 613
+        }
+      ]
+    },
+    {
+      "sequence": 4885,
+      "kind": "super-return",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "machineId": "COAL_GENERATOR",
+      "method": "me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AGenerator.register",
+      "callerChain": [
+        {
+          "file": "me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AGenerator.java",
+          "method": "register",
+          "line": 282
+        }
+      ]
+    },
+    {
+      "sequence": 4886,
+      "kind": "register-return",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "machineId": "COAL_GENERATOR",
+      "method": "me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AGenerator.register",
+      "callerChain": [
+        {
+          "file": "me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AGenerator.java",
+          "method": "register",
+          "line": 284
+        }
+      ]
+    },
+    {
+      "sequence": 6177,
+      "kind": "method-instrumented",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "descriptor": "(Lio/github/thebusybiscuit/slimefun5/api/SlimefunAddon;)V",
+      "method": "register",
+      "className": "io/github/thebusybiscuit/slimefun5/implementation/items/geo/GEOMiner"
+    },
+    {
+      "sequence": 6179,
+      "kind": "register-enter",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "machineId": "GEO_MINER",
+      "method": "io/github/thebusybiscuit/slimefun5/implementation/items/geo/GEOMiner.register",
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java",
+          "method": "setup",
+          "line": 2251
+        }
+      ]
+    },
+    {
+      "sequence": 6180,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": true,
+      "opcode": "IFGT",
+      "left": 512,
+      "machineId": "GEO_MINER",
+      "line": 168,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/implementation/items/geo/GEOMiner.java",
+          "method": "register",
+          "line": 168
+        }
+      ]
+    },
+    {
+      "sequence": 6181,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": true,
+      "opcode": "IFGT",
+      "left": 24,
+      "machineId": "GEO_MINER",
+      "line": 173,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/implementation/items/geo/GEOMiner.java",
+          "method": "register",
+          "line": 173
+        }
+      ]
+    },
+    {
+      "sequence": 6182,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": true,
+      "opcode": "IFGT",
+      "left": 1,
+      "machineId": "GEO_MINER",
+      "line": 178,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/implementation/items/geo/GEOMiner.java",
+          "method": "register",
+          "line": 178
+        }
+      ]
+    },
+    {
+      "sequence": 6183,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": false,
+      "opcode": "IFLE",
+      "left": 512,
+      "machineId": "GEO_MINER",
+      "line": 183,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/implementation/items/geo/GEOMiner.java",
+          "method": "register",
+          "line": 183
+        }
+      ]
+    },
+    {
+      "sequence": 6184,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": false,
+      "opcode": "IFLE",
+      "left": 24,
+      "machineId": "GEO_MINER",
+      "line": 183,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/implementation/items/geo/GEOMiner.java",
+          "method": "register",
+          "line": 183
+        }
+      ]
+    },
+    {
+      "sequence": 6185,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": false,
+      "opcode": "IFLE",
+      "left": 1,
+      "machineId": "GEO_MINER",
+      "line": 183,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/implementation/items/geo/GEOMiner.java",
+          "method": "register",
+          "line": 183
+        }
+      ]
+    },
+    {
+      "sequence": 6186,
+      "kind": "super-enter",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "machineId": "GEO_MINER",
+      "method": "io/github/thebusybiscuit/slimefun5/implementation/items/geo/GEOMiner.register",
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/implementation/items/geo/GEOMiner.java",
+          "method": "register",
+          "line": 184
+        }
+      ]
+    },
+    {
+      "sequence": 6187,
+      "kind": "register-enter",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "machineId": "GEO_MINER",
+      "method": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.register",
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/implementation/items/geo/GEOMiner.java",
+          "method": "register",
+          "line": 184
+        }
+      ]
+    },
+    {
+      "sequence": 6188,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "branchTaken": true,
+      "opcode": "IFNONNULL",
+      "rightNull": true,
+      "machineId": "GEO_MINER",
+      "line": 535,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 535
+        }
+      ],
+      "leftNull": false
+    },
+    {
+      "sequence": 6189,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 9,
+      "branchTaken": true,
+      "opcode": "IF_ICMPGE",
+      "left": 9,
+      "machineId": "GEO_MINER",
+      "line": 537,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 537
+        }
+      ]
+    },
+    {
+      "sequence": 6190,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": false,
+      "opcode": "IFNE",
+      "left": 0,
+      "machineId": "GEO_MINER",
+      "line": 545,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 545
+        }
+      ]
+    },
+    {
+      "sequence": 6191,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": true,
+      "opcode": "IFEQ",
+      "left": 0,
+      "machineId": "GEO_MINER",
+      "line": 553,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 553
+        }
+      ]
+    },
+    {
+      "sequence": 6192,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": false,
+      "opcode": "IFEQ",
+      "left": 1,
+      "machineId": "GEO_MINER",
+      "line": 558,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 558
+        }
+      ]
+    },
+    {
+      "sequence": 6193,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": true,
+      "opcode": "IFNE",
+      "left": 1,
+      "machineId": "GEO_MINER",
+      "line": 558,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 558
+        }
+      ]
+    },
+    {
+      "sequence": 6194,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": true,
+      "opcode": "IFEQ",
+      "left": 0,
+      "machineId": "GEO_MINER",
+      "line": 563,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 563
+        }
+      ]
+    },
+    {
+      "sequence": 6195,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": false,
+      "opcode": "IFEQ",
+      "left": 1,
+      "machineId": "GEO_MINER",
+      "line": 569,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 569
+        }
+      ]
+    },
+    {
+      "sequence": 6196,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "branchTaken": false,
+      "opcode": "IF_ACMPNE",
+      "rightNull": false,
+      "machineId": "GEO_MINER",
+      "line": 585,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 585
+        }
+      ],
+      "leftNull": false
+    },
+    {
+      "sequence": 6197,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": true,
+      "opcode": "IFEQ",
+      "left": 0,
+      "machineId": "GEO_MINER",
+      "line": 600,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 600
+        }
+      ]
+    },
+    {
+      "sequence": 6198,
+      "kind": "register-return",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "machineId": "GEO_MINER",
+      "method": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.register",
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 613
+        }
+      ]
+    },
+    {
+      "sequence": 6199,
+      "kind": "super-return",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "machineId": "GEO_MINER",
+      "method": "io/github/thebusybiscuit/slimefun5/implementation/items/geo/GEOMiner.register",
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/implementation/items/geo/GEOMiner.java",
+          "method": "register",
+          "line": 184
+        }
+      ]
+    },
+    {
+      "sequence": 6200,
+      "kind": "register-return",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "machineId": "GEO_MINER",
+      "method": "io/github/thebusybiscuit/slimefun5/implementation/items/geo/GEOMiner.register",
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/implementation/items/geo/GEOMiner.java",
+          "method": "register",
+          "line": 186
+        }
+      ]
+    },
+    {
+      "sequence": 7436,
+      "kind": "method-instrumented",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "descriptor": "(Lio/github/thebusybiscuit/slimefun5/api/SlimefunAddon;)V",
+      "method": "register",
+      "className": "io/github/thebusybiscuit/slimefun5/implementation/items/autocrafters/AbstractAutoCrafter"
+    },
+    {
+      "sequence": 7438,
+      "kind": "register-enter",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "machineId": "VANILLA_AUTO_CRAFTER",
+      "method": "io/github/thebusybiscuit/slimefun5/implementation/items/autocrafters/AbstractAutoCrafter.register",
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java",
+          "method": "setup",
+          "line": 2701
+        }
+      ]
+    },
+    {
+      "sequence": 7439,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": true,
+      "opcode": "IFGT",
+      "left": 256,
+      "machineId": "VANILLA_AUTO_CRAFTER",
+      "line": 566,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/implementation/items/autocrafters/AbstractAutoCrafter.java",
+          "method": "register",
+          "line": 566
+        }
+      ]
+    },
+    {
+      "sequence": 7440,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": true,
+      "opcode": "IFGT",
+      "left": 16,
+      "machineId": "VANILLA_AUTO_CRAFTER",
+      "line": 571,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/implementation/items/autocrafters/AbstractAutoCrafter.java",
+          "method": "register",
+          "line": 571
+        }
+      ]
+    },
+    {
+      "sequence": 7441,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": false,
+      "opcode": "IFLE",
+      "left": 256,
+      "machineId": "VANILLA_AUTO_CRAFTER",
+      "line": 576,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/implementation/items/autocrafters/AbstractAutoCrafter.java",
+          "method": "register",
+          "line": 576
+        }
+      ]
+    },
+    {
+      "sequence": 7442,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": false,
+      "opcode": "IFLE",
+      "left": 16,
+      "machineId": "VANILLA_AUTO_CRAFTER",
+      "line": 576,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/implementation/items/autocrafters/AbstractAutoCrafter.java",
+          "method": "register",
+          "line": 576
+        }
+      ]
+    },
+    {
+      "sequence": 7443,
+      "kind": "super-enter",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "machineId": "VANILLA_AUTO_CRAFTER",
+      "method": "io/github/thebusybiscuit/slimefun5/implementation/items/autocrafters/AbstractAutoCrafter.register",
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/implementation/items/autocrafters/AbstractAutoCrafter.java",
+          "method": "register",
+          "line": 577
+        }
+      ]
+    },
+    {
+      "sequence": 7444,
+      "kind": "register-enter",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "machineId": "VANILLA_AUTO_CRAFTER",
+      "method": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.register",
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/implementation/items/autocrafters/AbstractAutoCrafter.java",
+          "method": "register",
+          "line": 577
+        }
+      ]
+    },
+    {
+      "sequence": 7445,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "branchTaken": true,
+      "opcode": "IFNONNULL",
+      "rightNull": true,
+      "machineId": "VANILLA_AUTO_CRAFTER",
+      "line": 535,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 535
+        }
+      ],
+      "leftNull": false
+    },
+    {
+      "sequence": 7446,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 9,
+      "branchTaken": true,
+      "opcode": "IF_ICMPGE",
+      "left": 9,
+      "machineId": "VANILLA_AUTO_CRAFTER",
+      "line": 537,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 537
+        }
+      ]
+    },
+    {
+      "sequence": 7447,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": false,
+      "opcode": "IFNE",
+      "left": 0,
+      "machineId": "VANILLA_AUTO_CRAFTER",
+      "line": 545,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 545
+        }
+      ]
+    },
+    {
+      "sequence": 7448,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": true,
+      "opcode": "IFEQ",
+      "left": 0,
+      "machineId": "VANILLA_AUTO_CRAFTER",
+      "line": 553,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 553
+        }
+      ]
+    },
+    {
+      "sequence": 7449,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": false,
+      "opcode": "IFEQ",
+      "left": 1,
+      "machineId": "VANILLA_AUTO_CRAFTER",
+      "line": 558,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 558
+        }
+      ]
+    },
+    {
+      "sequence": 7450,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": true,
+      "opcode": "IFNE",
+      "left": 1,
+      "machineId": "VANILLA_AUTO_CRAFTER",
+      "line": 558,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 558
+        }
+      ]
+    },
+    {
+      "sequence": 7451,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": true,
+      "opcode": "IFEQ",
+      "left": 0,
+      "machineId": "VANILLA_AUTO_CRAFTER",
+      "line": 563,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 563
+        }
+      ]
+    },
+    {
+      "sequence": 7452,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": false,
+      "opcode": "IFEQ",
+      "left": 1,
+      "machineId": "VANILLA_AUTO_CRAFTER",
+      "line": 569,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 569
+        }
+      ]
+    },
+    {
+      "sequence": 7453,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "branchTaken": false,
+      "opcode": "IF_ACMPNE",
+      "rightNull": false,
+      "machineId": "VANILLA_AUTO_CRAFTER",
+      "line": 585,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 585
+        }
+      ],
+      "leftNull": false
+    },
+    {
+      "sequence": 7454,
+      "kind": "guard-branch",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "right": 0,
+      "branchTaken": true,
+      "opcode": "IFEQ",
+      "left": 0,
+      "machineId": "VANILLA_AUTO_CRAFTER",
+      "line": 600,
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 600
+        }
+      ]
+    },
+    {
+      "sequence": 7455,
+      "kind": "register-return",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "machineId": "VANILLA_AUTO_CRAFTER",
+      "method": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.register",
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java",
+          "method": "register",
+          "line": 613
+        }
+      ]
+    },
+    {
+      "sequence": 7456,
+      "kind": "super-return",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "machineId": "VANILLA_AUTO_CRAFTER",
+      "method": "io/github/thebusybiscuit/slimefun5/implementation/items/autocrafters/AbstractAutoCrafter.register",
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/implementation/items/autocrafters/AbstractAutoCrafter.java",
+          "method": "register",
+          "line": 577
+        }
+      ]
+    },
+    {
+      "sequence": 7457,
+      "kind": "register-return",
+      "layer": "Instrumentation",
+      "thread": 70,
+      "startupPhase": "before-server-load",
+      "machineId": "VANILLA_AUTO_CRAFTER",
+      "method": "io/github/thebusybiscuit/slimefun5/implementation/items/autocrafters/AbstractAutoCrafter.register",
+      "callerChain": [
+        {
+          "file": "io/github/thebusybiscuit/slimefun5/implementation/items/autocrafters/AbstractAutoCrafter.java",
+          "method": "register",
+          "line": 579
+        }
+      ]
+    }
+  ]
+}
