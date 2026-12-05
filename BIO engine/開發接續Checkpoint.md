@@ -2,6 +2,24 @@
 
 ## 本輪有效入口
 
+### 2026-12-06 P4 Live Acceptance 準備（最新）
+
+PR24已人工Merge，遠端main=fbfec084451bde0d2e61514ff321d5420ebb479a；本功能分支已fetch／ff-only至同SHA，原本自有L0／L1筆記完整保留，未Reset／Clean／stash／改其他工作樹。只在本工作樹作Single Writer；本輪實機部署／啟動／設定／遊戲操作仍由使用者執行，不重試舊拒絕方式。沒有重新研究26筆啟動委派或重比144筆跨cohort內容。
+
+容量實測統計 `開發資料/logs/p4-live-preparation-2026-12-05T15-56-57-445Z/capacity.json`：47271事件，guard37369、register-enter／return各4117、super-enter／return各127、processing-registration1391（startup-postsetup516、other875），26目標以外的條件生命週期45288。舊Bundle無操作事件，startup封存後0事件；匯出不清空buffer，只有2729空間不適合長操作。
+
+本輪L2：既有Probe新增明確選用 `--capture-scope=p4-targets`，26個ID直接重用probe-targets.json。只限制非目標條件生命週期，政策／目標／excludedEvents逐kind寫入同Bundle；全部processing-registration、錯誤、Execution與Interaction保留。預估同一舊啟動資料可保留1983、空間48017，非新版實機結果。上限50000／截斷拒絕不變；未增加reset、session窗口重建或平行採集器。
+
+完成13/13專項，審查後最終Node440/440（+1）、Python29/29：`開發資料/logs/p4-scope-release-2026-12-05T16-17-30-937Z/`；先前全回歸p4-scope-final-2026-12-05T16-11-47-528Z保留，末次補上空scope拒絕，不靜默回退all。必需registration事件若被過濾、容量政策若放寬，兩個隔離負向控制皆Exit1／ERR_ASSERTION：`開發資料/logs/p4-scope-negative-2026-12-05T16-11-26-648Z/`。初輪專項12/13的拒絕文字分類不一致已修正（仍拒絕，未放寬斷言），失敗保留p4-scope-focused-20261205-235948-195，後續13/13為p4-scope-focused-20261206-000300-327。未變的Parser／輸入與1654 strict Diff證據沿用前次批次，沒有為狀態重跑。
+
+三個本地JAR建置及七類真實Classfile預檢0 errors：`開發資料/probe-builds/p4-targeted-20261206/artifacts.json`。只需人工更新Agent與Hooks，既有Exporter重用。Agent SHA afcd77fcb4804713c6cd12d9610225fdf1f383daae5460e5bd6e705333c6f256；Hooks SHA 3f694a73d4c3a7b3dd2a9adcd3c37007b9b6b8d552059b8623d05634a9c1c01a。未部署。MASTER NOTE既有隔離服SOP已更新為完整PS7命令及逐項遊戲清單，通常false／true兩次冷啟動；PS7.7解析3段與本機YAML正／負向4例通過，證據p4-sop-check-8293d8ad-20dc-4c3a-a03b-00fc71cec1bf。這不是新版Launcher實機PASS。
+
+Promotion預審沿用既有144結果，新增每筆義務保存同容量目錄 `promotion-obligations.json`（以此為準，initial報告僅初步探索，曾誤用output-only items；正式報告改用itemDefinitions）：60筆通過核心物品定義與嚴格stack身分，這60筆來源seconds／speed／ticks也相符；51筆跨Addon／缺定義，57筆改數量後的metadata等價待證（可重疊）。54筆OreGrinder可獨立推進；既有AST確認其leaf constructor只有super、無初始化效果／register override。完整父類建構中立、AContainer執行來源、Normalized的Trace／設定綁定與新路線下游驗收仍待完成；Factory3筆、Pulverizer1筆及Smeltery2筆另分組。不把60筆當已提升，不因其他26或72的無關診斷全面封鎖此群組。
+
+固定來源節錄與Git blob／SHA在 `開發資料/source-excerpts/sf5-live-preparation-20261206/provenance.json`：Freezer、OreWasher、必要的SlimefunUtils。OreWasher來源九粉末／nextInt(length)與有限樣本分開；SIFTED_ORE的粉末、STONE_CHUNK兩次addItem不檢查leftovers，新增部分空間案，不先聲稱石塊無條件保證。Sand三參數比較器會檢查至少2份，故SAND×1是明確拒絕案。原Christmas兩筆bytes不同仍未證實，未重比、未忽略metadata。正式配方新增0，Parser仍530／1654／161／15／0。
+
+接續：先由使用者按MASTER NOTE人工更新兩JAR、false操作＋Launcher實機驗收，再true獨立採集；交回Bundle路徑與console日誌。可同時自主接續54筆群組的父類來源與Normalized綁定實作，不需等待所有其他診斷；不得以本輪JVM／SOP Fixture冒充實機。
+
 ### 2026-12-05 P4 證據分析接續（優先於下方歷史狀態）
 
 基線4cadad1cb70de6a1f36a7f0099e0ce69fab5c7d1，PR23已人工合併；本工作樹／指定分支乾淨，Single Writer限本工作樹。新版全域與專案AGENTS、process-execution／git-ci SOP已讀。本輪不授權代理啟動測試服、部署、設定或遊戲操作；舊CreateProcessW結果只影響新版Launcher實機驗收，不影響已成功的Probe採集。
@@ -18,6 +36,8 @@ Evidence Gap Analysis（沿用首份Bundle與既有報告）：
 有效本機435／29與1654零變動證據沿用；若有L2修改則執行適用永久回歸及新的精確SHA驗收。L0／L1僅本機保存並併入實質里程碑，不為狀態單獨發布。
 
 本輪實質里程碑：既有Bundle的26筆Conditional已全部通過新增逐呼叫驗證，毋須再為這26筆相同啟動委派重採。永久4組回歸涵蓋五種owner、有效邊界、缺證據／舊摘要與錯誤來源／guard／設定／thread／順序／throw／重複拒絕。最終Node439/439（+4）、Python29/29；完整原Bundle含三檔SHA再核對，26/26 proof及重要負向控制（取消有效設定比對／父類返回順序，各Exit1／ERR_ASSERTION）保存在 `開發資料/logs/p4-conditional-final-2026-12-05T14-20-38-693Z/`。PostSetup仍516=444 matched+0 mismatched+72 rejected，另2列未改；Bundle整體INCOMPLETE。
+
+本 Session 自有延後筆記（L0／L1，未納入4105201，不單獨發布）：L2已Commit／Push為4105201ed048dc88a79c6dee9709e79499545a73，PR https://github.com/GammaHH/OB-SF/pull/24 。首次CI查詢22:24:28+08:00，原期限23:24:28；22:29:30核對同一精確HEAD的Node／Python均SUCCESS，439/439及29/29，新增4組測試逐名確認實際執行。Run https://github.com/GammaHH/OB-SF/actions/runs/47530329916 ，等待已終止，僅保存摘要 `ci-summary.json`，未Merge。等待期間完成舊146候選跨cohort完整stacks（包含bytes）／ticks／重複次數對照：144筆在新cohort已驗證核心Trace中有完整內容一致的來源佐證；另2筆為兩階Smeltery的CHRISTMAS_CHOCOLATE_MILK→CHRISTMAS_HOT_CHOCOLATE，現Registry有對應投影，僅inputs／outputs的bytes不同，保留Not Corroborated，不忽略metadata。完整逐筆結果與2筆差異存同一驗收目錄的 `postsetup-cohort-analysis.json`／`postsetup-cohort-remaining.json`。這不是舊session來源的追溯證明，也不是144筆配方驗收或提升；剩餘來源／建構／執行語意仍須分開審核。保留此自有筆記，併下次相關實質發布；不得為乾淨而刪除或另開狀態PR。
 
 Parser同源重播與strict Structured Diff：`開發資料/logs/p4-conditional-parser-2026-12-05T14-19-32-437Z/`，530／1654／161／15／0，1654 unchanged，新增／移除／修改／重複均0，六筆Freezer false仍Runtime Verified。新批次 `開發資料/review/parser-runs/p4-conditional-2026-12-05T14-19-32-437Z/`。本輪沒有改Normalizer／Recipe IDs／配方內容；原Phase D及Review／Generator／V4／Publication證據在其程式、契約與輸入未變下沿用。完整回歸與新SHA CI會驗證整合。
 

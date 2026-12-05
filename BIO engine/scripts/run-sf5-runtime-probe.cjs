@@ -19,7 +19,7 @@ const option = name => process.argv.find(value => value.startsWith('--' + name +
         if (!fs.statSync(file).isFile()) throw new Error('Missing launch file: ' + file);
     if (createHash('sha256').update(fs.readFileSync(jar)).digest('hex') !== sf5Hash)
         throw new Error('SF5 JAR SHA-256 mismatch');
-    const args = probeArguments({ agent, context: option('context'), sf5Hash });
+    const args = probeArguments({ agent, context: option('context'), sf5Hash, captureScope: option('capture-scope') ?? 'all' });
     const output = path.resolve(option('output') || path.join('開發資料', 'logs', 'probe-live-' +
         new Date().toISOString().replaceAll(':', '-') + '-' + randomUUID()));
     console.log('Live console enabled; type obsfsf5registry or stop. Logs: ' + output);

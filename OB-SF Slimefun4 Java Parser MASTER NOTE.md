@@ -495,49 +495,119 @@ CI 使用精簡 Java API Fixture，不依賴 Minecraft、絕對路徑或未提�
 
 #### 測試服與最少人工操作 SOP
 
-使用者提供的隔離服為 `C:/Users/Owner/Desktop/遊戲相關/SlimeFun5`。初版建置時代理僅唯讀確認 Paper API 26.1.2.build.74、JDK25 與三台 Freezer false；其後使用者自行部署並提供首份真實 Bundle，見下節。本輪明確禁止重新採集與重啟；以下啟動命令僅供後續獲准採集使用。當前 SF5 JAR `ba24c1eb2a5b148c4387457fa4dcfc710e48b0a9281cf5868715a3fa8807c4fc` 已逐 ZIP entry 對照舊來源證明：所有 class 相同，唯一差異 languages/zh-TW/messages.yml；完整稽核 `開發資料/logs/probe-jar-source-20261204-182202-333/audit.json`，精簡摘要納入 Fixture。只增加此精確雜湊，未知 JAR 仍拒絕。
+使用者提供的隔離服為 `C:/Users/Owner/Desktop/遊戲相關/SlimeFun5`。初版建置時代理僅唯讀確認 Paper API 26.1.2.build.74、JDK25 與三台 Freezer false；其後使用者自行部署並提供首份真實 Bundle，見下節。本輪實機操作由使用者執行，代理不部署、不啟動、不改設定或遊戲世界。當前 SF5 JAR `ba24c1eb2a5b148c4387457fa4dcfc710e48b0a9281cf5868715a3fa8807c4fc` 已逐 ZIP entry 對照舊來源證明：所有 class 相同，唯一差異 languages/zh-TW/messages.yml；完整稽核 `開發資料/logs/probe-jar-source-20261204-182202-333/audit.json`，精簡摘要納入 Fixture。只增加此精確雜湊，未知 JAR 仍拒絕。
 
-1. 經另外授權後，在伺服器停止時將 Exporter JAR 放入 plugins；Agent 與 Hooks 放入同一個 `obsf-runtime-probe` 目錄，不能放進 plugins。保留舊 Exporter／Items.yml 備份，不改 start.bat、翻譯內容或 SF5 JAR。以下命令可重新建置，輸出永遠為新目錄：
-
-```powershell
-Set-Location -LiteralPath 'D:\OB-SF-Codex'
-$serverRoot = 'C:\Users\Owner\Desktop\遊戲相關\SlimeFun5'
-$jdk = 'C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot'
-$probeBuild = Join-Path $PWD ('開發資料/probe-builds/runtime-probe-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))
-$classpath = (@((Get-ChildItem -LiteralPath (Join-Path $serverRoot 'libraries') -Recurse -File -Filter '*.jar').FullName) + (Join-Path $serverRoot 'plugins/Slimefun-5.0.0-UNOFFICIAL.jar')) -join [IO.Path]::PathSeparator
-& 'C:\Program Files\nodejs\node.exe' 'BIO engine/scripts/build-sf5-runtime-probe.cjs' "--jdk=$jdk" "--output=$probeBuild" "--api-classpath=$classpath"
-if ($LASTEXITCODE -ne 0) { throw 'Probe build failed' }
-```
-
-2. 第一輪保留目前 false 設定，經授權後用以下 JVM 參數冷啟動。第二輪停止伺服器、備份 Items.yml，僅將 FREEZER／FREEZER_2／FREEZER_3 的 use-vanilla-ratios 設為 true；把 context 改成 freezer-true 後再次冷啟動。不得用 reload 或同一 session 混合兩種上下文。
+1. 本輪已在本機建置 `開發資料/probe-builds/p4-targeted-20261206`，三個JAR的SHA在其artifacts.json，七類真實Classfile預檢0 errors。不要重建或重裝既有Exporter；只需人工更新同目錄Agent／Hooks。下列命令只供使用者在PowerShell 7執行，代理不得部署／啟動／修改設定。保留既有Bundle、start.bat與SF5 JAR。
 
 ```powershell
 Set-Location -LiteralPath 'D:\OB-SF-Codex'
 $serverRoot = 'C:\Users\Owner\Desktop\遊戲相關\SlimeFun5'
 $javaExe = 'C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot\bin\java.exe'
 $agentDir = Join-Path $serverRoot 'obsf-runtime-probe'
-$exitCode = $null
-$completed = $false
-& 'C:\Program Files\nodejs\node.exe' 'BIO engine/scripts/run-sf5-runtime-probe.cjs' "--java=$javaExe" "--server-root=$serverRoot" "--agent-dir=$agentDir" '--context=freezer-false' '--sf5-sha256=ba24c1eb2a5b148c4387457fa4dcfc710e48b0a9281cf5868715a3fa8807c4fc'
-$completed = $true
-$exitCode = $LASTEXITCODE
-"Completed=$completed ExitCode=$exitCode"
+$probeBuild = Join-Path $PWD '開發資料/probe-builds/p4-targeted-20261206'
+$artifacts = (Get-Content -LiteralPath (Join-Path $probeBuild 'artifacts.json') -Raw | ConvertFrom-Json).artifacts
+if ($PSVersionTable.PSVersion.Major -lt 7) { throw '請使用 PowerShell 7' }
+function Assert-TestServerStopped {
+    $running = @(Get-CimInstance Win32_Process -Filter "Name='java.exe'" -ErrorAction Stop | Where-Object {
+        !$_.CommandLine -or $_.CommandLine -like "*$serverRoot*" -or $_.CommandLine -match 'paper\.jar'
+    })
+    $portMatch = Select-String -LiteralPath (Join-Path $serverRoot 'server.properties') -Pattern '^server-port=(\d+)$'
+    if ($portMatch.Count -ne 1) { throw '無法唯一識別 server-port' }
+    $port = [int]$portMatch.Matches[0].Groups[1].Value
+    $portErrors = $null
+    $listener = @(Get-NetTCPConnection -State Listen -LocalPort $port -ErrorAction SilentlyContinue -ErrorVariable portErrors)
+    if (@($portErrors | Where-Object { $_.CategoryInfo.Category -ne 'ObjectNotFound' }).Count) { throw '無法確認監聽狀態；停止' }
+    if ($running.Count -or $listener.Count) { throw '已有Java測試服或連接埠監聽；請先正常stop，禁止重複啟動' }
+}
+Assert-TestServerStopped
+$backup = Join-Path $agentDir ('backup-p4-' + [guid]::NewGuid().ToString())
+New-Item -ItemType Directory -Path $backup -ErrorAction Stop | Out-Null
+foreach ($name in 'runtime-probe-agent.jar','probe-hooks.jar') {
+    $source = Join-Path $probeBuild $name
+    if ((Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash.ToLowerInvariant() -ne $artifacts.$name.sha256) { throw "建置產物SHA不符：$name" }
+    $target = Join-Path $agentDir $name
+    Copy-Item -LiteralPath $target -Destination (Join-Path $backup $name) -ErrorAction Stop
+    Copy-Item -LiteralPath $source -Destination $target -Force -ErrorAction Stop
+    if ((Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash.ToLowerInvariant() -ne $artifacts.$name.sha256) { throw "部署SHA不符：$name" }
+}
+"JAR備份：$backup"
+function Set-FreezerRatios([bool]$Enabled) {
+    Assert-TestServerStopped
+    $file = Join-Path $serverRoot 'plugins/Slimefun/Items.yml'
+    $text = [IO.File]::ReadAllText($file)
+    $sections = [regex]::new('(?ms)^FREEZER(?:_[23])?:\r?\n.*?(?=^\S|\z)')
+    $setting = [regex]::new('(?m)^(  use-vanilla-ratios: )(true|false)(\r?)$')
+    $matches = $sections.Matches($text)
+    if ($matches.Count -ne 3 -or @($matches | Where-Object { $setting.Matches($_.Value).Count -ne 1 }).Count) { throw '三台Freezer設定結構不符；未寫入' }
+    $ratio = $Enabled.ToString().ToLowerInvariant()
+    $replacement = '${1}' + $ratio + '${3}'
+    $next = $sections.Replace($text, [System.Text.RegularExpressions.MatchEvaluator]{ param($m) $setting.Replace($m.Value, $replacement) })
+    if ($next -ne $text) {
+        Copy-Item -LiteralPath $file -Destination ($file + '.p4-' + [guid]::NewGuid().ToString() + '.bak') -ErrorAction Stop
+        [IO.File]::WriteAllText($file, $next, [Text.UTF8Encoding]::new($false))
+    }
+}
+function Start-P4Session([ValidateSet('false','true')][string]$Ratio) {
+    Assert-TestServerStopped
+    $output = Join-Path $PWD ('開發資料/logs/p4-live-' + $Ratio + '-' + [guid]::NewGuid().ToString())
+    $exitCode = $null; $completed = $false
+    & 'C:\Program Files\nodejs\node.exe' 'BIO engine/scripts/run-sf5-runtime-probe.cjs' "--java=$javaExe" "--server-root=$serverRoot" "--agent-dir=$agentDir" "--context=freezer-$Ratio" '--capture-scope=p4-targets' '--sf5-sha256=ba24c1eb2a5b148c4387457fa4dcfc710e48b0a9281cf5868715a3fa8807c4fc' "--output=$output"
+    $completed = $true; $exitCode = $LASTEXITCODE
+    "Completed=$completed ExitCode=$exitCode Logs=$output"
+    if ($exitCode -ne 0) { throw 'Launcher未正常結束；保留日誌，先處理失敗' }
+}
+Set-FreezerRatios $false
+Start-P4Session 'false'
+```
+
+2. false操作完成後在伺服器console正常stop，回到同一PowerShell視窗，再執行第二輪。不能reload或同一VM混設定。true輪stop後只恢復三個設定值，不整份覆蓋其他設定。
+
+```powershell
+Set-FreezerRatios $true
+Start-P4Session 'true'
+# 第二輪輸入stop並正常返回後：
+Set-FreezerRatios $false
 ```
 
 原先 Start-Process 將兩個輸出重導向後隱藏互動主控台，不能作為可用的互動採集 SOP。現在由前景 Node launcher 同時轉送 stdin 與即時 stdout／stderr，另存 server.stdin.log、server.stdout.log、server.stderr.log 及 process.json。保留 ConsoleCommandSender 限制，直接在可見主控台輸入 obsfsf5registry／stop；Ctrl+C 轉送正常 stop，不自動重啟。採 plain input，停用進階 JLine／ANSI，依據 [TerminalConsoleAppender 官方選項](https://github.com/Minecrell/TerminalConsoleAppender#supported-environments)。目前只有 fake-child 離線互動／日誌／中斷測試通過，未重啟 Minecraft 驗證。
 
-3. 啟動後 Registry、26 筆註冊 guard 與 PostSetup 自動採集，不需玩家重做註冊。每輪玩家只需一次進入：在已充電的三階 Freezer 分別投入待驗路線，等待自然加工；false 至少保存水桶／岩漿桶的完整共同產物，true 追加 9 ice／9 packed ice 的兩條路線。投入前清楚記錄庫存，避免多人或物流同時改動；另做一次輸出塞滿的拒絕案例。沒有建置好的機器時先準備機器，不用直接呼叫 tick 冒充執行。
-4. 同一輪集中操作 OreWasher：SIFTED_ORE、2 sand、PULVERIZED_ORE 各一個成功案例，另做一次輸出塞滿／取消案例。保存分支、投入數量與前後庫存；採樣數與觀察結果另記，不從少量結果反推精確機率。observer 會保存實際原 handler 與隨機抽取；抽到結果不等於事件未取消或產物已成功送入庫存。
-5. 完成後在 Java 前景主控台輸入 `obsfsf5registry`，把本輪資料再次匯出；等待訊息寫入 server.stdout.log 後正常 `stop`。auto 與 manual Bundle 依 session／時間區分。設定 true 測試後還原原 Items.yml 備份；不刪除既有證據。伺服器自己的 latest.log 可用於確認 Done 與停止完成，未建立額外監控服務。
+3. 自動啟動Bundle成功後，先在console輸入 `obsfsf5registry` 驗收stdin及手動匯出，再進遊戲。每輪記錄session、玩家、設備座標、順序、庫存前後及操作時間；單人、停用物流、只載入三台待驗Freezer，每次只放該案材料，等自然加工結束並清空產物後換下一案。保持供電；ticks以Registry／operation核對，不把牆鐘秒數當ticks。
+
+| 設備／輪次與有效設定 | 單次投入（每台獨立操作） | 成功觀察 | 拒絕／邊界觀察 |
+|---|---|---|---|
+| FREEZER、FREEZER_2、FREEZER_3，false | water_bucket×1；另案lava_bucket×1 | 分別消耗1桶，完整得到bucket×1+ice×1／bucket×1+obsidian×1；核對三台各自ticks | 每台用water_bucket×1，輸出槽先塞滿無法合併的物品：未開始加工、投入不被消耗、沒有部分輸出；清空後再成功 |
+| 同三台，false | ice×1；另案packed_ice×1 | packed_ice×1／blue_ice×1 | 無電時另用ice×1觀察operation與庫存，不把無電等待當配方不成立 |
+| 同三台，true | ice×9；另案packed_ice×9 | 消耗9得到packed_ice×1／blue_ice×1 | 每台另放ice×8：不得啟動或消耗；再補1驗成功 |
+| 同三台，true | water_bucket×1；另案lava_bucket×1 | 同false的完整兩件共同產物，保留true的獨立設定與ticks | 每台同樣做輸出塞滿的拒絕案，不能沿用false結果冒充true執行 |
+| ORE_WASHER，只在false輪；保持原legacyMode並記錄 | SIFTED_ORE×1，至少預留兩個空槽 | 消耗1、九種粉末池之一×1，以及STONE_CHUNK×1；逐件核對實際入庫 | 封住dispenser與所有可用鄰接輸出庫存再放1份：投入不減、產物不增加；即使有random事件也不能稱加工成功 |
+| ORE_WASHER，同設定 | SAND×2 | 只消耗2，SALT×1，無STONE_CHUNK | 清空其他材料後只放SAND×1：不得加工（固定版本比較器明確檢查至少2） |
+| ORE_WASHER，同設定 | PULVERIZED_ORE×1 | 消耗1，PURE_ORE_CLUSTER×1，無粉末／STONE_CHUNK | 封住所有有效輸出庫存：不得消耗；有既有可控事件取消機制時才額外測取消，不新裝插件或直接呼叫handler |
+| ORE_WASHER，同設定；部分空間案 | SIFTED_ORE×1，只留一個不能合併其他產物的空槽 | 記錄粉末及STONE_CHUNK各自是否入庫／遺失；這是邊界觀察，不預設一定成功 | 來源連續呼叫兩次addItem而未檢查leftovers，不能先宣稱STONE_CHUNK在所有容量條件下必得 |
+
+Freezer各大組後及OreWasher完成後，在伺服器console輸入 `obsfsf5registry`，等待新路徑與日誌，再正常 `stop`。false／true通常合計兩次冷啟動；不要重做26筆委派或144筆候選操作。粉末樣本只記實際抽樣；九個候選與nextInt(length)是來源機率規則，有限樣本不證明精確1/9。實際玩家操作仍需人工確認，Probe保留networkOriginVerified=false。
+
+4. 容量：舊Bundle只剩2729格，不能直接安排長操作。新選用 `p4-targets` 只排除26目標以外的register／guard事件，excludedEvents保留逐kind計數；全部processing-registration、capture-error、Machine Execution、Player Interaction仍保留。按舊資料推算啟動由47271降至1983，空間由2729增為48017；這是舊資料的預估，不是新版實機結果，也不保證任意時長／機器數。上限仍50000，超限仍truncated並拒絕。startup-window-sealed只封存初始註冊階段，操作事件持續收集，匯出不重設buffer。每個大組盡快匯出，避免掛機；若截斷，保存原Bundle，停止該輪，僅補採失效操作，不提高上限。
+
+5. 每次匯出後可在第二個PowerShell 7視窗執行下列只讀驗證。初始Bundle應有 `collection.policy.name=conditional-targets-v1`、正確26個targets、failures0／truncated=false；新操作Bundle必須增加對應Execution／Interaction事件及庫存證據。PostSetup的既有72個拒絕／2列來源切片問題會維持整體Exit1，不能把它當損毀，也不能改成整體PASS。真正損毀／缺檔時不會產生可解析報告，必須停止。
 
 ```powershell
 Set-Location -LiteralPath 'D:\OB-SF-Codex'
 $bundle = '填入本輪 plugins/ObsfSf5Registry/bundle-... 的完整路徑'
-$agent = 'C:\Users\Owner\Desktop\遊戲相關\SlimeFun5\obsf-runtime-probe\runtime-probe-agent.jar'
-$hooks = Join-Path (Split-Path -Parent $agent) 'probe-hooks.jar'
-& 'C:\Program Files\nodejs\node.exe' 'BIO engine/scripts/verify-sf5-runtime-probe.cjs' "--bundle=$bundle" '--sf5-sha256=ba24c1eb2a5b148c4387457fa4dcfc710e48b0a9281cf5868715a3fa8807c4fc' "--agent-sha256=$((Get-FileHash -LiteralPath $agent -Algorithm SHA256).Hash.ToLowerInvariant())" "--hooks-sha256=$((Get-FileHash -LiteralPath $hooks -Algorithm SHA256).Hash.ToLowerInvariant())"
-if ($LASTEXITCODE -ne 0) { throw 'Probe Bundle validation failed' }
+$report = Join-Path $PWD ('開發資料/logs/p4-live-verify-' + [guid]::NewGuid().ToString())
+New-Item -ItemType Directory -Path $report -ErrorAction Stop | Out-Null
+$exitCode = $null; $completed = $false
+& 'C:\Program Files\nodejs\node.exe' 'BIO engine/scripts/verify-sf5-runtime-probe.cjs' "--bundle=$bundle" '--sf5-sha256=ba24c1eb2a5b148c4387457fa4dcfc710e48b0a9281cf5868715a3fa8807c4fc' '--agent-sha256=afcd77fcb4804713c6cd12d9610225fdf1f383daae5460e5bd6e705333c6f256' '--hooks-sha256=3f694a73d4c3a7b3dd2a9adcd3c37007b9b6b8d552059b8623d05634a9c1c01a' 1> (Join-Path $report 'report.json') 2> (Join-Path $report 'stderr.log')
+$completed = $true; $exitCode = $LASTEXITCODE
+$proof = Get-Content -LiteralPath (Join-Path $report 'report.json') -Raw | ConvertFrom-Json -ErrorAction Stop
+if (!$completed -or !$proof.sessionId -or $proof.collection.policy.name -ne 'conditional-targets-v1') { throw '採集或scope不符，停止並保留證據' }
+$proof.collection
+$proof.eventsByLayer
+$proof.registration.eventAccounting
+"Completed=$completed ExitCode=$exitCode Evidence=$report"
+if ($exitCode -ne 0 -and !($exitCode -eq 1 -and $proof.registration.complete -eq $false)) { throw '需要分析驗證失敗' }
 ```
+
+Launcher實機通過還需process.json的spawned／completed=true、exitCode=0、loggingErrors為空，stdin含人工輸入obsfsf5registry／stop，stdout含對應新Bundle、正常世界保存／關閉，並保留server.stderr.log供判讀。這不代表玩家或機器證據已完整。若需回滾Agent／Hooks，在Assert-TestServerStopped成功後，核對目前仍為本次SHA，再將上方 `$backup` 兩檔複製回agentDir；不刪Bundle。Items.yml恢復只用Set-FreezerRatios恢復原false，其他設定不覆蓋。
 
 技術上可用測試指令配置庫存，之後讓自然 ticker 加工，屬 Machine Execution；目前未實作庫存配置命令，也沒有直接呼叫 handler／tick 的偽玩家命令。真實右鍵互動需玩家操作與確認，Bukkit dispatch 自身不能證明封包來源。尚未獲准的實機部署／啟動屬正式阻塞；本機程式建置、Fixture／負向控制與離線真實 classfile 預檢不受此阻塞影響。取得真實 Bundle 後再推進 146 候選與剩餘配方證明，維持 1654 保留 Gate。
 
@@ -570,3 +640,16 @@ if ($LASTEXITCODE -ne 0) { throw 'Probe Bundle validation failed' }
 首份真實Bundle已逐筆取得26/26 `Runtime Delegation Verified`（AContainer14、AGenerator7、AbstractAutoCrafter3、GEOMiner1、LimitedUseItem1）。此分類只證明該session與設定的父類呼叫完成，`constructionNeutralityProven=false`、`recipePromotionAllowed=false`；不能證明所有建構／初始化效果、所有設定、執行加工或玩家互動，也不直接移除靜態SUBCLASS_BEHAVIOR診斷。舊conditionalInvocations／Coverage保留為原始觀測摘要，嚴格結論以新增conditionalProof為準；CLI原有PostSetup完整性退出門檻不變，不代表P4整體完成。
 
 永久Fixture `tests/fixtures/sf5-probe/conditional-startup.json` 約54KB，只取五種owner各一個真實設備；保留原序號、操作數、設定與第一caller frame，明列原Bundle／三檔SHA、session與裁剪方式，並非完整Bundle或新的實機測試。CI自動探索新增測試，無Minecraft／本機證據依賴。真實26筆完整證明、拒絕條件負向控制與驗收路徑見Checkpoint最新里程碑；不提交全量原始Snapshot或JAR。
+
+### 2026-12-06：候選提升的獨立門檻
+
+既有144筆內容佐證不重比；新增Promotion預審按每筆完整stack核對核心addon、`itemDefinitions`及Registry原型bytes，不能只查output-only的items，也不忽略數量改變時的serialized metadata。60筆通過此身分門檻且來源seconds／設備speed／ticks一致；51筆跨Addon／缺定義、57筆數量調整後metadata等價待證（可重疊），另兩筆Christmas始終Not Corroborated。
+
+| 獨立群組 | 已滿足 | 提升前尚需完成 |
+|---|---|---|
+| OreGrinder 54筆 | 核心設備／既有來源Trace與完整內容，物品定義／嚴格stack身分，速度與ticks；leaf constructor僅super、無初始化效果／register override | 父類完整建構及AContainer執行來源審查；Normalized的Trace／有效設定綁定；新增路線Review／Generator／V4／Publication驗收 |
+| IngotFactory 3筆、Pulverizer 1筆 | 同上述身分與時間；leaf constructor僅super | 同上，Pulverizer的預設兩列與PostSetup切片分開審核，不要求整台切片先全部完成 |
+| Smeltery 2筆 | 同上述身分與時間 | 額外的menu／建構期效果與完整父類語意審查，再做契約及下游驗收 |
+| 其餘84筆、Christmas 2筆 | 各自已有部分來源／內容證據 | 逐筆解決既有報告列出的具體stack／addon／metadata義務，不靠人工抽樣或省略bytes過關 |
+
+各群組可獨立推進，不等無關26筆靜態診斷或72個Addon事件全清零；本輪新增正式配方0。多產物需主產物／byproducts與所有下游完整契約，隨機路線需來源機率與實際消耗／入庫，設定路線需獨立context。不能把本輪預審通過視為可發布路線。逐筆義務與來源SHA見Checkpoint引用的既有結構化報告。

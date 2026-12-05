@@ -22,6 +22,16 @@ public class ProbeHarness {
         type.getMethod("callEvent",org.bukkit.event.Event.class).invoke(type.getConstructor().newInstance(),event);
     }
     public static void main(String[] args) throws Exception {
+        if(args[0].equals("scope")) {
+            ProbeHooks.start("a".repeat(64),"b".repeat(64),"c".repeat(64));
+            ProbeHooks.emit("register-enter","Instrumentation",java.util.Map.of("machineId","OUTSIDE_SCOPE"));
+            ProbeHooks.emit("guard-branch","Instrumentation",java.util.Map.of("machineId","OUTSIDE_SCOPE"));
+            ProbeHooks.emit("register-enter","Instrumentation",java.util.Map.of("machineId","SELECTED"));
+            for(String kind:java.util.List.of("processing-registration","capture-error","execution-before","interaction-before"))
+                ProbeHooks.emit(kind,"Instrumentation",java.util.Map.of("machineId","OUTSIDE_SCOPE"));
+            if(args.length>1) for(int i=0;i<50000;i++) ProbeHooks.emit("execution-after","Machine Execution",java.util.Map.of());
+            System.out.println(ProbeHooks.snapshot()); return;
+        }
         if(args[0].equals("bundle")) {
             var directory=Path.of(args[1]);
             var metadata=new java.util.LinkedHashMap<String,Object>();

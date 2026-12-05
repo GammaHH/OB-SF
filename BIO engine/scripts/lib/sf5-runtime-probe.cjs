@@ -38,7 +38,19 @@ function validateBundle(directory, context) {
         probe.hooksSha256 === context.hooksSha256 && /^[a-f0-9]{64}$/.test(context.hooksSha256 || '') &&
         Number.isFinite(Date.parse(probe.startedAt)) && Number.isFinite(Date.parse(probe.capturedAt)) &&
         typeof probe.sessionId === 'string' && probe.sessionId.length > 0, 'instrumentation binding');
-    requireValue(probe.truncated === false && probe.failures === 0 && Array.isArray(probe.events), 'incomplete collection');
+    requireValue(probe.truncated === false && probe.failures === 0 && Array.isArray(probe.events) &&
+        probe.events.length <= 50000, 'incomplete collection');
+    if (probe.collectionPolicy !== undefined) {
+        const policy = probe.collectionPolicy;
+        const ids = Object.keys(targets.conditional);
+        requireValue(policy?.name === 'conditional-targets-v1' && policy.eventLimit === 50000 &&
+            Array.isArray(policy.lifecycleTargets) && policy.lifecycleTargets.length === ids.length &&
+            new Set(policy.lifecycleTargets).size === ids.length && ids.every(id => policy.lifecycleTargets.includes(id)) &&
+            probe.excludedEvents && !Array.isArray(probe.excludedEvents) && typeof probe.excludedEvents === 'object' &&
+            Object.entries(probe.excludedEvents).every(([kind, count]) =>
+                ['register-enter', 'register-return', 'register-throw', 'super-enter', 'super-return', 'guard-branch'].includes(kind) &&
+                Number.isSafeInteger(count) && count >= 0), 'collection scope');
+    } else requireValue(probe.excludedEvents === undefined, 'collection scope: unexplained excluded events');
     probe.events.forEach((event, index) => requireValue(event.sequence === index + 1 &&
         typeof event.kind === 'string' &&
         ['Registry', 'Instrumentation', 'Machine Execution', 'Player Interaction'].includes(event.layer) &&
@@ -93,6 +105,9 @@ function validateBundle(directory, context) {
         outcome.superEntered === 0 ? 'Returned Without Super Delegation' :
             outcome.superEntered === 1 && outcome.superReturned === 1 ? 'Super Delegation Completed' : 'Ambiguous Delegation';
     return { schemaVersion: 1, sessionId: probe.sessionId, context: manifest.context, trace, registration, callsiteCoverage,
+        collection: { policy: probe.collectionPolicy ?? { name: 'all', eventLimit: 50000 },
+            excludedEvents: probe.excludedEvents ?? {}, capturedEvents: probe.events.length,
+            remainingEvents: 50000 - probe.events.length },
         conditionalInvocations: outcomes,
         conditionalProof: verifyConditionalRuntime(probe.events, snapshot, context),
         conditionalCoverage: Object.entries(targets.conditional).map(([machineId, owner]) => ({ machineId, owner,

@@ -26,7 +26,7 @@ test('JDK probe transforms real branch bytecode without changing early returns o
         fs.mkdirSync(fixtureClasses);
         const classpath = [result.classes, fixtureClasses].join(path.delimiter);
         const run = (name, args) => {
-            const child = spawnSync(bin(name), args, { encoding: 'utf8', windowsHide: true, timeout: 120000 });
+            const child = spawnSync(bin(name), args, { encoding: 'utf8', windowsHide: true, timeout: 120000, maxBuffer: 32 * 1024 * 1024 });
             assert.equal(child.status, 0, child.error?.message || child.stderr); return child.stdout;
         };
         run('javac', ['-g', '-cp', result.classes, '-d', fixtureClasses,
@@ -53,6 +53,19 @@ test('JDK probe transforms real branch bytecode without changing early returns o
         assert.equal(data.events.filter(e => e.layer === 'Player Interaction').length, 2);
         assert.equal(data.events.find(e => e.kind === 'random-output-observation').exactProbabilityProven, false);
         assert.ok(data.events.filter(e => e.layer === 'Player Interaction').every(e => e.networkOriginVerified === false));
+        const scoped = JSON.parse(run('java', ['-Dobsf.probe.lifecycle-targets=SELECTED', '-cp', classpath, 'ProbeHarness', 'scope']));
+        assert.deepEqual(scoped.excludedEvents, { 'register-enter': 1, 'guard-branch': 1 });
+        assert.equal(scoped.events.filter(e => e.kind === 'register-enter').length, 1);
+        for (const kind of ['processing-registration', 'capture-error', 'execution-before', 'interaction-before'])
+            assert.ok(scoped.events.some(e => e.kind === kind), kind + ' must never be scope-filtered');
+        assert.deepEqual(scoped.events.map(e => e.sequence), [1, 2, 3, 4, 5, 6]);
+        const unlimitedScope = JSON.parse(run('java', ['-cp', classpath, 'ProbeHarness', 'scope']));
+        assert.equal(unlimitedScope.events.length, 8);
+        assert.equal(unlimitedScope.collectionPolicy, undefined);
+        const capped = JSON.parse(run('java', ['-Dobsf.probe.lifecycle-targets=SELECTED', '-cp', classpath, 'ProbeHarness', 'scope', 'cap']));
+        assert.equal(capped.events.length, 50000);
+        assert.equal(capped.truncated, true);
+        assert.equal(capped.collectionPolicy.eventLimit, 50000);
         const activated = JSON.parse(run('java', ['-Dobsf.probe.sf5-sha256=5dca3ca6f1bc4995ed1518a8caf22da73280e6dd8ff3b4ed0ff345d4b45ff261',
             '-javaagent:' + result.agent, '-cp', fixtureClasses, 'ProbeHarness', 'snapshot']));
         assert.equal(activated.events[0].kind, 'agent-start');
@@ -102,6 +115,33 @@ function rewrite(directory, f) {
     }
     fs.writeFileSync(path.join(directory, 'manifest.json'), JSON.stringify(f.manifest));
 }
+
+test('targeted collection declares exact scope and exclusions without relaxing completeness or mandatory event retention', () => {
+    const directory = temp();
+    try {
+        const f = bundle(directory);
+        const ids = Object.keys(require('../../BIO engine/scripts/java/sf5-registry/probe-targets.json').conditional);
+        f.instrumentation.collectionPolicy = { name: 'conditional-targets-v1', lifecycleTargets: ids, eventLimit: 50000 };
+        f.instrumentation.excludedEvents = { 'guard-branch': 45288 };
+        rewrite(directory, f);
+        const report = validateBundle(directory, f.context);
+        assert.equal(report.registration.complete, true);
+        assert.equal(report.collection.excludedEvents['guard-branch'], 45288);
+        for (const mutate of [
+            value => { value.collectionPolicy.eventLimit = 100000; },
+            value => { value.collectionPolicy.lifecycleTargets = ids.slice(1); },
+            value => { value.excludedEvents['processing-registration'] = 1; },
+            value => { value.excludedEvents['guard-branch'] = -1; },
+            value => { delete value.collectionPolicy; },
+            value => { value.truncated = true; }
+        ]) {
+            const before = structuredClone(f.instrumentation);
+            mutate(f.instrumentation); rewrite(directory, f);
+            assert.throws(() => validateBundle(directory, f.context), /collection/);
+            f.instrumentation = before;
+        }
+    } finally { fs.rmSync(directory, { recursive: true, force: true }); }
+});
 
 test('probe bundle reuses Registry and Trace contracts, preserving multiplicity without promoting samples', () => {
     const directory = temp();
