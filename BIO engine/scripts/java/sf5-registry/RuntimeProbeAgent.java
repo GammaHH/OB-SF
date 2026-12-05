@@ -13,6 +13,13 @@ public final class RuntimeProbeAgent implements ClassFileTransformer {
     private static final ClassDesc HOOKS=ClassDesc.of("obsf.probe.ProbeHooks");
     private static final String CONTAINER="me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AContainer";
     private static final String GENERATOR="me/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/AGenerator";
+    private static final String ITEMS="io/github/thebusybiscuit/slimefun5/implementation/items/";
+    private static final String PANNING=ITEMS+"multiblocks/AutomatedPanningMachine";
+    private static final String DUST_WASHER=ITEMS+"electric/machines/ElectricDustWasher";
+    private static final ClassDesc RUNNABLE=ClassDesc.of("java.lang.Runnable");
+    private static final Set<String> TASK_QUEUES=Set.of("io/github/bakedlibs/dough/scheduling/TaskQueue",
+        "io/github/thebusybiscuit/slimefun5/libraries/dough/scheduling/TaskQueue");
+    private static final Set<String> EXECUTION_OWNERS=Set.of(ITEMS+"multiblocks/OreWasher",PANNING,DUST_WASHER,ITEMS+"tools/GoldPan");
     private static final Set<String> REGISTRATION_OWNERS=Set.of(CONTAINER,GENERATOR,
         "io/github/thebusybiscuit/slimefun5/implementation/items/LimitedUseItem",
         "io/github/thebusybiscuit/slimefun5/implementation/items/geo/GEOMiner",
@@ -26,7 +33,8 @@ public final class RuntimeProbeAgent implements ClassFileTransformer {
         if(!HASHES.contains(expected)) throw new IllegalArgumentException("Set obsf.probe.sf5-sha256 to a reviewed SF5 JAR hash");
         for(var loaded:instrumentation.getAllLoadedClasses()) {
             String name=loaded.getName().replace('.','/');
-            if(REGISTRATION_OWNERS.contains(name)||name.equals("org/bukkit/plugin/SimplePluginManager"))
+            if(REGISTRATION_OWNERS.contains(name)||EXECUTION_OWNERS.contains(name)||name.equals("org/bukkit/plugin/SimplePluginManager")||
+                name.equals("io/papermc/paper/plugin/manager/PaperPluginManagerImpl"))
                 throw new IllegalStateException("Probe must start before target class loading: "+name);
         }
         var own=Path.of(RuntimeProbeAgent.class.getProtectionDomain().getCodeSource().getLocation().toURI());
@@ -56,6 +64,9 @@ public final class RuntimeProbeAgent implements ClassFileTransformer {
             boolean selected=(REGISTRATION_OWNERS.contains(name) && m.equals("register") && d.endsWith(")V")) ||
                 (name.equals(CONTAINER)&&m.equals("registerRecipe")&&d.equals("(Lme/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/MachineRecipe;)V")) ||
                 (name.equals(CONTAINER)&&m.equals("tick")&&d.equals("(Lorg/bukkit/block/Block;)V")) ||
+                (name.equals(DUST_WASHER)&&m.equals("findNextRecipe")&&d.equals("(Lme/mrCookieSlime/Slimefun/api/inventory/BlockMenu;)Lme/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/MachineRecipe;")) ||
+                (name.equals(PANNING)&&(m.equals("onInteract")&&d.equals("(Lorg/bukkit/entity/Player;Lorg/bukkit/block/Block;)V")||m.startsWith("lambda$onInteract$"))) ||
+                (name.equals(ITEMS+"tools/GoldPan")&&m.equals("getRandomOutput")&&d.equals("()Lorg/bukkit/inventory/ItemStack;")) ||
                 (name.endsWith("/OreWasher")&&(m.equals("onInteract")&&d.equals("(Lorg/bukkit/entity/Player;Lorg/bukkit/block/Block;)V") ||
                     m.equals("getRandomDust")&&d.equals("()Lorg/bukkit/inventory/ItemStack;"))) ||
                 ((name.endsWith("/SimplePluginManager")||name.endsWith("/PaperPluginManagerImpl")) &&
@@ -69,10 +80,15 @@ public final class RuntimeProbeAgent implements ClassFileTransformer {
                     if(register) lifecycle(b,"register-enter",name+"."+m);
                     else if(dispatcher) dispatch(b,"interaction-before");
                     else if(!recipe && m.equals("tick")) execution(b,"execution-before");
+                    else if(name.equals(PANNING)&&m.equals("onInteract")) panning(b,"panning-handler-enter");
                     else if(m.equals("onInteract")) washer(b,"execution-before");
                 }
                 private void dispatch(CodeBuilder b,String point) {
                     b.aload(1).ldc(point).invokestatic(HOOKS,"dispatch",MethodTypeDesc.of(CD_void,CD_Object,CD_String));
+                }
+                private void panning(CodeBuilder b,String point) {
+                    b.aload(0).aload(1).aload(2).ldc(point).invokestatic(HOOKS,"panning",
+                        MethodTypeDesc.of(CD_void,CD_Object,CD_Object,CD_Object,CD_String));
                 }
                 public void accept(CodeBuilder b,CodeElement instruction) {
                     if(instruction instanceof java.lang.classfile.instruction.LineNumber number) line=number.line();
@@ -91,6 +107,29 @@ public final class RuntimeProbeAgent implements ClassFileTransformer {
                     boolean randomCall=m.equals("getRandomDust") && instruction instanceof InvokeInstruction invoke &&
                         invoke.owner().asInternalName().equals("java/util/concurrent/ThreadLocalRandom") &&
                         invoke.name().equalsString("nextInt") && invoke.type().equalsString("(I)I");
+                    boolean panningBody=name.equals(PANNING)&&m.startsWith("lambda$onInteract$");
+                    boolean inventoryDelivery=panningBody && instruction instanceof InvokeInstruction invoke &&
+                        invoke.owner().asInternalName().equals("org/bukkit/inventory/Inventory")&&invoke.name().equalsString("addItem");
+                    boolean worldDelivery=panningBody && instruction instanceof InvokeInstruction invoke &&
+                        invoke.owner().asInternalName().equals("org/bukkit/World")&&invoke.name().equalsString("dropItemNaturally");
+                    if(name.equals(PANNING)&&m.equals("onInteract")&&instruction instanceof InvokeInstruction invoke && invoke.name().equalsString("thenRun"))
+                        ProbeHooks.emit("callsite-seen","Instrumentation",Map.of("className",name,"method",m,
+                            "owner",invoke.owner().asInternalName(),"descriptor",invoke.type().stringValue(),"line",line));
+                    if(name.equals(PANNING)&&m.equals("onInteract")&&instruction instanceof InvokeInstruction invoke &&
+                        TASK_QUEUES.contains(invoke.owner().asInternalName())&&
+                        invoke.name().equalsString("thenRun")&&invoke.type().stringValue().contains("Ljava/lang/Runnable;)")) {
+                        b.aload(0).invokestatic(HOOKS,"panningCallback",MethodTypeDesc.of(RUNNABLE,RUNNABLE,CD_Object));
+                        ProbeHooks.emit("callsite-instrumented","Instrumentation",Map.of("className",name,"method",m,
+                            "target","TaskQueue.thenRun","line",line));
+                    }
+                    if(inventoryDelivery) {
+                        b.dup2().invokestatic(HOOKS,"inventoryDeliveryBefore",MethodTypeDesc.of(CD_void,CD_Object,CD_Object));
+                        ProbeHooks.emit("callsite-instrumented","Instrumentation",Map.of("className",name,"method",m,"target","Inventory.addItem","line",line));
+                    }
+                    if(worldDelivery) {
+                        b.dup2().invokestatic(HOOKS,"worldDeliveryBefore",MethodTypeDesc.of(CD_void,CD_Object,CD_Object));
+                        ProbeHooks.emit("callsite-instrumented","Instrumentation",Map.of("className",name,"method",m,"target","World.dropItemNaturally","line",line));
+                    }
                     if(randomCall) b.dup().aload(0).ldc("random-bound-observation").invokestatic(HOOKS,"randomInt",
                         MethodTypeDesc.of(CD_void,CD_int,CD_Object,CD_String));
                     if(superCall) lifecycle(b,"super-enter",name+"."+m);
@@ -101,10 +140,19 @@ public final class RuntimeProbeAgent implements ClassFileTransformer {
                         else if(recipe) b.aload(0).aload(1).invokestatic(HOOKS,"registered",MethodTypeDesc.of(CD_void,CD_Object,CD_Object));
                         else if(dispatcher) dispatch(b,"interaction-after");
                         else if(m.equals("tick")) execution(b,"execution-after");
+                        else if(name.equals(PANNING)&&m.equals("onInteract")) panning(b,"panning-handler-return");
                         else if(m.equals("onInteract")) washer(b,"execution-after");
-                        else if(m.equals("getRandomDust")) b.dup().aload(0).invokestatic(HOOKS,"randomResult",MethodTypeDesc.of(CD_void,CD_Object,CD_Object));
+                        else if(m.equals("getRandomDust")||m.equals("getRandomOutput")) b.dup().aload(0).invokestatic(HOOKS,"randomResult",MethodTypeDesc.of(CD_void,CD_Object,CD_Object));
+                        else if(name.equals(DUST_WASHER)&&m.equals("findNextRecipe")) b.dup().aload(0).invokestatic(HOOKS,"dynamicRecipe",MethodTypeDesc.of(CD_void,CD_Object,CD_Object));
                     }
                     b.with(instruction);
+                    if(name.equals(PANNING)&&m.equals("onInteract")&&instruction instanceof InvokeInstruction invoke &&
+                        invoke.name().equalsString("getOutput")&&invoke.owner().asInternalName().endsWith("/MultiBlockCraftEvent")) {
+                        b.dup().invokestatic(HOOKS,"panningSelected",MethodTypeDesc.of(CD_void,CD_Object));
+                        ProbeHooks.emit("callsite-instrumented","Instrumentation",Map.of("className",name,"method",m,"target","MultiBlockCraftEvent.getOutput","line",line));
+                    }
+                    if(inventoryDelivery) b.dup().invokestatic(HOOKS,"inventoryDeliveryAfter",MethodTypeDesc.of(CD_void,CD_Object));
+                    if(worldDelivery) b.dup().invokestatic(HOOKS,"worldDeliveryAfter",MethodTypeDesc.of(CD_void,CD_Object));
                     if(randomCall) b.dup().aload(0).ldc("random-index-observation").invokestatic(HOOKS,"randomInt",
                         MethodTypeDesc.of(CD_void,CD_int,CD_Object,CD_String));
                     if(superCall) lifecycle(b,"super-return",name+"."+m);
@@ -114,7 +162,7 @@ public final class RuntimeProbeAgent implements ClassFileTransformer {
     }
     @Override public byte[] transform(Module module,ClassLoader loader,String name,Class<?> redefined,
         ProtectionDomain domain,byte[] bytes) {
-        boolean sf=name!=null && (REGISTRATION_OWNERS.contains(name)||name.equals("io/github/thebusybiscuit/slimefun5/implementation/items/multiblocks/OreWasher"));
+        boolean sf=name!=null && (REGISTRATION_OWNERS.contains(name)||EXECUTION_OWNERS.contains(name));
         boolean dispatcher=name!=null && (name.equals("org/bukkit/plugin/SimplePluginManager")||
             name.equals("io/papermc/paper/plugin/manager/PaperPluginManagerImpl"));
         if(!sf && !dispatcher) return null;

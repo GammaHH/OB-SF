@@ -2,6 +2,22 @@
 
 ## 本輪有效入口
 
+### 2026-12-06 P4 電動洗礦／淘洗覆蓋修正（最新）
+
+PR25已人工Merge，唯讀核對後本分支fetch／ff-only至dbc20d2410b6ca505a3820d4596d6c68039c8960；原本自有L0／L1筆記保留，併入本輪實質修改。不碰其他工作樹、全域設定、伺服器部署／啟動／遊戲；不重做26筆Conditional或144候選。先前唯讀已確認唯一Bundle早於玩家操作，且ElectricDustWasher被execution ID filter排除、AutomatedPanningMachine handler／延遲回呼沒插樁；本輪直接修覆蓋，不重查歷史。
+
+沿用Agent／Hooks／Exporter／Validator：ELECTRIC_DUST_WASHER家族的AContainer.tick前後、operation／庫存、有效legacyMode／speed、findNextRecipe完整動態inputs／outputs／ticks（含0）都保留；共享亂數明列consumerMachineId與providerId，provider-only不當加工。原handler異常後會檢查原呼叫是否仍在stack，避免消費者context洩漏到獨立亂數呼叫。
+
+淘洗機只在固定來源onInteract的TaskQueue.thenRun包裝原Runnable，建立executionId／callbackId／來源interactionId，回呼以try/finally恢復context，保留原回呼執行次數與例外。GoldPan.getRandomOutput（Nether繼承）只觀察原回傳；event-approved輸出、手持前後、callback enter／return／abrupt、實際Inventory.addItem的before／after／leftovers及World.dropItemNaturally的回傳entity／valid／dead／stack／位置分開。Handler返回、AIR、Pending、leftovers、未確認entity都不當完整配方語意證明；processingSemanticsVerified及recipePromotionAllowed仍false。
+
+實際JAR預檢曾擋下原始Dough namespace匹配（保留失敗p4-machine-coverage初次建置及 `開發資料/probe-builds/p4-machine-abi-2026-12-05T17-05-50-943Z/`）。真實owner是Slimefun shaded libraries/dough/scheduling/TaskQueue、descriptor為(int,Runnable)TaskQueue；已精確支援此ABI，Fixture同樣改為shaded形狀。最終十類Classfile、各設備方法ABI與淘洗四callsite均通過：`開發資料/probe-builds/p4-machine-final-2026-12-05T17-31-50-786Z/`，artifacts.json保存三JAR大小／SHA。Agent cbbe7b9e5f5c34c613d5c65742b18d181de00d2a8101bbc17e1576a2e970065b；Hooks 78e81852ba97c41c62ba088701ccba0c427cb3aa177fbbed6f257bad02ad7578；Exporter 4cc6717685f3ddcae3e1dac69d3c8cc0cdf652f5c4b29fc036d4d845a619b392。未部署。
+
+最終Node442/442（+2）、Python29/29：`開發資料/logs/p4-machine-acceptance-2026-12-05T17-31-56-967Z/`；15/15相關專項，含跨執行緒回呼、實際插樁Fixture、例外不改變、獨立provider、0ticks、AIR、pending／metadata／actor／callback ID錯誤。Fixture皆精簡自建模型／占位bytes，不是Minecraft實機。四個重要負向控制（移除callback包裝、再次漏電動機器、handler當完成、過期consumer context）均Exit1／ERR_ASSERTION：`開發資料/logs/p4-machine-final-negative-2026-12-05T17-33-34-415Z/`。原Normalizer／AST／輸入／正式配方未改，沿用原精確SHA4105201的530／1654／161／15／0與strict Diff1654 unchanged／0 added／removed／modified／duplicates；不為狀態重跑。
+
+Exporter新增captureTrigger=startup-auto／console-command，舊Bundle保留unspecified-legacy不升級。MASTER NOTE既有PS7 SOP已改三JAR備份／更新及四類設備前置閘門；false輪四類、true輪僅Freezer，通常仍兩次冷啟動。操作後必須console-command Bundle且回呼已返回，不能交回操作前auto Bundle；初始覆蓋不足先不操作。電動洗礦sand×1無STONE_CHUNK；淘洗生存模式GRAVEL／SOUL_SAND各1、箱滿／無箱觀察掉落，Creative不驗消耗。PS7.7解析3段、六個startup／operations正負向閘門範例通過：p4-machine-sop-33358cd4-77ec-45fe-9766-73c197f1d4bf。未開發InventoryClick監控、通用搜尋／Planner／行為探索；50000及完整性門檻不變。
+
+下一步：本輪實作Commit／Push／PR與精確SHA CI，然後由使用者按既有SOP人工更新三JAR、確認四類capability後做false／true操作並在延遲回呼後手動匯出。收到新Bundle與console日誌才做實機語意驗收；不以本輪JVM／classfile／SOP Fixture冒充實機PASS。
+
 ### 2026-12-06 P4 Live Acceptance 準備（最新）
 
 PR24已人工Merge，遠端main=fbfec084451bde0d2e61514ff321d5420ebb479a；本功能分支已fetch／ff-only至同SHA，原本自有L0／L1筆記完整保留，未Reset／Clean／stash／改其他工作樹。只在本工作樹作Single Writer；本輪實機部署／啟動／設定／遊戲操作仍由使用者執行，不重試舊拒絕方式。沒有重新研究26筆啟動委派或重比144筆跨cohort內容。
@@ -19,6 +35,8 @@ Promotion預審沿用既有144結果，新增每筆義務保存同容量目錄 `
 固定來源節錄與Git blob／SHA在 `開發資料/source-excerpts/sf5-live-preparation-20261206/provenance.json`：Freezer、OreWasher、必要的SlimefunUtils。OreWasher來源九粉末／nextInt(length)與有限樣本分開；SIFTED_ORE的粉末、STONE_CHUNK兩次addItem不檢查leftovers，新增部分空間案，不先聲稱石塊無條件保證。Sand三參數比較器會檢查至少2份，故SAND×1是明確拒絕案。原Christmas兩筆bytes不同仍未證實，未重比、未忽略metadata。正式配方新增0，Parser仍530／1654／161／15／0。
 
 接續：先由使用者按MASTER NOTE人工更新兩JAR、false操作＋Launcher實機驗收，再true獨立採集；交回Bundle路徑與console日誌。可同時自主接續54筆群組的父類來源與Normalized綁定實作，不需等待所有其他診斷；不得以本輪JVM／SOP Fixture冒充實機。
+
+本Session自有延後L0／L1（未併入8c03ba0，保留供下次實質發布）：本輪實作及前輪延後筆記已Commit／Push為8c03ba098a7f2c95a95fdb57d05d38ac95f79132，PR https://github.com/GammaHH/OB-SF/pull/25 。首次CI查詢2026-12-06T00:19:54+08:00，原期限01:19:54；00:24:56核對同一精確HEAD的Node／Python均SUCCESS，440/440及29/29，新增scope與擴充JVM／Launcher案例已核對實際執行。Run https://github.com/GammaHH/OB-SF/actions/runs/47541367228 ，等待已終止；只保存p4-scope-release驗收目錄的ci-summary.json，不Merge、不另開文件提交。等待期間新增獨立門檻 `promotion-effective-order.json`（同容量分析目錄）：60筆在「單槽恰好候選數量」情境未發現更早單堆疊身分／數量重疊列，僅排除一類可能遮蔽，不代替完整metadata／DistinctiveItem／輸出容量與實際選擇證明。不重比144來源對照，不因補充報告新增提交。正常提交Hook自動報告2個Java檔欠標準lexer整合；未繞過，Java另經編譯／classfile／JVM永久測試驗證，通用Hook不在本輪修改範圍。
 
 ### 2026-12-05 P4 證據分析接續（優先於下方歷史狀態）
 

@@ -9,4 +9,5 @@ public class ItemStack {
     public void setAmount(int value) { amount=value; }
     public boolean isSimilar(ItemStack other) { return type==other.type; }
     public byte[] serializeAsBytes() { return new byte[]{(byte)type.ordinal(),(byte)amount}; }
+    public ItemStack clone() { var result=new ItemStack(type); result.setAmount(amount); return result; }
 }
