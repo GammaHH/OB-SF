@@ -2,6 +2,27 @@
 
 ## 本輪有效入口
 
+### 2026-12-05 P4 證據分析接續（優先於下方歷史狀態）
+
+基線4cadad1cb70de6a1f36a7f0099e0ce69fab5c7d1，PR23已人工合併；本工作樹／指定分支乾淨，Single Writer限本工作樹。新版全域與專案AGENTS、process-execution／git-ci SOP已讀。本輪不授權代理啟動測試服、部署、設定或遊戲操作；舊CreateProcessW結果只影響新版Launcher實機驗收，不影響已成功的Probe採集。
+
+Evidence Gap Analysis（沿用首份Bundle與既有報告）：
+
+| 分類 | 可執行工作與界線 |
+|---|---|
+| 已充分，可實作 | 既有真實Trace及Registry足以核對指定session中的26筆guard／父類委派；先加嚴逐呼叫證明，不能僅計數super事件或由enabled推論。既有Freezer false六筆完整輸出與ticks證明沿用。 |
+| 原始證據待分析 | 26筆有效設定與guard操作數、巢狀呼叫及正常返回；PostSetup444次核心來源與舊146候選跨cohort對應仍須分開驗證，72個Addon事件保持明列拒絕；另2筆預設來源已定位，不重查。 |
+| 需要新實機證據 | Freezer true獨立設定；Freezer共同產物實際入庫與阻擋；OreWasher消耗／保證及隨機產物／互動；新版Launcher真實stdin→匯出→stop。既有Bundle僅Instrumentation47271，無Execution／Interaction；容量上限不變。 |
+| 超出現有契約／本輪 | 單主產物Normalized契約不能直接發布共同產物；本次條件委派觀測不證明所有建構／初始化效果配方中立、全部設定／所有啟動皆成立，不直接消除靜態SUBCLASS_BEHAVIOR診斷。通用Hook與其他基礎設施不處理。 |
+
+有效本機435／29與1654零變動證據沿用；若有L2修改則執行適用永久回歸及新的精確SHA驗收。L0／L1僅本機保存並併入實質里程碑，不為狀態單獨發布。
+
+本輪實質里程碑：既有Bundle的26筆Conditional已全部通過新增逐呼叫驗證，毋須再為這26筆相同啟動委派重採。永久4組回歸涵蓋五種owner、有效邊界、缺證據／舊摘要與錯誤來源／guard／設定／thread／順序／throw／重複拒絕。最終Node439/439（+4）、Python29/29；完整原Bundle含三檔SHA再核對，26/26 proof及重要負向控制（取消有效設定比對／父類返回順序，各Exit1／ERR_ASSERTION）保存在 `開發資料/logs/p4-conditional-final-2026-12-05T14-20-38-693Z/`。PostSetup仍516=444 matched+0 mismatched+72 rejected，另2列未改；Bundle整體INCOMPLETE。
+
+Parser同源重播與strict Structured Diff：`開發資料/logs/p4-conditional-parser-2026-12-05T14-19-32-437Z/`，530／1654／161／15／0，1654 unchanged，新增／移除／修改／重複均0，六筆Freezer false仍Runtime Verified。新批次 `開發資料/review/parser-runs/p4-conditional-2026-12-05T14-19-32-437Z/`。本輪沒有改Normalizer／Recipe IDs／配方內容；原Phase D及Review／Generator／V4／Publication證據在其程式、契約與輸入未變下沿用。完整回歸與新SHA CI會驗證整合。
+
+剩餘：建構期配方中立與跨cohort146候選歸因不能由本次委派完成直接推出；Freezer true／實際共同產物入庫、OreWasher互動及精確來源機率分別處理。實機SOP沿用MASTER NOTE現有集中操作；本輪沒有操作伺服器，不重試舊拒絕方式。配方提升仍需充分來源及完整語意契約。準備將本輪L2及相關文件併一個PR，最終精確SHA／CI摘要保存既有驗收日誌並回填PR，避免再以狀態文件產生新HEAD。
+
 ### 23:17 恢復核對：已合併成果與實機權限阻塞
 
 - 工作樹 D:/OB-SF-Codex，分支 feat/sf5-runtime-semantics-v2，恢復時乾淨，HEAD 56ecb579c9e6a942a4488ac5db9e66107034bae2；遠端同 SHA。Single Writer 範圍限本工作樹；validation 未操作。已重讀現行全域／專案 AGENTS、MASTER NOTE 與本文件。

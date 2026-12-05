@@ -560,3 +560,13 @@ if ($LASTEXITCODE -ne 0) { throw 'Probe Bundle validation failed' }
 尚餘診斷：初始採集已用47,271／50,000事件容量，不能把後續截斷當通過；本輪不修改限制、不重採、不重啟、不部署新JAR。程式的離線修正驗收與真實Bundle的整批INCOMPLETE是兩個結果，不能混為PASS。
 
 2026-12-04 23:17恢復核對：56ecb579已推送且PR #22已由人工合併；該SHA的CI Node435／Python29均SUCCESS（https://github.com/GammaHH/OB-SF/actions/runs/47351176460），新增診斷及主控台案例已核對實際執行。沿用有效本機與Structured Diff證據。最新授權允許隔離服互動launcher驗收；啟動前無Java／25565監聽，但工具建立pwsh.exe互動程序即遭CreateProcessW存取被拒，Java未啟動，實機驗收BLOCKED。未繞過或重試；恢復條件及範圍以Checkpoint最新條目為準，CI Fixture不能取代實機結果。
+
+### 2026-12-05：Conditional 的單次啟動委派證明
+
+既有 `validateBundle` 在原有完整性／版本／收集窗口驗證後，呼叫 `sf5-conditional-runtime.cjs`，新增 `conditionalProof`，不建立平行採集器或發布途徑。沿用26個既定target，五種owner採固定source commit下的guard transcript profile（來源行、整數分支opcode、設定getter與比較常數，以及super呼叫位置）。這是原始Instrumentation的逐呼叫核對，不是由Registry enabled、super計數或缺少控制流程的舊AST推論。
+
+每筆只接受一次啟動呼叫：prior method-instrumented → entry → 完整有序guard → super-enter → SlimefunItem.register入口及正常返回 → super-return → 本方法正常返回；核對thread、Instrumentation層、before-server-load階段、來源首frame與行、guard操作數／真實branchTaken／有效runtimeConfiguration。缺少、重複、throw、錯誤方法或順序均為Not Verified。AGenerator capacity=0、LimitedUseItem maxUses=1為允許邊界，AContainer等的非正數guard不能冒充有效委派。
+
+首份真實Bundle已逐筆取得26/26 `Runtime Delegation Verified`（AContainer14、AGenerator7、AbstractAutoCrafter3、GEOMiner1、LimitedUseItem1）。此分類只證明該session與設定的父類呼叫完成，`constructionNeutralityProven=false`、`recipePromotionAllowed=false`；不能證明所有建構／初始化效果、所有設定、執行加工或玩家互動，也不直接移除靜態SUBCLASS_BEHAVIOR診斷。舊conditionalInvocations／Coverage保留為原始觀測摘要，嚴格結論以新增conditionalProof為準；CLI原有PostSetup完整性退出門檻不變，不代表P4整體完成。
+
+永久Fixture `tests/fixtures/sf5-probe/conditional-startup.json` 約54KB，只取五種owner各一個真實設備；保留原序號、操作數、設定與第一caller frame，明列原Bundle／三檔SHA、session與裁剪方式，並非完整Bundle或新的實機測試。CI自動探索新增測試，無Minecraft／本機證據依賴。真實26筆完整證明、拒絕條件負向控制與驗收路徑見Checkpoint最新里程碑；不提交全量原始Snapshot或JAR。

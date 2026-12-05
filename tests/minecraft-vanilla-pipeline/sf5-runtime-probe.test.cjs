@@ -112,6 +112,9 @@ test('probe bundle reuses Registry and Trace contracts, preserving multiplicity 
         assert.equal(report.trace.events.length, 2);
         assert.equal(report.trace.events[0].captureSequence, 2);
         assert.equal(report.recipePromotionAllowed, false);
+        assert.equal(report.conditionalProof.total, 26);
+        assert.equal(report.conditionalProof.verified, 0);
+        assert.equal(report.conditionalProof.constructionNeutralityProven, false);
         assert.equal(report.exactProbabilityProvenBySamples, false);
         assert.equal(report.callsiteCoverage.filter(row => row.observed).length, 1);
         const child = spawnSync(process.execPath, [path.join(root, 'BIO engine/scripts/verify-sf5-runtime-probe.cjs'),
