@@ -12,6 +12,9 @@ public final class ProbeHooks {
     private record Execution(Object machine,Object block,Object player,String id,String interactionId,String callbackId) {}
     private static final ThreadLocal<Execution> executionContext = new ThreadLocal<>();
     private static final ThreadLocal<Map<String,Object>> deliveryContext = new ThreadLocal<>();
+    private static final ThreadLocal<List<Map<String,Object>>> tickEvents = new ThreadLocal<>();
+    private static final Map<Object,Map<String,Map<String,Object>>> tickStates = new IdentityHashMap<>();
+    private static final Map<Object,String> operationIds = new IdentityHashMap<>();
     private static final ThreadLocal<Integer> dispatchDepth = ThreadLocal.withInitial(() -> 0);
     private static final Map<String,Object> metadata = new LinkedHashMap<>();
     private static Set<String> lifecycleTargets;
@@ -46,9 +49,16 @@ public final class ProbeHooks {
         metadata.put("hooksSha256",hooksHash);
         metadata.put("sourceCommit","3d284a62778991708f69274e4830c464e4aa8589");
         metadata.put("executionCoverageVersion",1);
+        metadata.put("tickCompressionPolicy","consecutive-identical-no-progress-v1");
         emit("agent-start","Instrumentation",Map.of());
     }
     public static synchronized void emit(String kind, String layer, Map<String,Object> values) {
+        var pending=tickEvents.get();
+        if(pending!=null && layer.equals("Machine Execution")) {
+            var row=new LinkedHashMap<String,Object>(values); row.put("kind",kind); row.put("layer",layer);
+            row.put("capturedAt",Instant.now().toString()); row.put("thread",Thread.currentThread().threadId());
+            pending.add(row); return;
+        }
         if(lifecycleTargets!=null && LIFECYCLE.contains(kind) && !lifecycleTargets.contains(values.get("machineId"))) {
             excludedEvents.merge(kind,1,Integer::sum); return;
         }
@@ -187,12 +197,23 @@ public final class ProbeHooks {
     }
     public static void execution(Object machine, Object block, String point) {
         try {
+            if(point.equals("execution-before")) {
+                // Every AContainer instance enters here, including non-target devices.
+                flushTick(false); executionContext.remove();
+            }
             String id=call(machine,"getId").toString();
             if(!id.startsWith("FREEZER") && !id.startsWith("ELECTRIC_DUST_WASHER") && !id.equals("ORE_WASHER")) return;
-            if(point.equals("execution-before")) beginExecution(machine,block,null);
+            if(point.equals("execution-before")) {
+                beginExecution(machine,block,null);
+                if(!id.equals("ORE_WASHER")) tickEvents.set(new ArrayList<>());
+            }
             var row=contextFields(machine); row.put("machineId",id);
             row.put("location",call(block,"getLocation").toString()); row.put("inventory",inventory(block,machine));
             row.put("callerChain",chain()); row.put("trigger","instrumented-original-method");
+            if(!id.equals("ORE_WASHER")) {
+                try { row.put("charge",call(machine,"getCharge",call(block,"getLocation"))); }
+                catch(NoSuchMethodException ignored) { row.put("charge","unavailable"); }
+            }
             if(id.startsWith("ELECTRIC_DUST_WASHER")) {
                 var legacy=sfClass(machine,"io.github.thebusybiscuit.slimefun5.implementation.items.electric.machines.ElectricDustWasher").getDeclaredField("legacyMode");
                 if(!legacy.trySetAccessible()) throw new IllegalAccessException("legacyMode");
@@ -203,6 +224,7 @@ public final class ProbeHooks {
                 Object operation=call(call(machine,"getMachineProcessor"),"getOperation",block);
                 operationState.put("available",true); operationState.put("active",operation!=null);
                 if(operation!=null) {
+                    synchronized(operationIds) { operationState.put("operationId",operationIds.computeIfAbsent(operation,ignored -> UUID.randomUUID().toString())); }
                     for(String getter:List.of("getProgress","getTotalTicks","isFinished")) {
                         try { operationState.put(getter,call(operation,getter)); } catch(NoSuchMethodException ignored) { }
                     }
@@ -224,7 +246,45 @@ public final class ProbeHooks {
             }
             emit(point,"Machine Execution",row);
         } catch(Throwable e) { failure(point,e); }
-        finally { if(point.equals("execution-after")) executionContext.remove(); }
+        finally { if(point.equals("execution-after")) { flushTick(true); executionContext.remove(); } }
+    }
+    public static void executionAbrupt(Object machine,Object block) {
+        try {
+            var context=executionContext.get();
+            if(context!=null && context.machine()==machine && context.block()==block)
+                emit("execution-abrupt","Machine Execution",contextFields(machine));
+        } finally { flushTick(false); executionContext.remove(); }
+    }
+    private static synchronized void flushTick(boolean returned) {
+        var rows=tickEvents.get(); tickEvents.remove();
+        if(rows==null||rows.isEmpty()) return;
+        var context=executionContext.get();
+        var before=rows.getFirst(); var after=rows.getLast();
+        boolean unchanged=returned && before.get("kind").equals("execution-before") && after.get("kind").equals("execution-after") &&
+            Objects.equals(before.get("inventory"),after.get("inventory")) && Objects.equals(before.get("operation"),after.get("operation")) &&
+            Objects.equals(before.get("charge"),after.get("charge")) &&
+            rows.stream().noneMatch(row -> row.get("kind").toString().startsWith("random-") || Boolean.TRUE.equals(row.get("selected")));
+        if(context!=null) {
+            var devices=tickStates.computeIfAbsent(context.machine(),ignored -> new LinkedHashMap<>());
+            String location=String.valueOf(before.get("location"));
+            var state=devices.computeIfAbsent(location,ignored -> new LinkedHashMap<>());
+            state.computeIfAbsent("deviceScopeId",ignored -> UUID.randomUUID().toString());
+            for(var row:rows) row.put("deviceScopeId",state.get("deviceScopeId"));
+            var signature=new LinkedHashMap<String,Object>();
+            for(String key:List.of("inventory","operation","charge","effectiveConfiguration")) signature.put(key,before.get(key));
+            if(unchanged && signature.equals(state.get("signature"))) {
+                state.put("suppressedTicks",((Number)state.getOrDefault("suppressedTicks",0L)).longValue()+1);
+                state.put("suppressedEvents",((Number)state.getOrDefault("suppressedEvents",0L)).longValue()+rows.size());
+                state.putIfAbsent("firstSuppressedAt",Instant.now().toString());
+                state.put("lastSuppressedAt",Instant.now().toString()); return;
+            }
+            state.put("signature",unchanged?signature:null);
+            state.put("machineId",identity(context.machine())); state.put("location",location);
+            state.put("lastWitnessExecutionId",context.id());
+        }
+        for(var row:rows) {
+            String kind=row.remove("kind").toString(), layer=row.remove("layer").toString(); emit(kind,layer,row);
+        }
     }
     private static void beginExecution(Object machine,Object block,Object player) {
         var previous=executionContext.get();
@@ -391,8 +451,14 @@ public final class ProbeHooks {
         finally { if(point.equals("interaction-after") && dispatchDepth.get()==0) interaction.remove(); }
     }
     public static synchronized String snapshot() {
+        flushTick(false); // A snapshot during a tick must expose its incomplete entry, never hide it.
         var result=new LinkedHashMap<>(metadata); result.put("capturedAt",Instant.now().toString());
         result.put("truncated",truncated); result.put("failures",failures); result.put("events",new ArrayList<>(events));
+        var compression=new ArrayList<Object>();
+        for(var locations:tickStates.values()) for(var state:locations.values()) {
+            var summary=new LinkedHashMap<>(state); summary.remove("signature"); compression.add(summary);
+        }
+        result.put("tickCompression",compression);
         if(lifecycleTargets!=null) result.put("excludedEvents",new LinkedHashMap<>(excludedEvents));
         return json(result);
     }

@@ -89,6 +89,8 @@ public final class Sf5RegistryExporter extends JavaPlugin implements Listener {
         var manifest=new LinkedHashMap<String,Object>(); manifest.put("schemaVersion",1);
         manifest.put("bundle","SF5 Runtime Probe V1"); manifest.put("capturedAt",Instant.now().toString());
         manifest.put("captureTrigger",sender==null?"startup-auto":"console-command");
+        manifest.put("exporterSha256",HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(
+            Files.readAllBytes(Path.of(getClass().getProtectionDomain().getCodeSource().getLocation().toURI())))));
         manifest.put("sf5Commit",COMMIT); manifest.put("jarSha256",evidence.get("jarSha256"));
         manifest.put("context",System.getProperty("obsf.probe.context","observe"));
         var pluginInventory=new ArrayList<Object>();

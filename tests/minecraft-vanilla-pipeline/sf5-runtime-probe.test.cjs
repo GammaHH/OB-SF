@@ -55,6 +55,21 @@ test('JDK probe transforms real branch bytecode without changing early returns o
         assert.equal(data.events.find(e => e.kind === 'random-output-observation').exactProbabilityProven, false);
         assert.ok(data.events.filter(e => e.layer === 'Player Interaction').every(e => e.networkOriginVerified === false));
         const machines = JSON.parse(run('java', ['-Xverify:all', '-cp', classpath, 'MachineExecutionHarness', fixtureClasses]));
+        const overloads = JSON.parse(run('java', ['-Xverify:all', '-cp', classpath, 'MachineExecutionHarness', fixtureClasses, 'wrong-descriptors']));
+        assert.ok(!overloads.events.some(e => e.kind === 'callsite-instrumented'), 'wrong delivery overloads cannot satisfy preflight');
+        const context = JSON.parse(run('java', ['-Xverify:all', '-cp', classpath, 'MachineExecutionHarness', fixtureClasses, 'context']));
+        assert.equal(context.failures, 0);
+        assert.equal(context.events.filter(e => e.kind === 'execution-abrupt').length, 1);
+        assert.ok(context.events.filter(e => e.kind === 'random-output-observation').every(e => e.consumerMachineId === null),
+            'exception and early return must not attribute an untracked instance to the last target');
+        const idle = JSON.parse(run('java', ['-Xverify:all', '-cp', classpath, 'MachineExecutionHarness', fixtureClasses, 'idle']));
+        assert.equal(idle.failures, 0); assert.equal(idle.truncated, false);
+        assert.ok(idle.events.length < 100, '20,000 identical idle ticks must not exhaust the cap');
+        assert.equal(idle.tickCompression.length, 2, 'different machine instances must not coalesce');
+        assert.equal(idle.tickCompression.reduce((sum, row) => sum + (row.suppressedTicks || 0), 0), 19999);
+        assert.ok(idle.events.some(e => e.kind === 'execution-before' && e.charge === 0), 'no-power witness retained');
+        assert.ok(idle.events.some(e => e.kind === 'execution-before' && e.inventory.contents[0]?.amount === 3 && !e.operation.active), 'blocked-input witness retained');
+        assert.ok(idle.events.some(e => e.kind === 'dynamic-recipe-selection' && e.selected), 'valid processing retained');
         assert.equal(machines.completed.failures, 0);
         assert.equal(machines.heldAmount, 4);
         assert.equal(machines.selections, 5, 'four panning selections plus one independent provider call; probe must not add any');
@@ -156,6 +171,40 @@ function rewrite(directory, f) {
     }
     fs.writeFileSync(path.join(directory, 'manifest.json'), JSON.stringify(f.manifest));
 }
+
+test('operation capture binds the expected exporter hash while legacy bundles remain explicitly unverified', () => {
+    const directory = temp();
+    try {
+        const f = bundle(directory);
+        assert.equal(validateBundle(directory, f.context).captureTriggerVerified, false);
+        const context = { ...f.context, exporterSha256: 'd'.repeat(64) };
+        assert.throws(() => validateBundle(directory, context), /exporter capture binding/);
+        Object.assign(f.manifest, { captureTrigger: 'console-command', exporterSha256: context.exporterSha256,
+            plugins: [{ name: 'ObsfSf5Registry', enabled: true, sha256: context.exporterSha256 }] });
+        rewrite(directory, f);
+        assert.equal(validateBundle(directory, context).captureTriggerVerified, true);
+        f.manifest.plugins[0].sha256 = 'e'.repeat(64); rewrite(directory, f);
+        assert.throws(() => validateBundle(directory, context), /exporter capture binding/);
+        f.manifest.plugins[0].sha256 = context.exporterSha256; f.manifest.captureTrigger = 'invented'; rewrite(directory, f);
+        assert.throws(() => validateBundle(directory, context), /exporter capture binding/);
+    } finally { fs.rmSync(directory, { recursive: true, force: true }); }
+});
+
+test('tick compression is explicit, counted and rejects unexplained or impossible accounting', () => {
+    const directory = temp();
+    try {
+        const f = bundle(directory);
+        f.instrumentation.tickCompressionPolicy = 'consecutive-identical-no-progress-v1';
+        f.instrumentation.tickCompression = [{ deviceScopeId: 'synthetic-instance', machineId: 'FREEZER', location: 'fixture',
+            lastWitnessExecutionId: 'synthetic-tick', suppressedTicks: 10, suppressedEvents: 20,
+            firstSuppressedAt: '2026-12-04T00:00:00Z', lastSuppressedAt: '2026-12-04T00:00:01Z' }];
+        rewrite(directory, f); assert.equal(validateBundle(directory, f.context).collection.tickCompression[0].suppressedTicks, 10);
+        f.instrumentation.tickCompression[0].suppressedEvents = 1; rewrite(directory, f);
+        assert.throws(() => validateBundle(directory, f.context), /compression accounting/);
+        delete f.instrumentation.tickCompressionPolicy; rewrite(directory, f);
+        assert.throws(() => validateBundle(directory, f.context), /unexplained tick compression/);
+    } finally { fs.rmSync(directory, { recursive: true, force: true }); }
+});
 
 test('targeted collection declares exact scope and exclusions without relaxing completeness or mandatory event retention', () => {
     const directory = temp();

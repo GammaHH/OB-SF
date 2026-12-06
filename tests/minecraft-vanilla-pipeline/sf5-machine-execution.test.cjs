@@ -4,6 +4,24 @@ const fixture = require('../fixtures/sf5-probe/machine-execution.cjs');
 const { summarizeExecution } = require('../../BIO engine/scripts/lib/sf5-runtime-probe.cjs');
 const state = data => summarizeExecution(data).panningOperations[0];
 
+test('declared retention and direct handler calls cannot certify observed player interaction', () => {
+    const f = fixture();
+    assert.equal(summarizeExecution({ executionCoverageVersion: 1, events: [] }).capabilities.automatedPanningMachine.retained, false);
+    assert.equal(summarizeExecution({ executionCoverageVersion: 1, events: [] }).capabilities.automatedPanningMachine.retentionDeclared, true);
+    assert.equal(state(f).playerInteractionObserved, false);
+    const id = f.events[0].interactionId = 'synthetic-interaction';
+    for (const row of f.events) { row.interactionId = id; row.sequence += 1; }
+    const actor = { playerId: f.events[0].playerId, location: f.events[0].location };
+    f.events.unshift({ kind: 'interaction-before', layer: 'Player Interaction', interactionId: id, sequence: 1, ...actor });
+    f.events.push({ kind: 'interaction-after', layer: 'Player Interaction', interactionId: id, sequence: 100, ...actor });
+    assert.equal(state(f).playerInteractionObserved, true);
+    f.events.at(-1).playerId = 'wrong-player';
+    assert.equal(state(f).playerInteractionObserved, false);
+    f.events.at(-1).playerId = actor.playerId;
+    f.events.at(-1).interactionId = 'different';
+    assert.equal(state(f).playerInteractionObserved, false);
+});
+
 test('panning evidence separates handler return, pending callback, leftovers, actual delivery calls and unconfirmed drops', () => {
     const f = fixture();
     assert.equal(state(f).state, 'Callback Returned; Inventory Result Recorded');

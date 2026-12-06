@@ -8,6 +8,7 @@ public class ElectricDustWasher extends me.mrCookieSlime.Slimefun.Objects.Slimef
     public String getId() { return "ELECTRIC_DUST_WASHER"; }
     public int getSpeed() { return 2; }
     protected MachineRecipe findNextRecipe(BlockMenu menu) {
+        if(idle || blocked) return null;
         if(menu.inventory.contents[0]==null||menu.inventory.contents[0].getAmount()==0) return null;
         menu.inventory.contents[0].setAmount(menu.inventory.contents[0].getAmount()-1);
         return new MachineRecipe(2,new ItemStack[]{new ItemStack(Material.STONE)},new ItemStack[]{

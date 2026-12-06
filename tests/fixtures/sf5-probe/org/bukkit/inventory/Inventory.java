@@ -5,6 +5,7 @@ public class Inventory {
     public ItemStack[] getContents() { return contents; }
     public boolean reject;
     public boolean fail;
+    public java.util.HashMap<Integer,ItemStack> addItem(ItemStack input, boolean unused) { return new java.util.HashMap<>(); }
     public java.util.HashMap<Integer,ItemStack> addItem(ItemStack... inputs) {
         if(fail) throw new IllegalStateException("synthetic delivery failure");
         var leftovers=new java.util.HashMap<Integer,ItemStack>();

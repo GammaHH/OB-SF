@@ -85,6 +85,12 @@ function summarizeExecution(probe) {
         if (ordered && deliveries.length === 0 && selections[0]?.output?.material === 'minecraft:air')
             state = 'Callback Returned; AIR Selected (No Delivery)';
         return { executionId, interactionId: entry.interactionId, handlerReturned: exits.length === 1,
+            playerInteractionObserved: text(entry.interactionId) && events.some(event => event.kind === 'interaction-before' &&
+                event.layer === 'Player Interaction' && event.interactionId === entry.interactionId && event.sequence < entry.sequence &&
+                event.playerId === entry.playerId && event.location === entry.location) &&
+                events.some(event => event.kind === 'interaction-after' && event.layer === 'Player Interaction' &&
+                    event.interactionId === entry.interactionId && event.sequence > (exits[0]?.sequence ?? Infinity) &&
+                    event.playerId === entry.playerId && event.location === entry.location),
             callbackId: link?.callbackId ?? null, callbackReturned: ordered, state,
             handlerBefore: entry, handlerAfter: exits[0] ?? null,
             callbackBefore: begins[0] ?? null, callbackAfter: returns[0] ?? abrupt[0] ?? null,
@@ -120,14 +126,18 @@ function summarizeExecution(probe) {
             state: after.length ? 'Tick Returned; Inventory And Operation Recorded' : 'Incomplete Tick', processingSemanticsVerified: false };
     });
     return { version, capabilities: {
-        freezer: { instrumented: baseTick, retained: true },
+        freezer: { instrumented: baseTick, retentionDeclared: true,
+            retained: events.some(event => event.kind === 'execution-before' && event.machineId?.startsWith('FREEZER')) },
         oreWasher: { instrumented: hasMethod('OreWasher', 'onInteract', '(Lorg/bukkit/entity/Player;Lorg/bukkit/block/Block;)V') &&
-            hasMethod('OreWasher', 'getRandomDust', '()Lorg/bukkit/inventory/ItemStack;'), retained: true },
+            hasMethod('OreWasher', 'getRandomDust', '()Lorg/bukkit/inventory/ItemStack;'), retentionDeclared: true,
+            retained: events.some(event => event.kind === 'execution-before' && event.machineId === 'ORE_WASHER') },
         electricDustWasher: { instrumented: baseTick && hasMethod('ElectricDustWasher', 'findNextRecipe',
-            '(Lme/mrCookieSlime/Slimefun/api/inventory/BlockMenu;)Lme/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/MachineRecipe;'), retained: version === 1 },
+            '(Lme/mrCookieSlime/Slimefun/api/inventory/BlockMenu;)Lme/mrCookieSlime/Slimefun/Objects/SlimefunItem/abstractItems/MachineRecipe;'), retentionDeclared: version === 1,
+            retained: electricEntries.length > 0 },
         automatedPanningMachine: { instrumented: hasMethod('AutomatedPanningMachine', 'onInteract', '(Lorg/bukkit/entity/Player;Lorg/bukkit/block/Block;)V') &&
             hasMethod('GoldPan', 'getRandomOutput', '()Lorg/bukkit/inventory/ItemStack;') &&
-            panningCallsites.every(target => callsites.some(event => event.target === target)), retained: version === 1 }
+            panningCallsites.every(target => callsites.some(event => event.target === target)), retentionDeclared: version === 1,
+            retained: panningOperations.length > 0 }
     }, retentionScope: { tickMachinePrefixes: version === 1 ? ['FREEZER', 'ELECTRIC_DUST_WASHER'] : ['FREEZER'],
         interactionHandlers: version === 1 ? ['ORE_WASHER', 'AUTOMATED_PANNING_MACHINE'] : ['ORE_WASHER'],
         randomProviderMethods: version === 1 ? ['OreWasher.getRandomDust', 'GoldPan.getRandomOutput (also inherited by NetherGoldPan)'] : ['OreWasher.getRandomDust'],
@@ -149,6 +159,12 @@ function summarizeExecution(probe) {
 }
 function validateBundle(directory, context) {
     const manifest = JSON.parse(fs.readFileSync(path.join(directory, 'manifest.json')));
+    const exporterBound = context.exporterSha256 !== undefined;
+    if (exporterBound) requireValue(/^[a-f0-9]{64}$/.test(context.exporterSha256) &&
+        manifest.exporterSha256 === context.exporterSha256 &&
+        manifest.plugins?.filter(plugin => plugin.name === 'ObsfSf5Registry' && plugin.enabled === true &&
+            plugin.sha256 === context.exporterSha256).length === 1 &&
+        ['startup-auto', 'console-command'].includes(manifest.captureTrigger), 'exporter capture binding');
     requireValue(manifest.schemaVersion === 1 && manifest.bundle === 'SF5 Runtime Probe V1' &&
         manifest.sf5Commit === context.sourceCommit && manifest.jarSha256 === context.jarSha256 &&
         Number.isFinite(Date.parse(manifest.capturedAt)) && ['observe', 'freezer-true', 'freezer-false'].includes(manifest.context) &&
@@ -186,6 +202,15 @@ function validateBundle(directory, context) {
                 ['register-enter', 'register-return', 'register-throw', 'super-enter', 'super-return', 'guard-branch'].includes(kind) &&
                 Number.isSafeInteger(count) && count >= 0), 'collection scope');
     } else requireValue(probe.excludedEvents === undefined, 'collection scope: unexplained excluded events');
+    if (probe.tickCompressionPolicy !== undefined) {
+        requireValue(probe.tickCompressionPolicy === 'consecutive-identical-no-progress-v1' && Array.isArray(probe.tickCompression) &&
+            new Set(probe.tickCompression.map(row => row.deviceScopeId)).size === probe.tickCompression.length &&
+            probe.tickCompression.every(row => typeof row.deviceScopeId === 'string' && typeof row.location === 'string' &&
+                /^(FREEZER|ELECTRIC_DUST_WASHER)/.test(row.machineId) && typeof row.lastWitnessExecutionId === 'string' &&
+                [row.suppressedTicks ?? 0, row.suppressedEvents ?? 0].every(value => Number.isSafeInteger(value) && value >= 0) &&
+                (!row.suppressedTicks || Number.isFinite(Date.parse(row.firstSuppressedAt)) && Number.isFinite(Date.parse(row.lastSuppressedAt)) &&
+                    row.suppressedEvents >= 2 * row.suppressedTicks)), 'tick compression accounting');
+    } else requireValue(probe.tickCompression === undefined || probe.tickCompression.length === 0, 'unexplained tick compression');
     probe.events.forEach((event, index) => requireValue(event.sequence === index + 1 &&
         typeof event.kind === 'string' &&
         ['Registry', 'Instrumentation', 'Machine Execution', 'Player Interaction'].includes(event.layer) &&
@@ -241,9 +266,11 @@ function validateBundle(directory, context) {
             outcome.superEntered === 1 && outcome.superReturned === 1 ? 'Super Delegation Completed' : 'Ambiguous Delegation';
     return { schemaVersion: 1, sessionId: probe.sessionId, context: manifest.context, trace, registration, callsiteCoverage,
         captureTrigger: manifest.captureTrigger ?? 'unspecified-legacy',
+        captureTriggerVerified: exporterBound,
         execution: summarizeExecution(probe),
         collection: { policy: probe.collectionPolicy ?? { name: 'all', eventLimit: 50000 },
             excludedEvents: probe.excludedEvents ?? {}, capturedEvents: probe.events.length,
+            tickCompressionPolicy: probe.tickCompressionPolicy ?? null, tickCompression: probe.tickCompression ?? [],
             remainingEvents: 50000 - probe.events.length },
         conditionalInvocations: outcomes,
         conditionalProof: verifyConditionalRuntime(probe.events, snapshot, context),

@@ -76,12 +76,21 @@ public final class RuntimeProbeAgent implements ClassFileTransformer {
             boolean register=m.equals("register"), recipe=m.equals("registerRecipe"), dispatcher=m.equals("callEvent");
             builder.transformMethod(method,MethodTransform.transformingCode(new CodeTransform() {
                 int line=-1;
+                Label tickStart, tickEnd, tickHandler;
                 public void atStart(CodeBuilder b) {
+                    if(m.equals("tick")) { tickStart=b.newLabel(); tickEnd=b.newLabel(); tickHandler=b.newLabel(); b.labelBinding(tickStart); }
                     if(register) lifecycle(b,"register-enter",name+"."+m);
                     else if(dispatcher) dispatch(b,"interaction-before");
                     else if(!recipe && m.equals("tick")) execution(b,"execution-before");
                     else if(name.equals(PANNING)&&m.equals("onInteract")) panning(b,"panning-handler-enter");
                     else if(m.equals("onInteract")) washer(b,"execution-before");
+                }
+                public void atEnd(CodeBuilder b) {
+                    if(tickStart!=null) {
+                        b.labelBinding(tickEnd).labelBinding(tickHandler);
+                        b.aload(0).aload(1).invokestatic(HOOKS,"executionAbrupt",MethodTypeDesc.of(CD_void,CD_Object,CD_Object));
+                        b.athrow(); b.exceptionCatchAll(tickStart,tickEnd,tickHandler);
+                    }
                 }
                 private void dispatch(CodeBuilder b,String point) {
                     b.aload(1).ldc(point).invokestatic(HOOKS,"dispatch",MethodTypeDesc.of(CD_void,CD_Object,CD_String));
@@ -109,15 +118,17 @@ public final class RuntimeProbeAgent implements ClassFileTransformer {
                         invoke.name().equalsString("nextInt") && invoke.type().equalsString("(I)I");
                     boolean panningBody=name.equals(PANNING)&&m.startsWith("lambda$onInteract$");
                     boolean inventoryDelivery=panningBody && instruction instanceof InvokeInstruction invoke &&
-                        invoke.owner().asInternalName().equals("org/bukkit/inventory/Inventory")&&invoke.name().equalsString("addItem");
+                        invoke.owner().asInternalName().equals("org/bukkit/inventory/Inventory")&&invoke.name().equalsString("addItem")&&
+                        invoke.type().equalsString("([Lorg/bukkit/inventory/ItemStack;)Ljava/util/HashMap;");
                     boolean worldDelivery=panningBody && instruction instanceof InvokeInstruction invoke &&
-                        invoke.owner().asInternalName().equals("org/bukkit/World")&&invoke.name().equalsString("dropItemNaturally");
+                        invoke.owner().asInternalName().equals("org/bukkit/World")&&invoke.name().equalsString("dropItemNaturally")&&
+                        invoke.type().equalsString("(Lorg/bukkit/Location;Lorg/bukkit/inventory/ItemStack;)Lorg/bukkit/entity/Item;");
                     if(name.equals(PANNING)&&m.equals("onInteract")&&instruction instanceof InvokeInstruction invoke && invoke.name().equalsString("thenRun"))
                         ProbeHooks.emit("callsite-seen","Instrumentation",Map.of("className",name,"method",m,
                             "owner",invoke.owner().asInternalName(),"descriptor",invoke.type().stringValue(),"line",line));
                     if(name.equals(PANNING)&&m.equals("onInteract")&&instruction instanceof InvokeInstruction invoke &&
                         TASK_QUEUES.contains(invoke.owner().asInternalName())&&
-                        invoke.name().equalsString("thenRun")&&invoke.type().stringValue().contains("Ljava/lang/Runnable;)")) {
+                        invoke.name().equalsString("thenRun")&&invoke.type().stringValue().equals("(ILjava/lang/Runnable;)L"+invoke.owner().asInternalName()+";")) {
                         b.aload(0).invokestatic(HOOKS,"panningCallback",MethodTypeDesc.of(RUNNABLE,RUNNABLE,CD_Object));
                         ProbeHooks.emit("callsite-instrumented","Instrumentation",Map.of("className",name,"method",m,
                             "target","TaskQueue.thenRun","line",line));
@@ -147,7 +158,8 @@ public final class RuntimeProbeAgent implements ClassFileTransformer {
                     }
                     b.with(instruction);
                     if(name.equals(PANNING)&&m.equals("onInteract")&&instruction instanceof InvokeInstruction invoke &&
-                        invoke.name().equalsString("getOutput")&&invoke.owner().asInternalName().endsWith("/MultiBlockCraftEvent")) {
+                        invoke.name().equalsString("getOutput")&&invoke.owner().asInternalName().equals("io/github/thebusybiscuit/slimefun5/api/events/MultiBlockCraftEvent")&&
+                        invoke.type().equalsString("()Lorg/bukkit/inventory/ItemStack;")) {
                         b.dup().invokestatic(HOOKS,"panningSelected",MethodTypeDesc.of(CD_void,CD_Object));
                         ProbeHooks.emit("callsite-instrumented","Instrumentation",Map.of("className",name,"method",m,"target","MultiBlockCraftEvent.getOutput","line",line));
                     }

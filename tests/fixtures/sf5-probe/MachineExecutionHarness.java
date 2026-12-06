@@ -35,10 +35,42 @@ public class MachineExecutionHarness {
             }
         }
         var loader=new Loader();
+        if(args.length>1 && args[1].equals("wrong-descriptors")) {
+            RuntimeProbeAgent.instrument("io/github/thebusybiscuit/slimefun5/implementation/items/multiblocks/AutomatedPanningMachine",
+                Files.readAllBytes(directory.resolve("WrongDeliveryOverloads.class")),loader);
+            System.out.println(ProbeHooks.snapshot()); return;
+        }
         var washerType=loader.loadClass("io.github.thebusybiscuit.slimefun5.implementation.items.electric.machines.ElectricDustWasher");
         var washer=washerType.getConstructor().newInstance();
         var input=new ItemStack(Material.STONE); input.setAmount(2);
         var electricBlock=new Block(new Inventory(input,null));
+        if(args.length>1) {
+            if(args[1].equals("context")) {
+                washerType.getField("failTick").set(washer,true);
+                try { washerType.getMethod("tick",Block.class).invoke(washer,electricBlock); throw new AssertionError("missing failure"); }
+                catch(java.lang.reflect.InvocationTargetException error) {
+                    if(!(error.getCause() instanceof IllegalStateException)||!error.getCause().getMessage().equals("original tick failure")) throw error;
+                }
+                var other=loader.loadClass("io.github.thebusybiscuit.slimefun5.implementation.items.electric.machines.UntrackedContainer");
+                other.getMethod("tick",Block.class).invoke(other.getConstructor().newInstance(),electricBlock);
+                washerType.getField("failTick").set(washer,false); washerType.getField("earlyReturn").set(washer,true);
+                washerType.getMethod("tick",Block.class).invoke(washer,electricBlock);
+                other.getMethod("tick",Block.class).invoke(other.getConstructor().newInstance(),electricBlock);
+            } else {
+                washerType.getField("idle").set(washer,true);
+                for(int i=0;i<20000;i++) washerType.getMethod("tick",Block.class).invoke(washer,electricBlock);
+                var second=washerType.getConstructor().newInstance(); washerType.getField("idle").set(second,true);
+                washerType.getMethod("tick",Block.class).invoke(second,electricBlock);
+                washerType.getField("charge").set(washer,0); washerType.getMethod("tick",Block.class).invoke(washer,electricBlock);
+                washerType.getField("charge").set(washer,20); washerType.getField("idle").set(washer,false);
+                washerType.getField("blocked").set(washer,true);
+                input.setAmount(3); washerType.getMethod("tick",Block.class).invoke(washer,electricBlock);
+                washerType.getField("blocked").set(washer,false);
+                washerType.getMethod("tick",Block.class).invoke(washer,electricBlock);
+                washerType.getMethod("tick",Block.class).invoke(washer,electricBlock);
+            }
+            System.out.println(ProbeHooks.snapshot()); return;
+        }
         washerType.getMethod("tick",Block.class).invoke(washer,electricBlock);
         washerType.getMethod("tick",Block.class).invoke(washer,electricBlock);
         var panningType=loader.loadClass("io.github.thebusybiscuit.slimefun5.implementation.items.multiblocks.AutomatedPanningMachine");
