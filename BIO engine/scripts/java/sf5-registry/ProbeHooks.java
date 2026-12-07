@@ -9,6 +9,12 @@ import java.util.*;
 public final class ProbeHooks {
     private static final List<Map<String,Object>> events = new ArrayList<>();
     private static final ThreadLocal<String> interaction = new ThreadLocal<>();
+    private record Execution(Object machine,Object block,Object player,String id,String interactionId,String callbackId) {}
+    private static final ThreadLocal<Execution> executionContext = new ThreadLocal<>();
+    private static final ThreadLocal<Map<String,Object>> deliveryContext = new ThreadLocal<>();
+    private static final ThreadLocal<List<Map<String,Object>>> tickEvents = new ThreadLocal<>();
+    private static final Map<Object,Map<String,Map<String,Object>>> tickStates = new IdentityHashMap<>();
+    private static final Map<Object,String> operationIds = new IdentityHashMap<>();
     private static final ThreadLocal<Integer> dispatchDepth = ThreadLocal.withInitial(() -> 0);
     private static final Map<String,Object> metadata = new LinkedHashMap<>();
     private static Set<String> lifecycleTargets;
@@ -42,9 +48,17 @@ public final class ProbeHooks {
         metadata.put("jarSha256",sf5Hash); metadata.put("javaVersion",System.getProperty("java.version"));
         metadata.put("hooksSha256",hooksHash);
         metadata.put("sourceCommit","3d284a62778991708f69274e4830c464e4aa8589");
+        metadata.put("executionCoverageVersion",1);
+        metadata.put("tickCompressionPolicy","consecutive-identical-no-progress-v1");
         emit("agent-start","Instrumentation",Map.of());
     }
     public static synchronized void emit(String kind, String layer, Map<String,Object> values) {
+        var pending=tickEvents.get();
+        if(pending!=null && layer.equals("Machine Execution")) {
+            var row=new LinkedHashMap<String,Object>(values); row.put("kind",kind); row.put("layer",layer);
+            row.put("capturedAt",Instant.now().toString()); row.put("thread",Thread.currentThread().threadId());
+            pending.add(row); return;
+        }
         if(lifecycleTargets!=null && LIFECYCLE.contains(kind) && !lifecycleTargets.contains(values.get("machineId"))) {
             excludedEvents.merge(kind,1,Integer::sum); return;
         }
@@ -57,6 +71,14 @@ public final class ProbeHooks {
     }
     public static void transformed(String type, String before, String after) {
         emit("class-transformed","Instrumentation",Map.of("className",type,"originalSha256",before,"transformedSha256",after));
+    }
+    static synchronized boolean observedCallsite(String type,String target) {
+        return events.stream().anyMatch(event -> "callsite-instrumented".equals(event.get("kind")) &&
+            type.equals(event.get("className")) && target.equals(event.get("target")));
+    }
+    static synchronized boolean observedMethod(String type,String method,String descriptor) {
+        return events.stream().anyMatch(event -> "method-instrumented".equals(event.get("kind")) &&
+            type.equals(event.get("className")) && method.equals(event.get("method")) && descriptor.equals(event.get("descriptor")));
     }
     public static synchronized void failure(String operation, Throwable error) {
         failures++; emit("capture-error","Instrumentation",Map.of("operation",operation,"error",error.toString()));
@@ -175,16 +197,34 @@ public final class ProbeHooks {
     }
     public static void execution(Object machine, Object block, String point) {
         try {
+            if(point.equals("execution-before")) {
+                // Every AContainer instance enters here, including non-target devices.
+                flushTick(false); executionContext.remove();
+            }
             String id=call(machine,"getId").toString();
-            if(!id.startsWith("FREEZER") && !id.equals("ORE_WASHER")) return;
-            var row=new LinkedHashMap<String,Object>(); row.put("machineId",id);
+            if(!id.startsWith("FREEZER") && !id.startsWith("ELECTRIC_DUST_WASHER") && !id.equals("ORE_WASHER")) return;
+            if(point.equals("execution-before")) {
+                beginExecution(machine,block,null);
+                if(!id.equals("ORE_WASHER")) tickEvents.set(new ArrayList<>());
+            }
+            var row=contextFields(machine); row.put("machineId",id);
             row.put("location",call(block,"getLocation").toString()); row.put("inventory",inventory(block,machine));
             row.put("callerChain",chain()); row.put("trigger","instrumented-original-method");
+            if(!id.equals("ORE_WASHER")) {
+                try { row.put("charge",call(machine,"getCharge",call(block,"getLocation"))); }
+                catch(NoSuchMethodException ignored) { row.put("charge","unavailable"); }
+            }
+            if(id.startsWith("ELECTRIC_DUST_WASHER")) {
+                var legacy=sfClass(machine,"io.github.thebusybiscuit.slimefun5.implementation.items.electric.machines.ElectricDustWasher").getDeclaredField("legacyMode");
+                if(!legacy.trySetAccessible()) throw new IllegalAccessException("legacyMode");
+                row.put("effectiveConfiguration",Map.of("legacyMode",legacy.get(machine),"speed",call(machine,"getSpeed")));
+            }
             var operationState=new LinkedHashMap<String,Object>();
             try {
                 Object operation=call(call(machine,"getMachineProcessor"),"getOperation",block);
                 operationState.put("available",true); operationState.put("active",operation!=null);
                 if(operation!=null) {
+                    synchronized(operationIds) { operationState.put("operationId",operationIds.computeIfAbsent(operation,ignored -> UUID.randomUUID().toString())); }
                     for(String getter:List.of("getProgress","getTotalTicks","isFinished")) {
                         try { operationState.put(getter,call(operation,getter)); } catch(NoSuchMethodException ignored) { }
                     }
@@ -206,15 +246,186 @@ public final class ProbeHooks {
             }
             emit(point,"Machine Execution",row);
         } catch(Throwable e) { failure(point,e); }
+        finally { if(point.equals("execution-after")) { flushTick(true); executionContext.remove(); } }
+    }
+    public static void executionAbrupt(Object machine,Object block) {
+        try {
+            var context=executionContext.get();
+            if(context!=null && context.machine()==machine && context.block()==block)
+                emit("execution-abrupt","Machine Execution",contextFields(machine));
+        } finally { flushTick(false); executionContext.remove(); }
+    }
+    private static synchronized void flushTick(boolean returned) {
+        var rows=tickEvents.get(); tickEvents.remove();
+        if(rows==null||rows.isEmpty()) return;
+        var context=executionContext.get();
+        var before=rows.getFirst(); var after=rows.getLast();
+        boolean unchanged=returned && before.get("kind").equals("execution-before") && after.get("kind").equals("execution-after") &&
+            Objects.equals(before.get("inventory"),after.get("inventory")) && Objects.equals(before.get("operation"),after.get("operation")) &&
+            Objects.equals(before.get("charge"),after.get("charge")) &&
+            rows.stream().noneMatch(row -> row.get("kind").toString().startsWith("random-") || Boolean.TRUE.equals(row.get("selected")));
+        if(context!=null) {
+            var devices=tickStates.computeIfAbsent(context.machine(),ignored -> new LinkedHashMap<>());
+            String location=String.valueOf(before.get("location"));
+            var state=devices.computeIfAbsent(location,ignored -> new LinkedHashMap<>());
+            state.computeIfAbsent("deviceScopeId",ignored -> UUID.randomUUID().toString());
+            for(var row:rows) row.put("deviceScopeId",state.get("deviceScopeId"));
+            var signature=new LinkedHashMap<String,Object>();
+            for(String key:List.of("inventory","operation","charge","effectiveConfiguration")) signature.put(key,before.get(key));
+            if(unchanged && signature.equals(state.get("signature"))) {
+                state.put("suppressedTicks",((Number)state.getOrDefault("suppressedTicks",0L)).longValue()+1);
+                state.put("suppressedEvents",((Number)state.getOrDefault("suppressedEvents",0L)).longValue()+rows.size());
+                state.putIfAbsent("firstSuppressedAt",Instant.now().toString());
+                state.put("lastSuppressedAt",Instant.now().toString()); return;
+            }
+            state.put("signature",unchanged?signature:null);
+            state.put("machineId",identity(context.machine())); state.put("location",location);
+            state.put("lastWitnessExecutionId",context.id());
+        }
+        for(var row:rows) {
+            String kind=row.remove("kind").toString(), layer=row.remove("layer").toString(); emit(kind,layer,row);
+        }
+    }
+    private static void beginExecution(Object machine,Object block,Object player) {
+        var previous=executionContext.get();
+        if(previous!=null) {
+            var row=new LinkedHashMap<String,Object>(); row.put("machineId",identity(previous.machine()));
+            row.put("executionId",previous.id()); row.put("interactionId",previous.interactionId());
+            emit("execution-incomplete","Machine Execution",row);
+        }
+        executionContext.set(new Execution(machine,block,player,UUID.randomUUID().toString(),interaction.get(),null));
+    }
+    private static LinkedHashMap<String,Object> contextFields(Object provider) {
+        var row=new LinkedHashMap<String,Object>(); var context=executionContext.get();
+        if(context!=null && context.callbackId()==null) {
+            String id=identity(context.machine());
+            String owner=id.equals("AUTOMATED_PANNING_MACHINE")?"io.github.thebusybiscuit.slimefun5.implementation.items.multiblocks.AutomatedPanningMachine":
+                id.equals("ORE_WASHER")?"io.github.thebusybiscuit.slimefun5.implementation.items.multiblocks.OreWasher":
+                    "me.mrCookieSlime.Slimefun.Objects.SlimefunItem.abstractItems.AContainer";
+            String method=id.equals("AUTOMATED_PANNING_MACHINE")||id.equals("ORE_WASHER")?"onInteract":"tick";
+            if(!StackWalker.getInstance().walk(frames -> frames.anyMatch(frame -> frame.getClassName().equals(owner)&&frame.getMethodName().equals(method)))) {
+                executionContext.remove(); context=null;
+            }
+        }
+        try { row.put("providerId",call(provider,"getId")); }
+        catch(Throwable error) { failure("provider-identity",error); }
+        row.put("machineId",context==null?row.get("providerId"):identity(context.machine()));
+        row.put("consumerMachineId",context==null?null:identity(context.machine()));
+        row.put("executionContextVerified",context!=null);
+        row.put("executionId",context==null?null:context.id());
+        row.put("callbackId",context==null?null:context.callbackId());
+        row.put("interactionId",context==null?interaction.get():context.interactionId());
+        return row;
+    }
+    private static String identity(Object machine) {
+        try { return call(machine,"getId").toString(); }
+        catch(Throwable error) { failure("execution-identity",error); return "unavailable"; }
+    }
+    public static void dynamicRecipe(Object recipe,Object machine) {
+        try {
+            var row=contextFields(machine); row.put("selected",recipe!=null);
+            if(recipe!=null) {
+                row.put("inputs",stacks(call(recipe,"getInput"),machine));
+                row.put("outputs",stacks(call(recipe,"getOutput"),machine)); row.put("ticks",call(recipe,"getTicks"));
+            }
+            row.put("evidenceRole","dynamic-selection-not-completed-processing");
+            emit("dynamic-recipe-selection","Machine Execution",row);
+        } catch(Throwable error) { failure("dynamic-recipe",error); }
+    }
+    private static void panningState(String point) {
+        var context=executionContext.get();
+        if(context==null) { failure(point,new IllegalStateException("Missing panning execution context")); return; }
+        try {
+            var row=contextFields(context.machine()); row.put("location",call(context.block(),"getLocation").toString());
+            row.put("playerId",call(context.player(),"getUniqueId").toString());
+            row.put("playerInventory",stacks(call(call(context.player(),"getInventory"),"getContents"),context.machine()));
+            row.put("processingCompleted",false); emit(point,"Machine Execution",row);
+        } catch(Throwable error) { failure(point,error); }
+    }
+    public static void panning(Object machine,Object player,Object block,String point) {
+        if(point.equals("panning-handler-enter")) beginExecution(machine,block,player);
+        try { panningState(point); }
+        finally { if(point.equals("panning-handler-return")) executionContext.remove(); }
+    }
+    public static Runnable panningCallback(Runnable original,Object machine) {
+        var parent=executionContext.get();
+        if(parent==null||parent.machine()!=machine) {
+            failure("panning-callback-link",new IllegalStateException("Missing handler context")); return original;
+        }
+        var context=new Execution(machine,parent.block(),parent.player(),parent.id(),parent.interactionId(),UUID.randomUUID().toString());
+        var linked=contextFields(machine); linked.put("callbackId",context.callbackId());
+        emit("panning-callback-linked","Machine Execution",linked);
+        return () -> {
+            var previous=executionContext.get(); executionContext.set(context); boolean completed=false;
+            try { panningState("panning-callback-enter"); original.run(); completed=true; }
+            finally {
+                panningState(completed?"panning-callback-return":"panning-callback-abrupt"); deliveryContext.remove();
+                if(previous==null) executionContext.remove(); else executionContext.set(previous);
+            }
+        };
+    }
+    public static void panningSelected(Object output) {
+        var context=executionContext.get();
+        if(context==null) { failure("panning-selection",new IllegalStateException("Missing context")); return; }
+        try {
+            var row=contextFields(context.machine()); row.put("output",stack(output,context.machine()));
+            row.put("evidenceRole","event-approved-selection-only"); emit("panning-output-selected","Machine Execution",row);
+        } catch(Throwable error) { failure("panning-selection",error); }
+    }
+    public static void inventoryDeliveryBefore(Object target,Object inputs) {
+        var context=executionContext.get();
+        if(context==null) { failure("inventory-delivery",new IllegalStateException("Missing callback context")); return; }
+        try {
+            var row=contextFields(context.machine()); row.put("requested",stacks(inputs,context.machine()));
+            row.put("inventoryBefore",stacks(call(target,"getContents"),context.machine()));
+            row.put("target",target); deliveryContext.set(row);
+        } catch(Throwable error) { failure("inventory-delivery-before",error); }
+    }
+    public static void inventoryDeliveryAfter(Object leftovers) {
+        var row=deliveryContext.get(); var context=executionContext.get();
+        try {
+            if(row==null||context==null) throw new IllegalStateException("Missing inventory delivery context");
+            Object target=row.remove("target"); row.put("inventoryAfter",stacks(call(target,"getContents"),context.machine()));
+            var remaining=new LinkedHashMap<String,Object>();
+            for(var entry:((Map<?,?>)leftovers).entrySet()) remaining.put(entry.getKey().toString(),stack(entry.getValue(),context.machine()));
+            row.put("leftovers",remaining); row.put("evidenceRole","inventory-add-call-result");
+            emit("panning-inventory-delivery","Machine Execution",row);
+        } catch(Throwable error) { failure("inventory-delivery-after",error); }
+        finally { deliveryContext.remove(); }
+    }
+    public static void worldDeliveryBefore(Object location,Object input) {
+        var context=executionContext.get();
+        if(context==null) { failure("world-delivery",new IllegalStateException("Missing callback context")); return; }
+        try {
+            var row=contextFields(context.machine()); row.put("requested",stack(input,context.machine()));
+            row.put("requestedLocation",location.toString()); deliveryContext.set(row);
+        } catch(Throwable error) { failure("world-delivery-before",error); }
+    }
+    public static void worldDeliveryAfter(Object entity) {
+        var row=deliveryContext.get(); var context=executionContext.get();
+        try {
+            if(row==null||context==null) throw new IllegalStateException("Missing world delivery context");
+            row.put("entityId",call(entity,"getUniqueId").toString()); row.put("output",stack(call(entity,"getItemStack"),context.machine()));
+            row.put("entityValid",call(entity,"isValid")); row.put("entityDead",call(entity,"isDead"));
+            row.put("actualLocation",call(entity,"getLocation").toString()); row.put("evidenceRole","world-drop-call-result");
+            emit("panning-world-delivery","Machine Execution",row);
+        } catch(Throwable error) { failure("world-delivery-after",error); }
+        finally { deliveryContext.remove(); }
     }
     public static void randomResult(Object output,Object machine) {
-        try { emit("random-output-observation","Machine Execution",Map.of("machineId",call(machine,"getId"),
-            "output",stack(output,machine),"exactProbabilityProven",false,"callerChain",chain())); }
+        try {
+            var row=contextFields(machine); row.put("output",stack(output,machine)); row.put("exactProbabilityProven",false);
+            row.put("evidenceRole","random-selection-only"); row.put("callerChain",chain());
+            emit("random-output-observation","Machine Execution",row);
+        }
         catch(Throwable e) { failure("random-output-observation",e); }
     }
     public static void randomInt(int value,Object machine,String point) {
-        try { emit(point,"Machine Execution",Map.of("machineId",call(machine,"getId"),"value",value,
-            "sourceRule","ThreadLocalRandom.nextInt(bound)","exactProbabilityProven",false,"callerChain",chain())); }
+        try {
+            var row=contextFields(machine); row.put("value",value); row.put("sourceRule","ThreadLocalRandom.nextInt(bound)");
+            row.put("evidenceRole","random-selection-only");
+            row.put("exactProbabilityProven",false); row.put("callerChain",chain()); emit(point,"Machine Execution",row);
+        }
         catch(Throwable e) { failure(point,e); }
     }
     public static void dispatch(Object event, String point) {
@@ -240,8 +451,14 @@ public final class ProbeHooks {
         finally { if(point.equals("interaction-after") && dispatchDepth.get()==0) interaction.remove(); }
     }
     public static synchronized String snapshot() {
+        flushTick(false); // A snapshot during a tick must expose its incomplete entry, never hide it.
         var result=new LinkedHashMap<>(metadata); result.put("capturedAt",Instant.now().toString());
         result.put("truncated",truncated); result.put("failures",failures); result.put("events",new ArrayList<>(events));
+        var compression=new ArrayList<Object>();
+        for(var locations:tickStates.values()) for(var state:locations.values()) {
+            var summary=new LinkedHashMap<>(state); summary.remove("signature"); compression.add(summary);
+        }
+        result.put("tickCompression",compression);
         if(lifecycleTargets!=null) result.put("excludedEvents",new LinkedHashMap<>(excludedEvents));
         return json(result);
     }

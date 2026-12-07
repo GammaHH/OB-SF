@@ -2,6 +2,37 @@
 
 ## 本輪有效入口
 
+### PR26 Independent Review 修正（2026-12-06，最新）
+
+沿用3d2b45a及原自有L0／L1筆記；僅本工作樹／分支Single Writer，其他Claude review worktree只列出未修改。H1壓縮連續相同無進展tick：按設備實例／位置／operation實例識別，完整inventory／charge／operation／有效設定變化、selected=true或random均留，首個拒絕見證保留，重複量與時間保存tickCompression。不提高50000；failures／truncated拒絕不改。20,000次JVM idle、19999 suppressed、兩設備不合併、無電／阻塞／有效加工及四個隔離負向控制已驗證，不當成Minecraft長時間實測。
+
+M1原SHA最小重現 `開發資料/logs/pr26-review-reproduce-1796543570351/summary.json`：未追蹤設備亂數錯歸ElectricDustWasher、abrupt0；修正所有AContainer tick入口清context及escaping Throwable catch-all，原例外原樣重拋，提前返回／跨設備／既有異步callback皆回歸。Incomplete／abrupt仍不證明完整加工。L1拆宣告與實際保留；L3四callsite鎖descriptor；L4玩家互動須相同dispatch ID／玩家／位置；L5新增expected exporter SHA與manifest／plugin列綁定，舊Bundle仍可分析但不可冒充操作驗收；L6依固定來源修正legacy與Slimefun OutputChest要求。
+
+最終Node445/445、Python29/29：`開發資料/logs/pr26-review-regression-1796543934173/`（前輪有效及失敗日誌皆保留）。四個負向控制Exit1／ERR_ASSERTION：`開發資料/logs/pr26-review-negative-1796543879298/summary.json`。SOP3段PS解析與8組正負閘門：`開發資料/logs/pr26-review-sop-d0b600dc-652e-47d6-9855-b6fe9c7c7760/`，未觸伺服器。原Parser／Normalizer／輸入／配方未改，沿用4105201的1654 unchanged、0 added／removed／modified／duplicate與530／1654／161／15／0。未重跑26／144證據。
+
+三JAR與10類真實classfile／方法ABI／必要callsite預檢成功：`開發資料/probe-builds/pr26-review-c1eae6a0-4774-484c-9d47-0684f6d32ed8/artifacts.json`。Agent e8c1707844fba1a3304e9f1a586d0528183f4ec99f472366606056a5b918aa8b；Hooks 0027bd481af85c14510591208f08c1770ffc32819a6d248293abff1025f95340；Exporter bf7808483a3458b49548bec90e3acb961eab8e702d9907e5b61599a23153ec2f。未部署。初次Sandbox jar rename受限後經正常工具審查執行；snapshot中途tick可見性問題已修、缺bungeecord-chat編譯輸入已補，失敗證據保存，不繞過權限／門檻。
+
+M2 Requires Live Acceptance：固定Paper來源ref e4e17fc查詢404／422、舊Bundle無AIR，無法確證serializeAsBytes對AIR契約；不套用其他版本、不造bytes、不放寬validator。收到自然AIR的操作後Bundle需先確認failures0／完整AIR／callback／無delivery，未覆蓋則記pending；若失敗立即保留Bundle／console並停止該設備。這是未解決採集風險。新的實測事件增長率亦待人工。
+
+MASTER NOTE原SOP已更新三產物／SHA、45000或剩餘<5000停止、載入安排／60秒穩態增長率；true輪縮至三台獨立Registry＋FREEZER 8→9代表案，來源顯示設定只影響註冊且加工／多產物機制共用。M3及指定大架構項目Deferred。本輪只更新PR26 Draft、等待精確新HEAD CI；不得Merge／部署／啟動／遊戲。下一步由使用者按SOP人工兩輪採集，收到新Bundle才驗實機語意。
+
+
+### 2026-12-06 P4 電動洗礦／淘洗覆蓋修正（最新）
+
+PR25已人工Merge，唯讀核對後本分支fetch／ff-only至dbc20d2410b6ca505a3820d4596d6c68039c8960；原本自有L0／L1筆記保留，併入本輪實質修改。不碰其他工作樹、全域設定、伺服器部署／啟動／遊戲；不重做26筆Conditional或144候選。先前唯讀已確認唯一Bundle早於玩家操作，且ElectricDustWasher被execution ID filter排除、AutomatedPanningMachine handler／延遲回呼沒插樁；本輪直接修覆蓋，不重查歷史。
+
+沿用Agent／Hooks／Exporter／Validator：ELECTRIC_DUST_WASHER家族的AContainer.tick前後、operation／庫存、有效legacyMode／speed、findNextRecipe完整動態inputs／outputs／ticks（含0）都保留；共享亂數明列consumerMachineId與providerId，provider-only不當加工。原handler異常後會檢查原呼叫是否仍在stack，避免消費者context洩漏到獨立亂數呼叫。
+
+淘洗機只在固定來源onInteract的TaskQueue.thenRun包裝原Runnable，建立executionId／callbackId／來源interactionId，回呼以try/finally恢復context，保留原回呼執行次數與例外。GoldPan.getRandomOutput（Nether繼承）只觀察原回傳；event-approved輸出、手持前後、callback enter／return／abrupt、實際Inventory.addItem的before／after／leftovers及World.dropItemNaturally的回傳entity／valid／dead／stack／位置分開。Handler返回、AIR、Pending、leftovers、未確認entity都不當完整配方語意證明；processingSemanticsVerified及recipePromotionAllowed仍false。
+
+實際JAR預檢曾擋下原始Dough namespace匹配（保留失敗p4-machine-coverage初次建置及 `開發資料/probe-builds/p4-machine-abi-2026-12-05T17-05-50-943Z/`）。真實owner是Slimefun shaded libraries/dough/scheduling/TaskQueue、descriptor為(int,Runnable)TaskQueue；已精確支援此ABI，Fixture同樣改為shaded形狀。最終十類Classfile、各設備方法ABI與淘洗四callsite均通過：`開發資料/probe-builds/p4-machine-final-2026-12-05T17-31-50-786Z/`，artifacts.json保存三JAR大小／SHA。Agent cbbe7b9e5f5c34c613d5c65742b18d181de00d2a8101bbc17e1576a2e970065b；Hooks 78e81852ba97c41c62ba088701ccba0c427cb3aa177fbbed6f257bad02ad7578；Exporter 4cc6717685f3ddcae3e1dac69d3c8cc0cdf652f5c4b29fc036d4d845a619b392。未部署。
+
+最終Node442/442（+2）、Python29/29：`開發資料/logs/p4-machine-acceptance-2026-12-05T17-31-56-967Z/`；15/15相關專項，含跨執行緒回呼、實際插樁Fixture、例外不改變、獨立provider、0ticks、AIR、pending／metadata／actor／callback ID錯誤。Fixture皆精簡自建模型／占位bytes，不是Minecraft實機。四個重要負向控制（移除callback包裝、再次漏電動機器、handler當完成、過期consumer context）均Exit1／ERR_ASSERTION：`開發資料/logs/p4-machine-final-negative-2026-12-05T17-33-34-415Z/`。原Normalizer／AST／輸入／正式配方未改，沿用原精確SHA4105201的530／1654／161／15／0與strict Diff1654 unchanged／0 added／removed／modified／duplicates；不為狀態重跑。
+
+Exporter新增captureTrigger=startup-auto／console-command，舊Bundle保留unspecified-legacy不升級。MASTER NOTE既有PS7 SOP已改三JAR備份／更新及四類設備前置閘門；false輪四類、true輪僅Freezer，通常仍兩次冷啟動。操作後必須console-command Bundle且回呼已返回，不能交回操作前auto Bundle；初始覆蓋不足先不操作。電動洗礦sand×1無STONE_CHUNK；淘洗生存模式GRAVEL／SOUL_SAND各1、箱滿／無箱觀察掉落，Creative不驗消耗。PS7.7解析3段、六個startup／operations正負向閘門範例通過：p4-machine-sop-33358cd4-77ec-45fe-9766-73c197f1d4bf。未開發InventoryClick監控、通用搜尋／Planner／行為探索；50000及完整性門檻不變。
+
+下一步：本輪實作Commit／Push／PR與精確SHA CI，然後由使用者按既有SOP人工更新三JAR、確認四類capability後做false／true操作並在延遲回呼後手動匯出。收到新Bundle與console日誌才做實機語意驗收；不以本輪JVM／classfile／SOP Fixture冒充實機PASS。
+
 ### 2026-12-06 P4 Live Acceptance 準備（最新）
 
 PR24已人工Merge，遠端main=fbfec084451bde0d2e61514ff321d5420ebb479a；本功能分支已fetch／ff-only至同SHA，原本自有L0／L1筆記完整保留，未Reset／Clean／stash／改其他工作樹。只在本工作樹作Single Writer；本輪實機部署／啟動／設定／遊戲操作仍由使用者執行，不重試舊拒絕方式。沒有重新研究26筆啟動委派或重比144筆跨cohort內容。
@@ -19,6 +50,8 @@ Promotion預審沿用既有144結果，新增每筆義務保存同容量目錄 `
 固定來源節錄與Git blob／SHA在 `開發資料/source-excerpts/sf5-live-preparation-20261206/provenance.json`：Freezer、OreWasher、必要的SlimefunUtils。OreWasher來源九粉末／nextInt(length)與有限樣本分開；SIFTED_ORE的粉末、STONE_CHUNK兩次addItem不檢查leftovers，新增部分空間案，不先聲稱石塊無條件保證。Sand三參數比較器會檢查至少2份，故SAND×1是明確拒絕案。原Christmas兩筆bytes不同仍未證實，未重比、未忽略metadata。正式配方新增0，Parser仍530／1654／161／15／0。
 
 接續：先由使用者按MASTER NOTE人工更新兩JAR、false操作＋Launcher實機驗收，再true獨立採集；交回Bundle路徑與console日誌。可同時自主接續54筆群組的父類來源與Normalized綁定實作，不需等待所有其他診斷；不得以本輪JVM／SOP Fixture冒充實機。
+
+本Session自有延後L0／L1（未併入8c03ba0，保留供下次實質發布）：本輪實作及前輪延後筆記已Commit／Push為8c03ba098a7f2c95a95fdb57d05d38ac95f79132，PR https://github.com/GammaHH/OB-SF/pull/25 。首次CI查詢2026-12-06T00:19:54+08:00，原期限01:19:54；00:24:56核對同一精確HEAD的Node／Python均SUCCESS，440/440及29/29，新增scope與擴充JVM／Launcher案例已核對實際執行。Run https://github.com/GammaHH/OB-SF/actions/runs/47541367228 ，等待已終止；只保存p4-scope-release驗收目錄的ci-summary.json，不Merge、不另開文件提交。等待期間新增獨立門檻 `promotion-effective-order.json`（同容量分析目錄）：60筆在「單槽恰好候選數量」情境未發現更早單堆疊身分／數量重疊列，僅排除一類可能遮蔽，不代替完整metadata／DistinctiveItem／輸出容量與實際選擇證明。不重比144來源對照，不因補充報告新增提交。正常提交Hook自動報告2個Java檔欠標準lexer整合；未繞過，Java另經編譯／classfile／JVM永久測試驗證，通用Hook不在本輪修改範圍。
 
 ### 2026-12-05 P4 證據分析接續（優先於下方歷史狀態）
 
@@ -186,3 +219,7 @@ P0 的上述實際事件與 CI 證據在驗收當時成立。後續唯讀核對�
 - 獨立 Session `01a23d6c-3092-7063-86cc-0df285f60bad` 已在 `D:/Dune-Agent-Hooks` 開發 P1–P3，分支 `codex/portable-core`，僅此 Session 寫入該 Repo。狀態／事件與最終報告位於該目錄 `.migration/`。父 Session 只在 OB-SF 收尾 P0 與後續整合驗收，不開發通用功能。
 - PR #17 只完成 P0 剩餘環境重驗與正式收尾。已納入的 P4 分析、MASTER NOTE 與 Checkpoint 保留，不新增 Parser 實作。
 - P4 後續實作須等使用者人工 Merge PR #17 後，從最新 main 建立 `feat/sf5-runtime-semantics-v2` 與獨立 PR，才接續 PostSetup、Conditional Subclass、Freezer、OreWasher。等待期間推進 P1–P3 等無相依工作，不自行 Merge。
+
+#### 本輪發布驗收摘要（自有L0，延後併入下次實質發布）
+
+Commit 3d2b45a0ae6b5438b7325fc714b8d3a281bf15d6 已Push；Draft PR26：https://github.com/GammaHH/OB-SF/pull/26。2026-12-06 01:45:56+08:00核對精確HEAD，Node／Python全部SUCCESS；Node442/442、Python29/29，兩項新增測試及擴充JVM插樁回歸確實執行。Run：https://github.com/GammaHH/OB-SF/actions/runs/47549239284。僅存ci-summary.json，未永久保存一般成功完整日誌。首次查詢01:40:55、次次01:45:56，間隔>=300秒，已終止等待。正常commit hook回報22個Java檔缺詞法器整合，未繞過；JDK／Classfile／JVM另行通過。下一步僅人工依MASTER NOTE原SOP更新三JAR、false四類／true Freezer兩輪，延遲回呼完成後console-command匯出；未部署／啟動／Merge，沒有正式配方提升。發布時工作樹乾淨；本段及日誌收尾為自有未提交L0，勿Reset／Clean。

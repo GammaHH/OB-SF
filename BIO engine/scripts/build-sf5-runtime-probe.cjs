@@ -21,7 +21,9 @@ function build({ jdk, output, apiClasspath }) {
         path.join(source, 'ProbePreflight.java')]);
     const manifest = path.join(output, 'agent-manifest.mf');
     fs.writeFileSync(manifest, 'Manifest-Version: 1.0\nPremain-Class: obsf.probe.RuntimeProbeAgent\nBoot-Class-Path: probe-hooks.jar\n\n');
-    run('hooks-jar', 'jar', ['--create', '--file', path.join(output, 'probe-hooks.jar'), '-C', classes, 'obsf/probe/ProbeHooks.class']);
+    const hooksClasses = fs.readdirSync(path.join(classes, 'obsf/probe')).filter(name => /^ProbeHooks(?:\$.*)?\.class$/.test(name));
+    run('hooks-jar', 'jar', ['--create', '--file', path.join(output, 'probe-hooks.jar'),
+        ...hooksClasses.flatMap(name => ['-C', classes, 'obsf/probe/' + name])]);
     run('agent-jar', 'jar', ['--create', '--file', path.join(output, 'runtime-probe-agent.jar'), '--manifest', manifest,
         '-C', classes, 'obsf/probe/RuntimeProbeAgent.class', '-C', classes, 'obsf/probe/RuntimeProbeAgent$1.class']);
     if (apiClasspath) {

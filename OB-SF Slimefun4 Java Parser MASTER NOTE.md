@@ -497,14 +497,14 @@ CI 使用精簡 Java API Fixture，不依賴 Minecraft、絕對路徑或未提�
 
 使用者提供的隔離服為 `C:/Users/Owner/Desktop/遊戲相關/SlimeFun5`。初版建置時代理僅唯讀確認 Paper API 26.1.2.build.74、JDK25 與三台 Freezer false；其後使用者自行部署並提供首份真實 Bundle，見下節。本輪實機操作由使用者執行，代理不部署、不啟動、不改設定或遊戲世界。當前 SF5 JAR `ba24c1eb2a5b148c4387457fa4dcfc710e48b0a9281cf5868715a3fa8807c4fc` 已逐 ZIP entry 對照舊來源證明：所有 class 相同，唯一差異 languages/zh-TW/messages.yml；完整稽核 `開發資料/logs/probe-jar-source-20261204-182202-333/audit.json`，精簡摘要納入 Fixture。只增加此精確雜湊，未知 JAR 仍拒絕。
 
-1. 本輪已在本機建置 `開發資料/probe-builds/p4-targeted-20261206`，三個JAR的SHA在其artifacts.json，七類真實Classfile預檢0 errors。不要重建或重裝既有Exporter；只需人工更新同目錄Agent／Hooks。下列命令只供使用者在PowerShell 7執行，代理不得部署／啟動／修改設定。保留既有Bundle、start.bat與SF5 JAR。
+1. 本輪建置 `開發資料/probe-builds/pr26-review-c1eae6a0-4774-484c-9d47-0684f6d32ed8`，三個JAR的SHA在其artifacts.json。十類真實Classfile、各設備方法ABI與淘洗四個必要callsite均已預檢；實際JAR採shaded Dough路徑，已明確匹配。這次沿用並更新既有Agent／Hooks／Exporter三個JAR：Exporter新增captureTrigger，區分啟動自動匯出與console手動匯出。下列命令只供使用者在PowerShell 7執行，代理不得部署／啟動／修改設定。保留既有Bundle、start.bat與SF5 JAR。
 
 ```powershell
 Set-Location -LiteralPath 'D:\OB-SF-Codex'
 $serverRoot = 'C:\Users\Owner\Desktop\遊戲相關\SlimeFun5'
 $javaExe = 'C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot\bin\java.exe'
 $agentDir = Join-Path $serverRoot 'obsf-runtime-probe'
-$probeBuild = Join-Path $PWD '開發資料/probe-builds/p4-targeted-20261206'
+$probeBuild = Join-Path $PWD '開發資料/probe-builds/pr26-review-c1eae6a0-4774-484c-9d47-0684f6d32ed8'
 $artifacts = (Get-Content -LiteralPath (Join-Path $probeBuild 'artifacts.json') -Raw | ConvertFrom-Json).artifacts
 if ($PSVersionTable.PSVersion.Major -lt 7) { throw '請使用 PowerShell 7' }
 function Assert-TestServerStopped {
@@ -522,10 +522,15 @@ function Assert-TestServerStopped {
 Assert-TestServerStopped
 $backup = Join-Path $agentDir ('backup-p4-' + [guid]::NewGuid().ToString())
 New-Item -ItemType Directory -Path $backup -ErrorAction Stop | Out-Null
-foreach ($name in 'runtime-probe-agent.jar','probe-hooks.jar') {
+$deploymentTargets = @{
+    'runtime-probe-agent.jar' = Join-Path $agentDir 'runtime-probe-agent.jar'
+    'probe-hooks.jar' = Join-Path $agentDir 'probe-hooks.jar'
+    'ObsfSf5Registry.jar' = Join-Path $serverRoot 'plugins/ObsfSf5Registry.jar'
+}
+foreach ($name in $deploymentTargets.Keys) {
     $source = Join-Path $probeBuild $name
     if ((Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash.ToLowerInvariant() -ne $artifacts.$name.sha256) { throw "建置產物SHA不符：$name" }
-    $target = Join-Path $agentDir $name
+    $target = $deploymentTargets[$name]
     Copy-Item -LiteralPath $target -Destination (Join-Path $backup $name) -ErrorAction Stop
     Copy-Item -LiteralPath $source -Destination $target -Force -ErrorAction Stop
     if ((Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash.ToLowerInvariant() -ne $artifacts.$name.sha256) { throw "部署SHA不符：$name" }
@@ -571,43 +576,75 @@ Set-FreezerRatios $false
 
 原先 Start-Process 將兩個輸出重導向後隱藏互動主控台，不能作為可用的互動採集 SOP。現在由前景 Node launcher 同時轉送 stdin 與即時 stdout／stderr，另存 server.stdin.log、server.stdout.log、server.stderr.log 及 process.json。保留 ConsoleCommandSender 限制，直接在可見主控台輸入 obsfsf5registry／stop；Ctrl+C 轉送正常 stop，不自動重啟。採 plain input，停用進階 JLine／ANSI，依據 [TerminalConsoleAppender 官方選項](https://github.com/Minecrell/TerminalConsoleAppender#supported-environments)。目前只有 fake-child 離線互動／日誌／中斷測試通過，未重啟 Minecraft 驗證。
 
-3. 自動啟動Bundle成功後，先在console輸入 `obsfsf5registry` 驗收stdin及手動匯出，再進遊戲。每輪記錄session、玩家、設備座標、順序、庫存前後及操作時間；單人、停用物流、只載入三台待驗Freezer，每次只放該案材料，等自然加工結束並清空產物後換下一案。保持供電；ticks以Registry／operation核對，不把牆鐘秒數當ticks。
+3. 自動啟動Bundle成功後，先在console輸入 `obsfsf5registry` 驗收stdin及手動匯出；用下方startup驗證閘門確認四類設備instrumented／retained後才進遊戲，缺一項就先停止，不做無效操作。每輪記錄session、玩家、設備座標、順序、庫存前後及操作時間；單人、停用物流、只載入待驗設備，每次只放該案材料，等自然加工結束並清空產物後換下一案。保持電動機器供電；ticks以Registry／operation核對，不把牆鐘秒數當ticks。false輪集中Freezer、傳統ORE_WASHER、電動ELECTRIC_DUST_WASHER、自動淘洗機四類；true輪只重做Freezer設定相依案例。
 
 | 設備／輪次與有效設定 | 單次投入（每台獨立操作） | 成功觀察 | 拒絕／邊界觀察 |
 |---|---|---|---|
 | FREEZER、FREEZER_2、FREEZER_3，false | water_bucket×1；另案lava_bucket×1 | 分別消耗1桶，完整得到bucket×1+ice×1／bucket×1+obsidian×1；核對三台各自ticks | 每台用water_bucket×1，輸出槽先塞滿無法合併的物品：未開始加工、投入不被消耗、沒有部分輸出；清空後再成功 |
 | 同三台，false | ice×1；另案packed_ice×1 | packed_ice×1／blue_ice×1 | 無電時另用ice×1觀察operation與庫存，不把無電等待當配方不成立 |
-| 同三台，true | ice×9；另案packed_ice×9 | 消耗9得到packed_ice×1／blue_ice×1 | 每台另放ice×8：不得啟動或消耗；再補1驗成功 |
-| 同三台，true | water_bucket×1；另案lava_bucket×1 | 同false的完整兩件共同產物，保留true的獨立設定與ticks | 每台同樣做輸出塞滿的拒絕案，不能沿用false結果冒充true執行 |
+| 三台true，各自獨立Registry；僅FREEZER做代表加工 | 三台Registry核對ice×9／packed_ice×9及完整輸出、ticks；FREEZER先放ice×8，再補1 | 8不足時不消耗，補至9後packed_ice×1；true設定上下文獨立 | 不重複三台bucket共同產物／阻塞加工：固定Freezer只有registerDefaultRecipes讀取設定，tick／findNextRecipe／消耗／交付皆繼承同一AContainer；保留此代表案檢驗有效數量門檻，不能把Registry叫實機加工 |
 | ORE_WASHER，只在false輪；保持原legacyMode並記錄 | SIFTED_ORE×1，至少預留兩個空槽 | 消耗1、九種粉末池之一×1，以及STONE_CHUNK×1；逐件核對實際入庫 | 封住dispenser與所有可用鄰接輸出庫存再放1份：投入不減、產物不增加；即使有random事件也不能稱加工成功 |
 | ORE_WASHER，同設定 | SAND×2 | 只消耗2，SALT×1，無STONE_CHUNK | 清空其他材料後只放SAND×1：不得加工（固定版本比較器明確檢查至少2） |
 | ORE_WASHER，同設定 | PULVERIZED_ORE×1 | 消耗1，PURE_ORE_CLUSTER×1，無粉末／STONE_CHUNK | 封住所有有效輸出庫存：不得消耗；有既有可控事件取消機制時才額外測取消，不新裝插件或直接呼叫handler |
 | ORE_WASHER，同設定；部分空間案 | SIFTED_ORE×1，只留一個不能合併其他產物的空槽 | 記錄粉末及STONE_CHUNK各自是否入庫／遺失；這是邊界觀察，不預設一定成功 | 來源連續呼叫兩次addItem而未檢查leftovers，不能先宣稱STONE_CHUNK在所有容量條件下必得 |
+| ELECTRIC_DUST_WASHER，只在false輪；保持legacy-dust-washer原值 | SIFTED_ORE×1 | 消耗1、隨機粉末×1，沒有STONE_CHUNK；觀察動態recipe、operation與完整庫存前後 | 先確認operation inactive，再塞滿不可合併物後投入。legacyMode=false在hasFreeSlot就退出，不應呼叫getRandomDust；legacyMode=true先抽粉再檢查fits，故可能重複抽樣但不消耗。false即使可合併既有粉末仍要求真正空槽；不要預設相同阻塞行為 |
+| ELECTRIC_DUST_WASHER，同設定 | SAND×1；另案PULVERIZED_ORE×1 | 分別SALT×1／PURE_ORE_CLUSTER×1，各消耗1；與傳統洗礦機SAND×2不同 | 清空其他材料，只放STONE×1：不啟動、不消耗；不用傳統洗礦機數量／共同產物假設 |
+| 已有的ELECTRIC_DUST_WASHER_2／_3（可同輪，不必另造） | 同上述三種單份投入 | ticks來自動態MachineRecipe，固定來源為整數4/getSpeed，可能為0，不擅自補成1或換成seconds×2 | 設定取每次execution.before.effectiveConfiguration；三階不能互借速度／ticks證據 |
+| AUTOMATED_PANNING_MACHINE，false輪；生存模式、有效且啟用的Slimefun OutputChest（不是普通箱子） | 手持GRAVEL×1；另案SOUL_SAND×1，正常右鍵啟動 | 分別觀察GOLD_PAN／NETHER_GOLD_PAN選定結果、扣手持1、event-approved輸出、延遲入箱；正常或AIR結果都記錄，不從有限樣本估權重 | 手持STONE×1：無callback、不扣材料；Creative本來不扣材料，不能用它驗證消耗 |
+| AUTOMATED_PANNING_MACHINE，false輪；無箱或箱滿 | 手持GRAVEL×1，右鍵後等完整動畫／回呼 | 非AIR結果應走世界掉落，核對entityId、valid/dead、實際ItemStack與位置；不是滿箱拒絕。若選到AIR則本次無產物，仍保留結果 | 有既有取消機制才額外測取消；不裝新插件／不直接呼叫handler。掉落觀測不證明玩家已撿取 |
 
-Freezer各大組後及OreWasher完成後，在伺服器console輸入 `obsfsf5registry`，等待新路徑與日誌，再正常 `stop`。false／true通常合計兩次冷啟動；不要重做26筆委派或144筆候選操作。粉末樣本只記實際抽樣；九個候選與nextInt(length)是來源機率規則，有限樣本不證明精確1/9。實際玩家操作仍需人工確認，Probe保留networkOriginVerified=false。
+OutputChest.findOutputChestFor只檢查基準方塊的UP／NORTH／EAST／SOUTH／WEST，要求Material.CHEST、BlockStorage識別為OutputChest、該世界啟用且fits。淘洗以b.getRelative(DOWN)為基準；傳統ORE_WASHER以dispenser為基準、可回退自身庫存。不要用任意鄰接普通箱子期待入箱。
 
-4. 容量：舊Bundle只剩2729格，不能直接安排長操作。新選用 `p4-targets` 只排除26目標以外的register／guard事件，excludedEvents保留逐kind計數；全部processing-registration、capture-error、Machine Execution、Player Interaction仍保留。按舊資料推算啟動由47271降至1983，空間由2729增為48017；這是舊資料的預估，不是新版實機結果，也不保證任意時長／機器數。上限仍50000，超限仍truncated並拒絕。startup-window-sealed只封存初始註冊階段，操作事件持續收集，匯出不重設buffer。每個大組盡快匯出，避免掛機；若截斷，保存原Bundle，停止該輪，僅補採失效操作，不提高上限。
+Freezer各大組後及false輪其他三類操作完成後，在伺服器console輸入 `obsfsf5registry`。淘洗機必須等實際延遲回呼／產物或失敗聲完成再匯出，不能只等handler返回或固定秒數；報告若仍Awaiting／Incomplete callback，保持伺服器執行，等完成後再手動匯出新Bundle，不用重啟。下方operations最低閘門通過、確認新路徑與日誌後才正常 `stop`。false／true通常合計兩次冷啟動；不要重做26筆委派或144筆候選操作。粉末樣本只記實際抽樣；九個候選與nextInt(length)是來源機率規則，淘洗機另依GOLD_PAN／NETHER_GOLD_PAN的有效chance.*權重，不混為同一分布。實際玩家操作仍需人工確認，Probe保留networkOriginVerified=false；GUI的InventoryClickEvent不在本輪範圍，電動機器以自然tick、庫存及人工紀錄核對。
+
+4. 容量仍50000，failures>0／truncated仍拒絕。新policy=consecutive-identical-no-progress-v1，只壓縮同設備實例＋位置的連續相同tick；完整庫存、charge、operation（含實例ID／進度／結果）、有效設定改變，或selected=true／任何random事件均保留。首次材料不足、輸出阻塞、無電／active但無進展都留原始before／after，之後重複量記於tickCompression的deviceScopeId、suppressedTicks／Events、first／lastSuppressedAt及lastWitnessExecutionId。計數是該設備累計，不代表每次重複都有獨立事件；不可用它重建未記錄的逐tick時間線。不同operation實例不合併。
+
+先只載入待驗設備，暫停其他電動機器物流／投入，不同時放六台持續無效重抽。startup手動匯出一次，空機保持同狀態60秒，再手動匯出一次：同session比較capturedEvents及capturedAt，算Δevents／Δseconds；第二個穩態60秒目標設備應只增加壓縮計數，不線性增加重複tick事件。變動庫存／充電／GUI或legacy=true阻塞重抽仍可能增長；若無法解釋先停止。每類負向案與成功案分組後立即匯出。容量>=45000或餘額<5000時停止新增操作、先保存；以實測增長率估剩餘時間，不沿用48017或33分鐘保證。匯出不清空buffer；截斷Bundle原樣保存，失效案才補採。不增加事件上限、不重採26筆Conditional。
 
 5. 每次匯出後可在第二個PowerShell 7視窗執行下列只讀驗證。初始Bundle應有 `collection.policy.name=conditional-targets-v1`、正確26個targets、failures0／truncated=false；新操作Bundle必須增加對應Execution／Interaction事件及庫存證據。PostSetup的既有72個拒絕／2列來源切片問題會維持整體Exit1，不能把它當損毀，也不能改成整體PASS。真正損毀／缺檔時不會產生可解析報告，必須停止。
 
 ```powershell
 Set-Location -LiteralPath 'D:\OB-SF-Codex'
-$bundle = '填入本輪 plugins/ObsfSf5Registry/bundle-... 的完整路徑'
+$bundle = (Read-Host '貼上本輪Bundle完整路徑').Trim().Trim('"')
+$phase = Read-Host '輸入 startup（操作前覆蓋檢查）或 operations（操作後）'
+if ($phase -notin @('startup','operations')) { throw '驗證階段不明；停止' }
 $report = Join-Path $PWD ('開發資料/logs/p4-live-verify-' + [guid]::NewGuid().ToString())
 New-Item -ItemType Directory -Path $report -ErrorAction Stop | Out-Null
 $exitCode = $null; $completed = $false
-& 'C:\Program Files\nodejs\node.exe' 'BIO engine/scripts/verify-sf5-runtime-probe.cjs' "--bundle=$bundle" '--sf5-sha256=ba24c1eb2a5b148c4387457fa4dcfc710e48b0a9281cf5868715a3fa8807c4fc' '--agent-sha256=afcd77fcb4804713c6cd12d9610225fdf1f383daae5460e5bd6e705333c6f256' '--hooks-sha256=3f694a73d4c3a7b3dd2a9adcd3c37007b9b6b8d552059b8623d05634a9c1c01a' 1> (Join-Path $report 'report.json') 2> (Join-Path $report 'stderr.log')
+& 'C:\Program Files\nodejs\node.exe' 'BIO engine/scripts/verify-sf5-runtime-probe.cjs' "--bundle=$bundle" '--sf5-sha256=ba24c1eb2a5b148c4387457fa4dcfc710e48b0a9281cf5868715a3fa8807c4fc' '--agent-sha256=e8c1707844fba1a3304e9f1a586d0528183f4ec99f472366606056a5b918aa8b' '--hooks-sha256=0027bd481af85c14510591208f08c1770ffc32819a6d248293abff1025f95340' '--exporter-sha256=bf7808483a3458b49548bec90e3acb961eab8e702d9907e5b61599a23153ec2f' 1> (Join-Path $report 'report.json') 2> (Join-Path $report 'stderr.log')
 $completed = $true; $exitCode = $LASTEXITCODE
 $proof = Get-Content -LiteralPath (Join-Path $report 'report.json') -Raw | ConvertFrom-Json -ErrorAction Stop
 if (!$completed -or !$proof.sessionId -or $proof.collection.policy.name -ne 'conditional-targets-v1') { throw '採集或scope不符，停止並保留證據' }
+if (!$proof.captureTriggerVerified) { throw 'Exporter SHA與匯出來源未綁定，舊Bundle只能歷史分析' }
+if ($proof.captureTrigger -notin @('startup-auto','console-command')) { throw '缺新版Exporter匯出來源；先更新三JAR，不操作' }
+foreach ($device in 'freezer','oreWasher','electricDustWasher','automatedPanningMachine') {
+    $coverage = $proof.execution.capabilities.$device
+    if (!$coverage.instrumented -or !$coverage.retentionDeclared) { throw "插樁或宣告範圍不足（不是已觀測證明）：$device，先停止操作" }
+}
+if ($phase -eq 'operations') {
+    foreach ($device in $(if ($proof.context -eq 'freezer-true') { @('freezer') } else { @('freezer','oreWasher','electricDustWasher','automatedPanningMachine') })) {
+        if (!$proof.execution.capabilities.$device.retained) { throw "尚無實際保留事件：$device" }
+    }
+    if ($proof.captureTrigger -ne 'console-command') { throw '需要操作後手動匯出；啟動自動Bundle不能驗收操作' }
+    if (!@($proof.execution.freezer.observations | Where-Object { $_.operation.active -eq $true }).Count) { throw '尚無Freezer實際operation證據' }
+    if ($proof.context -eq 'freezer-false') {
+        if (!@($proof.execution.oreWasher.observations | Where-Object kind -eq 'execution-after').Count) { throw '尚無傳統ORE_WASHER返回觀測' }
+        if (!@($proof.execution.electricDustWasher.selections | Where-Object selected -eq $true).Count) { throw '尚無電動洗礦機動態配方證據' }
+        $panning = @($proof.execution.panningOperations)
+        if (!@($panning | Where-Object { $_.callbackReturned -eq $true -and $_.playerInteractionObserved -eq $true }).Count) { throw '尚無淘洗延遲回呼正常返回證據' }
+        if (@($panning | Where-Object { !$_.handlerReturned -or ($_.callbackId -and !$_.callbackReturned) }).Count) { throw '仍有未完成／異常淘洗呼叫或回呼，先保存分析，不stop冒充完成' }
+    }
+}
+if ($proof.collection.capturedEvents -ge 45000 -or $proof.collection.remainingEvents -lt 5000) { throw '容量停止門檻：保存Bundle、停止新增操作，分析後才決定是否需補採，不提高上限' }
 $proof.collection
 $proof.eventsByLayer
+$proof.execution.panningOperations | Select-Object executionId,state,callbackReturned
 $proof.registration.eventAccounting
 "Completed=$completed ExitCode=$exitCode Evidence=$report"
 if ($exitCode -ne 0 -and !($exitCode -eq 1 -and $proof.registration.complete -eq $false)) { throw '需要分析驗證失敗' }
 ```
 
-Launcher實機通過還需process.json的spawned／completed=true、exitCode=0、loggingErrors為空，stdin含人工輸入obsfsf5registry／stop，stdout含對應新Bundle、正常世界保存／關閉，並保留server.stderr.log供判讀。這不代表玩家或機器證據已完整。若需回滾Agent／Hooks，在Assert-TestServerStopped成功後，核對目前仍為本次SHA，再將上方 `$backup` 兩檔複製回agentDir；不刪Bundle。Items.yml恢復只用Set-FreezerRatios恢復原false，其他設定不覆蓋。
+上述是最低取證閘門，不代表表中每條配方及數量已自動驗收。仍須逐案核對完整庫存／metadata／leftovers／entity狀態；Callback Returned也不自動等於加工語意通過。Launcher實機通過還需process.json的spawned／completed=true、exitCode=0、loggingErrors為空，stdin含人工輸入obsfsf5registry／stop，stdout含操作後新Bundle、正常世界保存／關閉，並保留server.stderr.log供判讀。若需回滾三JAR，在Assert-TestServerStopped成功後，核對目前仍為本次SHA，再按 `$deploymentTargets` 對應將上方 `$backup` 三檔複製回原位；不刪Bundle。Items.yml恢復只用Set-FreezerRatios恢復原false，其他設定不覆蓋。
 
 技術上可用測試指令配置庫存，之後讓自然 ticker 加工，屬 Machine Execution；目前未實作庫存配置命令，也沒有直接呼叫 handler／tick 的偽玩家命令。真實右鍵互動需玩家操作與確認，Bukkit dispatch 自身不能證明封包來源。尚未獲准的實機部署／啟動屬正式阻塞；本機程式建置、Fixture／負向控制與離線真實 classfile 預檢不受此阻塞影響。取得真實 Bundle 後再推進 146 候選與剩餘配方證明，維持 1654 保留 Gate。
 
@@ -653,3 +690,23 @@ Launcher實機通過還需process.json的spawned／completed=true、exitCode=0�
 | 其餘84筆、Christmas 2筆 | 各自已有部分來源／內容證據 | 逐筆解決既有報告列出的具體stack／addon／metadata義務，不靠人工抽樣或省略bytes過關 |
 
 各群組可獨立推進，不等無關26筆靜態診斷或72個Addon事件全清零；本輪新增正式配方0。多產物需主產物／byproducts與所有下游完整契約，隨機路線需來源機率與實際消耗／入庫，設定路線需獨立context。不能把本輪預審通過視為可發布路線。逐筆義務與來源SHA見Checkpoint引用的既有結構化報告。
+
+### 2026-12-06：四類設備的最小加工覆蓋
+
+新Hooks標示executionCoverageVersion=1；既有Validator回報`execution.capabilities`（方法／descriptor與必要callsite實際插樁）、`retentionScope`、電動洗礦每次tick的before／after／動態recipe／operation、淘洗每次executionId的handler／callback／選定／delivery狀態。舊資料不因工具更新而獲得新覆蓋。`consumerMachineId`與`providerId`分離，亂數選定不等於加工；沒有有效原呼叫context時只保留provider觀察，防止原handler例外後錯配下一次亂數。
+
+淘洗只包裝來源中原有thenRun的Runnable，延遲後恢復同executionId／callbackId／interactionId，原run仍恰執行一次、原例外照常傳出。只在該類別lambda的實際Inventory.addItem／World.dropItemNaturally呼叫點觀察，不全域攔截Inventory或World。固定JAR實際採shaded Dough owner；預檢須找到TaskQueue.thenRun、event.getOutput、Inventory.addItem及World.dropItemNaturally四點，不能只憑Classfile驗證無錯就宣稱覆蓋成功。NetherGoldPan繼承GoldPan.getRandomOutput，由providerId區分。
+
+`captureTrigger`區分auto與console，操作後必須手動匯出並包含callback返回；等待callback不是只等handler返回或固定秒數。Callback Returned只代表回呼正常返回，入箱還要審查requested／庫存before-after／leftovers，世界掉落還要entity有效性與stack；AIR可能是來源合法無產物結果，保留而不選擇性重抽。原生handler／callback異常與Probe capture-error分開，缺少事件或錯誤關聯不能提升為成功。所有輸出仍processingSemanticsVerified=false／recipePromotionAllowed=false，留待真實資料逐案審核。PlayerInteractEvent不涵蓋InventoryClickEvent，也不認證封包來源；不擴張為全量監控。
+
+### PR26 targeted review（2026-12-06）
+
+H1成立：原before／after無條件保留，另有dynamic=false；2次tick／秒×6台×2事件已是24事件／秒，48017約33.3分鐘僅為未含其他事件的上界。新壓縮按實例／位置／operation識別，只保留首次相同無進展見證並累計重複數；仍逐tick觀察，不宣稱反射效能優化。M1用3d2b45a原程式＋現有Fixture重現：失敗的電動洗礦tick之後，未追蹤AContainer的亂數錯歸電動機器。新tick入口先清理（含未追蹤實例），catch-all記abrupt且原Throwable原樣重拋；提前return及合法callback皆有回歸。Incomplete／abrupt不提升配方。
+
+L1：retentionDeclared只是宣告，retained依實際事件計算；startup只檢查插樁與宣告，operations另查實際事件。L3：Inventory.addItem、World.dropItemNaturally、TaskQueue.thenRun、MultiBlockCraftEvent.getOutput鎖定owner／name／descriptor，錯誤重載永久反例。L4：直接handler仍可分析，但playerInteractionObserved另要求同interactionId、player、location且dispatch包住handler；不宣稱network認證。L5：操作驗收必須傳入本次Exporter SHA，manifest自有hash與啟用plugins列須吻合且有captureTrigger；不提供預期hash的舊Bundle仍可分析，但captureTriggerVerified=false，不能作新版operations驗收。這是來源綁定，不是抗惡意篡改簽章。
+
+M2尚無充分證明：本機version_history為Paper26.1.2-74-e4e17fc，既有唯一Bundle無AIR stack。以該ref取得PaperMC/Paper API／CraftMagicNumbers來源回404／422，不能用其他版本或記憶替代此build。現有serializeAsBytes與failures拒絕保持不變，未造假AIR bytes／放寬metadata。Requires Live Acceptance：淘洗自然抽到AIR時先完成回呼並立即匯出，確認failures=0、AIR完整stack可驗證、無delivery且手持扣除；若capture-error／AIR序列化失敗即停止該設備後續操作並保留Bundle／console。未抽到AIR只能記未覆蓋，不得聲稱此契約已驗收；這仍是實機採集風險，不是已修正。
+
+Freezer刪減依據：固定commit3d284a6的Freezer僅registerDefaultRecipes讀useVanillaRatios，true／false分別註冊ICE／PACKED_ICE的9或1份；其餘6路相同，沒有設定特有tick／findNextRecipe override。AContainer同一processor／takeCharge／consumeItem／完整results的pushItem機制共用。true輪保留三台獨立Registry及FREEZER的8→9門檻代表案，不重複false共同產物／輸出阻塞案例；這是來源導向減少重複操作，不能把false加工紀錄改標成true。
+
+M3自動證據比對／分層Recipe Promotion延後至真實採集後；Static-guided Exploration、搜尋引擎、Planner、目標表重構、通用反射優化皆不實作。
