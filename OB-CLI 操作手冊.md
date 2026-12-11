@@ -461,6 +461,14 @@ $Manifest = '@自動化BIO Preview/plugin/<批次資料夾>/BIO Publication.json
 
 其中 `<批次資料夾>` 要替換成 Generator 實際輸出的路徑。
 
+## Addon 解析（ExoticGarden、Supreme）
+
+```powershell
+node 'BIO engine/scripts/ob-cli.cjs' addon-parse --addon=exoticgarden --source-root='<ExoticGarden Git>' --core-root='參考資料/Slimefun5-source' --minecraft-version=26.1.2
+```
+
+需要 JDK、固定 commit 的 Addon Git 與 SF5 Git。只讀取來源，輸出 Normalized JSON 與覆蓋率報告到 `開發資料/review/`。profile 在 `BIO engine/BIO 相關模組/Slimefun解析器模塊/addon_source_profiles.js`，限制見 `BIO engine/Addon Integration Checkpoint.md`。
+
 ## 9. Publication SCAN
 
 **格式：**

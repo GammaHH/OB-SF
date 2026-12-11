@@ -1,11 +1,13 @@
 const { createHash } = require('node:crypto');
+const { requiresMachineRecipe } = require('./slimefun_parser');
 
 const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const unknown = reason => ({ kind: 'unknown', reason });
 const known = value => value === null || typeof value !== 'object' || value.kind !== 'unknown';
 const shortType = value => String(value).replace(/<.*$/, '').split('.').at(-1);
-const coreRegistrationTypes = new Set(['ENHANCED_CRAFTING_TABLE', 'GRIND_STONE', 'JUICER']);
 const coreExternalTypes = new Set(['NULL', 'MOB_DROP', 'BARTER_DROP']);
+const recipeSetters = Object.freeze({ setRecipeOutput: 'output', setRecipe: 'slots', setRecipeType: 'recipeType' });
+const recipeGetters = ['getRecipe', 'getRecipeOutput', 'getRecipeType'];
 const corePackage = 'io.github.thebusybiscuit.slimefun5';
 const preferredPackages = { SlimefunItems: corePackage + '.implementation', SlimefunItem: corePackage + '.api.items',
     RecipeType: corePackage + '.api.recipes' };
@@ -28,8 +30,40 @@ function accepts(type, value) {
     if (name === 'RecipeType') return value.kind === 'recipe-type';
     if (/\[\]$/.test(type)) return value.kind === 'array';
     if (name === 'SlimefunItemStack') return value.kind === 'stack';
-    if (name === 'ItemStack') return value.kind === 'stack' || value.kind === 'item';
+    if (name === 'ItemStack') return value.kind === 'stack' || value.kind === 'item' && !value.material;
+    if (name === 'Material') return value.kind === 'item' && value.material === true;
     return !['recipe-type', 'array', 'stack', 'item'].includes(value.kind);
+}
+
+function fits(type, value) {
+    const name = shortType(type);
+    if (name === 'String') return value === null || typeof value === 'string' || !known(value);
+    if (['int', 'long', 'double', 'float'].includes(name)) return typeof value === 'number' || !known(value);
+    if (name === 'boolean') return typeof value === 'boolean' || !known(value);
+    if (name === 'Integer') return value === null || typeof value === 'number' || !known(value);
+    if (value === null) return true;
+    if (typeof value !== 'object') return name === 'Object';
+    return accepts(type, value);
+}
+
+function overload(candidates, args) {
+    const matching = candidates.filter(candidate => {
+        const variadic = candidate.params.at(-1)?.varargs;
+        if (variadic ? args.length < candidate.params.length - 1 : args.length !== candidate.params.length) return false;
+        return args.every((value, index) => {
+            const param = candidate.params[Math.min(index, candidate.params.length - 1)];
+            return fits(variadic && index >= candidate.params.length - 1 ? param.type.replace(/(\[\]|\.\.\.)$/, '') : param.type, value);
+        });
+    });
+    const fixed = matching.filter(candidate => !candidate.params.at(-1)?.varargs);
+    const chosen = fixed.length ? fixed : matching;
+    return chosen.length === 1 ? chosen[0] : null;
+}
+
+function bind(params, args) {
+    const values = params.at(-1)?.varargs
+        ? [...args.slice(0, params.length - 1), { kind: 'array', values: args.slice(params.length - 1) }] : args;
+    return new Map(params.map((param, index) => [param.name, values[index]]));
 }
 
 function normalizeAddon({ ast, coreAst, profile, source, names = new Map(), minecraftVersion }) {
@@ -63,8 +97,14 @@ function normalizeAddon({ ast, coreAst, profile, source, names = new Map(), mine
         if (name === 'this') return frame.self || { kind: 'plugin' };
         const parts = name.split('.');
         const member = parts.at(-1), owner = parts.at(-2);
-        if (owner === 'XMaterial' || owner === 'Material') return { kind: 'item', id: 'minecraft:' + member.toLowerCase(), qty: 1 };
-        if (!owner) return frame.cls?.fields.some(field => field.name === member) ? staticField(frame.cls, member) : unknown('未知名稱 ' + name);
+        if (owner === 'XMaterial' || owner === 'Material') return { kind: 'item', id: 'minecraft:' + member.toLowerCase(), qty: 1, material: true };
+        if (!owner) {
+            const declares = cls => cls?.fields.some(field => field.name === member);
+            if (declares(frame.cls)) return staticField(frame.cls, member);
+            const holders = (frame.cls?.staticImports || []).map(value => value.split('.').slice(-2))
+                .filter(([type, imported]) => (imported === member || imported === '*') && declares(classOf(type)));
+            return holders.length === 1 ? staticField(classOf(holders[0][0]), member) : unknown('未知名稱 ' + name);
+        }
         if (owner === 'this') return unknown('未追蹤的物件欄位 ' + member);
         if (owner === 'SlimefunItems') return core.has(owner) ? staticField(core.get(owner), member) : unknown('缺少核心 SlimefunItems');
         const holder = owner === 'RecipeType' ? core.get(owner) : classOf(owner);
@@ -82,6 +122,8 @@ function normalizeAddon({ ast, coreAst, profile, source, names = new Map(), mine
             return base?.kind === 'item' || base?.kind === 'stack' ? (Number.isInteger(qty) && qty > 0 ? { kind: 'item', id: base.id, qty } : unknown('數量未確認'))
                 : unknown(base?.reason || 'ItemStack 材料未確認');
         }
+        if (name === 'SlimefunItemStack' && args[0]?.kind === 'stack')
+            return Number.isInteger(args[1]) && args[1] > 0 ? { kind: 'stack', id: args[0].id, qty: args[1] } : unknown('數量未確認');
         if (name === 'SlimefunItemStack') return typeof args[0] === 'string' && /^[A-Z0-9_]+$/.test(args[0])
             ? { kind: 'stack', id: 'slimefun:' + args[0], qty: 1 } : unknown(args[0]?.reason || 'Slimefun ID 未確認');
         if (name === 'RecipeType') {
@@ -90,9 +132,23 @@ function normalizeAddon({ ast, coreAst, profile, source, names = new Map(), mine
         }
         const cls = classOf(name);
         if (!cls) return { kind: 'opaque', type: name, args };
+        if (isStackClass(cls)) {
+            const stack = { kind: 'object', type: name, args, chain: [], spec: null, problem: null };
+            initialise(stack, cls, args, line, frame.depth + 1);
+            return stack.spec?.stack || unknown(stack.problem || 'Slimefun ID 未確認');
+        }
         const object = { kind: 'object', type: name, args, chain: [], spec: null, problem: null };
         if (isItemClass(cls)) initialise(object, cls, args, line, frame.depth + 1);
         return object;
+    }
+
+    function isStackClass(cls) {
+        const seen = new Set();
+        for (let current = cls; current && !seen.has(current); current = classOf(shortType(current.extends))) {
+            if (shortType(current.extends) === 'SlimefunItemStack') return true;
+            seen.add(current);
+        }
+        return false;
     }
 
     function isItemClass(cls) {
@@ -118,30 +174,27 @@ function normalizeAddon({ ast, coreAst, profile, source, names = new Map(), mine
             if (array !== 3) object.problem = 'SlimefunItem 建構子參數無法確認';
             return;
         }
-        const candidates = cls.constructors.filter(ctor => ctor.params.length === args.length &&
-            ctor.params.every((param, index) => accepts(param.type, args[index])));
-        if (candidates.length !== 1) { object.problem = '建構子無法唯一確認：' + cls.name; return; }
-        const [ctor] = candidates;
-        const frame = { cls, vars: new Map(ctor.params.map((param, index) => [param.name, args[index]])), self: object, depth, constructing: cls };
+        if (shortType(cls.extends) === 'SlimefunItemStack' && !cls.constructors.some(ctor => ctor.params.length === args.length)) {
+            object.problem = '建構子無法唯一確認：' + cls.name;
+            return;
+        }
+        const ctor = overload(cls.constructors, args);
+        if (!ctor) { object.problem = '建構子無法唯一確認：' + cls.name; return; }
+        const frame = { cls, vars: bind(ctor.params, args), self: object, depth, constructing: cls };
         run(ctor.body, frame);
     }
 
     function invoke(cls, name, args, frame) {
-        const variadic = method => method.params.at(-1)?.varargs && args.length >= method.params.length - 1;
         const named = cls.methods.filter(method => method.name === name);
-        const fixed = named.filter(method => !method.params.at(-1)?.varargs && method.params.length === args.length);
-        const methods = fixed.length ? fixed : named.filter(variadic);
-        if (methods.length !== 1 || frame.depth > 20) {
+        const method = frame.depth > 20 ? null : overload(named, args);
+        if (!method) {
             if (named.length) report('UNSUPPORTED', 'UNEXPANDED_CALL', '無法唯一確認方法，內容未展開：' + cls.name + '.' + name,
                 { source: { file: frame.cls?.file, line: frame.line } });
             return unknown('無法唯一確認方法 ' + cls.name + '.' + name);
         }
-        const { params } = methods[0];
-        const bound = params.at(-1)?.varargs
-            ? [...args.slice(0, params.length - 1), { kind: 'array', values: args.slice(params.length - 1) }] : args;
-        const inner = { cls, vars: new Map(params.map((param, index) => [param.name, bound[index]])),
+        const inner = { cls, vars: bind(method.params, args),
             self: frame.self, depth: frame.depth + 1, conditions: frame.conditions };
-        return run(methods[0].body, inner) ?? null;
+        return run(method.body, inner) ?? null;
     }
 
     function register(object, frame, line) {
@@ -167,10 +220,13 @@ function normalizeAddon({ ast, coreAst, profile, source, names = new Map(), mine
         const receiverName = node.receiver?.kind === 'ref' ? node.receiver.name : null;
         const qualified = receiverName ? receiverName + '.' + node.name : node.name;
         if (profile.identityCalls.includes(qualified)) return evaluate(node.args[0], frame);
+        if (profile.configDefaults && Object.hasOwn(profile.configDefaults, node.name)) return profile.configDefaults[node.name];
         const args = node.args.map(arg => evaluate(arg, frame));
         if (node.name === 'super' || (node.name === 'this' && !node.receiver)) {
             const target = node.name === 'super' ? classOf(shortType(frame.constructing?.extends)) : frame.constructing;
-            if (target) initialise(frame.self, target, args, node.line, frame.depth + 1);
+            if (node.name === 'super' && shortType(frame.constructing?.extends) === 'SlimefunItemStack')
+                frame.self.spec = { stack: construct('SlimefunItemStack', args, frame, node.line) };
+            else if (target) initialise(frame.self, target, args, node.line, frame.depth + 1);
             else if (frame.self) frame.self.problem = '找不到父類別';
             return null;
         }
@@ -181,6 +237,7 @@ function normalizeAddon({ ast, coreAst, profile, source, names = new Map(), mine
             return { kind: 'item', id, qty: 1 };
         }
         if (qualified === 'CustomItemStack.create') return args[0]?.kind === 'item' || args[0]?.kind === 'stack' ? { kind: 'item', id: args[0].id, qty: 1 } : unknown('圖示材料未確認');
+        if (node.name === 'getState' && !node.receiver && frame.self) return { kind: 'enum', name: 'ItemState.UNREGISTERED' };
         if (node.name === 'isAtLeast') {
             const constant = node.args[0]?.name || '';
             const target = /MINECRAFT_(\d+)_(\d+)$/.exec(constant);
@@ -188,7 +245,13 @@ function normalizeAddon({ ast, coreAst, profile, source, names = new Map(), mine
             const [major, minor] = minecraftVersion.split('.').map(Number);
             return major > Number(target[1]) || (major === Number(target[1]) && minor >= Number(target[2]));
         }
-        if (!node.receiver) return invoke(frame.cls, node.name, args, frame);
+        if (!node.receiver) {
+            if (recipeSetters[node.name] && frame.self?.spec) { frame.self.spec[recipeSetters[node.name]] = args[0]; return null; }
+            if (frame.cls.methods.some(method => method.name === node.name)) return invoke(frame.cls, node.name, args, frame);
+            const imported = (frame.cls.staticImports || []).map(value => value.split('.').slice(-2))
+                .find(([owner, member]) => addon.has(owner) && (member === node.name || member === '*' && addon.get(owner).methods.some(method => method.name === node.name)));
+            return imported ? invoke(addon.get(imported[0]), node.name, args, frame) : unknown('未支援的呼叫 ' + node.name);
+        }
         if (receiverName && !frame.vars.has(receiverName) && addon.has(receiverName)) {
             if (node.name === 'register') visited.add(frame.cls.file + ':' + frame.line);
             return invoke(addon.get(receiverName), node.name, args, frame);
@@ -212,7 +275,11 @@ function normalizeAddon({ ast, coreAst, profile, source, names = new Map(), mine
         }
         if (target?.kind === 'object') {
             if (profile.fluentSetters.includes(node.name)) return target;
-            if (node.name === 'setRecipeOutput' && target.spec) { target.spec.output = args[0]; return target; }
+            if (recipeSetters[node.name] && target.spec) { target.spec[recipeSetters[node.name]] = args[0]; return target; }
+            for (let cls = classOf(shortType(target.type)); cls; cls = classOf(shortType(cls.extends))) {
+                if (!cls.methods.some(method => method.name === node.name)) continue;
+                return invoke(cls, node.name, args, { ...frame, self: target });
+            }
         }
         if (node.name === 'add' && args[0]?.kind === 'object' && args[0].type === profile.harvestRecord?.type) {
             const [first] = args[0].args;
@@ -230,7 +297,11 @@ function normalizeAddon({ ast, coreAst, profile, source, names = new Map(), mine
             case 'ref': return reference(node.name, frame);
             case 'cast': return evaluate(node.value, frame);
             case 'array': return { kind: 'array', values: (node.values || []).map(value => evaluate(value, frame)) };
-            case 'new': return construct(node.type, node.args.map(arg => evaluate(arg, frame)), frame, frame.line);
+            case 'new': {
+                const value = construct(node.type, node.args.map(arg => evaluate(arg, frame)), frame, frame.line);
+                if (node.anonymous && value?.kind === 'object') value.problem = '匿名子類別可能改變註冊語意';
+                return value;
+            }
             case 'call': return call(node, frame);
             case 'assignment': {
                 const value = evaluate(node.value, frame);
@@ -246,6 +317,8 @@ function normalizeAddon({ ast, coreAst, profile, source, names = new Map(), mine
                 if (!known(left) || !known(right)) return unknown(left?.reason || right?.reason);
                 if (node.operator === 'PLUS' && (typeof left === 'string' || typeof right === 'string')) return String(left) + String(right);
                 const comparable = value => value === null || typeof value !== 'object';
+                if (left?.kind === 'enum' && right?.kind === 'enum' && /EQUAL_TO$/.test(node.operator))
+                    return (left.name === right.name) === (node.operator === 'EQUAL_TO');
                 if ((node.operator === 'EQUAL_TO' || node.operator === 'NOT_EQUAL_TO') && (left === null || right === null || (comparable(left) && comparable(right))))
                     return (left === right) === (node.operator === 'EQUAL_TO');
                 return unknown('未支援的運算 ' + node.operator);
@@ -292,6 +365,10 @@ function normalizeAddon({ ast, coreAst, profile, source, names = new Map(), mine
     for (const cls of ast.classes) for (const line of cls.registrationLines)
         if (!visited.has(cls.file + ':' + line)) report('UNSUPPORTED', 'UNVISITED_REGISTRATION', '註冊呼叫沒有被進入點走到', { source: { file: cls.file, line } });
 
+    for (const cls of ast.classes) if (cls.processingLines.length)
+        report('UNSUPPORTED', 'PROCESSING_NOT_EXTRACTED', '機器加工配方尚未抽取：' + cls.name + '（' + cls.processingLines.length + ' 處）',
+            { source: { file: cls.file, line: cls.processingLines[0] } });
+
     const coreIds = new Set((core.get('SlimefunItems')?.fields || []).map(field => staticField(core.get('SlimefunItems'), field.name))
         .filter(value => value?.kind === 'stack').map(value => value.id));
     const items = new Map();
@@ -324,11 +401,15 @@ function normalizeAddon({ ast, coreAst, profile, source, names = new Map(), mine
             item.acquisition.push('UNRESOLVED');
             report('UNSUPPORTED', code, message, { itemId: id, source: location });
         };
+        const override = object.chain.map(step => addon.get(step.type)).flatMap(cls => cls?.methods || [])
+            .find(method => recipeGetters.includes(method.name) && !method.params.length);
+        if (override) { fail('RECIPE_OVERRIDE', '子類別覆寫 ' + override.name + '，配方需另行核對'); continue; }
         if (recipeType?.kind !== 'recipe-type') { fail('RECIPE_TYPE_UNRESOLVED', recipeType?.reason || 'RecipeType 未確認'); continue; }
         const addonType = recipeType.namespace === profile.providerId;
-        const rule = addonType ? profile.recipeTypes[recipeType.constant]
-            : coreRegistrationTypes.has(recipeType.constant) ? { kind: 'registration', machineId: recipeType.machineId }
-                : coreExternalTypes.has(recipeType.constant) ? { kind: 'external', acquisition: 'EXTERNAL' } : null;
+        const declared = addonType ? profile.recipeTypes[recipeType.constant] : null;
+        const rule = addonType ? declared && { machineId: recipeType.machineId, ...declared }
+            : coreExternalTypes.has(recipeType.constant) ? { kind: 'external', acquisition: 'EXTERNAL' }
+                : recipeType.machineId && !requiresMachineRecipe.has(recipeType.constant) ? { kind: 'registration', machineId: recipeType.machineId } : null;
         if (!rule) { fail(addonType ? 'UNKNOWN_RECIPE_TYPE' : 'NEEDS_RUNTIME_EVIDENCE', '未支援的 RecipeType：' + recipeType.constant); continue; }
         const external = rule.kind === 'external';
         if (!external && !rule.machineId) { fail('MACHINE_UNRESOLVED', 'RecipeType 的 Machine 未確認：' + recipeType.constant); continue; }

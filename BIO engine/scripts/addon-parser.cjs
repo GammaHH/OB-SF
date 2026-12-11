@@ -55,6 +55,7 @@ function parseAddon({ addon, sourceRoot, coreRoot, minecraftVersion, profile = a
             profile, names, minecraftVersion,
             source: { repository: profile.repository, commit: profile.commit, ref: profile.ref, releaseAssetSha256: profile.releaseAssetSha256,
                 core: { repository: core.repository, commit: core.commit }, languages: files, dependencies: profile.dependencies,
+                ...(profile.configDefaults ? { configAssumptions: profile.configDefaults } : {}),
                 ...(minecraftVersion ? { minecraftVersion } : {}) }
         });
         registry.diagnostics.push(...problems);

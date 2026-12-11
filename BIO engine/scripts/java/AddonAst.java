@@ -63,17 +63,34 @@ public class AddonAst {
         return new ArrayList<>(names);
     }
 
+    static List<Object> processing(Tree tree) {
+        List<Object> lines = new ArrayList<>();
+        new TreeScanner<Void, Void>() {
+            @Override public Void visitNewClass(NewClassTree node, Void ignored) {
+                if (node.getIdentifier().toString().endsWith("MachineRecipe")) lines.add(line(node));
+                return super.visitNewClass(node, ignored);
+            }
+            @Override public Void visitMethodInvocation(MethodInvocationTree node, Void ignored) {
+                String select = node.getMethodSelect().toString();
+                if (select.equals("registerRecipe") || select.endsWith(".registerRecipe")) lines.add(line(node));
+                return super.visitMethodInvocation(node, ignored);
+            }
+        }.scan(tree, null);
+        return lines;
+    }
+
     static Map<String, Object> method(MethodTree method) {
         return SlimefunAst.obj("name", method.getName().toString(),
             "params", method.getParameters().stream().map(p -> SlimefunAst.obj("name", p.getName().toString(), "type", p.getType().toString(), "varargs", p.toString().contains("..."))).toList(),
             "body", statements(method.getBody()), "line", line(method));
     }
 
-    static void collect(ClassTree tree, String packageName, String file, List<Object> classes) {
-        List<Object> fields = new ArrayList<>(), methods = new ArrayList<>(), constructors = new ArrayList<>(), registrations = new ArrayList<>();
+    static void collect(ClassTree tree, String packageName, String file, List<Object> imports, List<Object> classes) {
+        List<Object> fields = new ArrayList<>(), methods = new ArrayList<>(), constructors = new ArrayList<>(), registrations = new ArrayList<>(), recipes = new ArrayList<>();
         for (Tree member : tree.getMembers()) {
-            if (member instanceof ClassTree nested) { collect(nested, packageName, file, classes); continue; }
+            if (member instanceof ClassTree nested) { collect(nested, packageName, file, imports, classes); continue; }
             registrations.addAll(registrations(member));
+            recipes.addAll(processing(member));
             if (member instanceof VariableTree field) {
                 fields.add(SlimefunAst.obj("name", field.getName().toString(), "type", field.getType().toString(),
                     "value", SlimefunAst.expr(field.getInitializer()), "line", line(field)));
@@ -83,7 +100,8 @@ public class AddonAst {
         }
         classes.add(SlimefunAst.obj("name", tree.getSimpleName().toString(), "package", packageName, "file", file,
             "extends", tree.getExtendsClause() == null ? null : tree.getExtendsClause().toString(),
-            "fields", fields, "methods", methods, "constructors", constructors, "registrationLines", registrations));
+            "fields", fields, "methods", methods, "constructors", constructors, "registrationLines", registrations,
+            "staticImports", imports, "processingLines", recipes));
     }
 
     public static void main(String[] args) throws Exception {
@@ -103,8 +121,11 @@ public class AddonAst {
                 unit = parsed;
                 String file = root.relativize(Path.of(parsed.getSourceFile().toUri())).toString().replace('\\', '/');
                 String packageName = parsed.getPackageName() == null ? "" : parsed.getPackageName().toString();
+                List<Object> imports = new ArrayList<>();
+                for (ImportTree entry : parsed.getImports())
+                    if (entry.isStatic()) imports.add(entry.getQualifiedIdentifier().toString());
                 for (Tree type : parsed.getTypeDecls())
-                    if (type instanceof ClassTree tree) collect(tree, packageName, file, classes);
+                    if (type instanceof ClassTree tree) collect(tree, packageName, file, imports, classes);
             }
         }
         for (var diagnostic : diagnostics.getDiagnostics())
