@@ -490,6 +490,17 @@ node 'BIO engine/scripts/ob-cli.cjs' explore --target=minecraft:iron_ingot --use
 
 `--used-by` 的分級：**必要**＝少了它就沒有任何路線可做；**Preferred 採用**＝預設路線實際會用到；**僅可選**＝只出現在其他路線或替代材料。`--write` 才寫檔，預設只印出。
 
+## 8-3. 上游變更與配方影響（研究用，唯讀）
+
+```powershell
+node 'BIO engine/scripts/ob-cli.cjs' upstream --repo=<SF5 Git 資料夾> --base=3d284a62778991708f69274e4830c464e4aa8589 --target=<commit> --replay
+node 'BIO engine/scripts/ob-cli.cjs' impact --base=<舊 Normalized Recipes.json> --target=<新 Normalized Recipes.json>
+```
+
+`upstream` 以固定 commit 比較 Git 差異；`--replay` 在系統暫存資料夾複製一份 Parser、換掉鎖定 commit 後比較兩邊結果。**重播結果不是可發布的批次**，也不修改正式 Parser。請用 PowerShell 或一般終端機執行。
+
+`impact` 比較兩份 Normalized 的配方語意，再沿依賴索引列出需要重審 Preferred 的 BIO。兩者都不寫回任何 BIO。
+
 ## 9. Publication SCAN
 
 **格式：**

@@ -42,6 +42,14 @@ function bio(name, ingredient, sourceId) {
     return { path: 'A/' + name + '.md', text, frontmatter: parseFrontmatter(text), cacheReady: true, scope: 'formal' };
 }
 
+test('object tag entries are compared by value, not by reference', () => {
+    const tags = () => ({ ORES: { values: [{ id: '#minecraft:iron_ores', required: false }, 'minecraft:stone'] } });
+    assert.deepEqual(diffRegistries(registry([], tags()), registry([], tags())).tags, []);
+    const required = { ORES: { values: [{ id: '#minecraft:iron_ores' }, 'minecraft:stone'] } };
+    assert.deepEqual(diffRegistries(registry([], tags()), registry([], required)).tags,
+        [{ tag: 'ORES', added: ['#minecraft:iron_ores'], removed: ['#minecraft:iron_ores（選用）'] }]);
+});
+
 test('impact keeps unrelated decisions, flags changed Preferred routes and propagates downstream', async () => {
     const index = await buildDependencyIndex([bio('ORE'), bio('INGOT', 'ORE', 'ingot-1'), bio('PLATE', 'INGOT', 'plate-1'),
         bio('MACHINE', 'PLATE'), bio('OTHER', 'ORE', 'other-1')]);

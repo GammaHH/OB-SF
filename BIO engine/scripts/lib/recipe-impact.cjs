@@ -46,7 +46,9 @@ function diffItem(before, after) {
 function diffTags(before = {}, after = {}) {
     const rows = [];
     for (const name of [...new Set([...Object.keys(before), ...Object.keys(after)])].sort()) {
-        const old = new Set(before[name]?.values || []), next = new Set(after[name]?.values || []);
+        const members = tag => new Set((tag?.values || []).map(value => typeof value === 'string' ? value
+            : value.id + (value.required === false ? '（選用）' : '')));
+        const old = members(before[name]), next = members(after[name]);
         const added = [...next].filter(value => !old.has(value)), removed = [...old].filter(value => !next.has(value));
         if (added.length || removed.length) rows.push({ tag: name, added, removed });
     }

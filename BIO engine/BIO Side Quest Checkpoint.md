@@ -9,9 +9,9 @@
 | SQ02 BIO Health Inspector＋Dependency Index | 完成，離線驗收通過 |
 | SQ03 Recipe Dependency Explorer | 完成（Obsidian 畫面待人工驗收） |
 | 反向配方查詢 | 完成 |
-| SQ01 Upstream Intelligence | 下一步 |
-| V6.2 增量影響研究 | 待做 |
-| SQ05 Addon 偵察 | 待做 |
+| SQ01 Upstream Intelligence | 完成（唯讀原型） |
+| V6.2 增量影響研究 | 完成（唯讀原型） |
+| SQ05 Addon 偵察 | 下一步 |
 
 ## SQ02
 
@@ -43,6 +43,29 @@
 評估結果：V4 匯出已有單一目標 Mermaid 樹與總量計算，這裡不重做總量；缺的是逐層展開、切換與反查。採原生 `<details>`／`<select>`，展開時才計算下一層，無新依賴。
 
 SQ03 後完整回歸：466 項全過（40 檔）。
+
+## SQ01 上游現況（2026-12-11 查詢）
+
+基線 `3d284a62`＝tag `v5.3.3`。固定比較的目標：
+
+| 目標 | commit | 相對基線 |
+| --- | --- | --- |
+| `main` | `efee7864` | 只多 README；Parser 重播逐項相同（332 物品／783 配方） |
+| release `5.3.3.8`（2026-12-07） | `ca6baeb6` | 211 commits、661 檔 |
+| `development` | `26506dd7` | 216 commits、666 檔 |
+
+換版前必須先處理的 Parser 相容性問題（未在本輪修改 Parser）：
+
+1. `RecipeType` 常數後接 `.markObtainedInWorld()`，使 RecipeType 未解析由 2 增到 25。反事實重播（只移除後綴）降回 2。
+2. 多方塊清單辨識器歸零（30→0），連帶粉末分派 40→0、整體 783→630 條。**原因未查明**；`OreCrusher.java` 兩版相同，上述反事實也沒有改善，所以這些不是上游刪除配方。
+3. 新版 `zh-TW/items.yml` 讓 `readSF5ItemNames` 報 name 欄位重複（`ADVANCED_CIRCUIT_BOARD`）。
+
+另外兩個觀察：Parser 預設讀 `--source-root` 工作目錄的語言檔而非固定 commit（基線 commit 本身沒有 zh-TW）；在 Git Bash 執行 `parse` 會因 msys `tar` 解壓失敗，PowerShell 不受影響。
+
+## V6.2 原型
+
+`recipe-impact.cjs`：配方語意指紋、新增／移除／修改／疑似改名、Tag 成員、Machine Mapping 差異、依賴索引推導的影響閉包與 Preferred 沿用判定。
+以兩個本機舊批次（2026-11-29 與 12-01）實測：356 個物品有差異，其中 347 個只改名稱、9 個配方實際改變，下游 294 份 BIO 標為「路線未變但依賴已變」。尚未接入正式發布流程。
 
 ## 已知限制
 
