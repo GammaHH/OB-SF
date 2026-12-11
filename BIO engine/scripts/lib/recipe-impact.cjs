@@ -111,11 +111,12 @@ function assessImpact(diff, index, { stage = '' } = {}) {
         if (!entry) { unmapped.push(id); continue; }
         origins.push(entry.path);
         const route = chosenRoute(entry, { stage });
-        const sourceId = route?.recipeId;
-        const status = change.itemRemoved || (sourceId && (change.modified.includes(sourceId) || change.removed.includes(sourceId)
-            || change.renamed.some(value => value.from === sourceId))) ? 'REVIEW_PREFERRED'
-            : !sourceId ? 'REVIEW_UNTRACKED' : 'KEEP_ROUTES_CHANGED';
-        decisions.set(entry.path, { path: entry.path, status, itemId: id, preferredRecipeId: sourceId ?? null });
+        const sourceIds = route?.recipeIds || [];
+        const touched = sourceId => change.modified.includes(sourceId) || change.removed.includes(sourceId)
+            || change.renamed.some(value => value.from === sourceId);
+        const status = change.itemRemoved || sourceIds.some(touched) ? 'REVIEW_PREFERRED'
+            : !sourceIds.length ? 'REVIEW_UNTRACKED' : 'KEEP_ROUTES_CHANGED';
+        decisions.set(entry.path, { path: entry.path, status, itemId: id, preferredRecipeIds: sourceIds });
     }
     const affected = new Set(origins);
     for (const origin of origins) for (const row of usedBy(index, origin, { stage }).rows) {

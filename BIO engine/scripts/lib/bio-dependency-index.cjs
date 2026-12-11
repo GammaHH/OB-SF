@@ -98,7 +98,8 @@ async function buildDependencyIndex(documents) {
                 return choices.map((choice, order) => ({ ...choice, selected: order === Math.max(preferred, 0) }));
             };
             return {
-                key: recipe.key, recipeId: recipe.sourceRecipeId ?? null, provider: recipe.provider, section: recipe.section,
+                key: recipe.key, recipeId: recipe.sourceRecipeId ?? null,
+                recipeIds: recipe.sourceRecipeIds || (recipe.sourceRecipeId ? [recipe.sourceRecipeId] : []), provider: recipe.provider, section: recipe.section,
                 machineName: recipe.machine, machine, external: recipe.external, tagRepresentative: recipe.tagRepresentative,
                 preferred: recipe.preferred, preferredStages: recipe.preferredStages || [], selected: recipe === selected,
                 output: recipe.output,

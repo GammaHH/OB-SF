@@ -138,6 +138,7 @@ test('Preview may reference formal BIO but never the reverse, and counts stay se
     assert.equal(health.summary.formal.bio, 2);
     assert.equal(health.summary.preview.bio, 1);
     assert.equal(find(health, 'DUPLICATE_ID').length, 0);
+    assert.ok(find(health, 'ORPHAN', 'A/料.md').length, 'a Preview draft does not count as a formal reference');
 });
 
 test('Preferred, recipe parsing, provider and unreadable files are classified without aborting', async () => {

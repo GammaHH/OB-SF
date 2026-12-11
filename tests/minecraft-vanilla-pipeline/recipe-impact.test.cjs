@@ -63,6 +63,12 @@ test('impact keeps unrelated decisions, flags changed Preferred routes and propa
     assert.deepEqual(impact.unmapped, []);
 });
 
+test('a converged route is reviewed when any of its source recipes changes', async () => {
+    const index = await buildDependencyIndex([bio('ORE'), bio('INGOT', 'ORE', 'ingot-1,ingot-2')]);
+    const rows = second => registry([['INGOT', [recipe('ingot-1', [material('slimefun:ORE')]), recipe('ingot-2', [material('slimefun:ORE', second)])]]]);
+    assert.deepEqual(assessImpact(diffRegistries(rows(2), rows(5)), index).decisions.map(row => row.status), ['REVIEW_PREFERRED']);
+});
+
 test('a machine mapping change only lists routes whose section really moves', async () => {
     const text = ['---', 'type: sf-item', 'id: X', '---', '### 常規', '- **生產設備**：(Machine:: [[磨石]])', '\t- [item:: minecraft:stone] (qty:: 1)', ''].join('\n');
     const index = await buildDependencyIndex([{ path: 'A/X.md', text, frontmatter: parseFrontmatter(text), cacheReady: true, scope: 'formal' }]);

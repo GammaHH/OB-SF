@@ -200,7 +200,8 @@ async function inspectHealth(documents, { assets = [], mapping = '' } = {}) {
     const texts = new Map(documents.map(value => [value.path, value.text]));
     analyzeImages(index.entries.map(entry => ({ entry, text: texts.get(entry.path) })), assets, report);
 
-    for (const entry of index.entries) if (!(index.reverse[entry.path] || []).some(value => value.from !== entry.path))
+    for (const entry of index.entries) if (!(index.reverse[entry.path] || []).some(value => value.from !== entry.path &&
+        (entry.scope === 'preview' || byPath.get(value.from).scope === 'formal')))
         report('ORPHAN', entry, '');
 
     const summary = Object.fromEntries(['formal', 'preview'].map(scope => [scope, {
