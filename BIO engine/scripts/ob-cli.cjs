@@ -365,6 +365,27 @@ function main() {
         }).catch(error => { console.error('ERROR: '+error.message); process.exitCode=1; });
         return;
     }
+    if(command==='impact') {
+        const { diffRegistries, assessImpact, renderImpact } = require('./lib/recipe-impact.cjs');
+        const { buildDependencyIndex } = require('./lib/bio-dependency-index.cjs');
+        const baseFile = option('base'), targetFile = option('target');
+        if (!baseFile || !targetFile) throw new Error('請指定 --base=<Normalized Recipes.json> 與 --target=<Normalized Recipes.json>');
+        const read = file => JSON.parse(fs.readFileSync(path.resolve(root, file), 'utf8'));
+        const diff = diffRegistries(read(baseFile), read(targetFile));
+        const vault = path.resolve(option('vault') || root);
+        buildDependencyIndex(collectBIODocuments(vault, 'formal')).then(index => {
+            const impact = assessImpact(diff, index);
+            const folder = path.resolve(option('out') || path.join(root,'開發資料','review'));
+            const stamp = new Date().toISOString().replace(/[:.]/g,'-');
+            fs.mkdirSync(folder, { recursive: true });
+            const save = (name, text) => fs.writeFileSync(path.join(folder, name), text, { flag: 'wx' });
+            save('Recipe Impact-' + stamp + '.md', renderImpact(diff, impact));
+            save('Recipe Impact-' + stamp + '.json', JSON.stringify({ diff, impact }, null, 2) + '\n');
+            console.log(JSON.stringify({ added: diff.added.length, removed: diff.removed.length,
+                changed: diff.changed.length, decisions: impact.decisions.length, report: path.join(folder, 'Recipe Impact-' + stamp + '.md') }, null, 2));
+        }).catch(error => { console.error('ERROR: '+error.message); process.exitCode=1; });
+        return;
+    }
     if(command==='inventory') {
         const mapping=fs.readFileSync(path.join(root,'Recipe Mapping Draft.md'),'utf8');
         const inventory=formalBIOIndex(root,mapping).inventory;
@@ -384,7 +405,7 @@ function main() {
         console.log(JSON.stringify({file:texts.files,tags:bio.parseTagBIOMappingMarkdown(texts.tags).mappings.size,
             groups:bio.parseBIOGroupMappingMarkdown(texts.groups).mappings.size},null,2)); return;
     }
-    console.log('OB-CLI: parse --source-root=<Slimefun4 或 Slimefun5 Git 資料夾> [--source=slimefun4|slimefun5] | review scan/next/recalculate --normalized=<json> | review start --normalized=<json> --target=<ID> [--dry-run] [--backup-current] | review <action> --source=minecraft | preview --normalized=<json> [--write] | collections | inventory [--write] | audit-preferred [--scope=formal|preview|all] | health [--scope=formal|preview|all] [--vault=<path>] [--out=<dir>] | explore --target=<名稱或ID> [--used-by] [--depth=4] [--stage=early|mid|late] [--write] | scan-publication/publish/archive-publication --manifest=<path> [--write]');
+    console.log('OB-CLI: parse --source-root=<Slimefun4 或 Slimefun5 Git 資料夾> [--source=slimefun4|slimefun5] | review scan/next/recalculate --normalized=<json> | review start --normalized=<json> --target=<ID> [--dry-run] [--backup-current] | review <action> --source=minecraft | preview --normalized=<json> [--write] | collections | inventory [--write] | audit-preferred [--scope=formal|preview|all] | health [--scope=formal|preview|all] [--vault=<path>] [--out=<dir>] | explore --target=<名稱或ID> [--used-by] [--depth=4] [--stage=early|mid|late] [--write] | impact --base=<json> --target=<json> [--vault=<path>] [--out=<dir>] | scan-publication/publish/archive-publication --manifest=<path> [--write]');
     process.exitCode=1;
 }
 try { main(); } catch(error) { console.error('ERROR: '+error.message); process.exitCode=1; }
