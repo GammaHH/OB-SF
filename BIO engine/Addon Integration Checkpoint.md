@@ -94,7 +94,7 @@
 
 ## 驗證
 
-- Node 回歸 454 項全過；`addon-parser.test.cjs` 用固定的小型 Java 來源。
+- Node 回歸 455 項全過；`addon-parser.test.cjs` 用固定的小型 Java 來源。
 - Negative controls（逐一拆掉判定，測試必須失敗）：撞 ID 合併、未走到的註冊、陣列改寫、迴圈改寫、重複註冊、未知 RecipeType、前向參照、版本假設，八項都被抓到。
 
 ## 待人工

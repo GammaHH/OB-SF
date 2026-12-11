@@ -21,7 +21,7 @@ public class AddonAst {
         } else if (tree instanceof BlockTree block) {
             for (StatementTree statement : block.getStatements()) result.addAll(statements(statement));
         } else if (tree instanceof ExpressionStatementTree t) {
-            result.add(SlimefunAst.obj("kind", "expr", "expr", SlimefunAst.expr(t.getExpression()), "line", line(t)));
+            result.add(SlimefunAst.obj("kind", "expr", "expr", SlimefunAst.expr(t.getExpression()), "line", line(t), "assigned", assigned(t)));
         } else if (tree instanceof VariableTree t) {
             result.add(SlimefunAst.obj("kind", "var", "name", t.getName().toString(), "value", SlimefunAst.expr(t.getInitializer()), "line", line(t)));
         } else if (tree instanceof ReturnTree t) {

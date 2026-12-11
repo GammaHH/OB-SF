@@ -330,7 +330,10 @@ function normalizeAddon({ ast, coreAst, profile, source, names = new Map(), mine
     function run(statements, frame) {
         for (const statement of statements) {
             frame.line = statement.line;
-            if (statement.kind === 'expr') evaluate(statement.expr, frame);
+            if (statement.kind === 'expr') {
+                if (statement.expr?.kind === 'unsupported') for (const target of statement.assigned || []) taint(frame, variableOf(target), '被未支援的賦值修改');
+                evaluate(statement.expr, frame);
+            }
             else if (statement.kind === 'var') frame.vars.set(statement.name, evaluate(statement.value, frame));
             else if (statement.kind === 'return') return evaluate(statement.value, frame);
             else if (statement.kind === 'if') {

@@ -62,6 +62,9 @@ const addonFiles = [
         '    ItemStack[] edited = ' + addonRecipe([vanilla('STONE')]) + ';',
         '    edited[1] = ' + vanilla('DIRT') + ';',
         '    new SlimefunItem(group, new SlimefunItemStack("EDITED", null), RecipeType.ENHANCED_CRAFTING_TABLE, edited).register(this);',
+        '    String suffix = "A";',
+        '    suffix += "B";',
+        '    new SlimefunItem(group, new SlimefunItemStack("ID_" + suffix, null), RecipeType.ENHANCED_CRAFTING_TABLE, ' + addonRecipe([vanilla('STONE')]) + ').register(this);',
         '    ItemStack looped = ' + vanilla('STONE') + ';',
         '    for (int i = 0; i < 2; i++) { looped = ' + vanilla('DIRT') + '; }',
         '    ' + item('LOOPED', 'RecipeType.ENHANCED_CRAFTING_TABLE', ['looped']),
@@ -151,6 +154,10 @@ test('values changed after creation are never reported as static ingredients', (
         assert.equal(find(registry, id)?.recipes.length || 0, 0, id);
         assert.ok(registry.diagnostics.some(value => value.itemId === id), id);
     }
+});
+
+test('a compound assignment never leaves the previous value in use', () => {
+    assert.equal(find(build(), 'slimefun:ID_A'), undefined);
 });
 
 test('acquisition, ordering, conditions and varargs are classified', () => {
