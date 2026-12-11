@@ -6,6 +6,7 @@ const { names, workspaceName, collectionTexts } = require('./lib/bio-workspace.c
 const { normalizedSource, renderNormalizedReview, parseNormalizedReview } = require('./lib/normalized-source.cjs');
 const { inspectNormalizedReview, renderNormalizedBaseReview, stageNames } = require('./lib/normalized-review-dependencies.cjs');
 const { formalBIOIndex } = require('./lib/formal-bio-index.cjs');
+const { collectBIODocuments } = require('./lib/bio-documents.cjs');
 const { readReviewDecisionStore, writeReviewDecisionStore } = require('./lib/review-decision-store.cjs');
 const { generateNormalizedBatch } = require('./lib/normalized-bio-generator.cjs');
 const root = path.resolve(__dirname,'..', "..");
@@ -309,30 +310,8 @@ function main() {
     }
     if(command==='audit-preferred') {
         const { auditPreferred, renderPreferredAudit } = require('./lib/bio-preferred-audit.cjs');
-        const { previewRoots } = require('./lib/bio-preview-paths.cjs');
-        const { parseFrontmatter } = require('../BIO 相關模組/MC解析器模塊/bio/bio_scanner');
         const scope = option('scope') || 'formal';
-        if (!['formal','preview','all'].includes(scope)) throw new Error('--scope 須為 formal、preview 或 all');
-        const documents = [];
-        if (scope !== 'preview') {
-            const mapping = fs.readFileSync(path.join(root,'Recipe Mapping Draft.md'),'utf8');
-            documents.push(...formalBIOIndex(root,mapping,{ reportReadErrors: true }).documents.map(document => ({ ...document, scope: 'formal' })));
-        }
-        function scanPreview(relative) {
-            const absolute = path.join(root, relative);
-            try {
-                const info = fs.lstatSync(absolute, { throwIfNoEntry: false });
-                if (!info) return;
-                if (info.isSymbolicLink()) throw new Error('略過符號連結');
-                if (info.isDirectory()) {
-                    for (const name of fs.readdirSync(absolute)) scanPreview(relative + '/' + name);
-                } else if (info.isFile() && /\.md$/i.test(relative)) {
-                    const text = fs.readFileSync(absolute, 'utf8');
-                    documents.push({ path: relative, text, frontmatter: parseFrontmatter(text), scope: 'preview' });
-                }
-            } catch (error) { documents.push({ path: relative, cacheReady: false, readError: error.message, scope: 'preview' }); }
-        }
-        if (scope !== 'formal') for (const relative of previewRoots) scanPreview(relative);
+        const documents = collectBIODocuments(root, scope);
         const audit = auditPreferred(documents);
         const stamp = new Date().toISOString().replace(/[:.]/g, '-');
         const output = '開發資料/review/BIO Preferred Audit-' + scope + '-' + stamp + '.md';
@@ -341,6 +320,26 @@ function main() {
         fs.writeFileSync(file, renderPreferredAudit(audit), { flag: 'wx' });
         console.log(JSON.stringify({ formal: audit.formal, preview: audit.preview, complete: audit.complete, counts: audit.counts, report: output }, null, 2));
         if (!audit.complete) process.exitCode = 2;
+        return;
+    }
+    if(command==='health') {
+        const { inspectHealth, renderHealth } = require('./lib/bio-health.cjs');
+        const { listAssets } = require('./lib/bio-documents.cjs');
+        const vault = path.resolve(option('vault') || root), scope = option('scope') || 'formal';
+        const mappingFile = path.join(vault,'Recipe Mapping Draft.md');
+        const target = path.resolve(option('out') || path.join(root,'開發資料','review'));
+        inspectHealth(collectBIODocuments(vault, scope), { assets: listAssets(vault),
+            mapping: fs.readFileSync(mappingFile,'utf8') }).then(({ health, index }) => {
+            const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+            const files = { report: 'BIO Health-' + stamp + '.md', json: 'BIO Health-' + stamp + '.json', index: 'BIO Dependency Index-' + stamp + '.json' };
+            fs.mkdirSync(target, { recursive: true });
+            const save = (name, text) => fs.writeFileSync(path.join(target, name), text, { flag: 'wx' });
+            save(files.report, renderHealth(health));
+            save(files.json, JSON.stringify({ ...health, vault, scope }, null, 2) + '\n');
+            save(files.index, JSON.stringify(index) + '\n');
+            console.log(JSON.stringify({ complete: health.complete, summary: health.summary, directory: target, ...files }, null, 2));
+            if (!health.complete) process.exitCode = 2;
+        }).catch(error => { console.error('ERROR: '+error.message); process.exitCode=1; });
         return;
     }
     if(command==='inventory') {
@@ -362,7 +361,7 @@ function main() {
         console.log(JSON.stringify({file:texts.files,tags:bio.parseTagBIOMappingMarkdown(texts.tags).mappings.size,
             groups:bio.parseBIOGroupMappingMarkdown(texts.groups).mappings.size},null,2)); return;
     }
-    console.log('OB-CLI: parse --source-root=<Slimefun4 或 Slimefun5 Git 資料夾> [--source=slimefun4|slimefun5] | review scan/next/recalculate --normalized=<json> | review start --normalized=<json> --target=<ID> [--dry-run] [--backup-current] | review <action> --source=minecraft | preview --normalized=<json> [--write] | collections | inventory [--write] | audit-preferred [--scope=formal|preview|all] | scan-publication/publish/archive-publication --manifest=<path> [--write]');
+    console.log('OB-CLI: parse --source-root=<Slimefun4 或 Slimefun5 Git 資料夾> [--source=slimefun4|slimefun5] | review scan/next/recalculate --normalized=<json> | review start --normalized=<json> --target=<ID> [--dry-run] [--backup-current] | review <action> --source=minecraft | preview --normalized=<json> [--write] | collections | inventory [--write] | audit-preferred [--scope=formal|preview|all] | health [--scope=formal|preview|all] [--vault=<path>] [--out=<dir>] | scan-publication/publish/archive-publication --manifest=<path> [--write]');
     process.exitCode=1;
 }
 try { main(); } catch(error) { console.error('ERROR: '+error.message); process.exitCode=1; }

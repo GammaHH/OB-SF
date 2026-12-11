@@ -461,6 +461,24 @@ $Manifest = '@自動化BIO Preview/plugin/<批次資料夾>/BIO Publication.json
 
 其中 `<批次資料夾>` 要替換成 Generator 實際輸出的路徑。
 
+## 8-1. BIO 健康檢查與依賴索引
+
+唯讀掃描：斷鏈、歧義連結、重複身分、循環、Preferred、配方解析、設備分類、圖片、孤立條目。**不修改任何 BIO。**
+
+```powershell
+node 'BIO engine/scripts/ob-cli.cjs' health --scope=all
+```
+
+| 參數 | 用途 |
+|---|---|
+| `--scope=formal\|preview\|all` | 掃描範圍，預設 `formal` |
+| `--vault=<路徑>` | 改掃另一個 Vault（只讀），例如在 worktree 掃主工作目錄 |
+| `--out=<資料夾>` | 報告輸出位置，預設本專案 `開發資料/review/` |
+
+每次輸出三個帶時間戳的檔案：`BIO Health-*.md`（摘要，每類最多列 100 筆）、`BIO Health-*.json`（完整清單）、`BIO Dependency Index-*.json`（配方路線、替代材料、設備與反向引用）。
+
+讀法：**錯誤**需要處理；**警告**需要人工判斷；**資訊**（尚未建立的 ID、沒有被引用、沒有圖片、共用 alias）不代表有問題。只有讀取失敗時結束碼為 2。
+
 ## 9. Publication SCAN
 
 **格式：**
