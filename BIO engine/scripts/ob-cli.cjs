@@ -288,6 +288,7 @@ function main() {
             throw new Error('目前支援 Slimefun4／Slimefun5；Minecraft Vanilla 沿用既有 Parser 模板');
         return child('slimefun-parser.cjs',args.slice(1));
     }
+    if(command==='addon-parse') return child('addon-parser.cjs',args.slice(1));
     if(command==='review') return review();
     if(command==='preview') {
         if(!option('normalized')) return child('minecraft-bio-generator.cjs',args);
