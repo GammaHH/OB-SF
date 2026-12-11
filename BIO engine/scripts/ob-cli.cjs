@@ -408,6 +408,20 @@ function main() {
         if (replay && !replay.ok) process.exitCode = 2;
         return;
     }
+    if(command==='addon-survey') {
+        const { surveyDirectory, renderSurvey } = require('./lib/addon-survey.cjs');
+        const jars = option('jars');
+        if (!jars) throw new Error('請指定 --jars=<Addon JAR 資料夾>');
+        const rows = surveyDirectory(path.resolve(root, jars));
+        const folder = path.resolve(option('out') || path.join(root,'開發資料','review'));
+        const stamp = new Date().toISOString().replace(/[:.]/g,'-');
+        fs.mkdirSync(folder, { recursive: true });
+        const save = (name, text) => fs.writeFileSync(path.join(folder, name), text, { flag: 'wx' });
+        save('Addon Survey-' + stamp + '.md', renderSurvey(rows));
+        save('Addon Survey-' + stamp + '.json', JSON.stringify(rows, null, 2) + '\n');
+        console.log(JSON.stringify({ jars: rows.length, failed: rows.filter(row => row.error).length, report: path.join(folder, 'Addon Survey-' + stamp + '.md') }, null, 2));
+        return;
+    }
     if(command==='inventory') {
         const mapping=fs.readFileSync(path.join(root,'Recipe Mapping Draft.md'),'utf8');
         const inventory=formalBIOIndex(root,mapping).inventory;
@@ -427,7 +441,7 @@ function main() {
         console.log(JSON.stringify({file:texts.files,tags:bio.parseTagBIOMappingMarkdown(texts.tags).mappings.size,
             groups:bio.parseBIOGroupMappingMarkdown(texts.groups).mappings.size},null,2)); return;
     }
-    console.log('OB-CLI: parse --source-root=<Slimefun4 或 Slimefun5 Git 資料夾> [--source=slimefun4|slimefun5] | review scan/next/recalculate --normalized=<json> | review start --normalized=<json> --target=<ID> [--dry-run] [--backup-current] | review <action> --source=minecraft | preview --normalized=<json> [--write] | collections | inventory [--write] | audit-preferred [--scope=formal|preview|all] | health [--scope=formal|preview|all] [--vault=<path>] [--out=<dir>] | explore --target=<名稱或ID> [--used-by] [--depth=4] [--stage=early|mid|late] [--write] | impact --base=<json> --target=<json> [--vault=<path>] [--out=<dir>] | upstream --repo=<git> --base=<commit> --target=<commit> [--replay] [--out=<dir>] | scan-publication/publish/archive-publication --manifest=<path> [--write]');
+    console.log('OB-CLI: parse --source-root=<Slimefun4 或 Slimefun5 Git 資料夾> [--source=slimefun4|slimefun5] | review scan/next/recalculate --normalized=<json> | review start --normalized=<json> --target=<ID> [--dry-run] [--backup-current] | review <action> --source=minecraft | preview --normalized=<json> [--write] | collections | inventory [--write] | audit-preferred [--scope=formal|preview|all] | health [--scope=formal|preview|all] [--vault=<path>] [--out=<dir>] | explore --target=<名稱或ID> [--used-by] [--depth=4] [--stage=early|mid|late] [--write] | impact --base=<json> --target=<json> [--vault=<path>] [--out=<dir>] | upstream --repo=<git> --base=<commit> --target=<commit> [--replay] [--out=<dir>] | addon-survey --jars=<dir> [--out=<dir>] | scan-publication/publish/archive-publication --manifest=<path> [--write]');
     process.exitCode=1;
 }
 try { main(); } catch(error) { console.error('ERROR: '+error.message); process.exitCode=1; }

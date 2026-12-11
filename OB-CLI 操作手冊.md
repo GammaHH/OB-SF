@@ -501,6 +501,14 @@ node 'BIO engine/scripts/ob-cli.cjs' impact --base=<舊 Normalized Recipes.json>
 
 `impact` 比較兩份 Normalized 的配方語意，再沿依賴索引列出需要重審 Preferred 的 BIO。兩者都不寫回任何 BIO。
 
+## 8-4. Addon 普查
+
+```powershell
+node 'BIO engine/scripts/ob-cli.cjs' addon-survey --jars=D:/SF5-TestServer/plugins
+```
+
+需要 JDK 的 `jar` 與 `javap`。只讀 bytecode，不執行 JAR。
+
 ## 9. Publication SCAN
 
 **格式：**

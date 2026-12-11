@@ -11,7 +11,7 @@
 | 反向配方查詢 | 完成 |
 | SQ01 Upstream Intelligence | 完成（唯讀原型） |
 | V6.2 增量影響研究 | 完成（唯讀原型） |
-| SQ05 Addon 偵察 | 下一步 |
+| SQ05 Addon 偵察 | 完成 |
 
 ## SQ02
 
@@ -66,6 +66,22 @@ SQ03 後完整回歸：466 項全過（40 檔）。
 
 `recipe-impact.cjs`：配方語意指紋、新增／移除／修改／疑似改名、Tag 成員、Machine Mapping 差異、依賴索引推導的影響閉包與 Preferred 沿用判定。
 以兩個本機舊批次（2026-11-29 與 12-01）實測：356 個物品有差異，其中 347 個只改名稱、9 個配方實際改變，下游 294 份 BIO 標為「路線未變但依賴已變」。尚未接入正式發布流程。
+
+## SQ05 Addon 偵察
+
+`ob-cli.cjs addon-survey --jars=D:/SF5-TestServer/plugins`：以 `javap` 讀取已安裝的 24 個 JAR（不執行）。「物品定義」是 `new SlimefunItemStack` 的位置數，用自訂子類別建物品的 Addon（例如 Networks、SlimeTinker）會低估。
+
+| 建議順序 | Addon（安裝版本） | 物品定義 | 機器與配方特徵 | 理由 |
+| ---: | --- | ---: | --- | --- |
+| 1（試點） | ExoticGarden 1.7.3.7 | 122 | 39 classes、自訂 RecipeType 4、幾乎沒有電動機器 | 規模最小，用來驗證「Addon 來源 profile」這條路，成本最低 |
+| 2 | Supreme 1.0.5 | 226 | AContainer 18、MachineRecipe 呼叫點 65、自訂 RecipeType 3、無亂數 | 試點之後涵蓋量最大，配方多為靜態，可沿用 AContainer 處理 |
+| 3 | InfinityExpansion 1.1.3.10 | 215 | 自訂 RecipeType 3、機器不繼承 AContainer（自有基底）、軟依賴 LiteXpansion | 量大且已有 Runtime Probe 證據，但機器語意要另做 |
+
+三者 `Slimefun5/<名稱>` 的 release tag 與安裝版本相同（Supreme `v1.0.5`=64e8819c、InfinityExpansion `v1.1.3.10`=e20f4d43、ExoticGarden `v1.7.3.7`=ff8233cd），可固定來源。共同前置工作：現有 Parser 只認 Slimefun4／5 兩個來源 profile，需要 Addon profile 與跨來源物品身分解析。新增覆蓋率在寫出 profile 前無法精確估計。排序是依上表做的判斷，不是量測結果。
+
+## 主工作目錄實況（只讀，含未追蹤檔案）
+
+`health --scope=all --vault=D:\OB-SF`：正式 1305 筆結果同上；Preview 2 筆，斷鏈 8（尚無 BIO 的設備）。主工作目錄 git 狀態前後不變。
 
 ## 已知限制
 
