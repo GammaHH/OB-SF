@@ -91,14 +91,21 @@ async function buildDependencyIndex(documents) {
             }
             const machine = !recipe.external && !recipe.tagRepresentative && !reader.isManualMachine(recipe.machine)
                 ? reference({ name: recipe.machine }, 'equipment') : null;
+            const chosen = reader.chooseRecipe(node.path, [recipe], new Map(), new Map());
+            const choicesOf = (ingredient, position) => {
+                const choices = (ingredient.choices?.length ? ingredient.choices : [ingredient]).map(choice => reference(choice, 'material'));
+                const preferred = choices.findIndex(choice => choice.name === chosen?.ingredients[position].name);
+                return choices.map((choice, order) => ({ ...choice, selected: order === Math.max(preferred, 0) }));
+            };
             return {
                 key: recipe.key, recipeId: recipe.sourceRecipeId ?? null, provider: recipe.provider, section: recipe.section,
                 machineName: recipe.machine, machine, external: recipe.external, tagRepresentative: recipe.tagRepresentative,
                 preferred: recipe.preferred, preferredStages: recipe.preferredStages || [], selected: recipe === selected,
                 output: recipe.output,
-                ingredients: recipe.external ? [] : recipe.ingredients.map(ingredient => ({
+                label: reader.recipeLabel(recipe, { compact: true }),
+                ingredients: recipe.external ? [] : recipe.ingredients.map((ingredient, position) => ({
                     qty: ingredient.qty,
-                    choices: (ingredient.choices?.length ? ingredient.choices : [ingredient]).map(choice => reference(choice, 'material'))
+                    choices: choicesOf(ingredient, position)
                 })),
                 byproducts: (recipe.byproducts || []).map(item => reference(item, 'byproduct'))
             };

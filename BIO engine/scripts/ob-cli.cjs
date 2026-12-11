@@ -342,6 +342,29 @@ function main() {
         }).catch(error => { console.error('ERROR: '+error.message); process.exitCode=1; });
         return;
     }
+    if(command==='explore') {
+        const { buildDependencyIndex } = require('./lib/bio-dependency-index.cjs');
+        const explore = require('./lib/bio-explore.cjs');
+        const vault = path.resolve(option('vault') || root), query = option('target');
+        const stage = option('stage') || '', depth = Number(option('depth') || 4);
+        if (!query) throw new Error('請指定 --target=<名稱或 ID>');
+        if (!['','early','mid','late'].includes(stage)) throw new Error('--stage 須為 early、mid 或 late');
+        if (!Number.isInteger(depth) || depth < 1) throw new Error('--depth 須為正整數');
+        buildDependencyIndex(collectBIODocuments(vault, 'formal')).then(index => {
+            const found = explore.findTargets(index, query);
+            if (found.length !== 1) throw new Error(found.length ? '符合多份 BIO，請改用完整路徑：' + found.slice(0, 20).join('、') : '找不到 BIO：' + query);
+            const reverse = flag('used-by');
+            const text = reverse ? explore.renderUsedBy(explore.usedBy(index, found[0], { stage }))
+                : explore.renderTree(explore.expandTree(index, found[0], { stage, depth }));
+            if (!flag('write')) { console.log(text); return; }
+            const folder = path.resolve(option('out') || path.join(root,'開發資料','review'));
+            const output = path.join(folder, 'BIO ' + (reverse ? 'Used By' : 'Dependency Tree') + '-' + explore.bioName(found[0]) + '-' + new Date().toISOString().replace(/[:.]/g,'-') + '.md');
+            fs.mkdirSync(folder, { recursive: true });
+            fs.writeFileSync(output, text, { flag: 'wx' });
+            console.log('Report: ' + output);
+        }).catch(error => { console.error('ERROR: '+error.message); process.exitCode=1; });
+        return;
+    }
     if(command==='inventory') {
         const mapping=fs.readFileSync(path.join(root,'Recipe Mapping Draft.md'),'utf8');
         const inventory=formalBIOIndex(root,mapping).inventory;
@@ -361,7 +384,7 @@ function main() {
         console.log(JSON.stringify({file:texts.files,tags:bio.parseTagBIOMappingMarkdown(texts.tags).mappings.size,
             groups:bio.parseBIOGroupMappingMarkdown(texts.groups).mappings.size},null,2)); return;
     }
-    console.log('OB-CLI: parse --source-root=<Slimefun4 或 Slimefun5 Git 資料夾> [--source=slimefun4|slimefun5] | review scan/next/recalculate --normalized=<json> | review start --normalized=<json> --target=<ID> [--dry-run] [--backup-current] | review <action> --source=minecraft | preview --normalized=<json> [--write] | collections | inventory [--write] | audit-preferred [--scope=formal|preview|all] | health [--scope=formal|preview|all] [--vault=<path>] [--out=<dir>] | scan-publication/publish/archive-publication --manifest=<path> [--write]');
+    console.log('OB-CLI: parse --source-root=<Slimefun4 或 Slimefun5 Git 資料夾> [--source=slimefun4|slimefun5] | review scan/next/recalculate --normalized=<json> | review start --normalized=<json> --target=<ID> [--dry-run] [--backup-current] | review <action> --source=minecraft | preview --normalized=<json> [--write] | collections | inventory [--write] | audit-preferred [--scope=formal|preview|all] | health [--scope=formal|preview|all] [--vault=<path>] [--out=<dir>] | explore --target=<名稱或ID> [--used-by] [--depth=4] [--stage=early|mid|late] [--write] | scan-publication/publish/archive-publication --manifest=<path> [--write]');
     process.exitCode=1;
 }
 try { main(); } catch(error) { console.error('ERROR: '+error.message); process.exitCode=1; }

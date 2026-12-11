@@ -7,9 +7,9 @@
 | 任務 | 狀態 |
 | --- | --- |
 | SQ02 BIO Health Inspector＋Dependency Index | 完成，離線驗收通過 |
-| SQ03 Recipe Dependency Explorer | 下一步 |
-| 反向配方查詢 | 待做 |
-| SQ01 Upstream Intelligence | 待做 |
+| SQ03 Recipe Dependency Explorer | 完成（Obsidian 畫面待人工驗收） |
+| 反向配方查詢 | 完成 |
+| SQ01 Upstream Intelligence | 下一步 |
 | V6.2 增量影響研究 | 待做 |
 | SQ05 Addon 偵察 | 待做 |
 
@@ -36,6 +36,14 @@
 
 這些都只回報，未修改任何 BIO。
 
+## SQ03 與反向查詢
+
+`scripts/lib/bio-explore.cjs`（展開、路線選擇、反向分級，CLI 與介面共用）、`搜尋介面模塊/bio_explorer_view.js`、Vault 筆記 `OB-SF 依賴探索.md`、OB-CLI `explore`。
+
+評估結果：V4 匯出已有單一目標 Mermaid 樹與總量計算，這裡不重做總量；缺的是逐層展開、切換與反查。採原生 `<details>`／`<select>`，展開時才計算下一層，無新依賴。
+
+SQ03 後完整回歸：466 項全過（40 檔）。
+
 ## 已知限制
 
 - 圖片檢查以掃描目標的實際檔案為準；worktree 沒有未追蹤的圖片，掃主 Vault 請加 `--vault=D:\OB-SF`。
@@ -45,3 +53,5 @@
 ## 人工驗收（Pending）
 
 - 在 Obsidian 開啟 `BIO Health-*.md`，抽查連結可點、分類合理。
+- 開啟 `OB-SF 依賴探索.md`：搜尋、展開／折疊、切換路線與替代材料、點連結開啟 BIO、「能做什麼」清單。離線測試用假 DOM，不能代替實際畫面。
+- 探索筆記每次開啟都重建索引；若開啟明顯卡頓請回報。

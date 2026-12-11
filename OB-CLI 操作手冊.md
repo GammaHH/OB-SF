@@ -479,6 +479,17 @@ node 'BIO engine/scripts/ob-cli.cjs' health --scope=all
 
 讀法：**錯誤**需要處理；**警告**需要人工判斷；**資訊**（尚未建立的 ID、沒有被引用、沒有圖片、共用 alias）不代表有問題。只有讀取失敗時結束碼為 2。
 
+## 8-2. 依賴樹與反向查詢
+
+Obsidian 內開啟 `OB-SF 依賴探索.md`：輸入物品名稱，切換「需要什麼／能做什麼」，逐層展開、改路線或替代材料。命令列版本：
+
+```powershell
+node 'BIO engine/scripts/ob-cli.cjs' explore --target=進階工作台 --depth=3
+node 'BIO engine/scripts/ob-cli.cjs' explore --target=minecraft:iron_ingot --used-by --write
+```
+
+`--used-by` 的分級：**必要**＝少了它就沒有任何路線可做；**Preferred 採用**＝預設路線實際會用到；**僅可選**＝只出現在其他路線或替代材料。`--write` 才寫檔，預設只印出。
+
 ## 9. Publication SCAN
 
 **格式：**
