@@ -328,8 +328,8 @@ function main() {
         const vault = path.resolve(option('vault') || root), scope = option('scope') || 'formal';
         const mappingFile = path.join(vault,'Recipe Mapping Draft.md');
         const target = path.resolve(option('out') || path.join(root,'開發資料','review'));
-        inspectHealth(collectBIODocuments(vault, scope), { assets: listAssets(vault),
-            mapping: fs.readFileSync(mappingFile,'utf8') }).then(({ health, index }) => {
+        inspectHealth(collectBIODocuments(vault, scope === 'preview' ? 'all' : scope), { assets: listAssets(vault),
+            mapping: fs.readFileSync(mappingFile,'utf8'), reportScopes: scope === 'all' ? ['formal','preview'] : [scope] }).then(({ health, index }) => {
             const stamp = new Date().toISOString().replace(/[:.]/g, '-');
             const files = { report: 'BIO Health-' + stamp + '.md', json: 'BIO Health-' + stamp + '.json', index: 'BIO Dependency Index-' + stamp + '.json' };
             fs.mkdirSync(target, { recursive: true });
@@ -366,7 +366,8 @@ function main() {
         return;
     }
     if(command==='impact') {
-        const { diffRegistries, assessImpact, renderImpact } = require('./lib/recipe-impact.cjs');
+        const { diffRegistries, diffMachineMapping, assessImpact, renderImpact } = require('./lib/recipe-impact.cjs');
+        const { providerRecords } = require('../BIO 相關模組/MC解析器模塊/bio/machine_recipe_mapping');
         const { buildDependencyIndex } = require('./lib/bio-dependency-index.cjs');
         const baseFile = option('base'), targetFile = option('target');
         if (!baseFile || !targetFile) throw new Error('請指定 --base=<Normalized Recipes.json> 與 --target=<Normalized Recipes.json>');
@@ -374,7 +375,12 @@ function main() {
         const diff = diffRegistries(read(baseFile), read(targetFile));
         const vault = path.resolve(option('vault') || root);
         buildDependencyIndex(collectBIODocuments(vault, 'formal')).then(index => {
-            const impact = assessImpact(diff, index);
+            const mappingBefore = option('base-mapping'), mappingAfter = option('target-mapping');
+            if (Boolean(mappingBefore) !== Boolean(mappingAfter)) throw new Error('--base-mapping 與 --target-mapping 須一起指定');
+            const text = file => fs.readFileSync(path.resolve(root, file), 'utf8');
+            const impact = assessImpact(diff, index, {
+                folderProviders: providerRecords(fs.readFileSync(path.join(vault,'Recipe Mapping Draft.md'),'utf8')),
+                mappingRows: mappingBefore ? diffMachineMapping(text(mappingBefore), text(mappingAfter), index) : null });
             const folder = path.resolve(option('out') || path.join(root,'開發資料','review'));
             const stamp = new Date().toISOString().replace(/[:.]/g,'-');
             fs.mkdirSync(folder, { recursive: true });
@@ -404,12 +410,12 @@ function main() {
         save('Upstream Impact-' + stamp + '.md', renderUpstream(report, replay));
         save('Upstream Impact-' + stamp + '.json', JSON.stringify({ report, replay }, null, 2) + '\n');
         console.log(JSON.stringify({ base: report.base, target: report.target, commits: report.commits, files: report.files.length,
-            risks: report.risks.length, replay: replay ? replay.ok : 'skipped', report: path.join(folder, 'Upstream Impact-' + stamp + '.md') }, null, 2));
-        if (replay && !replay.ok) process.exitCode = 2;
+            risks: report.risks.length, replay: replay ? replay.state : 'skipped', report: path.join(folder, 'Upstream Impact-' + stamp + '.md') }, null, 2));
+        if (replay && !replay.confirmed) process.exitCode = 2;
         return;
     }
     if(command==='addon-survey') {
-        const { surveyDirectory, renderSurvey } = require('./lib/addon-survey.cjs');
+        const { surveyDirectory, surveyStatus, renderSurvey } = require('./lib/addon-survey.cjs');
         const jars = option('jars');
         if (!jars) throw new Error('請指定 --jars=<Addon JAR 資料夾>');
         const rows = surveyDirectory(path.resolve(root, jars));
@@ -419,7 +425,9 @@ function main() {
         const save = (name, text) => fs.writeFileSync(path.join(folder, name), text, { flag: 'wx' });
         save('Addon Survey-' + stamp + '.md', renderSurvey(rows));
         save('Addon Survey-' + stamp + '.json', JSON.stringify(rows, null, 2) + '\n');
-        console.log(JSON.stringify({ jars: rows.length, failed: rows.filter(row => row.error).length, report: path.join(folder, 'Addon Survey-' + stamp + '.md') }, null, 2));
+        const status = surveyStatus(rows);
+        if (status !== 'COMPLETE') process.exitCode = 2;
+        console.log(JSON.stringify({ status, jars: rows.length, failed: rows.filter(row => row.error).length, report: path.join(folder, 'Addon Survey-' + stamp + '.md') }, null, 2));
         return;
     }
     if(command==='inventory') {
@@ -441,7 +449,7 @@ function main() {
         console.log(JSON.stringify({file:texts.files,tags:bio.parseTagBIOMappingMarkdown(texts.tags).mappings.size,
             groups:bio.parseBIOGroupMappingMarkdown(texts.groups).mappings.size},null,2)); return;
     }
-    console.log('OB-CLI: parse --source-root=<Slimefun4 或 Slimefun5 Git 資料夾> [--source=slimefun4|slimefun5] | review scan/next/recalculate --normalized=<json> | review start --normalized=<json> --target=<ID> [--dry-run] [--backup-current] | review <action> --source=minecraft | preview --normalized=<json> [--write] | collections | inventory [--write] | audit-preferred [--scope=formal|preview|all] | health [--scope=formal|preview|all] [--vault=<path>] [--out=<dir>] | explore --target=<名稱或ID> [--used-by] [--depth=4] [--stage=early|mid|late] [--write] | impact --base=<json> --target=<json> [--vault=<path>] [--out=<dir>] | upstream --repo=<git> --base=<commit> --target=<commit> [--replay] [--out=<dir>] | addon-survey --jars=<dir> [--out=<dir>] | scan-publication/publish/archive-publication --manifest=<path> [--write]');
+    console.log('OB-CLI: parse --source-root=<Slimefun4 或 Slimefun5 Git 資料夾> [--source=slimefun4|slimefun5] | review scan/next/recalculate --normalized=<json> | review start --normalized=<json> --target=<ID> [--dry-run] [--backup-current] | review <action> --source=minecraft | preview --normalized=<json> [--write] | collections | inventory [--write] | audit-preferred [--scope=formal|preview|all] | health [--scope=formal|preview|all] [--vault=<path>] [--out=<dir>] | explore --target=<名稱或ID> [--used-by] [--depth=4] [--stage=early|mid|late] [--write] | impact --base=<json> --target=<json> [--base-mapping=<md> --target-mapping=<md>] [--vault=<path>] [--out=<dir>] | upstream --repo=<git> --base=<commit> --target=<commit> [--replay] [--out=<dir>] | addon-survey --jars=<dir> [--out=<dir>] | scan-publication/publish/archive-publication --manifest=<path> [--write]');
     process.exitCode=1;
 }
 try { main(); } catch(error) { console.error('ERROR: '+error.message); process.exitCode=1; }

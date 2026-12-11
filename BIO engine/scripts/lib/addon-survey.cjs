@@ -72,16 +72,25 @@ function run(command, args, cwd) {
     return result.stdout;
 }
 
+const isClassName = name => /^[\p{L}_$][\p{L}\p{N}_$]*(?:\.[\p{L}\p{N}_$]+)*$/u.test(name);
+
+const surveyStatus = rows => {
+    const failed = rows.filter(row => row.error).length;
+    if (!rows.length || failed === rows.length) return 'FAILED';
+    return failed || rows.some(row => row.skippedEntries) ? 'PARTIAL' : 'COMPLETE';
+};
+
 function surveyJar(jar) {
     const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'obsf-addon-'));
     try {
         const entries = run('jar', ['tf', jar]).split(/\r?\n/);
-        const classes = entries.filter(name => name.endsWith('.class') && !/(^|\/)(module-info|package-info)\.class$/.test(name))
+        const names = entries.filter(name => name.endsWith('.class') && !/(^|\/)(module-info|package-info)\.class$/.test(name))
             .map(name => name.slice(0, -'.class'.length).replaceAll('/', '.'));
+        const classes = names.filter(isClassName);
         let text = '';
         for (let start = 0; start < classes.length; start += 100)
             text += run('javap', ['-c', '-p', '-classpath', jar, ...classes.slice(start, start + 100)], folder);
-        return { jar: path.basename(jar), ...summarize(parseJavap(text)) };
+        return { jar: path.basename(jar), ...summarize(parseJavap(text)), skippedEntries: names.length - classes.length };
     } finally { fs.rmSync(folder, { recursive: true, force: true }); }
 }
 
@@ -105,4 +114,4 @@ function renderSurvey(rows) {
     return lines.join('\n') + '\n';
 }
 
-module.exports = { parseJavap, summarize, surveyJar, surveyDirectory, renderSurvey };
+module.exports = { parseJavap, summarize, surveyJar, surveyDirectory, surveyStatus, isClassName, renderSurvey };

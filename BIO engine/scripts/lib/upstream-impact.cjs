@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const { createHash } = require('node:crypto');
 const { sourceProfiles } = require('../../BIO 相關模組/Slimefun解析器模塊/slimefun_parser');
 const { diffRegistries } = require('./recipe-impact.cjs');
 const { readSF5ItemNames } = require('./sf5-items-locale.cjs');
@@ -131,9 +132,10 @@ function commitLocale(repo, commit, folder) {
     }
 }
 
-function replayParser(repo, commit, workspace) {
+function replayParser(repo, commit, workspace, side) {
     const engine = path.resolve(__dirname, '../..');
-    const copy = path.join(workspace, commit.slice(0, 10));
+    const copy = path.join(workspace, side + '-' + commit);
+    if (fs.existsSync(copy)) throw new Error('重播資料夾已存在：' + copy);
     fs.cpSync(engine, path.join(copy, 'BIO engine'), { recursive: true, filter: source => !source.includes('node_modules') });
     const parser = path.join(copy, 'BIO engine', 'BIO 相關模組', 'Slimefun解析器模塊', 'slimefun_parser.js');
     const text = fs.readFileSync(parser, 'utf8');
@@ -146,32 +148,70 @@ function replayParser(repo, commit, workspace) {
     const locale = commitLocale(repo, commit, copy);
     const run = spawnSync(process.execPath, [cli, '--source-root=' + path.resolve(repo), '--source=slimefun5', '--output=run',
         ...(locale.file ? ['--locale-file=' + locale.file] : [])], { encoding: 'utf8', windowsHide: true, maxBuffer: 1 << 28, env: systemToolsEnv() });
-    const output = path.join(copy, 'run', 'Normalized Recipes.json');
-    if (run.error || run.signal || !fs.existsSync(output))
-        return { ok: false, commit, error: (run.stderr || run.error?.message || 'Parser 未產生輸出').slice(-4000) };
-    return { ok: true, commit, localeError: locale.error, exitCode: run.status, registry: JSON.parse(fs.readFileSync(output, 'utf8')) };
+    const result = replayOutcome(run, commit, path.join(copy, 'run', 'Normalized Recipes.json'));
+    return { ...result, localeError: locale.error,
+        localeSha256: locale.file ? createHash('sha256').update(fs.readFileSync(locale.file)).digest('hex') : null };
+}
+
+function replayOutcome(run, commit, output) {
+    const exists = fs.existsSync(output);
+    const registry = exists ? JSON.parse(fs.readFileSync(output, 'utf8')) : null;
+    if (run.error || run.signal || run.status !== 0 || !registry) return { ok: false, commit, exitCode: run.status ?? null,
+        error: (run.stderr || run.error?.message || (registry ? 'Parser 以結束碼 ' + run.status + ' 結束（零配方或 ERROR 診斷）'
+            : 'Parser 未產生輸出')).slice(-4000), stats: registry?.stats ?? null };
+    return { ok: true, commit, exitCode: run.status, registry };
+}
+
+function replayEnvironment() {
+    const engine = path.resolve(__dirname, '../..');
+    const hash = createHash('sha256');
+    for (const folder of ['BIO 相關模組/Slimefun解析器模塊', 'scripts/java']) {
+        const directory = path.join(engine, folder);
+        for (const name of fs.readdirSync(directory).filter(value => /\.(?:js|java)$/.test(value)).sort())
+            hash.update(name).update(fs.readFileSync(path.join(directory, name)));
+    }
+    hash.update(fs.readFileSync(path.join(engine, 'scripts', 'slimefun-parser.cjs')));
+    const version = (command, args) => {
+        const run = spawnSync(command, args, { encoding: 'utf8', windowsHide: true, env: systemToolsEnv() });
+        return run.error ? null : (run.stdout || run.stderr || '').split('\n')[0].trim() || null;
+    };
+    return { parserSha256: hash.digest('hex'), node: process.version, java: version('java', ['-version']),
+        git: version('git', ['--version']), tar: version('tar', ['--version']) };
 }
 
 const recognizers = ['dustDispatchRecipesAdded', 'multiBlockListRecipesAdded', 'staticListRecipesAdded', 'tagLoopRecipesAdded',
     'helperRecipesAdded', 'refineryRecipesAdded', 'confirmedMachineRegistrations', 'resolvedMachineCalls'];
 const lostRecognizers = (before, after) => recognizers.filter(key => before[key] > 0 && !after[key]);
 
+const gapStats = ['unresolved', 'missingItemIds', 'missingRecipeTypes', 'unresolvedConstructors', 'unresolvedIngredients', 'syntaxErrors'];
+const coverageLoss = (before, after) => [
+    ...recognizers.filter(key => (after[key] || 0) < (before[key] || 0)),
+    ...gapStats.filter(key => (after[key] || 0) > (before[key] || 0))
+].map(key => key + ' ' + (before[key] || 0) + ' → ' + (after[key] || 0));
+
 const tally = values => values.reduce((counts, value) => ({ ...counts, [value]: (counts[value] || 0) + 1 }), {});
 
-function replayDiff(repo, report, workspace) {
-    const base = replayParser(repo, report.base, workspace), target = replayParser(repo, report.target, workspace);
-    if (!base.ok || !target.ok) return { ok: false, base: { ...base, registry: undefined }, target: { ...target, registry: undefined } };
-    const summary = value => ({ exitCode: value.exitCode, localeError: value.localeError, stats: value.registry.stats,
-        diagnostics: tally((value.registry.diagnostics || []).map(row => row.code || row.status)) });
-    return { ok: true, base: summary(base), target: summary(target), lostRecognizers: lostRecognizers(base.registry.stats, target.registry.stats),
+function replayDiff(repo, report, workspace, { replay = replayParser, environment = replayEnvironment } = {}) {
+    const base = replay(repo, report.base, workspace, 'base');
+    const target = report.target === report.base ? base : replay(repo, report.target, workspace, 'target');
+    const shared = { environment: environment(), reusedSingleRun: target === base };
+    if (!base.ok || !target.ok) return { ok: false, state: 'FAILED', confirmed: false, ...shared,
+        base: { ...base, registry: undefined }, target: { ...target, registry: undefined } };
+    const summary = value => ({ exitCode: value.exitCode, localeError: value.localeError, localeSha256: value.localeSha256 ?? null,
+        stats: value.registry.stats, diagnostics: tally((value.registry.diagnostics || []).map(row => row.code || row.status)) });
+    const degradation = coverageLoss(base.registry.stats, target.registry.stats);
+    return { ok: true, state: degradation.length ? 'DEGRADED' : 'COMPARABLE', confirmed: !degradation.length, degradation, ...shared,
+        base: summary(base), target: summary(target), lostRecognizers: lostRecognizers(base.registry.stats, target.registry.stats),
         diff: diffRegistries(base.registry, target.registry) };
 }
 
 function renderUpstream(report, replay, { limit = 80 } = {}) {
     const lines = ['# SF5 Upstream Impact', '', '- Baseline：`' + report.base + '`', '- Target：`' + report.target + '`',
         '- Commits：' + report.commits, '- Changed files：' + report.files.length,
-        '- 只有翻譯與建置變更：' + (report.translationOnly ? '是' : '否'),
+        '- 只有語言檔與建置／文件類檔案變更：' + (report.translationOnly ? '是' : '否'),
         '- 共用機器基底（AContainer／MultiBlockMachine）有改：' + (report.sharedMachineBaseChanged ? '是' : '否'),
+        ...(replay?.environment ? ['- 重播環境：Node ' + replay.environment.node + '；' + replay.environment.java + '；' +
+            replay.environment.git + '；' + replay.environment.tar, '- Parser SHA-256：`' + replay.environment.parserSha256 + '`'] : []),
         '', '唯讀分析。檔案分類是啟發式判斷；是否真的改變配方以下方 Parser 重播為準。', '',
         '| 類型 | 檔案數 | 可能影響 |', '| --- | ---: | --- |',
         ...Object.entries(categories).filter(([code]) => report.counts[code]).map(([code, [label, effect]]) =>
@@ -193,11 +233,15 @@ function renderUpstream(report, replay, { limit = 80 } = {}) {
         if (replay.lostRecognizers.length) lines.push('', '**Parser 辨識失效：' + replay.lostRecognizers.join('、') +
             ' 在 Target 歸零。下方的移除與減少多半是 Parser 看不懂新寫法，不能當作上游刪除配方。**');
         const { diff } = replay;
-        section('新增物品', diff.added);
-        section('移除物品', diff.removed);
-        section('配方變更', diff.changed.filter(row => row.semantic).map(row => row.id + '：新增 ' + row.added.length + '、移除 ' +
-            row.removed.length + '、修改 ' + row.modified.length + '、改名 ' + row.renamed.length + '、狀態 ' + row.statusChanged.length));
-        section('Tag 成員', diff.tags.map(row => row.tag + '：+' + row.added.length + ' −' + row.removed.length));
+        if (!replay.confirmed) lines.push('', '**解析覆蓋退化（' + replay.degradation.join('、') +
+            '），以下差異全部未確認：缺少的物品或配方可能只是 Parser 看不懂，不能當作上游刪除。**');
+        const unconfirmed = replay.confirmed ? '' : '（未確認）';
+        section('新增物品' + unconfirmed, diff.added);
+        section(replay.confirmed ? '移除物品' : 'Target 未解析到的物品（未確認，不代表上游刪除）', diff.removed);
+        section('配方變更' + unconfirmed, diff.changed.filter(row => row.semantic).map(row => row.id + '：新增 ' + row.added.length + '、移除 ' +
+            row.removed.length + '、修改 ' + row.modified.length + '、改名 ' + row.renamed.length + '、狀態 ' + row.statusChanged.length + '、證據不足 ' + row.unverified.length));
+        section('比較限制', diff.limitations || []);
+        section('Tag 成員' + unconfirmed, diff.tags.map(row => row.tag + '：+' + row.added.length + ' −' + row.removed.length));
         const codes = [...new Set([...Object.keys(replay.base.diagnostics), ...Object.keys(replay.target.diagnostics)])]
             .filter(code => replay.base.diagnostics[code] !== replay.target.diagnostics[code]);
         section('診斷數量變化', codes.map(code => code + '：' + (replay.base.diagnostics[code] || 0) + ' → ' + (replay.target.diagnostics[code] || 0)));
@@ -205,4 +249,4 @@ function renderUpstream(report, replay, { limit = 80 } = {}) {
     return lines.join('\n') + '\n';
 }
 
-module.exports = { categories, analyzeUpstream, replayDiff, renderUpstream, classify, lostRecognizers };
+module.exports = { categories, analyzeUpstream, replayDiff, replayOutcome, renderUpstream, classify, lostRecognizers };

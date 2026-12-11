@@ -61,7 +61,8 @@ test('an alternative that only lacks data is not turned into a blocking cycle', 
         bio('A/晶.md', { routes: [route([material('物')])] })
     ]);
     assert.equal(find(health, 'BLOCKED_CYCLE').length, 0);
-    assert.equal(find(health, 'PREFERRED_CYCLE').length, 1);
+    assert.equal(find(health, 'PREFERRED_CYCLE').length, 0);
+    assert.equal(find(health, 'CYCLE_UNDETERMINED').length, 1);
     assert.equal(find(health, 'BROKEN_REFERENCE').length, 1);
 });
 

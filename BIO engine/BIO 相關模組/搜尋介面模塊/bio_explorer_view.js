@@ -71,14 +71,19 @@ function renderExplorer(container, index, { openLink }) {
         if (item?.role === 'material') row.push('×' + item.qty);
         const entry = file && entries.get(file);
         const cycle = file && trail.includes(file);
-        const dependencies = entry && !cycle ? explore.dependenciesOf(entry, state) : { route: null, items: [] };
-        const { route, items } = dependencies;
-        if (!file) row.push(explore.states[item.choice.status]);
+        const dependencies = entry && !cycle
+            ? explore.dependenciesOf(entry, { ...state, entries, trail: [...trail, file] }) : { route: null, items: [] };
+        const { route, items, stageFallback, simulated } = dependencies;
+        if (item?.cycleFallback) row.push('Tag 代表材料遇到循環，改用另一個成員');
+        if (!file) row.push(explore.states[item.choice.status] + (item.choice.status === 'AMBIGUOUS'
+            ? '：' + item.choice.matches.join('、') + '。V4 搜尋介面可能已取其中一份，請改用完整路徑' : ''));
         else if (cycle) row.push(explore.states.cycle);
         else if (!route) row.push(explore.states['no-route']);
         else {
             if (route.external) row.push('外部取得');
             if (route.output > 1) row.push('每批產 ' + route.output);
+            if (stageFallback) row.push('階段 Preferred 循環，已改用通用預設');
+            if (simulated) row.push('手動指定（模擬）');
         }
 
         const branch = items.length > 0 || (entry && !cycle && entry.routes.length > 1);
@@ -86,8 +91,9 @@ function renderExplorer(container, index, { openLink }) {
         const label = element.createEl(branch ? 'summary' : 'span');
         if (file) bioLink(label, file); else label.createEl('span', { text: item.choice.name });
         if (row.length) label.createEl('span', { text: ' （' + row.join('；') + '）' });
-        if (item?.choices.length > 1) choiceBox(label, item.choices.map(choice => [choice.name, '改用 ' + choice.name.split('/').pop()]),
-            item.choice.name, value => state.ingredientChoices.set(item.key, value));
+        if (item?.choices.length > 1) choiceBox(label, item.choices.map(choice =>
+            [choice.key, '改用 ' + choice.name.split('/').pop() + ' ×' + node.item.qty / item.choice.qty * choice.qty]),
+            item.choice.key, value => state.ingredientChoices.set(item.key, value));
         if (!branch) return;
 
         const id = [...trail, file, item?.key ?? ''].join('\u0000');

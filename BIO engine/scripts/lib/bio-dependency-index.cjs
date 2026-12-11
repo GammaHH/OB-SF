@@ -1,10 +1,19 @@
 const path = require('node:path');
 const reader = require('../../BIO 相關模組/搜尋介面模塊/bio_reader_v4');
 const { bioIdentity } = require('../../BIO 相關模組/MC解析器模塊/bio/bio_inventory');
+const { rootForPreview } = require('./bio-preview-paths.cjs');
 
 const bioTypes = /^(?:mc-(?:item|drop|geo|tag)|sf-(?:item|drop|geo))$/i;
 const nameKey = value => String(value ?? '').trim().replace(/\\/g, '/').replace(/\.md$/i, '').normalize('NFC').toLowerCase();
 const folderOf = file => file.slice(0, file.lastIndexOf('/') + 1);
+const namespacedId = /^[a-z][a-z0-9_.-]*:[A-Za-z0-9_./-]+$/;
+
+function batchOf(file) {
+    const root = rootForPreview(file);
+    if (!root) return null;
+    const rest = file.slice(root.length + 1).split('/');
+    return rest.length > 1 ? root + '/' + rest[0] : root;
+}
 
 function createResolver(nodes) {
     const tiers = [new Map(), new Map(), new Map(), new Map()];
@@ -19,18 +28,22 @@ function createResolver(nodes) {
         add(0, node.path, node);
         add(1, path.posix.basename(node.path), node);
         for (const id of [meta.id, meta.minecraft_id, meta.derived_group, meta.minecraft_tag && '#' + meta.minecraft_tag]) add(2, id, node);
+        const identity = bioIdentity(meta);
+        if (identity.kind === 'item') add(2, identity.id, node);
         for (const alias of [].concat(meta.aliases || [])) add(3, alias, node);
     }
     function resolve(name, from) {
         const key = nameKey(name);
         for (let tier = 0; tier < tiers.length; tier++) {
-            if (tier === 1 && key.includes('/')) break;
-            let matches = [...(tiers[tier].get(key) || [])].filter(node => from.scope === 'preview' || node.scope === 'formal');
+            if (tier === 1 && key.includes('/')) continue;
+            if (tier === 3 && key.includes('/') && !key.includes(':')) break;
+            let matches = [...(tiers[tier].get(key) || [])].filter(node => node.scope === 'formal' ||
+                (from.scope === 'preview' && (tier === 0 || batchOf(node.path) === batchOf(from.path))));
             if (!matches.length) continue;
             if (matches.length > 1 && from.scope === 'preview') {
                 const local = matches.filter(node => folderOf(node.path) === folderOf(from.path));
-                const formal = matches.filter(node => node.scope === 'formal');
-                if (local.length) matches = local; else if (formal.length) matches = formal;
+                const batch = matches.filter(node => node.scope === 'preview');
+                if (local.length) matches = local; else if (batch.length) matches = batch;
             }
             return matches.length === 1 ? { node: matches[0], matches: [matches[0].path] }
                 : { node: null, matches: matches.map(value => value.path).sort() };
@@ -78,7 +91,7 @@ async function buildDependencyIndex(documents) {
         const routes = parsed.recipes.map((recipe, index) => {
             function reference(item, role) {
                 const found = resolve(item.name, node);
-                let status = found.node ? 'RESOLVED' : found.matches.length ? 'AMBIGUOUS' : item.rawId ? 'UNBUILT_ID' : 'MISSING';
+                let status = found.node ? 'RESOLVED' : found.matches.length ? 'AMBIGUOUS' : item.rawId || namespacedId.test(item.name) ? 'UNBUILT_ID' : 'MISSING';
                 let target = found.node?.path ?? null;
                 if (role === 'equipment' && found.node?.collection) { status = 'NOT_A_MACHINE'; target = null; }
                 if (status !== 'RESOLVED') unresolved.push({ from: node.path, route: index, role, name: item.name, status });
@@ -93,15 +106,18 @@ async function buildDependencyIndex(documents) {
                 ? reference({ name: recipe.machine }, 'equipment') : null;
             const chosen = reader.chooseRecipe(node.path, [recipe], new Map(), new Map());
             const choicesOf = (ingredient, position) => {
-                const choices = (ingredient.choices?.length ? ingredient.choices : [ingredient]).map(choice => reference(choice, 'material'));
-                const preferred = choices.findIndex(choice => choice.name === chosen?.ingredients[position].name);
+                const choices = (ingredient.choices?.length ? ingredient.choices : [ingredient]).map(choice =>
+                    ({ ...reference(choice, 'material'), key: JSON.stringify([choice.name, choice.type, choice.qty]) }));
+                const picked = chosen?.ingredients[position];
+                const preferred = choices.findIndex(choice => picked?.selectionValue
+                    ? choice.key === picked.selectionValue : choice.name === picked?.name);
                 return choices.map((choice, order) => ({ ...choice, selected: order === Math.max(preferred, 0) }));
             };
             return {
                 key: recipe.key, recipeId: recipe.sourceRecipeId ?? null,
                 recipeIds: recipe.sourceRecipeIds || (recipe.sourceRecipeId ? [recipe.sourceRecipeId] : []), provider: recipe.provider, section: recipe.section,
                 machineName: recipe.machine, machine, external: recipe.external, tagRepresentative: recipe.tagRepresentative,
-                preferred: recipe.preferred, preferredStages: recipe.preferredStages || [], selected: recipe === selected,
+                pending: reader.isPendingAcquisition(recipe), preferred: recipe.preferred, preferredStages: recipe.preferredStages || [], selected: recipe === selected,
                 output: recipe.output,
                 label: reader.recipeLabel(recipe, { compact: true }),
                 ingredients: recipe.external ? [] : recipe.ingredients.map((ingredient, position) => ({
@@ -127,4 +143,4 @@ async function buildDependencyIndex(documents) {
     };
 }
 
-module.exports = { buildDependencyIndex };
+module.exports = { buildDependencyIndex, batchOf };
