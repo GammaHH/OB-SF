@@ -271,3 +271,50 @@ test('M5: partial or total survey failure is visible and JAR entry names cannot 
         ['FAILED', 'PARTIAL', 'COMPLETE']);
     assert.deepEqual(['a.b.C$1', '-J-Xmx1g', '@args', 'a b'].map(isClassName), [true, false, false, false]);
 });
+
+test('audit X-H1: preview references never cross namespaces or batches, even by full path', async () => {
+    const preview = (file, recipes, meta = {}) => doc('@自動化BIO Preview/' + file, recipes, { scope: 'preview', ...meta });
+    const salt = outside('A/鹽.md', { id: 'minecraft:salt' });
+    const shared = [salt,
+        preview('batch/one/物.md', [route([item('slimefun:SALT'), item('@自動化BIO Preview/batch/two/別')])]),
+        preview('batch/two/別.md', []),
+        preview('plugin/甲.md', [route([item('乙')])], { head: ['preview_manifest: p/one.json'] }),
+        preview('plugin/乙.md', [], { head: ['preview_manifest: p/two.json'] })];
+    const { health } = await inspectHealth(shared, { reportScopes: ['preview'] });
+    assert.deepEqual(of(health, 'BROKEN_REFERENCE').map(row => row.detail).sort(),
+        ['@自動化BIO Preview/batch/two/別', '乙'].sort());
+    assert.deepEqual(of(health, 'UNBUILT_ID').map(row => row.detail), ['slimefun:SALT']);
+});
+
+test('audit X-H2: an addon route to another owner\'s item never removes the item or an unrelated Preferred', async () => {
+    const vanillaBio = source => {
+        const text = ['---', 'type: mc-item', 'minecraft_id: minecraft:diamond', '---', '# 合成/取得', '', '### 常規',
+            route([item('ORE')], { marker: preferred, source }), ''].join('\n');
+        return buildDependencyIndex([outside('A/ORE.md'), { path: 'A/鑽石.md', text, frontmatter: parseFrontmatter(text), cacheReady: true, scope: 'formal' }]);
+    };
+    const essence = (recipes, extra = {}) => {
+        const value = registry(recipes ? [['X', recipes]] : []);
+        if (recipes) Object.assign(value.items[0], { id: 'minecraft:diamond', foreignIdentity: true });
+        return Object.assign(value, extra);
+    };
+    const withRoute = essence([recipe('eg')]), without = essence(null);
+    const removal = diffRegistries(withRoute, without);
+    assert.deepEqual([removal.removed, removal.changed.map(row => [row.id, row.removed])], [[], [['minecraft:diamond', ['eg']]]]);
+    const addition = diffRegistries(without, withRoute);
+    assert.deepEqual([addition.added, addition.changed.map(row => row.added)], [[], [['eg']]]);
+    const statuses = async (diff, source) => assessImpact(diff, await vanillaBio(source), { mappingRows: [] })
+        .decisions.filter(row => row.path === 'A/鑽石.md').map(row => row.status);
+    assert.deepEqual(await statuses(removal, 'vanilla'), ['KEEP_ROUTES_CHANGED']);
+    assert.deepEqual(await statuses(addition, 'vanilla'), ['KEEP_ROUTES_CHANGED']);
+    assert.deepEqual(await statuses(removal, 'eg'), ['REVIEW_PREFERRED']);
+    assert.deepEqual(await statuses(removal, undefined), ['UNDETERMINED']);
+
+    const rebound = diffRegistries(withRoute, essence([recipe('eg', undefined, { registeredBy: 'slimefun:OTHER' })]));
+    assert.deepEqual(rebound.changed.map(row => row.modified), [['eg']]);
+    const configured = diffRegistries(withRoute, essence([recipe('eg')], { source: { configAssumptions: ['defaults'] } }));
+    assert.equal(configured.comparable === false || configured.limitations.some(value => value.includes('影響範圍未知')), true);
+    const partial = diffRegistries(withRoute, essence(null, { completeness: { complete: false } }));
+    assert.deepEqual(await statuses(partial, 'vanilla'), ['UNDETERMINED']);
+    const own = diffRegistries(registry([['INGOT', [recipe('r')]]]), registry([]));
+    assert.equal(own.removed.length, 1);
+});

@@ -293,8 +293,8 @@ function main() {
     if(command==='review') return review();
     if(command==='preview') {
         if(!option('normalized')) return child('minecraft-bio-generator.cjs',args);
-        if(flag('from-formal')) {
-            const source = JSON.parse(fs.readFileSync(inside(option('normalized')), 'utf8'));
+        const source = flag('from-formal') && JSON.parse(fs.readFileSync(inside(option('normalized')), 'utf8'));
+        if(source && !source.completeness) {
             const result = generateNormalizedBatch(root, source, {}, {
                 write: flag('write'), targets: option('target')?.split(',') || null, fromFormal: true
             });
@@ -302,7 +302,7 @@ function main() {
             return;
         }
         const ctx=context();
-        const result=generateNormalizedBatch(root,ctx.source,ctx.registry.normalizedTargets || {},{write:flag('write'),targets:option('target')?.split(',') || null});
+        const result=generateNormalizedBatch(root,ctx.source,ctx.registry.normalizedTargets || {},{write:flag('write'),targets:option('target')?.split(',') || null,fromFormal:flag('from-formal')});
         console.log(JSON.stringify(result,null,2));
         return;
     }

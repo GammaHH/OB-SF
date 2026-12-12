@@ -182,6 +182,7 @@ function allowPreferredEdits(root, manifestRelative) {
     const manifestPath = insidePreview(root, manifestRelative);
     const bytes = fs.readFileSync(manifestPath), manifest = JSON.parse(bytes.toString('utf8'));
     if (manifest.kind !== 'obsf-bio-publication' || manifest.schemaVersion !== 1 || !Array.isArray(manifest.entries) || !manifest.entries.length) throw new Error('不是完整的 BIO Publication.json');
+    if (manifest.reviewOrigin === 'synthetic') throw new Error('合成 Review 的預覽不可發布');
     const batchDirectory = insidePreview(root, manifest.batchDirectory);
     if (path.dirname(manifestPath) !== batchDirectory) throw new Error('發布清單與批次不一致');
     if (manifest.inputFingerprint !== inputFingerprint(root)) throw new Error('來源／決策／Mapping 已變更，請重新產生預覽');
@@ -227,6 +228,7 @@ function allowLevelEdits(root, manifestRelative) {
     const manifestPath = insidePreview(root, manifestRelative);
     const bytes = fs.readFileSync(manifestPath), manifest = JSON.parse(bytes.toString('utf8'));
     if (manifest.kind !== 'obsf-bio-publication' || manifest.schemaVersion !== 1 || !Array.isArray(manifest.entries) || !manifest.entries.length) throw new Error('不是完整的 BIO Publication.json');
+    if (manifest.reviewOrigin === 'synthetic') throw new Error('合成 Review 的預覽不可發布');
     const batchDirectory = insidePreview(root, manifest.batchDirectory);
     if (path.dirname(manifestPath) !== batchDirectory) throw new Error('發布清單與批次不一致');
     if (manifest.inputFingerprint !== inputFingerprint(root)) throw new Error('來源／決策／Mapping 已變更，請重新產生預覽');
@@ -497,6 +499,7 @@ function preparePublication(root, manifestRelative, options = {}) {
     const manifestBytes = fs.readFileSync(manifestPath);
     const manifest = JSON.parse(manifestBytes.toString('utf8'));
     if (manifest.kind !== 'obsf-bio-publication' || manifest.schemaVersion !== 1 || !Array.isArray(manifest.entries) || (!manifest.entries.length && !options.central)) throw new Error('不是完整的 BIO Publication.json');
+    if (manifest.reviewOrigin === 'synthetic') throw new Error('合成 Review 的預覽不可發布');
     const batchDirectory = insidePreview(root, manifest.batchDirectory);
     if (path.dirname(manifestPath) !== batchDirectory) throw new Error('發布清單與批次路徑不一致');
     const currentInput = inputFingerprint(root);

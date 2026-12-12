@@ -8,10 +8,12 @@ const nameKey = value => String(value ?? '').trim().replace(/\\/g, '/').replace(
 const folderOf = file => file.slice(0, file.lastIndexOf('/') + 1);
 const namespacedId = /^[a-z][a-z0-9_.-]*:[A-Za-z0-9_./-]+$/;
 
-function batchOf(file) {
-    const root = rootForPreview(file);
+function batchOf(node) {
+    const root = rootForPreview(node.path);
     if (!root) return null;
-    const rest = file.slice(root.length + 1).split('/');
+    const rest = node.path.slice(root.length + 1).split('/');
+    if (rest[0] === 'batch' && rest.length > 2) return root + '/batch/' + rest[1];
+    if (node.metadata?.preview_manifest) return String(node.metadata.preview_manifest);
     return rest.length > 1 ? root + '/' + rest[0] : root;
 }
 
@@ -38,7 +40,7 @@ function createResolver(nodes) {
             if (tier === 1 && key.includes('/')) continue;
             if (tier === 3 && key.includes('/') && !key.includes(':')) break;
             let matches = [...(tiers[tier].get(key) || [])].filter(node => node.scope === 'formal' ||
-                (from.scope === 'preview' && (tier === 0 || batchOf(node.path) === batchOf(from.path))));
+                (from.scope === 'preview' && batchOf(node) === batchOf(from)));
             if (!matches.length) continue;
             if (matches.length > 1 && from.scope === 'preview') {
                 const local = matches.filter(node => folderOf(node.path) === folderOf(from.path));
