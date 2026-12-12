@@ -85,6 +85,16 @@ test('audit H1: an untypable argument does not hide a provable varargs form', t 
     assert.equal(recipes(registry, 'PLANT').length, 1);
 });
 
+test('audit H2: constant integer conditions pick one branch and unknown ones refuse', t => {
+    const registry = parse(t, addon([
+        register('TIER_ONE', slots('card(1)')),
+        register('TIER_TWO', slots('card(1 + 1)')),
+        register('TIER_UNKNOWN', slots('card(config.tier())'))
+    ], 'private ItemStack card(int tier) { if (tier >= 2) { return ' + vanilla('DIRT') + '; } return ' + vanilla('SAND') + '; }'));
+    assert.deepEqual([materials(registry, 'TIER_ONE'), materials(registry, 'TIER_TWO')], [[['sandx1']], [['dirtx1']]]);
+    assert.deepEqual(recipes(registry, 'TIER_UNKNOWN'), []);
+});
+
 test('audit H2: aliases, branches, loops and helpers never leave an old value in use', t => {
     const registry = parse(t, addon([
         'ItemStack[] array = ' + slots(vanilla('STONE')) + ';',

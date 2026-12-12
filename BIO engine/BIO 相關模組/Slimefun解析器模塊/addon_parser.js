@@ -565,6 +565,13 @@ function normalizeAddon({ ast, coreAst, profile, source, names = new Map(), mine
                     return (left.name === right.name) === (node.operator === 'EQUAL_TO');
                 if ((node.operator === 'EQUAL_TO' || node.operator === 'NOT_EQUAL_TO') && (left === null || right === null || (comparable(left) && comparable(right))))
                     return (left === right) === (node.operator === 'EQUAL_TO');
+                if ([left, right].every(value => Number.isInteger(value))) {
+                    const compare = { LESS_THAN: left < right, LESS_THAN_EQUAL: left <= right,
+                        GREATER_THAN: left > right, GREATER_THAN_EQUAL: left >= right }[node.operator];
+                    if (compare !== undefined) return compare;
+                    const value = { PLUS: left + right, MINUS: left - right, MULTIPLY: left * right }[node.operator];
+                    if (value !== undefined && (value | 0) === value) return value;
+                }
                 return unknown('未支援的運算 ' + node.operator);
             }
             default: return unknown('未支援的語法 ' + (node.syntax || node.kind));
