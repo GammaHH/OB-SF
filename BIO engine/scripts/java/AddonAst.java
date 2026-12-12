@@ -17,23 +17,89 @@ public class AddonAst {
         List<Object> result = new ArrayList<>();
         if (tree == null) return result;
         if (tree instanceof TryTree attempt) {
-            result.addAll(statements(attempt.getBlock()));
+            List<Object> catches = new ArrayList<>();
+            for (CatchTree handler : attempt.getCatches()) catches.add(statements(handler.getBlock()));
+            if (!attempt.getResources().isEmpty()) result.add(effects(attempt, "TRY_RESOURCES"));
+            result.add(SlimefunAst.obj("kind", "try", "block", statements(attempt.getBlock()), "catches", catches,
+                "finalizer", statements(attempt.getFinallyBlock()), "line", line(attempt)));
+        } else if (tree instanceof ThrowTree) {
+            result.add(SlimefunAst.obj("kind", "throw", "line", line(tree)));
         } else if (tree instanceof BlockTree block) {
             for (StatementTree statement : block.getStatements()) result.addAll(statements(statement));
         } else if (tree instanceof ExpressionStatementTree t) {
-            result.add(SlimefunAst.obj("kind", "expr", "expr", SlimefunAst.expr(t.getExpression()), "line", line(t), "assigned", assigned(t)));
+            if (t.getExpression() instanceof AssignmentTree change && change.getVariable() instanceof ArrayAccessTree access) {
+                result.add(SlimefunAst.obj("kind", "arrayset", "array", SlimefunAst.expr(access.getExpression()),
+                    "index", SlimefunAst.expr(access.getIndex()), "value", SlimefunAst.expr(change.getExpression()),
+                    "line", line(t), "refs", refs(t)));
+            } else {
+                result.add(SlimefunAst.obj("kind", "expr", "expr", SlimefunAst.expr(t.getExpression()), "line", line(t),
+                    "assigned", assigned(t), "refs", refs(t)));
+            }
+            lambdas(t, result);
         } else if (tree instanceof VariableTree t) {
-            result.add(SlimefunAst.obj("kind", "var", "name", t.getName().toString(), "value", SlimefunAst.expr(t.getInitializer()), "line", line(t)));
+            result.add(SlimefunAst.obj("kind", "var", "name", t.getName().toString(),
+                "type", t.getType() == null ? null : t.getType().toString(),
+                "value", SlimefunAst.expr(t.getInitializer()), "line", line(t), "refs", refs(t)));
+            lambdas(t, result);
         } else if (tree instanceof ReturnTree t) {
             result.add(SlimefunAst.obj("kind", "return", "value", SlimefunAst.expr(t.getExpression()), "line", line(t)));
         } else if (tree instanceof IfTree t) {
             result.add(SlimefunAst.obj("kind", "if", "condition", SlimefunAst.expr(t.getCondition()),
                 "then", statements(t.getThenStatement()), "otherwise", statements(t.getElseStatement()), "line", line(t)));
         } else {
-            result.add(SlimefunAst.obj("kind", "other", "syntax", tree.getKind().name(), "line", line(tree),
-                "registrations", registrations(tree), "assigned", assigned(tree)));
+            result.add(effects(tree, tree.getKind().name()));
         }
         return result;
+    }
+
+    static Map<String, Object> effects(Tree tree, String syntax) {
+        return SlimefunAst.obj("kind", "other", "syntax", syntax, "line", line(tree),
+            "registrations", registrations(tree), "assigned", assigned(tree), "refs", refs(tree),
+            "calls", calls(tree), "abrupt", abrupt(tree));
+    }
+
+    static void lambdas(Tree tree, List<Object> result) {
+        new TreeScanner<Void, Void>() {
+            @Override public Void visitLambdaExpression(LambdaExpressionTree node, Void ignored) {
+                result.add(effects(node, "LAMBDA"));
+                return null;
+            }
+        }.scan(tree, null);
+    }
+
+    static List<Object> refs(Tree tree) {
+        Set<Object> names = new LinkedHashSet<>();
+        new TreeScanner<Void, Void>() {
+            @Override public Void visitIdentifier(IdentifierTree node, Void ignored) {
+                names.add(node.getName().toString());
+                return null;
+            }
+            @Override public Void visitMemberSelect(MemberSelectTree node, Void ignored) {
+                names.add(node.toString());
+                return super.visitMemberSelect(node, ignored);
+            }
+        }.scan(tree, null);
+        return new ArrayList<>(names);
+    }
+
+    static List<Object> calls(Tree tree) {
+        Set<Object> names = new LinkedHashSet<>();
+        new TreeScanner<Void, Void>() {
+            @Override public Void visitMethodInvocation(MethodInvocationTree node, Void ignored) {
+                names.add(node.getMethodSelect().toString());
+                return super.visitMethodInvocation(node, ignored);
+            }
+        }.scan(tree, null);
+        return new ArrayList<>(names);
+    }
+
+    static boolean abrupt(Tree tree) {
+        boolean[] found = {false};
+        new TreeScanner<Void, Void>() {
+            @Override public Void visitReturn(ReturnTree node, Void ignored) { found[0] = true; return null; }
+            @Override public Void visitThrow(ThrowTree node, Void ignored) { found[0] = true; return null; }
+        }.scan(tree, null);
+        return found[0];
     }
 
     static List<Object> registrations(Tree tree) {
@@ -59,6 +125,10 @@ public class AddonAst {
                 names.add(node.getVariable().toString());
                 return super.visitCompoundAssignment(node, ignored);
             }
+            @Override public Void visitUnary(UnaryTree node, Void ignored) {
+                if (node.getKind().name().endsWith("CREMENT")) names.add(node.getExpression().toString());
+                return super.visitUnary(node, ignored);
+            }
         }.scan(tree, null);
         return new ArrayList<>(names);
     }
@@ -81,6 +151,8 @@ public class AddonAst {
 
     static Map<String, Object> method(MethodTree method) {
         return SlimefunAst.obj("name", method.getName().toString(),
+            "returns", method.getReturnType() == null ? null : method.getReturnType().toString(),
+            "isStatic", method.getModifiers().getFlags().contains(javax.lang.model.element.Modifier.STATIC),
             "params", method.getParameters().stream().map(p -> SlimefunAst.obj("name", p.getName().toString(), "type", p.getType().toString(), "varargs", p.toString().contains("..."))).toList(),
             "body", statements(method.getBody()), "line", line(method));
     }
@@ -93,7 +165,8 @@ public class AddonAst {
             recipes.addAll(processing(member));
             if (member instanceof VariableTree field) {
                 fields.add(SlimefunAst.obj("name", field.getName().toString(), "type", field.getType().toString(),
-                    "value", SlimefunAst.expr(field.getInitializer()), "line", line(field)));
+                    "value", SlimefunAst.expr(field.getInitializer()), "line", line(field),
+                    "isStatic", field.getModifiers().getFlags().contains(javax.lang.model.element.Modifier.STATIC)));
             } else if (member instanceof MethodTree method && method.getBody() != null) {
                 (method.getName().contentEquals("<init>") ? constructors : methods).add(method(method));
             }
@@ -108,7 +181,7 @@ public class AddonAst {
         Path root = Path.of(args[0]).toRealPath(), output = Path.of(args[1]);
         List<Path> files;
         try (var walk = Files.walk(root)) {
-            files = walk.filter(p -> p.toString().endsWith(".java")).sorted().toList();
+            files = walk.filter(p -> p.toString().endsWith(".java") && Files.isRegularFile(p) && !Files.isSymbolicLink(p)).sorted().toList();
         }
         JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
         DiagnosticCollector<JavaFileObject> diagnostics = new DiagnosticCollector<>();

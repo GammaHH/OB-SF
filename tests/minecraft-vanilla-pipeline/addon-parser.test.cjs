@@ -37,6 +37,7 @@ const addonFiles = [
         'public Machine speed(int value) { if (getState() == ItemState.UNREGISTERED) { speed = value; return this; } else { throw new IllegalStateException(); } }',
         'class Machine extends SlimefunItem'),
     ['src/demo/Imports.java', 'package demo;\nimport static demo.Parts.PLATE;\npublic class Imports {\n    public static void setup(Demo plugin) {\n' +
+        '        ' + item('PLATE_HOLDER', 'RecipeType.ENHANCED_CRAFTING_TABLE', [vanilla('STONE')]).replace('new SlimefunItemStack("PLATE_HOLDER", null)', 'PLATE').replace('(this)', '(plugin)') + '\n' +
         '        new Machine(null, new SlimefunItemStack("PRESS", null), RecipeType.ENHANCED_CRAFTING_TABLE, new ItemStack[] {new SlimefunItemStack(PLATE, 8), pick(Material.SAND), null, null, null, null, null, null, null}).speed(2).register(plugin);\n    }\n' +
         '    private static ItemStack pick(Material material) { return new ItemStack(material, 3); }\n    private static ItemStack pick(ItemStack item) { return null; }\n}\n'],
     java('demo', 'DemoTypes', 'public static final RecipeType POT = new RecipeType(new NamespacedKey(null, "pot"), new SlimefunItemStack("POT", null));\n' +
@@ -52,7 +53,8 @@ const addonFiles = [
         '    ' + item('FLOUR', 'RecipeType.GRIND_STONE', [vanilla('WHEAT')]),
         '    ' + item('BERRY', 'DemoTypes.FOREST', []),
         '    new Dish(group, new SlimefunItemStack("SOUP", null), ' + addonRecipe(['getItem("BERRY")', 'getItem("BERRY")', 'SlimefunItems.FLOUR.item()', vanilla('BOWL')]) + ').register(this);',
-        '    new Dish(group, new SlimefunItemStack("SOUP", null), ' + addonRecipe([vanilla('BOWL')]) + ').register(this);',
+        '    ' + item('DUPE', 'RecipeType.ENHANCED_CRAFTING_TABLE', [vanilla('STONE')]),
+        '    ' + item('DUPE', 'RecipeType.ENHANCED_CRAFTING_TABLE', [vanilla('DIRT')]),
         '    ' + item('FOREIGN', 'RecipeType.ENHANCED_CRAFTING_TABLE', ['getItem("OTHER_ADDON_ITEM")']),
         '    ' + item('EARLY', 'RecipeType.ENHANCED_CRAFTING_TABLE', ['getItem("LATE")']),
         '    ' + item('LATE', 'RecipeType.ENHANCED_CRAFTING_TABLE', [vanilla('STONE')]),
@@ -136,8 +138,8 @@ test('collisions, duplicates, unknown types and unsupported structures stay visi
     const registry = build();
     assert.ok(codes(registry, 'slimefun:FLOUR').includes('PROVIDER_ID_COLLISION'));
     assert.equal(find(registry, 'slimefun:FLOUR'), undefined);
-    assert.ok(codes(registry, 'slimefun:SOUP').includes('DUPLICATE_ID'));
-    assert.equal(find(registry, 'slimefun:SOUP').recipes.length, 1);
+    assert.ok(codes(registry, 'slimefun:DUPE').includes('DUPLICATE_ID'));
+    assert.deepEqual([find(registry, 'slimefun:DUPE').recipes.length, find(registry, 'slimefun:DUPE').acquisition], [0, ['UNRESOLVED']]);
     assert.ok(codes(registry, 'slimefun:ODD').includes('UNKNOWN_RECIPE_TYPE'));
     assert.ok(codes(registry, 'slimefun:INGOT').includes('NEEDS_RUNTIME_EVIDENCE'));
     assert.ok(registry.diagnostics.some(value => value.code === 'UNEXPANDED_REGISTRATION'));
@@ -150,7 +152,8 @@ test('collisions, duplicates, unknown types and unsupported structures stay visi
 
 test('values changed after creation are never reported as static ingredients', () => {
     const registry = build();
-    for (const id of ['slimefun:EDITED', 'slimefun:LOOPED']) {
+    assert.deepEqual(find(registry, 'slimefun:EDITED').recipes[0].ingredients.map(value => value.id), ['minecraft:stone', 'minecraft:dirt']);
+    for (const id of ['slimefun:LOOPED']) {
         assert.equal(find(registry, id)?.recipes.length || 0, 0, id);
         assert.ok(registry.diagnostics.some(value => value.itemId === id), id);
     }
