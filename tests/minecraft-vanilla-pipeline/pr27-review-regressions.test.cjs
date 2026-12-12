@@ -271,3 +271,17 @@ test('M5: partial or total survey failure is visible and JAR entry names cannot 
         ['FAILED', 'PARTIAL', 'COMPLETE']);
     assert.deepEqual(['a.b.C$1', '-J-Xmx1g', '@args', 'a b'].map(isClassName), [true, false, false, false]);
 });
+
+test('audit X-H1: preview references never cross namespaces or batches, even by full path', async () => {
+    const preview = (file, recipes, meta = {}) => doc('@自動化BIO Preview/' + file, recipes, { scope: 'preview', ...meta });
+    const salt = outside('A/鹽.md', { id: 'minecraft:salt' });
+    const shared = [salt,
+        preview('batch/one/物.md', [route([item('slimefun:SALT'), item('@自動化BIO Preview/batch/two/別')])]),
+        preview('batch/two/別.md', []),
+        preview('plugin/甲.md', [route([item('乙')])], { head: ['preview_manifest: p/one.json'] }),
+        preview('plugin/乙.md', [], { head: ['preview_manifest: p/two.json'] })];
+    const { health } = await inspectHealth(shared, { reportScopes: ['preview'] });
+    assert.deepEqual(of(health, 'BROKEN_REFERENCE').map(row => row.detail).sort(),
+        ['@自動化BIO Preview/batch/two/別', '乙'].sort());
+    assert.deepEqual(of(health, 'UNBUILT_ID').map(row => row.detail), ['slimefun:SALT']);
+});
