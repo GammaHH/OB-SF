@@ -195,7 +195,7 @@ function resolveSF5MachineRecipes(ast, registered, { evaluate, identify, add, at
                 if (add({ sourceType: machine.id.split(':').at(-1), machineId: machine.id, inputs: route.inputs,
                     output: route.output, source: route.source, recipeKind: 'machine-default',
                     additionalSources: [machine.source, route.outputSource, list.pairingSource, list.initializer],
-                    warnings: [], deduplicate: false,
+                    warnings: list.warnings, deduplicate: false,
                     evidence: { entry: list.entry, initializer: list.initializer, pairingSource: list.pairingSource,
                         invariantSource: list.invariantSource, enabled: list.enabled, list: list.list, paired: list.paired,
                         outputSource: route.outputSource, guards: route.guards, machine: machine.source }
