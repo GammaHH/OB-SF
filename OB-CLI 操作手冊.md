@@ -468,6 +468,53 @@ node 'BIO engine/scripts/ob-cli.cjs' addon-parse --addon=exoticgarden --source-r
 ```
 
 需要 JDK、固定 commit 的 Addon Git 與 SF5 Git。只讀取來源，輸出 Normalized JSON 與覆蓋率報告到 `開發資料/review/`。profile 在 `BIO engine/BIO 相關模組/Slimefun解析器模塊/addon_source_profiles.js`，限制見 `BIO engine/Addon Integration Checkpoint.md`。
+## 8-1. BIO 健康檢查與依賴索引
+
+唯讀掃描：斷鏈、歧義連結、重複身分、循環、Preferred、配方解析、設備分類、圖片、孤立條目。**不修改任何 BIO。**
+
+```powershell
+node 'BIO engine/scripts/ob-cli.cjs' health --scope=all
+```
+
+| 參數 | 用途 |
+|---|---|
+| `--scope=formal\|preview\|all` | 掃描範圍，預設 `formal` |
+| `--vault=<路徑>` | 改掃另一個 Vault（只讀），例如在 worktree 掃主工作目錄 |
+| `--out=<資料夾>` | 報告輸出位置，預設本專案 `開發資料/review/` |
+
+每次輸出三個帶時間戳的檔案：`BIO Health-*.md`（摘要，每類最多列 100 筆）、`BIO Health-*.json`（完整清單）、`BIO Dependency Index-*.json`（配方路線、替代材料、設備與反向引用）。
+
+讀法：**錯誤**需要處理；**警告**需要人工判斷；**資訊**（尚未建立的 ID、沒有被引用、沒有圖片、共用 alias）不代表有問題。只有讀取失敗時結束碼為 2。
+
+## 8-2. 依賴樹與反向查詢
+
+Obsidian 內開啟 `OB-SF 依賴探索.md`：輸入物品名稱，切換「需要什麼／能做什麼」，逐層展開、改路線或替代材料。命令列版本：
+
+```powershell
+node 'BIO engine/scripts/ob-cli.cjs' explore --target=進階工作台 --depth=3
+node 'BIO engine/scripts/ob-cli.cjs' explore --target=minecraft:iron_ingot --used-by --write
+```
+
+`--used-by` 的分級：**必要**＝少了它就沒有任何路線可做；**Preferred 採用**＝預設路線實際會用到；**僅可選**＝只出現在其他路線或替代材料。`--write` 才寫檔，預設只印出。
+
+## 8-3. 上游變更與配方影響（研究用，唯讀）
+
+```powershell
+node 'BIO engine/scripts/ob-cli.cjs' upstream --repo=<SF5 Git 資料夾> --base=3d284a62778991708f69274e4830c464e4aa8589 --target=<commit> --replay
+node 'BIO engine/scripts/ob-cli.cjs' impact --base=<舊 Normalized Recipes.json> --target=<新 Normalized Recipes.json>
+```
+
+`upstream` 以固定 commit 比較 Git 差異；`--replay` 在系統暫存資料夾複製一份 Parser、換掉鎖定 commit 後比較兩邊結果。**重播結果不是可發布的批次**，也不修改正式 Parser。請用 PowerShell 或一般終端機執行。
+
+`impact` 比較兩份 Normalized 的配方語意，再沿依賴索引列出需要重審 Preferred 的 BIO。兩者都不寫回任何 BIO。
+
+## 8-4. Addon 普查
+
+```powershell
+node 'BIO engine/scripts/ob-cli.cjs' addon-survey --jars=D:/SF5-TestServer/plugins
+```
+
+需要 JDK 的 `jar` 與 `javap`。只讀 bytecode，不執行 JAR。
 
 ## 9. Publication SCAN
 

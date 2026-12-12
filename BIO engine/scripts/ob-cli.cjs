@@ -6,6 +6,7 @@ const { names, workspaceName, collectionTexts } = require('./lib/bio-workspace.c
 const { normalizedSource, renderNormalizedReview, parseNormalizedReview } = require('./lib/normalized-source.cjs');
 const { inspectNormalizedReview, renderNormalizedBaseReview, stageNames } = require('./lib/normalized-review-dependencies.cjs');
 const { formalBIOIndex } = require('./lib/formal-bio-index.cjs');
+const { collectBIODocuments } = require('./lib/bio-documents.cjs');
 const { readReviewDecisionStore, writeReviewDecisionStore } = require('./lib/review-decision-store.cjs');
 const { generateNormalizedBatch } = require('./lib/normalized-bio-generator.cjs');
 const root = path.resolve(__dirname,'..', "..");
@@ -310,30 +311,8 @@ function main() {
     }
     if(command==='audit-preferred') {
         const { auditPreferred, renderPreferredAudit } = require('./lib/bio-preferred-audit.cjs');
-        const { previewRoots } = require('./lib/bio-preview-paths.cjs');
-        const { parseFrontmatter } = require('../BIO 相關模組/MC解析器模塊/bio/bio_scanner');
         const scope = option('scope') || 'formal';
-        if (!['formal','preview','all'].includes(scope)) throw new Error('--scope 須為 formal、preview 或 all');
-        const documents = [];
-        if (scope !== 'preview') {
-            const mapping = fs.readFileSync(path.join(root,'Recipe Mapping Draft.md'),'utf8');
-            documents.push(...formalBIOIndex(root,mapping,{ reportReadErrors: true }).documents.map(document => ({ ...document, scope: 'formal' })));
-        }
-        function scanPreview(relative) {
-            const absolute = path.join(root, relative);
-            try {
-                const info = fs.lstatSync(absolute, { throwIfNoEntry: false });
-                if (!info) return;
-                if (info.isSymbolicLink()) throw new Error('略過符號連結');
-                if (info.isDirectory()) {
-                    for (const name of fs.readdirSync(absolute)) scanPreview(relative + '/' + name);
-                } else if (info.isFile() && /\.md$/i.test(relative)) {
-                    const text = fs.readFileSync(absolute, 'utf8');
-                    documents.push({ path: relative, text, frontmatter: parseFrontmatter(text), scope: 'preview' });
-                }
-            } catch (error) { documents.push({ path: relative, cacheReady: false, readError: error.message, scope: 'preview' }); }
-        }
-        if (scope !== 'formal') for (const relative of previewRoots) scanPreview(relative);
+        const documents = collectBIODocuments(root, scope);
         const audit = auditPreferred(documents);
         const stamp = new Date().toISOString().replace(/[:.]/g, '-');
         const output = '開發資料/review/BIO Preferred Audit-' + scope + '-' + stamp + '.md';
@@ -342,6 +321,114 @@ function main() {
         fs.writeFileSync(file, renderPreferredAudit(audit), { flag: 'wx' });
         console.log(JSON.stringify({ formal: audit.formal, preview: audit.preview, complete: audit.complete, counts: audit.counts, report: output }, null, 2));
         if (!audit.complete) process.exitCode = 2;
+        return;
+    }
+    if(command==='health') {
+        const { inspectHealth, renderHealth } = require('./lib/bio-health.cjs');
+        const { listAssets } = require('./lib/bio-documents.cjs');
+        const vault = path.resolve(option('vault') || root), scope = option('scope') || 'formal';
+        const mappingFile = path.join(vault,'Recipe Mapping Draft.md');
+        const target = path.resolve(option('out') || path.join(root,'開發資料','review'));
+        inspectHealth(collectBIODocuments(vault, scope === 'preview' ? 'all' : scope), { assets: listAssets(vault),
+            mapping: fs.readFileSync(mappingFile,'utf8'), reportScopes: scope === 'all' ? ['formal','preview'] : [scope] }).then(({ health, index }) => {
+            const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+            const files = { report: 'BIO Health-' + stamp + '.md', json: 'BIO Health-' + stamp + '.json', index: 'BIO Dependency Index-' + stamp + '.json' };
+            fs.mkdirSync(target, { recursive: true });
+            const save = (name, text) => fs.writeFileSync(path.join(target, name), text, { flag: 'wx' });
+            save(files.report, renderHealth(health));
+            save(files.json, JSON.stringify({ ...health, vault, scope }, null, 2) + '\n');
+            save(files.index, JSON.stringify(index) + '\n');
+            console.log(JSON.stringify({ complete: health.complete, summary: health.summary, directory: target, ...files }, null, 2));
+            if (!health.complete) process.exitCode = 2;
+        }).catch(error => { console.error('ERROR: '+error.message); process.exitCode=1; });
+        return;
+    }
+    if(command==='explore') {
+        const { buildDependencyIndex } = require('./lib/bio-dependency-index.cjs');
+        const explore = require('./lib/bio-explore.cjs');
+        const vault = path.resolve(option('vault') || root), query = option('target');
+        const stage = option('stage') || '', depth = Number(option('depth') || 4);
+        if (!query) throw new Error('請指定 --target=<名稱或 ID>');
+        if (!['','early','mid','late'].includes(stage)) throw new Error('--stage 須為 early、mid 或 late');
+        if (!Number.isInteger(depth) || depth < 1) throw new Error('--depth 須為正整數');
+        buildDependencyIndex(collectBIODocuments(vault, 'formal')).then(index => {
+            const found = explore.findTargets(index, query);
+            if (found.length !== 1) throw new Error(found.length ? '符合多份 BIO，請改用完整路徑：' + found.slice(0, 20).join('、') : '找不到 BIO：' + query);
+            const reverse = flag('used-by');
+            const text = reverse ? explore.renderUsedBy(explore.usedBy(index, found[0], { stage }))
+                : explore.renderTree(explore.expandTree(index, found[0], { stage, depth }));
+            if (!flag('write')) { console.log(text); return; }
+            const folder = path.resolve(option('out') || path.join(root,'開發資料','review'));
+            const output = path.join(folder, 'BIO ' + (reverse ? 'Used By' : 'Dependency Tree') + '-' + explore.bioName(found[0]) + '-' + new Date().toISOString().replace(/[:.]/g,'-') + '.md');
+            fs.mkdirSync(folder, { recursive: true });
+            fs.writeFileSync(output, text, { flag: 'wx' });
+            console.log('Report: ' + output);
+        }).catch(error => { console.error('ERROR: '+error.message); process.exitCode=1; });
+        return;
+    }
+    if(command==='impact') {
+        const { diffRegistries, diffMachineMapping, assessImpact, renderImpact } = require('./lib/recipe-impact.cjs');
+        const { providerRecords } = require('../BIO 相關模組/MC解析器模塊/bio/machine_recipe_mapping');
+        const { buildDependencyIndex } = require('./lib/bio-dependency-index.cjs');
+        const baseFile = option('base'), targetFile = option('target');
+        if (!baseFile || !targetFile) throw new Error('請指定 --base=<Normalized Recipes.json> 與 --target=<Normalized Recipes.json>');
+        const read = file => JSON.parse(fs.readFileSync(path.resolve(root, file), 'utf8'));
+        const diff = diffRegistries(read(baseFile), read(targetFile));
+        const vault = path.resolve(option('vault') || root);
+        buildDependencyIndex(collectBIODocuments(vault, 'formal')).then(index => {
+            const mappingBefore = option('base-mapping'), mappingAfter = option('target-mapping');
+            if (Boolean(mappingBefore) !== Boolean(mappingAfter)) throw new Error('--base-mapping 與 --target-mapping 須一起指定');
+            const text = file => fs.readFileSync(path.resolve(root, file), 'utf8');
+            const impact = assessImpact(diff, index, {
+                folderProviders: providerRecords(fs.readFileSync(path.join(vault,'Recipe Mapping Draft.md'),'utf8')),
+                mappingRows: mappingBefore ? diffMachineMapping(text(mappingBefore), text(mappingAfter), index) : null });
+            const folder = path.resolve(option('out') || path.join(root,'開發資料','review'));
+            const stamp = new Date().toISOString().replace(/[:.]/g,'-');
+            fs.mkdirSync(folder, { recursive: true });
+            const save = (name, text) => fs.writeFileSync(path.join(folder, name), text, { flag: 'wx' });
+            save('Recipe Impact-' + stamp + '.md', renderImpact(diff, impact));
+            save('Recipe Impact-' + stamp + '.json', JSON.stringify({ diff, impact }, null, 2) + '\n');
+            console.log(JSON.stringify({ added: diff.added.length, removed: diff.removed.length,
+                changed: diff.changed.length, decisions: impact.decisions.length, report: path.join(folder, 'Recipe Impact-' + stamp + '.md') }, null, 2));
+        }).catch(error => { console.error('ERROR: '+error.message); process.exitCode=1; });
+        return;
+    }
+    if(command==='upstream') {
+        const { analyzeUpstream, replayDiff, renderUpstream } = require('./lib/upstream-impact.cjs');
+        const repo = option('repo'), from = option('base'), to = option('target');
+        if (!repo || !from || !to) throw new Error('請指定 --repo=<SF5 Git 資料夾> --base=<commit> --target=<commit>');
+        const report = analyzeUpstream(path.resolve(root, repo), from, to);
+        const folder = path.resolve(option('out') || path.join(root,'開發資料','review'));
+        const stamp = new Date().toISOString().replace(/[:.]/g,'-');
+        fs.mkdirSync(folder, { recursive: true });
+        let replay = null;
+        if (flag('replay')) {
+            const workspace = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'obsf-replay-'));
+            try { replay = replayDiff(path.resolve(root, repo), report, workspace); }
+            finally { fs.rmSync(workspace, { recursive: true, force: true }); }
+        }
+        const save = (name, text) => fs.writeFileSync(path.join(folder, name), text, { flag: 'wx' });
+        save('Upstream Impact-' + stamp + '.md', renderUpstream(report, replay));
+        save('Upstream Impact-' + stamp + '.json', JSON.stringify({ report, replay }, null, 2) + '\n');
+        console.log(JSON.stringify({ base: report.base, target: report.target, commits: report.commits, files: report.files.length,
+            risks: report.risks.length, replay: replay ? replay.state : 'skipped', report: path.join(folder, 'Upstream Impact-' + stamp + '.md') }, null, 2));
+        if (replay && !replay.confirmed) process.exitCode = 2;
+        return;
+    }
+    if(command==='addon-survey') {
+        const { surveyDirectory, surveyStatus, renderSurvey } = require('./lib/addon-survey.cjs');
+        const jars = option('jars');
+        if (!jars) throw new Error('請指定 --jars=<Addon JAR 資料夾>');
+        const rows = surveyDirectory(path.resolve(root, jars));
+        const folder = path.resolve(option('out') || path.join(root,'開發資料','review'));
+        const stamp = new Date().toISOString().replace(/[:.]/g,'-');
+        fs.mkdirSync(folder, { recursive: true });
+        const save = (name, text) => fs.writeFileSync(path.join(folder, name), text, { flag: 'wx' });
+        save('Addon Survey-' + stamp + '.md', renderSurvey(rows));
+        save('Addon Survey-' + stamp + '.json', JSON.stringify(rows, null, 2) + '\n');
+        const status = surveyStatus(rows);
+        if (status !== 'COMPLETE') process.exitCode = 2;
+        console.log(JSON.stringify({ status, jars: rows.length, failed: rows.filter(row => row.error).length, report: path.join(folder, 'Addon Survey-' + stamp + '.md') }, null, 2));
         return;
     }
     if(command==='inventory') {
@@ -363,7 +450,7 @@ function main() {
         console.log(JSON.stringify({file:texts.files,tags:bio.parseTagBIOMappingMarkdown(texts.tags).mappings.size,
             groups:bio.parseBIOGroupMappingMarkdown(texts.groups).mappings.size},null,2)); return;
     }
-    console.log('OB-CLI: parse --source-root=<Slimefun4 或 Slimefun5 Git 資料夾> [--source=slimefun4|slimefun5] | review scan/next/recalculate --normalized=<json> | review start --normalized=<json> --target=<ID> [--dry-run] [--backup-current] | review <action> --source=minecraft | preview --normalized=<json> [--write] | collections | inventory [--write] | audit-preferred [--scope=formal|preview|all] | scan-publication/publish/archive-publication --manifest=<path> [--write]');
+    console.log('OB-CLI: parse --source-root=<Slimefun4 或 Slimefun5 Git 資料夾> [--source=slimefun4|slimefun5] | review scan/next/recalculate --normalized=<json> | review start --normalized=<json> --target=<ID> [--dry-run] [--backup-current] | review <action> --source=minecraft | preview --normalized=<json> [--write] | collections | inventory [--write] | audit-preferred [--scope=formal|preview|all] | health [--scope=formal|preview|all] [--vault=<path>] [--out=<dir>] | explore --target=<名稱或ID> [--used-by] [--depth=4] [--stage=early|mid|late] [--write] | impact --base=<json> --target=<json> [--base-mapping=<md> --target-mapping=<md>] [--vault=<path>] [--out=<dir>] | upstream --repo=<git> --base=<commit> --target=<commit> [--replay] [--out=<dir>] | addon-survey --jars=<dir> [--out=<dir>] | scan-publication/publish/archive-publication --manifest=<path> [--write]');
     process.exitCode=1;
 }
 try { main(); } catch(error) { console.error('ERROR: '+error.message); process.exitCode=1; }
