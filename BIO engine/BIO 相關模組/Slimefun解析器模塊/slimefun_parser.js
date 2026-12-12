@@ -1005,4 +1005,4 @@ function renderManifest(registry) {
         [diagnostic.itemId, diagnostic.kind, diagnostic.stage, diagnostic.message].filter(Boolean).map(escape).join(' · '));
     return lines.join('\n') + '\n';
 }
-module.exports = { PINNED_COMMIT, sourceProfiles, normalizeSlimefunAST, renderManifest };
+module.exports = { PINNED_COMMIT, sourceProfiles, requiresMachineRecipe, normalizeSlimefunAST, renderManifest };
