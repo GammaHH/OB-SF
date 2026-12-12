@@ -143,14 +143,17 @@ function normalizeAddon({ ast, coreAst, profile, source, names = new Map(), mine
         const { map, key } = fieldSlot(found, frame);
         if (map.has(key)) return map.get(key);
         if (field.value === null) return unknown('未知欄位 ' + holder.name + '.' + field.name);
-        const suspended = journals.splice(0);
+        const suspended = journals.splice(0), reachable = ambient.length;
         try {
             map.set(key, unknown('欄位循環 ' + field.name));
             let value = evaluate(field.value, { cls: holder, vars: new Map(), types: new Map(), depth: 0, self: map === statics ? null : frame.self });
             if (value?.kind === 'recipe-type') value = { ...value, constant: field.name, namespace: addon.get(holder.name) === holder ? profile.providerId : 'slimefun5' };
             map.set(key, value);
             return value;
-        } finally { journals.push(...suspended); }
+        } finally {
+            journals.push(...suspended);
+            ambient.length = reachable;
+        }
     }
 
     function lookupName(name, frame) {
@@ -470,7 +473,8 @@ function normalizeAddon({ ast, coreAst, profile, source, names = new Map(), mine
         }
         if (!node.receiver) {
             if (recipeSetters[node.name] && frame.self?.spec) return setRecipeField(frame.self, node.name, args[0]);
-            if (methodsNamed(frame.cls, node.name).length) return invoke(frame.cls, node.name, args, argTypes, frame);
+            if (methodsNamed(frame.cls, node.name).some(({ owner }) => owner === frame.cls || addon.get(owner.name) === owner))
+                return invoke(frame.cls, node.name, args, argTypes, frame);
             const imported = (frame.cls.staticImports || []).map(value => value.split('.').slice(-2))
                 .find(([owner, member]) => addon.has(owner) && (member === node.name || member === '*' && methodsNamed(addon.get(owner), node.name).length));
             return imported ? invoke(addon.get(imported[0]), node.name, args, argTypes, frame, null) : unsupported(node, args, frame, qualified);
@@ -484,6 +488,7 @@ function normalizeAddon({ ast, coreAst, profile, source, names = new Map(), mine
             register(target, frame, frame.line);
             return null;
         }
+        if (node.name === 'item' && !args.length && !known(target)) return target;
         if (typeof target === 'string') {
             if (node.name === 'toUpperCase') return target.toUpperCase();
             if (node.name === 'replace' && args.every(value => typeof value === 'string')) return target.split(args[0]).join(args[1]);
@@ -608,9 +613,12 @@ function normalizeAddon({ ast, coreAst, profile, source, names = new Map(), mine
                     if (!second) methodEffects(frame.cls, first);
                     else if (addon.has(first)) methodEffects(addon.get(first), second);
                 }
-                if (statement.abrupt && statement.syntax !== 'LAMBDA') {
-                    ambient.push({ id: ++branchSequence, arm: 0, reason: statement.syntax + ' 可能提早結束' });
-                    frame.maybeReturned = true;
+                if (statement.syntax !== 'LAMBDA') {
+                    if (statement.throws) ambient.push({ id: ++branchSequence, arm: 0, reason: statement.syntax + ' 可能拋出例外' });
+                    if (statement.returns) {
+                        frame.conditions = [...(frame.conditions || []), { id: ++branchSequence, arm: 0, reason: statement.syntax + ' 可能提早返回' }];
+                        frame.maybeReturned = true;
+                    }
                 }
                 for (const line of statement.registrations) {
                     visited.add(frame.cls.file + ':' + line);

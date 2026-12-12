@@ -56,7 +56,8 @@ function createTypeRules(classOf) {
             if (direct === 'yes') return { method, expand: false };
             if (expanded === 'yes') return { method, expand: true };
             if (!method.params.at(-1)?.varargs) return direct === 'no' ? null : { method, expand: false };
-            return args.length !== method.params.length && expanded !== 'no' ? { method, expand: true } : null;
+            return expanded !== 'no' && (args.length !== method.params.length || direct === 'no') ? { method, expand: true }
+                : expanded === 'no' && direct !== 'no' && args.length === method.params.length ? { method, expand: false } : null;
         }
         for (const [boxing, expand] of [[false, false], [true, false], [true, true]]) {
             const results = fitting.map(method => applicable(method, args, boxing, expand));

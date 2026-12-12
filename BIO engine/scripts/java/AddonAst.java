@@ -55,7 +55,7 @@ public class AddonAst {
     static Map<String, Object> effects(Tree tree, String syntax) {
         return SlimefunAst.obj("kind", "other", "syntax", syntax, "line", line(tree),
             "registrations", registrations(tree), "assigned", assigned(tree), "refs", refs(tree),
-            "calls", calls(tree), "abrupt", abrupt(tree));
+            "calls", calls(tree), "returns", escapes(tree, ReturnTree.class), "throws", escapes(tree, ThrowTree.class));
     }
 
     static void lambdas(Tree tree, List<Object> result) {
@@ -67,16 +67,37 @@ public class AddonAst {
         }.scan(tree, null);
     }
 
+    static final java.util.regex.Pattern MUTATOR =
+        java.util.regex.Pattern.compile("^(set|add|remove|fill|replace|put|clear|sort|swap|reverse|shuffle|copy).*");
+
+    static String place(Tree tree) {
+        if (tree instanceof ArrayAccessTree access) return place(access.getExpression());
+        if (tree instanceof ParenthesizedTree inner) return place(inner.getExpression());
+        return tree instanceof IdentifierTree || tree instanceof MemberSelectTree ? tree.toString() : null;
+    }
+
     static List<Object> refs(Tree tree) {
         Set<Object> names = new LinkedHashSet<>();
         new TreeScanner<Void, Void>() {
-            @Override public Void visitIdentifier(IdentifierTree node, Void ignored) {
-                names.add(node.getName().toString());
-                return null;
+            void note(Tree value) {
+                String name = value == null ? null : place(value);
+                if (name != null) names.add(name);
             }
-            @Override public Void visitMemberSelect(MemberSelectTree node, Void ignored) {
-                names.add(node.toString());
-                return super.visitMemberSelect(node, ignored);
+            @Override public Void visitMethodInvocation(MethodInvocationTree node, Void ignored) {
+                if (node.getMethodSelect() instanceof MemberSelectTree member) {
+                    String name = member.getIdentifier().toString();
+                    if (MUTATOR.matcher(name).matches()) note(member.getExpression());
+                    if (!name.equals("register")) node.getArguments().forEach(this::note);
+                } else node.getArguments().forEach(this::note);
+                return super.visitMethodInvocation(node, ignored);
+            }
+            @Override public Void visitVariable(VariableTree node, Void ignored) {
+                note(node.getInitializer());
+                return super.visitVariable(node, ignored);
+            }
+            @Override public Void visitEnhancedForLoop(EnhancedForLoopTree node, Void ignored) {
+                if (refs(node.getStatement()).contains(node.getVariable().getName().toString())) note(node.getExpression());
+                return super.visitEnhancedForLoop(node, ignored);
             }
         }.scan(tree, null);
         return new ArrayList<>(names);
@@ -93,11 +114,14 @@ public class AddonAst {
         return new ArrayList<>(names);
     }
 
-    static boolean abrupt(Tree tree) {
+    static boolean escapes(Tree tree, Class<? extends Tree> exit) {
         boolean[] found = {false};
         new TreeScanner<Void, Void>() {
-            @Override public Void visitReturn(ReturnTree node, Void ignored) { found[0] = true; return null; }
-            @Override public Void visitThrow(ThrowTree node, Void ignored) { found[0] = true; return null; }
+            @Override public Void scan(Tree node, Void ignored) {
+                if (node instanceof LambdaExpressionTree || node instanceof ClassTree) return null;
+                if (exit.isInstance(node)) found[0] = true;
+                return super.scan(node, ignored);
+            }
         }.scan(tree, null);
         return found[0];
     }

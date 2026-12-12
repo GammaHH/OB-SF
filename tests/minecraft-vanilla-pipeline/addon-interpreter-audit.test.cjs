@@ -79,6 +79,12 @@ test('audit H1: an argument of unprovable type refuses the recipe', t => {
     assert.deepEqual(recipes(registry, 'UNTYPED'), []);
 });
 
+test('audit H1: an untypable argument does not hide a provable varargs form', t => {
+    const registry = parse(t, addon(['plant(Color.MAROON, Material.SAND);'],
+        'private void plant(Color color, Material... soil) { ' + register('PLANT', slots(vanilla('STONE'))) + ' }'));
+    assert.equal(recipes(registry, 'PLANT').length, 1);
+});
+
 test('audit H2: aliases, branches, loops and helpers never leave an old value in use', t => {
     const registry = parse(t, addon([
         'ItemStack[] array = ' + slots(vanilla('STONE')) + ';',
