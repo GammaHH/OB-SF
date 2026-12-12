@@ -9,6 +9,14 @@ function canonicalId(value, namespace = 'minecraft') {
 
 function identity(kind, id) { return kind + ":" + id; }
 
+function bioIdentity(fm) {
+    if (fm.derived_group) return { kind: "group", id: /^obsf:[a-z0-9_./-]+$/.test(fm.derived_group) ? fm.derived_group : null };
+    if (fm.minecraft_tag || fm.tag_identity === "minecraft:item_tag") return { kind: "tag", id: canonicalId(fm.minecraft_tag) };
+    if (fm.type === "mc-tag")
+        return { kind: "tag", id: /^[A-Za-z0-9_.:-]+$/.test(fm.id || "") ? "custom:" + fm.id.toLowerCase() : null };
+    return { kind: "item", id: String(fm.type).startsWith('sf-') ? canonicalId(fm.id, 'slimefun') : canonicalId(fm.minecraft_id || fm.id) };
+}
+
 function buildBIOInventory(documents, options = {}) {
     const entries = [];
     const diagnostics = [];
@@ -28,24 +36,10 @@ function buildBIOInventory(documents, options = {}) {
         }
         const fm = document.frontmatter || {};
         if (!["mc-item", "mc-drop", "mc-tag", "sf-item", "sf-drop", "sf-GEO"].includes(fm.type)) continue;
-        let kind = "item";
-        let id;
-        if (fm.derived_group) {
-            kind = "group";
-            id = /^obsf:[a-z0-9_./-]+$/.test(fm.derived_group) ? fm.derived_group : null;
-        } else if (fm.minecraft_tag || fm.tag_identity === "minecraft:item_tag") {
-            kind = "tag";
-            id = canonicalId(fm.minecraft_tag);
-        } else if (fm.type === "mc-tag") {
-            kind = "tag";
-            id = /^[A-Za-z0-9_.:-]+$/.test(fm.id || "") ? "custom:" + fm.id.toLowerCase() : null;
-        } else {
-            id = fm.type.startsWith('sf-') ? canonicalId(fm.id, 'slimefun') : canonicalId(fm.minecraft_id || fm.id);
-            
-            if (fm.type.startsWith('mc-') && !fm.minecraft_id && legacyTagIds.has(String(fm.id || "").toUpperCase())) {
-                diagnostics.push({ code: "LEGACY_TAG_ID_REQUIRES_IDENTITY", path: filePath, bioId: fm.id });
-                continue;
-            }
+        const { kind, id } = bioIdentity(fm);
+        if (kind === "item" && fm.type.startsWith('mc-') && !fm.minecraft_id && legacyTagIds.has(String(fm.id || "").toUpperCase())) {
+            diagnostics.push({ code: "LEGACY_TAG_ID_REQUIRES_IDENTITY", path: filePath, bioId: fm.id });
+            continue;
         }
         if (!id) {
             diagnostics.push({ code: "INVALID_BIO_IDENTITY", path: filePath });
@@ -89,4 +83,4 @@ function buildBIOInventory(documents, options = {}) {
     };
 }
 
-module.exports = { buildBIOInventory };
+module.exports = { buildBIOInventory, bioIdentity };
