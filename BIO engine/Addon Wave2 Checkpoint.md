@@ -127,9 +127,34 @@ pwsh -File 'D:\OB-SF-Wave2\BIO engine\scripts\wave2-verify.ps1'
 
 已排除：上游刪除配方；`MultiBlockMachine` 建構子改變；`.markObtainedInWorld()`（反事實未改善，與此獨立）。
 
-**候選修正**（`85bd01e`）：另外接受新形狀的完整比對，舊形狀邏輯不變，新形狀路線附 REVIEW 警告；9 個反例。警告只在直接的多方塊路線上，衍生的粉末／磨礦路線沒有帶。`VersionItemForms` 的篩選沒有模擬：替身材質整對丟棄、方塊形態改成物品形態。
+**候選修正**（`85bd01e`）：另外接受新形狀的完整比對，舊形狀邏輯不變，新形狀路線附 REVIEW 警告；9 個反例。`VersionItemForms` 的篩選沒有模擬：替身材質整對丟棄、方塊形態改成物品形態。
 
-**尚未證明**：新形狀的 AST 比對沒有跑過；修正後數量能否回到 30／40／783 未知；zh-TW 重複名稱本輪沒有查；`sf5_recipe_lists.js` 靜默回傳 `null` 的行為仍在（建議之後加診斷）。
+**F-1（DUET 審查 `8ee212b`，2026-12-16，已修正）**：電動磨礦機衍生配方原本沒有繼承清單警告；`sf5_machine_recipes.js` 改傳 `warnings: list.warnings`。永久回歸涵蓋新版直接與衍生配方有警告、舊版沒有；修正前該測試在第一條衍生配方失敗。本機 Node 509/509（skipped 0）、Python 29/29。DUET 審查結論為 READY WITH DOCUMENTED LIMITATIONS。
+
+**DUET 獨立 Replay**（隔離環境；本分支未重跑）：
+
+| 項目 | 結果 |
+| --- | --- |
+| 舊版固定來源 | 332 items／783 recipes，修正前後輸出完全相同 |
+| 新版 items | 313 → 323 |
+| 新版 recipes | 630 → 738 |
+| 恢復的直接多方塊配方 | 30 |
+| 恢復的磨礦機衍生配方 | 78（F-1 後全部帶警告，總數仍 738） |
+| 仍缺 | 45 條；Coverage Status 仍為 `DEGRADED` |
+
+證據層級：**原始碼確認**＝上述根因與上游 `load()` 形狀；**結構恢復**＝Replay 數量；**Runtime Verification**＝尚無，沒有任何配方經實機核對。
+
+**後續項目（不在 PR #29 修正）**：
+
+- 粉末分派辨識依賴 `PostSetup.java` 固定行號。
+- 粉末分派路線以固定警告取代清單警告（`sf5_machine_recipes.js` 的 `multiBlockDust`）；分派在新版恢復後同樣需要繼承版本篩選警告。
+- `.markObtainedInWorld()` 造成 RecipeType 解析退化。
+- 新版 zh-TW 語言檔重複欄位。
+- 5 條其他機器配方缺失。
+- 電動磨礦機優先順序變更。
+- `VersionItemForms` 尚未模擬。
+- `sf5_recipe_lists.js` 對未知形狀靜默回傳 `null`（建議加診斷）。
+- DUET F-2、F-3、F-5（非阻擋；內容未收錄於本儲存庫）。
 
 ## D 健康診斷（部分）
 

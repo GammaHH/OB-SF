@@ -5,6 +5,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { resolveMultiBlockRecipeList } = require('../../BIO engine/BIO 相關模組/Slimefun解析器模塊/sf5_recipe_lists');
+const { resolveSF5MachineRecipes } = require('../../BIO engine/BIO 相關模組/Slimefun解析器模塊/sf5_machine_recipes');
 
 const root = path.resolve(__dirname, '..', '..');
 
@@ -34,7 +35,7 @@ const VERSION_FILTERED_LOAD_FROM_CA6BAEB6 = `public void load() {
 
 class MultiBlockListFixture`;
 
-function parseFiltered() {
+function parseFixture(filtered) {
     const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'obsf-load-compat-'));
     try {
         const sources = path.join(temp, 'src');
@@ -43,7 +44,7 @@ function parseFiltered() {
         const original = fs.readFileSync(fixture, 'utf8');
         const pattern = /public void load\(\) \{\s+super\.load\(\);\s+Preconditions\.checkArgument\(displayRecipes[\s\S]*?class MultiBlockListFixture/;
         assert.match(original, pattern);
-        fs.writeFileSync(fixture, original.replace(pattern, () => VERSION_FILTERED_LOAD_FROM_CA6BAEB6));
+        if (filtered) fs.writeFileSync(fixture, original.replace(pattern, () => VERSION_FILTERED_LOAD_FROM_CA6BAEB6));
         const output = path.join(temp, 'ast.json');
         const result = spawnSync(process.env.OBSF_JAVA || 'java', ['-Dfile.encoding=UTF-8',
             path.join(root, 'BIO engine/scripts/java/SlimefunAst.java'), sources, output],
@@ -67,7 +68,7 @@ function stack(node) {
 }
 
 test('SF5 multiblock lists survive the version-filtered load() and reject near misses', () => {
-    const ast = parseFiltered();
+    const ast = parseFixture(true);
     const run = mutate => {
         const copy = structuredClone({ classes: ast.classes, programs: ast.machinePrograms });
         const load = copy.programs.find(value => value.owner === 'MultiBlockHostFixture')
@@ -101,4 +102,48 @@ test('SF5 multiblock lists survive the version-filtered load() and reject near m
         'stride of one': body => { body[3].updates[0].value.value = 1; }
     };
     for (const [name, mutate] of Object.entries(rejected)) assert.equal(run(mutate), null, name);
+});
+
+function grinderRows(filtered) {
+    const base = 'io/github/thebusybiscuit/slimefun5/implementation/';
+    const ast = parseFixture(filtered);
+    const renamed = JSON.parse(JSON.stringify({ classes: ast.classes, machinePrograms: ast.machinePrograms,
+        machineRecipeCalls: ast.machineRecipeCalls })
+        .replaceAll('MultiBlockListFixture', 'GrindStone')
+        .replaceAll('SlimefunFixture.java', base + 'items/multiblocks/GrindStone.java'));
+    const ref = name => ({ kind: 'ref', name });
+    const registration = (type, id, line) => ({ owner: 'SlimefunItemSetup', method: 'setup',
+        source: { file: base + 'setup/SlimefunItemSetup.java', line }, arguments: [ref('plugin')],
+        expression: { kind: 'new', type, args: [ref('group'), ref('SlimefunItems.' + id)] } });
+    renamed.registrations = [registration('GrindStone', 'GRIND_STONE', 305),
+        registration('ElectricOreGrinder', 'ELECTRIC_ORE_GRINDER', 2600)];
+    renamed.machineRecipeCalls.push({ owner: 'PostSetup', method: 'loadOreGrinderRecipes',
+        source: { file: base + 'setup/PostSetup.java', line: 290 },
+        expression: { kind: 'call', name: 'registerMachineRecipe',
+            args: [{ kind: 'literal', value: 'ELECTRIC_ORE_GRINDER', literalType: 'STRING_LITERAL' }] } });
+
+    const rows = [];
+    resolveSF5MachineRecipes(renamed, [], {
+        evaluate: stack, identify: node => 'slimefun:' + node.name.split('.').at(-1),
+        substitute: node => node, resolveTag: () => null,
+        versionBranch: condition => JSON.stringify(condition).includes('isAtLeast') ? true : null,
+        add: value => { rows.push(value); return true; }
+    });
+    return rows;
+}
+
+test('SF5 version-filter warning reaches direct and ore grinder recipes only', () => {
+    for (const filtered of [true, false]) {
+        const rows = grinderRows(filtered);
+        const direct = rows.filter(row => row.recipeKind === 'machine-default');
+        const derived = rows.filter(row => row.machineId === 'slimefun:ELECTRIC_ORE_GRINDER');
+        assert.deepEqual([direct.length, derived.length, rows.length], [3, 3, 6]);
+        if (!filtered) {
+            assert.deepEqual(rows.flatMap(row => row.warnings), []);
+            continue;
+        }
+        for (const row of rows) assert.equal(row.warnings.length, 1, row.machineId + ' ' + row.output.id);
+        assert.match(direct[0].warnings[0], /VersionItemForms/);
+        for (const row of derived) assert.deepEqual(row.warnings, direct[0].warnings);
+    }
 });

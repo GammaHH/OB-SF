@@ -209,7 +209,7 @@ function resolveSF5MachineRecipes(ast, registered, { evaluate, identify, add, at
                 if (rows.has(line)) covered.add(rows.get(line));
             if (grinder && grinderSources.has(program.owner))
                 emit({ owner: 'ElectricOreGrinder', sourceType: 'ELECTRIC_ORE_GRINDER', inputs: route.inputs,
-                    output: route.output, source: route.source, recipeKind: 'machine-inherited', extra: [grinder.source] });
+                    output: route.output, source: route.source, recipeKind: 'machine-inherited', extra: [grinder.source], warnings: list.warnings });
         }
         if (!list.pending.length) continue;
         coverage.multiBlockListPendingSections += list.pending.length;
