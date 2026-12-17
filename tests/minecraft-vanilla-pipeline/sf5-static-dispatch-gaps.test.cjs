@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { resolveSF5MachineRecipes } = require('../../BIO engine/BIO 相關模組/Slimefun解析器模塊/sf5_machine_recipes');
+const { absorbDuplicateWarnings } = require('../../BIO engine/BIO 相關模組/Slimefun解析器模塊/sf5_recipe_helpers');
 
 const base = 'io/github/thebusybiscuit/slimefun5/implementation/';
 const setupFile = base + 'setup/SlimefunItemSetup.java';
@@ -17,7 +18,9 @@ const postCall = (method, line, identifier) => ({ owner: 'PostSetup', method,
 const item = (id, qty = 1) => ({ kind: 'item', id, qty });
 const sfId = name => 'slimefun:' + name;
 const recipe = (sourceType, slots, output, line) => ({ sourceType, machineId: 'slimefun:' + sourceType, slots,
-    output, source: { file: setupFile, line }, recipeId: 'recipe-' + sourceType + '-' + line });
+    output, source: { file: setupFile, line }, recipeId: 'recipe-' + sourceType + '-' + line,
+    status: 'REVIEW', recipeKind: 'registration', provenance: {},
+    warnings: ['配方 layout 語意待人工確認；保留原始 slots'] });
 const nine = first => [...(Array.isArray(first) ? first : [first]), ...Array(9).fill(null)].slice(0, 9);
 
 function astFor(...rows) {
@@ -155,4 +158,67 @@ test('F02: multi-ingredient dispatch and missing PostSetup call keep their previ
     assert.equal(run(smelteryAst(), multi).seen.length, 1);
     const none = astFor(registration('Smeltery', 'SMELTERY', 305), registration('ElectricSmeltery', 'ELECTRIC_SMELTERY', 2700));
     assert.equal(run(none, [[sfId('SILICON'), recipe('SMELTERY', nine(item('minecraft:quartz_block')), 1, 818)]]).seen.length, 0);
+});
+
+const withSource = (base, patch) => ({ ...base, ...patch, provenance: { ...base.provenance, ...patch.provenance } });
+const hookProof = { hook: { file: 'A.java', line: 1 }, callback: { file: 'A.java', line: 2 } };
+const grinderRoute = patch => [sfId('WHEAT_FLOUR'), withSource(recipe('GRIND_STONE', nine(item('minecraft:wheat')), 1, 626), patch)];
+const smelteryRoute = patch => [sfId('SILICON'), withSource(recipe('SMELTERY', nine(item('minecraft:quartz_block')), 1, 818), patch)];
+
+test('inheritance: upstream warnings travel with the derived route and the layout notice does not', () => {
+    const upstream = '上游：來源配方有未確認條件';
+    const grinder = run(grinderAst(), [grinderRoute({ warnings: ['配方 layout 語意待人工確認；保留原始 slots', upstream] })]).seen;
+    assert.equal(grinder.length, 1);
+    assert.equal(grinder[0].mergeDuplicateWarnings, true);
+    assert.ok(grinder[0].warnings.includes(upstream));
+    assert.ok(!grinder[0].warnings.includes('配方 layout 語意待人工確認；保留原始 slots'));
+    assert.ok(grinder[0].warnings.some(text => /順序/.test(text)));
+    assert.deepEqual(grinder[0].evidence.inheritedFromRegistration.sourceWarnings.includes(upstream), true);
+    const smeltery = run(smelteryAst(), [smelteryRoute({ warnings: [upstream] })]).seen;
+    assert.equal(smeltery.length, 1);
+    assert.equal(smeltery[0].mergeDuplicateWarnings, true);
+    assert.ok(smeltery[0].warnings.includes(upstream));
+});
+
+test('inheritance: sources that are not ordinary reviewed registrations are refused with a diagnostic', () => {
+    for (const status of ['SPECIAL', 'UNSUPPORTED', 'ERROR']) {
+        const grinder = run(grinderAst(), [grinderRoute({ status })]);
+        assert.equal(grinder.seen.length, 0, status);
+        assert.match(grinder.result.helperDiagnostics[0].message, new RegExp(status));
+        const smeltery = run(smelteryAst(), [smelteryRoute({ status })]);
+        assert.equal(smeltery.seen.length, 0, status);
+        assert.match(smeltery.result.helperDiagnostics[0].message, new RegExp(status));
+    }
+});
+
+test('inheritance: handler and subclass behaviour must carry a proof, a proof alone is not a reason to refuse', () => {
+    const unproven = [{ provenance: { handlerHooks: [null] } }, { provenance: { handlerHooks: [{}] } },
+        { provenance: { subclassBehavior: { basis: 'GUESS' } } }];
+    for (const patch of unproven) {
+        const grinder = run(grinderAst(), [grinderRoute(patch)]);
+        assert.equal(grinder.seen.length, 0);
+        assert.equal(grinder.result.helperDiagnostics.length, 1);
+        assert.equal(run(smelteryAst(), [smelteryRoute(patch)]).seen.length, 0);
+    }
+    const proven = { provenance: { handlerHooks: [hookProof, { basis: 'RECIPE_NEUTRAL_CONSTRUCTION', hook: hookProof.hook, construction: hookProof.callback }],
+        subclassBehavior: { basis: 'SUBCLASS_FORWARDING' },
+        receiverSettings: { setCapacity: 99, setEnergyConsumption: 77, setProcessingSpeed: 55 }, setterOwner: { file: 'AContainer.java' } } };
+    const grinder = run(grinderAst(), [grinderRoute(proven)]).seen;
+    assert.equal(grinder.length, 1);
+    assert.equal(grinder[0].evidence.inheritedFromRegistration.handlerHooks, 2);
+    assert.equal(grinder[0].evidence.inheritedFromRegistration.subclassBehavior, 'SUBCLASS_FORWARDING');
+    const text = JSON.stringify(grinder[0]);
+    assert.ok(!/receiverSettings|setCapacity|setEnergyConsumption|setProcessingSpeed|"99"|:99|:77|:55/.test(text),
+        'source item machine parameters must never reach the target route');
+    assert.equal(run(smelteryAst(), [smelteryRoute(proven)]).seen.length, 1);
+});
+
+test('duplicates: a rejected duplicate hands its warnings to the retained route', () => {
+    const existing = { warnings: ['a'] };
+    assert.deepEqual(absorbDuplicateWarnings(existing, ['a', 'b']), ['b']);
+    assert.deepEqual(existing.warnings, ['a', 'b']);
+    const bare = {};
+    assert.deepEqual(absorbDuplicateWarnings(bare, ['c']), ['c']);
+    assert.deepEqual(bare.warnings, ['c']);
+    assert.deepEqual(absorbDuplicateWarnings({ warnings: ['x'] }, undefined), []);
 });

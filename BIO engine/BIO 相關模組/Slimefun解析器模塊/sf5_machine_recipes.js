@@ -11,6 +11,26 @@ const grinderRegistrationSources = new Map([
 ]);
 const slimefunItemLoad = { file: 'io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java', line: 876 };
 
+const dispatchableStatuses = new Set(['OK', 'OK_BRANCH', 'REVIEW']);
+const slotLayoutWarning = '配方 layout 語意待人工確認；保留原始 slots';
+const provenHook = hook => Boolean(hook && typeof hook === 'object' &&
+    ((hook.hook && (hook.callback || hook.construction)) || hook.basis === 'RECIPE_NEUTRAL_CONSTRUCTION'));
+
+function inheritSourceRecipe(recipe) {
+    if (!dispatchableStatuses.has(recipe.status))
+        return { reason: '來源配方狀態為 ' + recipe.status + '，不是可分派的一般註冊配方' };
+    const provenance = recipe.provenance || {};
+    const hooks = provenance.handlerHooks ?? [];
+    if (!Array.isArray(hooks) || !hooks.every(provenHook))
+        return { reason: '來源配方的處理器或建構期行為缺少證明結構，無法確認不影響配方語意' };
+    if (provenance.subclassBehavior != null && provenance.subclassBehavior.basis !== 'SUBCLASS_FORWARDING')
+        return { reason: '來源配方的子類別行為缺少證明結構，無法確認不影響配方語意' };
+    const sourceWarnings = Array.isArray(recipe.warnings) ? recipe.warnings : [];
+    return { warnings: sourceWarnings.filter(text => text !== slotLayoutWarning),
+        proof: { sourceStatus: recipe.status, sourceWarnings, handlerHooks: hooks.length,
+            subclassBehavior: provenance.subclassBehavior?.basis ?? null } };
+}
+
 function classifySmelteryInput(stack, registeredIds) {
     if (stack?.kind !== 'item' || typeof stack.id !== 'string') return { name: 'unknown' };
     if (stack.id.startsWith('minecraft:')) return { name: 'non-dust', basis: 'plain-vanilla-stack' };
@@ -125,12 +145,12 @@ function resolveSF5MachineRecipes(ast, registered, { evaluate, identify, add, at
     const grinder = distribute('loadOreGrinderRecipes', 'ELECTRIC_ORE_GRINDER');
     const smeltery = distribute('addSmelteryRecipe', 'ELECTRIC_SMELTERY');
     function emit({ owner, sourceType, inputs, output, source, recipeKind = 'machine-default', extra = [], warnings = [],
-        targets, evidence, deduplicate = false, onAdd }) {
+        targets, evidence, deduplicate = false, mergeDuplicateWarnings = false, onAdd }) {
         if (!inputs?.length || inputs.some(item => item?.kind !== 'item') || output?.kind !== 'item') return false;
         const instances = targets || machines.get(owner);
         if (!instances?.size) return false;
         for (const machine of instances.values()) if (add({ sourceType, machineId: machine.id, inputs,
-            output, source, recipeKind, additionalSources: [machine.source, ...extra], warnings, evidence, deduplicate }))
+            output, source, recipeKind, additionalSources: [machine.source, ...extra], warnings, evidence, deduplicate, mergeDuplicateWarnings }))
             onAdd?.();
         return true;
     }
@@ -299,16 +319,21 @@ function resolveSF5MachineRecipes(ast, registered, { evaluate, identify, add, at
                 recipe.slots.slice(1).some(Boolean) || !Number.isSafeInteger(recipe.output) || recipe.output <= 0)
                 pendingDispatch('loadOreGrinderRecipes', grinder,
                     label + '：材料、數量或產量未確認（PostSetup 只取第一格），未轉發至電動礦物粉碎機');
-            else emit({ owner: 'ElectricOreGrinder', sourceType: 'ELECTRIC_ORE_GRINDER', inputs: [first], output,
-                source: recipe.source, recipeKind: 'machine-inherited', deduplicate: true,
-                extra: [grinder.source, { file: postSetupFile, line: sourceRule.pairingLine }, sourceMachine.source],
-                warnings: ['適用於來源設備及配方物品皆啟用時的核心 PostSetup 轉發；實際比對順序取決於載入順序及輸入數量遞減排序' +
-                    '（options.legacy-ore-grinder），未推算。'],
-                evidence: { dispatch: grinder.source, registration: recipe.source, registrationRecipeId: recipe.recipeId,
-                    sourceMachine: sourceRule.machineId, sourceMachineSource: sourceMachine.source,
-                    pairing: { file: postSetupFile, line: sourceRule.pairingLine }, loadSource: slimefunItemLoad,
-                    ordering: 'unconfirmed' },
-                onAdd: () => coverage.grinderRegistrationRecipesAdded++ });
+            else {
+                const inherited = inheritSourceRecipe(recipe);
+                if (inherited.reason) pendingDispatch('loadOreGrinderRecipes', grinder,
+                    label + '：' + inherited.reason + '，未轉發至電動礦物粉碎機');
+                else emit({ owner: 'ElectricOreGrinder', sourceType: 'ELECTRIC_ORE_GRINDER', inputs: [first], output,
+                    source: recipe.source, recipeKind: 'machine-inherited', deduplicate: true, mergeDuplicateWarnings: true,
+                    extra: [grinder.source, { file: postSetupFile, line: sourceRule.pairingLine }, sourceMachine.source],
+                    warnings: ['適用於來源設備及配方物品皆啟用時的核心 PostSetup 轉發；實際比對順序取決於載入順序及輸入數量遞減排序' +
+                        '（options.legacy-ore-grinder），未推算。', ...inherited.warnings],
+                    evidence: { dispatch: grinder.source, registration: recipe.source, registrationRecipeId: recipe.recipeId,
+                        sourceMachine: sourceRule.machineId, sourceMachineSource: sourceMachine.source,
+                        pairing: { file: postSetupFile, line: sourceRule.pairingLine }, loadSource: slimefunItemLoad,
+                        ordering: 'unconfirmed', inheritedFromRegistration: inherited.proof },
+                    onAdd: () => coverage.grinderRegistrationRecipesAdded++ });
+            }
         }
         if (smeltery && recipe.sourceType === 'SMELTERY' && inputs.length > 1)
             emit({ owner: 'ElectricSmeltery', sourceType: 'ELECTRIC_SMELTERY', inputs, output, source: recipe.source,
@@ -319,15 +344,20 @@ function resolveSF5MachineRecipes(ast, registered, { evaluate, identify, add, at
             if (!kind) pendingDispatch('addSmelteryRecipe', smeltery, label + '：第一格為空，未確認 PostSetup 會處理此配方');
             else if (kind.name === 'unknown') pendingDispatch('addSmelteryRecipe', smeltery,
                 label + '：單一材料 ' + inputs[0].id + ' 未確認是否為已註冊粉末，無法分類，未轉發至電動冶煉爐');
-            else if (kind.name === 'non-dust') emit({ owner: 'ElectricSmeltery', sourceType: 'ELECTRIC_SMELTERY', inputs,
-                output, source: recipe.source, recipeKind: 'machine-inherited', extra: [smeltery.source,
-                    { file: postSetupFile, line: 334 }], deduplicate: true,
-                warnings: ['單一非粉末材料：依 PostSetup 條件（單一材料且非 _DUST）轉發；適用於來源冶煉爐啟用時的核心分派，' +
-                    '電動冶煉爐比對順序由輸入數量遞減排序決定，未推算。'],
-                evidence: { dispatch: smeltery.source, condition: { file: postSetupFile, line: 334 }, inputClass: 'non-dust',
-                    classBasis: kind.basis, registration: recipe.source, registrationRecipeId: recipe.recipeId,
-                    ordering: { file: postSetupFile, line: 316 } },
-                onAdd: () => coverage.smelteryNonDustRecipesAdded++ });
+            else if (kind.name === 'non-dust') {
+                const inherited = inheritSourceRecipe(recipe);
+                if (inherited.reason) pendingDispatch('addSmelteryRecipe', smeltery,
+                    label + '：' + inherited.reason + '，未轉發至電動冶煉爐');
+                else emit({ owner: 'ElectricSmeltery', sourceType: 'ELECTRIC_SMELTERY', inputs,
+                    output, source: recipe.source, recipeKind: 'machine-inherited', extra: [smeltery.source,
+                        { file: postSetupFile, line: 334 }], deduplicate: true, mergeDuplicateWarnings: true,
+                    warnings: ['單一非粉末材料：依 PostSetup 條件（單一材料且非 _DUST）轉發；適用於來源冶煉爐啟用時的核心分派，' +
+                        '電動冶煉爐比對順序由輸入數量遞減排序決定，未推算。', ...inherited.warnings],
+                    evidence: { dispatch: smeltery.source, condition: { file: postSetupFile, line: 334 }, inputClass: 'non-dust',
+                        classBasis: kind.basis, registration: recipe.source, registrationRecipeId: recipe.recipeId,
+                        ordering: { file: postSetupFile, line: 316 }, inheritedFromRegistration: inherited.proof },
+                    onAdd: () => coverage.smelteryNonDustRecipesAdded++ });
+            }
         }
         if (recipe.sourceType === 'ENHANCED_CRAFTING_TABLE' && recipe.slots.length === 9 &&
             inputs.every(item => item.qty === 1))

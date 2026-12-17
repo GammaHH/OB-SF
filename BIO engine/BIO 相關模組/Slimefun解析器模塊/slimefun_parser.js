@@ -1,5 +1,6 @@
 const { createHash } = require('node:crypto');
 const { resolveSF5MachineRecipes } = require('./sf5_machine_recipes');
+const { absorbDuplicateWarnings } = require('./sf5_recipe_helpers');
 const { createSubclassBehaviorProver } = require('./sf5_subclass_behavior');
 const PINNED_COMMIT = '5374034c8713248909e60e6855c6f745fd7ca676';
 const sourceProfiles = Object.freeze({
@@ -831,7 +832,7 @@ function normalizeSlimefunAST(ast, source, { localizedNames, modernMaterialIds, 
             configured: unwrapConfiguredReceiver, versionBranch, registeredIds,
             atLeast117, resolveTag, machineSemantics: requiresMachineRecipe, furnaceRuntime, registryRuntime, minecraftVersion, sourceCommit: source.commit,
             add({ sourceType, machineId, inputs, output, source: location, recipeKind, additionalSources, warnings, evidence, deduplicate,
-                rejectInputConflict }) {
+                rejectInputConflict, mergeDuplicateWarnings }) {
                 const totals = new Map();
                 for (const { id, qty } of inputs) totals.set(id, integer((totals.get(id) || 0) + integer(qty)));
                 const ingredients = [...totals].map(([id, qty]) => ({ kind: 'item', id, qty }));
@@ -853,8 +854,10 @@ function normalizeSlimefunAST(ast, source, { localizedNames, modernMaterialIds, 
                     const duplicate = item.recipes.find(recipe => recipe.recipeKind.startsWith('machine-') &&
                         recipe.machineId === machineId && recipe.output === qty && key(recipe.ingredients) === key(ingredients));
                     if (duplicate) {
+                        const mergedWarnings = mergeDuplicateWarnings ? absorbDuplicateWarnings(duplicate, warnings) : [];
                         machineDuplicateCandidates.push({ itemId: id, candidateRecipeId: recipeId, existingRecipeId: duplicate.recipeId,
-                            source: location, additionalSources, evidence });
+                            source: location, additionalSources, evidence,
+                            ...(mergeDuplicateWarnings ? { mergedWarnings } : {}) });
                         return false;
                     }
                 }
