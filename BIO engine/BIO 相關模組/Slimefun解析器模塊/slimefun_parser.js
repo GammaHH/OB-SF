@@ -871,7 +871,7 @@ function normalizeSlimefunAST(ast, source, { localizedNames, modernMaterialIds, 
         multiOutputMachineEvidence = multiOutput;
         resolvedMachineCalls = covered.size;
         for (const failure of helperDiagnostics) diagnostics.push({ status: 'REVIEW', code: 'MACHINE_HELPER_CALL_PENDING',
-            kind: failure.owner + '.registerDefaultRecipes', source: failure.source,
+            kind: failure.owner + '.' + (failure.method || 'registerDefaultRecipes'), source: failure.source,
             expression: failure.expression, message: failure.message });
         for (const call of (ast.machineRecipeCalls || []).filter(value => !covered.has(value))) diagnostics.push({ status: 'REVIEW',
             code: 'MACHINE_RECIPE_CALL_PENDING', source: call.source,

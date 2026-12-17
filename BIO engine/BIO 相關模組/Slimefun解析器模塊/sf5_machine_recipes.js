@@ -5,6 +5,20 @@ const { verifyFurnaceRuntime } = require('./sf5_furnace_runtime');
 
 
 const grinderSources = new Set(['GrindStone', 'OreCrusher']);
+const grinderRegistrationSources = new Map([
+    ['GRIND_STONE', { owner: 'GrindStone', machineId: 'slimefun:GRIND_STONE', pairingLine: 258 }],
+    ['ORE_CRUSHER', { owner: 'OreCrusher', machineId: 'slimefun:ORE_CRUSHER', pairingLine: 275 }]
+]);
+const slimefunItemLoad = { file: 'io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java', line: 876 };
+
+function classifySmelteryInput(stack, registeredIds) {
+    if (stack?.kind !== 'item' || typeof stack.id !== 'string') return { name: 'unknown' };
+    if (stack.id.startsWith('minecraft:')) return { name: 'non-dust', basis: 'plain-vanilla-stack' };
+    if (stack.id.startsWith('slimefun:') && registeredIds.has(stack.id))
+        return stack.id.endsWith('_DUST') ? { name: 'dust', basis: 'registered-slimefun-id-suffix' } :
+            { name: 'non-dust', basis: 'registered-slimefun-id-suffix' };
+    return { name: 'unknown' };
+}
 
 
 const containerRules = new Map([
@@ -103,21 +117,25 @@ function resolveSF5MachineRecipes(ast, registered, { evaluate, identify, add, at
     const coverage = { helperCallsResolved: 0, helperCallsSkippedByVersion: 0, helperRecipesAdded: 0,
         dustDispatchSources: 0, dustDispatchRecipesAdded: 0,
         staticListRecipesAdded: 0, staticListPendingSections: 0, tagLoopRecipesAdded: 0, refineryRecipesAdded: 0,
-        multiBlockListRecipesAdded: 0, multiBlockListPendingSections: 0 };
+        multiBlockListRecipesAdded: 0, multiBlockListPendingSections: 0,
+        grinderRegistrationRecipesAdded: 0, smelteryNonDustRecipesAdded: 0 };
     const distribute = (method, identifier) => calls.find(call => call.owner === 'PostSetup' &&
         call.source?.file === postSetupFile && call.method === method &&
         call.expression?.name === 'registerMachineRecipe' && call.expression.args[0]?.value === identifier);
     const grinder = distribute('loadOreGrinderRecipes', 'ELECTRIC_ORE_GRINDER');
     const smeltery = distribute('addSmelteryRecipe', 'ELECTRIC_SMELTERY');
     function emit({ owner, sourceType, inputs, output, source, recipeKind = 'machine-default', extra = [], warnings = [],
-        targets, evidence, deduplicate = false }) {
+        targets, evidence, deduplicate = false, onAdd }) {
         if (!inputs?.length || inputs.some(item => item?.kind !== 'item') || output?.kind !== 'item') return false;
         const instances = targets || machines.get(owner);
         if (!instances?.size) return false;
-        for (const machine of instances.values()) add({ sourceType, machineId: machine.id, inputs,
-            output, source, recipeKind, additionalSources: [machine.source, ...extra], warnings, evidence, deduplicate });
+        for (const machine of instances.values()) if (add({ sourceType, machineId: machine.id, inputs,
+            output, source, recipeKind, additionalSources: [machine.source, ...extra], warnings, evidence, deduplicate }))
+            onAdd?.();
         return true;
     }
+    const pendingDispatch = (method, call, message) => helperDiagnostics.push({ owner: 'PostSetup', method,
+        source: call.source, expression: call.expression, message });
     const classes = new Map();
     const programs = ast.machinePrograms || [];
     for (const field of ast.classes) classes.set(field.name, classes.has(field.name) ? null : field);
@@ -270,9 +288,47 @@ function resolveSF5MachineRecipes(ast, registered, { evaluate, identify, add, at
     for (const [itemId, recipe] of registered) {
         const inputs = recipe.slots.filter(Boolean);
         const output = { kind: 'item', id: itemId, qty: recipe.output };
+        const sourceRule = grinder && grinderRegistrationSources.get(recipe.sourceType);
+        if (sourceRule) {
+            const sourceMachine = machines.get(sourceRule.owner)?.get(sourceRule.machineId);
+            const first = recipe.slots[0];
+            const label = recipe.sourceType + ' 註冊配方 ' + itemId;
+            if (!sourceMachine || recipe.machineId !== sourceRule.machineId)
+                pendingDispatch('loadOreGrinderRecipes', grinder, label + '：來源設備身分未確認，未轉發至電動礦物粉碎機');
+            else if (first?.kind !== 'item' || !Number.isSafeInteger(first.qty) || first.qty <= 0 ||
+                recipe.slots.slice(1).some(Boolean) || !Number.isSafeInteger(recipe.output) || recipe.output <= 0)
+                pendingDispatch('loadOreGrinderRecipes', grinder,
+                    label + '：材料、數量或產量未確認（PostSetup 只取第一格），未轉發至電動礦物粉碎機');
+            else emit({ owner: 'ElectricOreGrinder', sourceType: 'ELECTRIC_ORE_GRINDER', inputs: [first], output,
+                source: recipe.source, recipeKind: 'machine-inherited', deduplicate: true,
+                extra: [grinder.source, { file: postSetupFile, line: sourceRule.pairingLine }, sourceMachine.source],
+                warnings: ['適用於來源設備及配方物品皆啟用時的核心 PostSetup 轉發；實際比對順序取決於載入順序及輸入數量遞減排序' +
+                    '（options.legacy-ore-grinder），未推算。'],
+                evidence: { dispatch: grinder.source, registration: recipe.source, registrationRecipeId: recipe.recipeId,
+                    sourceMachine: sourceRule.machineId, sourceMachineSource: sourceMachine.source,
+                    pairing: { file: postSetupFile, line: sourceRule.pairingLine }, loadSource: slimefunItemLoad,
+                    ordering: 'unconfirmed' },
+                onAdd: () => coverage.grinderRegistrationRecipesAdded++ });
+        }
         if (smeltery && recipe.sourceType === 'SMELTERY' && inputs.length > 1)
             emit({ owner: 'ElectricSmeltery', sourceType: 'ELECTRIC_SMELTERY', inputs, output, source: recipe.source,
                 recipeKind: 'machine-inherited', extra: [smeltery.source] });
+        else if (smeltery && recipe.sourceType === 'SMELTERY' && inputs.length === 1) {
+            const label = 'SMELTERY 註冊配方 ' + itemId;
+            const kind = recipe.slots[0] ? classifySmelteryInput(recipe.slots[0], registeredIds) : null;
+            if (!kind) pendingDispatch('addSmelteryRecipe', smeltery, label + '：第一格為空，未確認 PostSetup 會處理此配方');
+            else if (kind.name === 'unknown') pendingDispatch('addSmelteryRecipe', smeltery,
+                label + '：單一材料 ' + inputs[0].id + ' 未確認是否為已註冊粉末，無法分類，未轉發至電動冶煉爐');
+            else if (kind.name === 'non-dust') emit({ owner: 'ElectricSmeltery', sourceType: 'ELECTRIC_SMELTERY', inputs,
+                output, source: recipe.source, recipeKind: 'machine-inherited', extra: [smeltery.source,
+                    { file: postSetupFile, line: 334 }], deduplicate: true,
+                warnings: ['單一非粉末材料：依 PostSetup 條件（單一材料且非 _DUST）轉發；適用於來源冶煉爐啟用時的核心分派，' +
+                    '電動冶煉爐比對順序由輸入數量遞減排序決定，未推算。'],
+                evidence: { dispatch: smeltery.source, condition: { file: postSetupFile, line: 334 }, inputClass: 'non-dust',
+                    classBasis: kind.basis, registration: recipe.source, registrationRecipeId: recipe.recipeId,
+                    ordering: { file: postSetupFile, line: 316 } },
+                onAdd: () => coverage.smelteryNonDustRecipesAdded++ });
+        }
         if (recipe.sourceType === 'ENHANCED_CRAFTING_TABLE' && recipe.slots.length === 9 &&
             inputs.every(item => item.qty === 1))
             emit({ owner: 'EnhancedAutoCrafter', sourceType: 'ENHANCED_CRAFTING_TABLE', inputs, output, source: recipe.source,
