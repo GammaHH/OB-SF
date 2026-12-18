@@ -2,6 +2,14 @@
 
 ## 本輪有效入口
 
+### 2026-12-19 A4-G02 電動粉末清洗機
+
+- 本輪以 `4a55bb2d481e36389f08bc558be6b9fec276f982` 開始，工作樹 `D:/OB-SF-Codex`，分支 `feat/sf5-runtime-semantics-v2`。另一 Session 的 60 筆 Promotion 對帳完成後才開始本輪修改。兩批成果各有獨立證據與輸出。
+- 固定 SF5 `3d284a62778991708f69274e4830c464e4aa8589`、MC 26.1.2。同一個 12/18 False 最終 Bundle 三階各有獨立的 PULVERIZED_ORE×1 → PURE_ORE_CLUSTER×1 入庫見證，ticks 為 8／4／0。原型 bytes、Slimefun ID、槽位數量、operation 及耗電詳見證據報告。一階另有已消耗並結束但無入庫增量的個案，維持部分證據。SAND×1 → SALT×1 三階只有固定來源支持，保留待驗證診斷。
+- Parser 僅增加上述三階各一條粉碎礦 REVIEW 路線。兩組同源 Replay 為 1209→1212、1679→1682；Structured Diff 保留門檻通過。既有配方完整欄位及 Recipe ID 全數保留，移除／修改／重複皆零。三個新增 Recipe ID 在兩組相同。
+- 專項 4/4、完整 Node 546/546、Python 29/29；三個隔離負向控制皆 Exit 1／ERR_ASSERTION。沙箱首跑的存取失敗日誌已保留，完整回歸經正常權限審查取得成功結果。證據與收據位於 `開發資料/logs/a4-dust-washer-20261219-001615-511/A4 Electric Dust Washer Evidence.md` 同層。
+- 剩餘驗收：三階砂轉鹽各自的消耗、operation、入庫，以及未覆蓋的設定／容量分支。既有 Probe 的 PostSetup 整體狀態維持 INCOMPLETE。本輪沿用既有採集，未變更伺服器、正式 BIO、其他 Promotion 路線或 Git 發布。
+
 ### PR26 Independent Review 修正（2026-12-06，最新）
 
 沿用3d2b45a及原自有L0／L1筆記；僅本工作樹／分支Single Writer，其他Claude review worktree只列出未修改。H1壓縮連續相同無進展tick：按設備實例／位置／operation實例識別，完整inventory／charge／operation／有效設定變化、selected=true或random均留，首個拒絕見證保留，重複量與時間保存tickCompression。不提高50000；failures／truncated拒絕不改。20,000次JVM idle、19999 suppressed、兩設備不合併、無電／阻塞／有效加工及四個隔離負向控制已驗證，不當成Minecraft長時間實測。
