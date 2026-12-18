@@ -97,4 +97,11 @@ function resolveRecipeHelpers(program, { evaluate, typeOf, substitute, versionBr
     return { routes, failures, skipped };
 }
 
-module.exports = { resolveRecipeHelpers };
+function absorbDuplicateWarnings(existing, warnings) {
+    const current = Array.isArray(existing.warnings) ? existing.warnings : [];
+    const merged = [...new Set((Array.isArray(warnings) ? warnings : []).filter(text => !current.includes(text)))];
+    if (merged.length || !Array.isArray(existing.warnings)) existing.warnings = [...current, ...merged];
+    return merged;
+}
+
+module.exports = { resolveRecipeHelpers, absorbDuplicateWarnings };
