@@ -223,3 +223,15 @@ P0 的上述實際事件與 CI 證據在驗收當時成立。後續唯讀核對�
 #### 本輪發布驗收摘要（自有L0，延後併入下次實質發布）
 
 Commit 3d2b45a0ae6b5438b7325fc714b8d3a281bf15d6 已Push；Draft PR26：https://github.com/GammaHH/OB-SF/pull/26。2026-12-06 01:45:56+08:00核對精確HEAD，Node／Python全部SUCCESS；Node442/442、Python29/29，兩項新增測試及擴充JVM插樁回歸確實執行。Run：https://github.com/GammaHH/OB-SF/actions/runs/47549239284。僅存ci-summary.json，未永久保存一般成功完整日誌。首次查詢01:40:55、次次01:45:56，間隔>=300秒，已終止等待。正常commit hook回報22個Java檔缺詞法器整合，未繞過；JDK／Classfile／JVM另行通過。下一步僅人工依MASTER NOTE原SOP更新三JAR、false四類／true Freezer兩輪，延遲回呼完成後console-command匯出；未部署／啟動／Merge，沒有正式配方提升。發布時工作樹乾淨；本段及日誌收尾為自有未提交L0，勿Reset／Clean。
+
+
+## 2026-12-19 P4 Recipe Evidence 與條件路線整合
+
+P4 專用工作樹 `C:/Users/Owner/.codex/worktrees/p4-recipe-evidence/OB-SF`，分支 `codex/p4-recipe-evidence`，基準／HEAD `c634c02656666c4638517e22a0183d0e8688a46f`。A4-G02 變更位於原工作樹，無移植或共用 Writer。程式與測試目前為本地工作樹變更，等待 CTO Review。
+
+- M1 完成 17 筆。以原 Recipe ID、設備、投入／產出及 PostSetup dispatch 綁定兩輪已驗證 Registry／Trace，附在 `machineEvidence.runtimeRegistration`。原 recipe 逐筆移除新增欄位後與原件完全相同。
+- M2 整合 GOLD_4K 4 筆，狀態為 `REVIEW`。三階 Factory ticks 16／8／2，Pulverizer 6。兩輪對照完整堆疊、上游 Smeltery 註冊與目標設備有效設定，證據範圍為啟動註冊。M1 的 5 筆第三階 Grinder 仍保存 0 ticks。原 GOLD_4K 的一般 Parser `FLUENT_RECEIVER` 診斷保留，P4 採固定批次的註冊證據接入。
+- 39 筆 Grinder 為 `BLOCKED_CONDITIONAL_CONTRACT`。既有 Normalized V1、Review 及 Generator 無可強制執行 `ORE_CRUSHER.double-ores=true` 的配方適用條件。設備 setting 觀測只能當 Evidence。徵詢 CTO 契約決策前，這 39 筆留在處置矩陣。84 筆 HOLD 與 2 筆 Christmas 保留前次分類。
+- Parser 使用選用 `--p4-reconciliation=<已核對 JSON>`，限定 PR #32 Full 輸出雜湊、核准對帳檔 SHA、兩份原 Bundle manifest／檔案 SHA、固定 SF5 工具雜湊與相符的 Session／Pointer／事件。對帳檔中兩個 Bundle 路徑須可唯讀存取。保留 P4 來源記號的批次重播時須重新供應該參數。一般 Full Replay 仍為 1,209 筆，SHA-256 `5dc69f47741b2855c295d92792b448a26b7c88ad408126066c4e358172312e12`。
+- 整合重播 1,213 筆，SHA-256 `2b7be88f5a456950dfd85ee638b7adde731222f8a37f31d062b2f9ebfb10072e`。Structured Diff 4 added、17 metadata changes、1,192 unchanged、0 semantic／removed／duplicate。驗收與 [逐筆處置矩陣](../開發資料/logs/p4-integration-20261219-002748-212/candidate-disposition.csv)、[Structured Diff](../開發資料/logs/p4-integration-20261219-002748-212/structured-diff.json) 同目錄。篡改對帳檔及缺少證據參數兩項 CLI 負控各依預期 Exit 1，未輸出 Normalized。
+- Node 全回歸 546/546、Python 29/29，日誌 `開發資料/logs/p4-full-regression-20261219-002812-042/`。Node 包含 4 個永久 P4 測試。正式 BIO、發布閘門及 Decision Registry 未變更；Git 發布待另行授權。
