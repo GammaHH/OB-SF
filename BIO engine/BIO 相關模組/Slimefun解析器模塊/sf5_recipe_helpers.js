@@ -97,9 +97,6 @@ function resolveRecipeHelpers(program, { evaluate, typeOf, substitute, versionBr
     return { routes, failures, skipped };
 }
 
-// The retained recipe may hold a warnings array shared with other recipes (for example a
-// multiblock list's warnings, passed to every route and machine tier). Never mutate it in place:
-// give the retained recipe its own copy, and only when something new is merged.
 function absorbDuplicateWarnings(existing, warnings) {
     const current = Array.isArray(existing.warnings) ? existing.warnings : [];
     const merged = [...new Set((Array.isArray(warnings) ? warnings : []).filter(text => !current.includes(text)))];

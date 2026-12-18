@@ -13,9 +13,6 @@ const slimefunItemLoad = { file: 'io/github/thebusybiscuit/slimefun5/api/items/S
 
 const dispatchableStatuses = new Set(['OK', 'OK_BRANCH', 'REVIEW']);
 const slotLayoutWarning = '配方 layout 語意待人工確認；保留原始 slots';
-// Proof structures exactly as the parser emits them (slimefun_parser.js handlerHookEvidence /
-// machineConstructionEvidence, sf5_subclass_behavior.js prove()). Anything that only resembles
-// one of them is not a proof; a source that declares behaviour without one fails closed.
 const isPlainObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isSourceSite = site => isPlainObject(site) && typeof site.file === 'string' && site.file.trim() !== '' &&
     Number.isSafeInteger(site.line) && site.line > 0;
@@ -25,7 +22,7 @@ const isTextList = value => Array.isArray(value) && value.every(isNonEmptyText);
 function hookProofKind(hook) {
     if (!isPlainObject(hook)) return null;
     if (hook.basis === 'RECIPE_NEUTRAL_CONSTRUCTION')
-        return isSourceSite(hook.construction) && isNonEmptyText(hook.signature) && Array.isArray(hook.overrides) &&
+        return isSourceSite(hook.construction) && isNonEmptyText(hook.signature) && isTextList(hook.overrides) &&
             hook.hook === undefined && hook.callback === undefined ? 'neutral-construction' : null;
     if (hook.basis !== undefined || !isSourceSite(hook.hook)) return null;
     if (isSourceSite(hook.callback) && hook.construction === undefined) return 'handler';
@@ -46,14 +43,12 @@ function inheritSourceRecipe(recipe) {
     const provenance = recipe.provenance;
     if (!isPlainObject(provenance))
         return { reason: '來源配方缺少來源證明結構，無法確認沒有影響配方語意的行為' };
-    // Absent (undefined/null) or empty means the parser found no handler or construction behaviour.
     const hooks = provenance.handlerHooks ?? [];
     const kinds = Array.isArray(hooks) ? hooks.map(hookProofKind) : [null];
     if (kinds.includes(null))
         return { reason: '來源配方的處理器或建構期行為缺少證明結構，無法確認不影響配方語意' };
     const subclass = provenance.subclassBehavior;
     const neutral = kinds.includes('neutral-construction');
-    // Neutral-construction levels exist only together with the subclass forwarding proof that produced them.
     if (subclass != null ? !isSubclassProof(subclass) || !neutral : neutral)
         return { reason: '來源配方的子類別行為缺少證明結構，無法確認不影響配方語意' };
     const sourceWarnings = Array.isArray(recipe.warnings) ? recipe.warnings : [];

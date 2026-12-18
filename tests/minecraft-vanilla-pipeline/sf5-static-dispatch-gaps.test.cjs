@@ -162,7 +162,6 @@ test('F02: multi-ingredient dispatch and missing PostSetup call keep their previ
 
 const withSource = (base, patch) => ({ ...base, ...patch, provenance: { ...base.provenance, ...patch.provenance } });
 const hookProof = { hook: { file: 'A.java', line: 1 }, callback: { file: 'A.java', line: 2 } };
-// Proof shapes exactly as the parser emits them (see the B1 section below).
 const loc = (file, line) => ({ file, line });
 const handlerProof = { hook: loc(base + 'items/SimpleSlimefunItem.java', 44), callback: loc(base + 'items/food/Juice.java', 61) };
 const machineProof = { hook: loc('io/github/thebusybiscuit/slimefun5/implementation/items/electric/AContainer.java', 90),
@@ -234,13 +233,6 @@ test('duplicates: a rejected duplicate hands its warnings to the retained route'
     assert.deepEqual(bare.warnings, ['c']);
     assert.deepEqual(absorbDuplicateWarnings({ warnings: ['x'] }, undefined), []);
 });
-// ---------------------------------------------------------------------------
-// Targeted fixes from the independent review of 1e21211a (B1, B2).
-// The proof shapes below are the ones the parser itself emits
-// (slimefun_parser.js handlerHookEvidence / machineConstructionEvidence and
-// sf5_subclass_behavior.js prove()); a structure that only resembles them
-// must not count as a proof.
-// ---------------------------------------------------------------------------
 const bothPaths = patch => [run(grinderAst(), [grinderRoute(patch)]), run(smelteryAst(), [smelteryRoute(patch)])];
 
 test('B1: complete handler, machine-construction and subclass-forwarding proofs are inherited', () => {
@@ -248,6 +240,7 @@ test('B1: complete handler, machine-construction and subclass-forwarding proofs 
         { provenance: { handlerHooks: [handlerProof] } },
         { provenance: { handlerHooks: [machineProof] } },
         { provenance: { handlerHooks: [neutralLevel], subclassBehavior: forwardingProof } },
+        { provenance: { handlerHooks: [{ ...neutralLevel, overrides: ['preRegister'] }], subclassBehavior: forwardingProof } },
         { provenance: { handlerHooks: [handlerProof, neutralLevel], subclassBehavior: forwardingProof } }
     ];
     for (const patch of cases) for (const outcome of bothPaths(patch)) {
@@ -317,6 +310,23 @@ test('B1: declared behaviour with malformed or incomplete evidence fails closed 
     assert.equal(outcome.result.helperDiagnostics.length, 1);
 });
 
+test('B1: neutral construction rejects malformed override names on both paths', () => {
+    const invalidOverrides = [
+        [null],
+        [' '],
+        ['preRegister', 1],
+        [{ type: 'VanillaItem', member: 'preRegister', source: loc('VanillaItem.java', 43), delegates: true }]
+    ];
+    for (const overrides of invalidOverrides) {
+        const provenance = { handlerHooks: [{ ...neutralLevel, overrides }], subclassBehavior: forwardingProof };
+        for (const outcome of bothPaths({ provenance })) {
+            assert.equal(outcome.seen.length, 0, JSON.stringify(overrides));
+            assert.equal(outcome.result.helperDiagnostics.length, 1);
+            assert.match(outcome.result.helperDiagnostics[0].message, /證明結構/);
+        }
+    }
+});
+
 test('B2: merging duplicate warnings never mutates an array another recipe holds', () => {
     const shared = ['a'];
     const retained = { warnings: shared };
@@ -336,9 +346,6 @@ test('B2: merging duplicate warnings never mutates an array another recipe holds
     assert.equal(untouched.warnings, frozen, 'nothing new to merge keeps the array as it was');
 });
 
-// A registry that stores warnings by reference and deduplicates exactly as
-// slimefun_parser.js add() does (same duplicate key, same absorbDuplicateWarnings
-// call, same machineDuplicateCandidates record).
 function parserLikeRegistry() {
     const recipes = [], duplicates = [];
     const key = rows => JSON.stringify(rows.map(row => [row.id, row.qty]).sort(([a], [b]) => a.localeCompare(b)));
@@ -366,8 +373,6 @@ test('B2: a duplicate merge only touches the retained route of the same machine'
     const ast = grinderAst(registration('ElectricOreGrinder', 'ELECTRIC_ORE_GRINDER_2', 2601));
     const registry = parserLikeRegistry();
     const sharedList = ['清單警告'];
-    // Display-list routes share one warnings array across the source machine, every grinder tier
-    // and unrelated outputs, exactly as resolveSF5MachineRecipes passes list.warnings.
     const tiers = ['slimefun:ELECTRIC_ORE_GRINDER', 'slimefun:ELECTRIC_ORE_GRINDER_2'];
     for (const machineId of ['slimefun:GRIND_STONE', ...tiers]) {
         registry.add({ machineId, inputs: [item('minecraft:wheat')], output: item(sfId('WHEAT_FLOUR')),

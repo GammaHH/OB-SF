@@ -110,3 +110,12 @@ IRON_DUST（:552）與 GOLD_DUST（:557）屬 `isOreDoublingEnabled()` 產量分
 - 六條 LUMP 路線（MAGIC_LUMP_1、ENDER_LUMP_1 × 三階粉碎機，產量 2）在 HEAD 與 FIX 相同。
 - Tag 核對：機器證據帶 Tag 檔雜湊的配方共 103 筆；其中先前 Windows 本機因 CRLF 不同的 55 筆即 `tags/block/leaves.json`（44）與 `saplings.json`（11）。在本環境（LF 簽出）DUET／BASE／HEAD／FIX 四份全部相同。
 - 證據封存：專案共用資料夾 `obsf-pr32-fix/`（ZIP＋SHA-256）。
+
+## Targeted Fix 3（Dune 治理與 B1 邊界）
+
+- 起點為 PR #32 的 `617fbe4f85da5d1cd4ac7ea100b690a8242f5cee`。以 PR base `c3e2a9026dfe771686644ddb955cd5042fc61882` 的 diff 交給現行 Dune 解析器核對，修正前命中 21 行普通註解（5、3、13 行），修正後為 0 行。原始 Checker 的 `--staged` 驗證通過。
+- 中性建構期證明的 `overrides` 來自 Java AST 的方法名稱清單。使用既有的 `isTextList` 驗證每筆為非空白字串。空清單與有效方法名稱都能分派。既有 B2 警告合併行為由回歸覆蓋。
+- Negative Control 在原本只檢查陣列的程式碼上確認 `[null]` 被誤收（實際分派 1 筆，預期 0）。修正後的新測試涵蓋 null、空白字串、混合型別與物件，確認粉碎機和冶煉爐拒絕分派並保留診斷。
+- Windows 本機定向回歸 17/17，完整 Node 526/526、Python 29/29，皆無跳過。完整 Node 日誌確認新 B1 測試確實執行。日誌位於 `開發資料/logs/pr32-20261218-222502906/`。
+- 使用同一份 DUET Java AST（`5b2e74db…`）重播。Full 為 1209 配方／473 物品／164 診斷，輸出 SHA-256 `5dc69f47741b2855c295d92792b448a26b7c88ad408126066c4e358172312e12`。Minimal 為 802／332／359，輸出 SHA-256 `b532b2dca504b9d18d84ab161633255fbeb9818f99343565f037f1e569f182c5`。兩份均與既有 Windows 基準位元組一致。輸出資料夾為 `parser-runs/pr32-full-20261218-222832505` 與 `parser-runs/pr32-min-20261218-222832505`。
+- PR 保持 Draft。GitHub 驗收以這次提交的必要檢查及實際跑過新增 B1 測試的證據為準。
