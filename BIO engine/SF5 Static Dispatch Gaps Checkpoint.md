@@ -1,6 +1,6 @@
 # SF5 Static Dispatch Gaps Checkpoint（F01／F02）
 
-- 分支：`fix/sf5-static-dispatch-gaps`；BASE：`c3e2a9026dfe771686644ddb955cd5042fc61882`；第一版 HEAD：`f1546e22772d2503b6d6788b4dfd2e986a296276`
+- 分支：`fix/sf5-static-dispatch-gaps`；BASE：`c3e2a9026dfe771686644ddb955cd5042fc61882`；第一版 HEAD：`f1546e22772d2503b6d6788b4dfd2e986a296276`；Remediation HEAD：`1e21211a83122140549cb18bba3e0dfed45a7b86`（Codex Astra 獨立審查 2026-12-18 13:10：NEEDS TARGETED FIXES，B1／B2，見文末「Targeted Fix 2」）
 - 固定來源：Slimefun5/Slimefun5 `3d284a62778991708f69274e4830c464e4aa8589`（v5.3.3，`core/src/main/java`）
 - 證據性質：DUET 研究屬候選證據；以固定 commit 的 Java 原始碼獨立核對。
 
@@ -24,7 +24,7 @@ Parser 原本只實作第 1 條。
 - F02：以語意分類取代 `inputs.length > 1`。多材料同原行為；單一 `minecraft:` 為非粉末；已證明註冊的 `slimefun:` 材料依 `_DUST` 後綴分類；其餘（含未註冊的 `*_DUST`、第一格為空）未確認，不轉發並保留診斷。
 - 來源語意繼承（Targeted Remediation，兩條路徑共用 `inheritSourceRecipe`）：
   - 來源配方狀態必須為 `OK`／`OK_BRANCH`／`REVIEW`；`SPECIAL`／`UNSUPPORTED`／`ERROR` 一律不轉發，保留診斷。
-  - `provenance.handlerHooks`、`subclassBehavior` 在 `registered` 中本身就是「已證明不影響配方」的證據：僅在證明結構完整（hook＋callback／construction、`RECIPE_NEUTRAL_CONSTRUCTION`、`SUBCLASS_FORWARDING`）時繼承；缺證明結構則 fail closed。欄位存在不構成拒絕理由。
+  - `provenance.handlerHooks`、`subclassBehavior` 在 `registered` 中本身就是「已證明不影響配方」的證據：僅在證明結構完整時繼承；缺證明結構則 fail closed。欄位存在不構成拒絕理由。結構判準已於 Targeted Fix 2（B1）收緊，見文末。
   - `receiverSettings`／`setterOwner`（來源物品自己的能源、速度設定）不複製到目標路線，測試確認不會出現在輸出。
   - 來源 warnings 全數繼承；唯一排除的是「配方 layout 語意待人工確認；保留原始 slots」，因為粉碎機與冶煉爐都只取第一格／整體清單，該提示不適用於衍生路線。原始 warnings、狀態、處理器／子類別證明摘要記錄於 `machineEvidence.inheritedFromRegistration`。
   - 設備本身的比對順序警告與來源證據（轉發點、配對行、載入來源、條件行）保留。
@@ -32,7 +32,7 @@ Parser 原本只實作第 1 條。
 - `slimefun_parser.js`：診斷 `kind` 帶實際方法名；去重併入警告由 `sf5_recipe_helpers.js` 的 `absorbDuplicateWarnings` 提供。
 
 ## 回歸與 Negative Control
-- `tests/minecraft-vanilla-pipeline/sf5-static-dispatch-gaps.test.cjs`：10 項（第一版 6 項＋繼承 3 項＋去重 1 項）。
+- `tests/minecraft-vanilla-pipeline/sf5-static-dispatch-gaps.test.cjs`：16 項（第一版 6 項＋繼承 3 項＋去重 1 項＋Targeted Fix 2 的 B1 3 項、B2 3 項）。
 - 第一版：修正前 5 項失敗。Remediation：以 PR 第一版 HEAD 原始碼執行新測試，4 項失敗；另植入「關閉狀態檢查」「丟棄來源 warnings」「不檢查證明結構」「layout 提示外洩」「未知視為非粉末」「名稱猜測」「關閉去重」等變異，每個都被測試抓到，之後已還原。
 - 完整 Node 回歸（與 CI 相同指令，JDK 25.0.5）：519/519 通過。
 
@@ -64,7 +64,7 @@ IRON_DUST（:552）與 GOLD_DUST（:557）屬 `isOreDoublingEnabled()` 產量分
 - 設備實際比對順序（各物品 `load()` 順序、`options.legacy-ore-grinder` 輸入數量遞減排序、冶煉爐 316 排序）：以警告標示，未建模。
 - 來源設備與配方物品啟用狀態（設定檔）：未驗證，警告註明「適用於啟用時」。
 - `PostSetup.java:290` 整體在 Minimal 輸入仍為 pending（有 diagnostics），故不宣稱粉碎機完整支援。
-- 去重只合併警告，不合併來源證據。
+- 去重只合併警告，不合併來源證據。合併只寫入保留路線自己的新陣列（Targeted Fix 2／B2）。
 - 多材料冶煉爐路線沿用原行為，未套用 `inheritSourceRecipe`（避免改動既有配方）；真實資料中第一格為空的多材料路線為 0 筆。
 
 ## Backlog（不屬本 PR）
@@ -72,3 +72,41 @@ IRON_DUST（:552）與 GOLD_DUST（:557）屬 `isOreDoublingEnabled()` 產量分
 2. 多材料冶煉爐路線補檢 `input[0] != null` 與來源繼承。
 3. 去重時合併來源證據的通用機制。
 4. Phase J 的 169 條新版相容性退化、OreCrusher.postRegister、TableSaw、Subclass Getter、Receiver 資料流、Constructor Overload、Freezer Runtime、Performance Contract、正式 BIO 發布（依任務範圍排除）。
+
+## Targeted Fix 2（Codex Astra 審查 `1e21211a`：B1、B2）
+
+- 起點：PR #32 head `1e21211a83122140549cb18bba3e0dfed45a7b86`（`git ls-remote` 與 GitHub API 皆確認；`fix/sf5-static-dispatch-gaps` 無其他提交者，所有提交作者相同）。審查前 CI：Node／Python regression 皆 success（GitHub API，2026-12-17 16:03／16:04 UTC）。
+- 範圍：只處理 B1、B2。不含 Recipe Priority、Runtime、Source Upgrade、正式 BIO 發布；不合併 PR。
+
+### B1 — Incomplete semantic proof accepted
+- 原因：`provenHook` 只檢查欄位真值；`{ basis: 'RECIPE_NEUTRAL_CONSTRUCTION' }`、`{ hook: true, callback: true }`、空物件位置、行號 0 等都被當成證明；`subclassBehavior` 只比對 `basis`。舊正向測試用的子類別證明只有 `basis`。
+- 修正（`sf5_machine_recipes.js`）：證明結構必須與 Parser 自己產生的形狀一致。
+  - 處理器證明：`{ hook, callback }`；設備建構證明：`{ hook, construction }`；兩者不得混用，不得帶 `basis`。
+  - 建構期中性證明：`basis = RECIPE_NEUTRAL_CONSTRUCTION`＋`construction`＋非空 `signature`＋`overrides` 陣列，不得帶 `hook`／`callback`。
+  - 位置：`file` 為非空字串、`line` 為正整數。
+  - 子類別證明：`basis = SUBCLASS_FORWARDING`＋`sink` 位置＋非空 `chain`＋`overrides`（每筆有 type、member、source 位置、布林 delegates）＋`recipeFields`／`mutators`／`valueProducers`／`mutatedItems` 字串陣列＋非負整數 `mutationSites`。
+  - 中性建構層與子類別證明必須成對出現（Parser 只在子類別證明成功時產生中性層）；只有一邊即 fail closed。
+- 合法無行為來源：`provenance` 為物件，且 `handlerHooks` 不存在、為 null 或空陣列，`subclassBehavior` 不存在或為 null → 繼承，證明摘要記錄 0 與 null。
+- 已宣告行為但缺證據：上述任一結構不完整 → 不轉發，保留 `MACHINE_HELPER_CALL_PENDING` 診斷。`provenance` 不是物件（缺少）也 fail closed，因為無法證明沒有行為。
+- 真實資料核對（Full Replay HEAD 輸出）：處理器證明 139、設備建構證明 34、中性建構層 94、子類別證明 77 筆，形狀全部符合；中性層與子類別證明 77 筆完全成對。25 條轉發路線的來源只有 1 筆帶處理器證明（CHRISTMAS_HOT_CHOCOLATE），其餘無行為。
+
+### B2 — Duplicate warning aliasing
+- 原因：`absorbDuplicateWarnings` 直接 `push` 進保留路線的 `warnings`。多方塊清單路線把同一個 `list.warnings` 陣列傳給來源設備、各階粉碎機與其他輸出；合併時會一起改到它們。
+- 修正（`sf5_recipe_helpers.js`）：不再原地修改；有新警告時才為保留路線建立新陣列，候選與共用陣列都不變。`mergedWarnings` 仍記錄實際併入的項目（無新項目時為空陣列）。
+- 實際資料：Full／Minimal Replay 的去重候選都只有既有的 3 筆 lava_bucket（未啟用合併），B2 在固定來源資料中未觸發（INFERRED：潛在缺陷）。
+
+### 測試與 Negative Control
+- 先寫測試：新增 6 項（B1 3 項、B2 3 項），並把舊正向測試改用真實形狀的證明。在 `1e21211a` 的正式程式碼上執行：16 項中 4 項失敗（27 種畸形證據中 22 種在兩條路徑都被接受；共用陣列、跨階、無關配方被改）。
+- 修正後：16/16 通過。
+- 植入 10 種缺陷（只看 basis、任何真值位置、中性層不需子類別證明、只看子類別 basis、子類別證明不需中性層、缺 provenance 當成無行為、callback 與 construction 混用、忽略未知 basis、原地合併、完全不合併），每種都被新測試抓到，之後已還原。
+- 完整 Node 回歸（雲端 Linux，OpenJDK 25.0.5、Node 22.23.5、`LC_ALL=C.UTF-8`，與 CI 同一組測試檔）：525 項，521 通過、1 略過（Windows 專用）、3 失敗。3 項失敗在 `1e21211a` 上相同，原因都是環境沒有 `pwsh`（ZIP 封存流程），與本修正無關；Windows CI 未在此環境重跑（UNVERIFIED，待 PR CI）。
+
+### Replay 核對（相同 DUET official-rerun AST `5b2e74db…`，`--from-run`）
+| 執行 | BASE `c3e2a902` | HEAD `1e21211a` | FIX |
+|---|---|---|---|
+| Full（MC 26.1.2＋語系＋items.yml） | 1184 配方／473 物品／164 診斷 | 1209／473／164 | 1209／473／164 |
+| Minimal（無語系／版本） | 783／332／359 | 802／332／359 | 802／332／359 |
+- HEAD 與 FIX 的 `Normalized Recipes.json` 位元組完全相同（Full `30400add…`、Minimal `b532b2dc…`）；BASE Full 與 DUET official-rerun 的 `Normalized Recipes.json` 也位元組相同（`18dc4b35…`）。
+- 六條 LUMP 路線（MAGIC_LUMP_1、ENDER_LUMP_1 × 三階粉碎機，產量 2）在 HEAD 與 FIX 相同。
+- Tag 核對：機器證據帶 Tag 檔雜湊的配方共 103 筆；其中先前 Windows 本機因 CRLF 不同的 55 筆即 `tags/block/leaves.json`（44）與 `saplings.json`（11）。在本環境（LF 簽出）DUET／BASE／HEAD／FIX 四份全部相同。
+- 證據封存：專案共用資料夾 `obsf-pr32-fix/`（ZIP＋SHA-256）。

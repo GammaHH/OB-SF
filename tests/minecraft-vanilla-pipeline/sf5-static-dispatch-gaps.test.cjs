@@ -162,6 +162,18 @@ test('F02: multi-ingredient dispatch and missing PostSetup call keep their previ
 
 const withSource = (base, patch) => ({ ...base, ...patch, provenance: { ...base.provenance, ...patch.provenance } });
 const hookProof = { hook: { file: 'A.java', line: 1 }, callback: { file: 'A.java', line: 2 } };
+// Proof shapes exactly as the parser emits them (see the B1 section below).
+const loc = (file, line) => ({ file, line });
+const handlerProof = { hook: loc(base + 'items/SimpleSlimefunItem.java', 44), callback: loc(base + 'items/food/Juice.java', 61) };
+const machineProof = { hook: loc('io/github/thebusybiscuit/slimefun5/implementation/items/electric/AContainer.java', 90),
+    construction: loc('io/github/thebusybiscuit/slimefun5/implementation/items/electric/AContainer.java', 60) };
+const neutralLevel = { basis: 'RECIPE_NEUTRAL_CONSTRUCTION', construction: loc(base + 'items/VanillaItem.java', 43),
+    signature: 'VanillaItem(ItemGroup, ItemStack, String, RecipeType, ItemStack[])', overrides: [] };
+const forwardingProof = { basis: 'SUBCLASS_FORWARDING', sink: loc('io/github/thebusybiscuit/slimefun5/api/items/SlimefunItem.java', 70),
+    recipeFields: ['recipe', 'recipeType', 'recipeOutput'], mutators: ['setRecipe'], valueProducers: ['getRecipe'],
+    mutationSites: 2, mutatedItems: ['slimefun:IRON_DUST'],
+    chain: ['VanillaItem(ItemGroup, ItemStack, String, RecipeType, ItemStack[])', 'SlimefunItem(ItemGroup, ItemStack, String, RecipeType, ItemStack[])'],
+    overrides: [] };
 const grinderRoute = patch => [sfId('WHEAT_FLOUR'), withSource(recipe('GRIND_STONE', nine(item('minecraft:wheat')), 1, 626), patch)];
 const smelteryRoute = patch => [sfId('SILICON'), withSource(recipe('SMELTERY', nine(item('minecraft:quartz_block')), 1, 818), patch)];
 
@@ -200,8 +212,8 @@ test('inheritance: handler and subclass behaviour must carry a proof, a proof al
         assert.equal(grinder.result.helperDiagnostics.length, 1);
         assert.equal(run(smelteryAst(), [smelteryRoute(patch)]).seen.length, 0);
     }
-    const proven = { provenance: { handlerHooks: [hookProof, { basis: 'RECIPE_NEUTRAL_CONSTRUCTION', hook: hookProof.hook, construction: hookProof.callback }],
-        subclassBehavior: { basis: 'SUBCLASS_FORWARDING' },
+    const proven = { provenance: { handlerHooks: [hookProof, neutralLevel],
+        subclassBehavior: forwardingProof,
         receiverSettings: { setCapacity: 99, setEnergyConsumption: 77, setProcessingSpeed: 55 }, setterOwner: { file: 'AContainer.java' } } };
     const grinder = run(grinderAst(), [grinderRoute(proven)]).seen;
     assert.equal(grinder.length, 1);
@@ -221,4 +233,189 @@ test('duplicates: a rejected duplicate hands its warnings to the retained route'
     assert.deepEqual(absorbDuplicateWarnings(bare, ['c']), ['c']);
     assert.deepEqual(bare.warnings, ['c']);
     assert.deepEqual(absorbDuplicateWarnings({ warnings: ['x'] }, undefined), []);
+});
+// ---------------------------------------------------------------------------
+// Targeted fixes from the independent review of 1e21211a (B1, B2).
+// The proof shapes below are the ones the parser itself emits
+// (slimefun_parser.js handlerHookEvidence / machineConstructionEvidence and
+// sf5_subclass_behavior.js prove()); a structure that only resembles them
+// must not count as a proof.
+// ---------------------------------------------------------------------------
+const bothPaths = patch => [run(grinderAst(), [grinderRoute(patch)]), run(smelteryAst(), [smelteryRoute(patch)])];
+
+test('B1: complete handler, machine-construction and subclass-forwarding proofs are inherited', () => {
+    const cases = [
+        { provenance: { handlerHooks: [handlerProof] } },
+        { provenance: { handlerHooks: [machineProof] } },
+        { provenance: { handlerHooks: [neutralLevel], subclassBehavior: forwardingProof } },
+        { provenance: { handlerHooks: [handlerProof, neutralLevel], subclassBehavior: forwardingProof } }
+    ];
+    for (const patch of cases) for (const outcome of bothPaths(patch)) {
+        assert.equal(outcome.seen.length, 1, JSON.stringify(patch));
+        assert.equal(outcome.result.helperDiagnostics.length, 0);
+        const proof = outcome.seen[0].evidence.inheritedFromRegistration;
+        assert.equal(proof.handlerHooks, patch.provenance.handlerHooks.length);
+        assert.equal(proof.subclassBehavior, patch.provenance.subclassBehavior ? 'SUBCLASS_FORWARDING' : null);
+    }
+});
+
+test('B1: a source with no declared behaviour is inherited and recorded as having none', () => {
+    for (const provenance of [{}, { handlerHooks: undefined }, { handlerHooks: null }, { handlerHooks: [] },
+        { subclassBehavior: null }, { subclassBehavior: undefined }]) {
+        for (const outcome of bothPaths({ provenance })) {
+            assert.equal(outcome.seen.length, 1, JSON.stringify(provenance));
+            assert.equal(outcome.seen[0].evidence.inheritedFromRegistration.handlerHooks, 0);
+            assert.equal(outcome.seen[0].evidence.inheritedFromRegistration.subclassBehavior, null);
+        }
+    }
+});
+
+test('B1: declared behaviour with malformed or incomplete evidence fails closed on both paths', () => {
+    const malformed = {
+        'basis only, no construction site': { handlerHooks: [{ basis: 'RECIPE_NEUTRAL_CONSTRUCTION' }], subclassBehavior: forwardingProof },
+        'neutral construction without a subclass proof': { handlerHooks: [neutralLevel] },
+        'neutral construction without signature': { handlerHooks: [{ ...neutralLevel, signature: '' }], subclassBehavior: forwardingProof },
+        'neutral construction with a bad site': { handlerHooks: [{ ...neutralLevel, construction: loc('', 43) }], subclassBehavior: forwardingProof },
+        'neutral construction overrides not a list': { handlerHooks: [{ ...neutralLevel, overrides: 'register' }], subclassBehavior: forwardingProof },
+        'truthy placeholders': { handlerHooks: [{ hook: true, callback: true }] },
+        'empty location objects': { handlerHooks: [{ hook: {}, callback: {} }] },
+        'location without a line': { handlerHooks: [{ hook: { file: 'A.java' }, callback: loc('A.java', 2) }] },
+        'location with line 0': { handlerHooks: [{ hook: loc('A.java', 1), callback: loc('A.java', 0) }] },
+        'location with fractional line': { handlerHooks: [{ hook: loc('A.java', 1.5), callback: loc('A.java', 2) }] },
+        'string location': { handlerHooks: [{ hook: 'A.java:1', callback: 'A.java:2' }] },
+        'hook without callback or construction': { handlerHooks: [{ hook: loc('A.java', 1) }] },
+        'callback and construction mixed': { handlerHooks: [{ ...handlerProof, construction: loc('A.java', 3) }] },
+        'unknown basis on a hook proof': { handlerHooks: [{ ...handlerProof, basis: 'GUESS' }] },
+        'hook list is not a list': { handlerHooks: { 0: handlerProof } },
+        'null hook entry': { handlerHooks: [null] },
+        'subclass proof is basis only': { handlerHooks: [neutralLevel], subclassBehavior: { basis: 'SUBCLASS_FORWARDING' } },
+        'subclass proof without sink': { handlerHooks: [neutralLevel], subclassBehavior: { ...forwardingProof, sink: undefined } },
+        'subclass proof with empty chain': { handlerHooks: [neutralLevel], subclassBehavior: { ...forwardingProof, chain: [] } },
+        'subclass proof with blank chain step': { handlerHooks: [neutralLevel], subclassBehavior: { ...forwardingProof, chain: [''] } },
+        'subclass proof overrides not a list': { handlerHooks: [neutralLevel], subclassBehavior: { ...forwardingProof, overrides: null } },
+        'subclass override without a site': { handlerHooks: [neutralLevel],
+            subclassBehavior: { ...forwardingProof, overrides: [{ type: 'X', member: 'register', delegates: true }] } },
+        'subclass proof survey fields missing': { handlerHooks: [neutralLevel],
+            subclassBehavior: { basis: 'SUBCLASS_FORWARDING', sink: forwardingProof.sink, chain: forwardingProof.chain, overrides: [] } },
+        'subclass proof with unknown basis': { handlerHooks: [neutralLevel], subclassBehavior: { ...forwardingProof, basis: 'GUESS' } },
+        'subclass proof declared as false': { subclassBehavior: false },
+        'subclass proof without any construction level': { handlerHooks: [handlerProof], subclassBehavior: forwardingProof },
+        'subclass proof with no hooks at all': { subclassBehavior: forwardingProof }
+    };
+    const accepted = [];
+    for (const [name, provenance] of Object.entries(malformed)) {
+        for (const [path, outcome] of ['grinder', 'smeltery'].map((path, index) => [path, bothPaths({ provenance })[index]])) {
+            if (outcome.seen.length) { accepted.push(path + ': ' + name); continue; }
+            assert.equal(outcome.result.helperDiagnostics.length, 1, name + ': the refusal must stay visible');
+            assert.match(outcome.result.helperDiagnostics[0].message, /證明結構/, name);
+        }
+    }
+    assert.deepEqual(accepted, [], 'malformed evidence was accepted as a proof');
+    const missing = [sfId('WHEAT_FLOUR'), { ...recipe('GRIND_STONE', nine(item('minecraft:wheat')), 1, 626), provenance: undefined }];
+    const outcome = run(grinderAst(), [missing]);
+    assert.equal(outcome.seen.length, 0, 'a registration without provenance cannot show that it has no behaviour');
+    assert.equal(outcome.result.helperDiagnostics.length, 1);
+});
+
+test('B2: merging duplicate warnings never mutates an array another recipe holds', () => {
+    const shared = ['a'];
+    const retained = { warnings: shared };
+    const sibling = { warnings: shared };
+    const candidate = ['a', 'b'];
+    assert.deepEqual(absorbDuplicateWarnings(retained, candidate), ['b']);
+    assert.deepEqual(retained.warnings, ['a', 'b']);
+    assert.deepEqual(shared, ['a'], 'the shared array must not change');
+    assert.deepEqual(sibling.warnings, ['a'], 'a recipe sharing the array must not change');
+    assert.deepEqual(candidate, ['a', 'b'], 'the candidate warnings must not change');
+    const frozen = Object.freeze(['x']);
+    const holder = { warnings: frozen };
+    assert.deepEqual(absorbDuplicateWarnings(holder, ['y']), ['y']);
+    assert.deepEqual(holder.warnings, ['x', 'y']);
+    const untouched = { warnings: frozen };
+    assert.deepEqual(absorbDuplicateWarnings(untouched, ['x']), []);
+    assert.equal(untouched.warnings, frozen, 'nothing new to merge keeps the array as it was');
+});
+
+// A registry that stores warnings by reference and deduplicates exactly as
+// slimefun_parser.js add() does (same duplicate key, same absorbDuplicateWarnings
+// call, same machineDuplicateCandidates record).
+function parserLikeRegistry() {
+    const recipes = [], duplicates = [];
+    const key = rows => JSON.stringify(rows.map(row => [row.id, row.qty]).sort(([a], [b]) => a.localeCompare(b)));
+    const add = value => {
+        const qty = value.output.qty;
+        if (value.deduplicate) {
+            const duplicate = recipes.find(row => row.outputId === value.output.id && row.recipeKind.startsWith('machine-') &&
+                row.machineId === value.machineId && row.output === qty && key(row.ingredients) === key(value.inputs));
+            if (duplicate) {
+                const mergedWarnings = value.mergeDuplicateWarnings ? absorbDuplicateWarnings(duplicate, value.warnings) : [];
+                duplicates.push({ itemId: value.output.id, machineId: value.machineId, existing: duplicate,
+                    ...(value.mergeDuplicateWarnings ? { mergedWarnings } : {}) });
+                return false;
+            }
+        }
+        recipes.push({ outputId: value.output.id, machineId: value.machineId, recipeKind: value.recipeKind, output: qty,
+            ingredients: value.inputs, warnings: value.warnings });
+        return true;
+    };
+    return { recipes, duplicates, add };
+}
+
+test('B2: a duplicate merge only touches the retained route of the same machine', () => {
+    const upstream = '上游：來源配方有未確認條件';
+    const ast = grinderAst(registration('ElectricOreGrinder', 'ELECTRIC_ORE_GRINDER_2', 2601));
+    const registry = parserLikeRegistry();
+    const sharedList = ['清單警告'];
+    // Display-list routes share one warnings array across the source machine, every grinder tier
+    // and unrelated outputs, exactly as resolveSF5MachineRecipes passes list.warnings.
+    const tiers = ['slimefun:ELECTRIC_ORE_GRINDER', 'slimefun:ELECTRIC_ORE_GRINDER_2'];
+    for (const machineId of ['slimefun:GRIND_STONE', ...tiers]) {
+        registry.add({ machineId, inputs: [item('minecraft:wheat')], output: item(sfId('WHEAT_FLOUR')),
+            recipeKind: machineId.endsWith('GRIND_STONE') ? 'machine-default' : 'machine-inherited', warnings: sharedList });
+        registry.add({ machineId, inputs: [item('minecraft:mud')], output: item('minecraft:clay'),
+            recipeKind: machineId.endsWith('GRIND_STONE') ? 'machine-default' : 'machine-inherited', warnings: sharedList });
+    }
+    const before = structuredClone(registry.recipes);
+    resolveSF5MachineRecipes(ast, [grinderRoute({ warnings: [upstream] })], {
+        evaluate: () => { throw new Error('unused'); }, identify: node => 'slimefun:' + node.name.split('.').at(-1),
+        substitute: node => node, resolveTag: () => null, versionBranch: () => null, registeredIds: new Set(), add: registry.add });
+    assert.deepEqual(sharedList, ['清單警告'], 'the display-list warnings array must stay as it was');
+    assert.equal(registry.duplicates.length, 2, 'each grinder tier rejects its own duplicate');
+    for (const [index, row] of registry.recipes.entries()) {
+        const retained = row.outputId === sfId('WHEAT_FLOUR') && tiers.includes(row.machineId);
+        if (!retained) {
+            assert.deepEqual(row.warnings, before[index].warnings, 'unrelated or source-machine route changed: ' +
+                row.machineId + ' ' + row.outputId);
+            continue;
+        }
+        assert.ok(row.warnings.includes(upstream) && row.warnings.some(text => /順序/.test(text)), row.machineId);
+        assert.notEqual(row.warnings, sharedList);
+    }
+    const [first, second] = registry.duplicates;
+    assert.notEqual(first.existing.warnings, second.existing.warnings, 'tiers must not end up sharing one merged array');
+    for (const record of registry.duplicates) {
+        assert.ok(Array.isArray(record.mergedWarnings));
+        assert.deepEqual(record.mergedWarnings, record.existing.warnings.filter(text => text !== '清單警告'));
+        assert.ok(record.mergedWarnings.includes(upstream));
+    }
+});
+
+test('B2: a duplicate in one machine leaves the other tiers untouched', () => {
+    const registry = parserLikeRegistry();
+    const shared = ['清單警告'];
+    for (const machineId of ['slimefun:ELECTRIC_ORE_GRINDER', 'slimefun:ELECTRIC_ORE_GRINDER_2'])
+        registry.add({ machineId, inputs: [item('minecraft:wheat')], output: item(sfId('WHEAT_FLOUR')),
+            recipeKind: 'machine-inherited', warnings: shared });
+    assert.equal(registry.add({ machineId: 'slimefun:ELECTRIC_ORE_GRINDER', inputs: [item('minecraft:wheat')],
+        output: item(sfId('WHEAT_FLOUR')), recipeKind: 'machine-inherited', warnings: ['新增'],
+        deduplicate: true, mergeDuplicateWarnings: true }), false);
+    assert.deepEqual(registry.recipes[0].warnings, ['清單警告', '新增']);
+    assert.deepEqual(registry.recipes[1].warnings, ['清單警告'], 'the second tier must not see the first tier\'s merge');
+    assert.deepEqual(shared, ['清單警告']);
+    assert.deepEqual(registry.duplicates[0].mergedWarnings, ['新增']);
+    assert.equal(registry.add({ machineId: 'slimefun:ELECTRIC_ORE_GRINDER', inputs: [item('minecraft:wheat')],
+        output: item(sfId('WHEAT_FLOUR')), recipeKind: 'machine-inherited', warnings: ['新增'],
+        deduplicate: true, mergeDuplicateWarnings: true }), false);
+    assert.deepEqual(registry.duplicates[1].mergedWarnings, [], 'nothing new merged is recorded as an empty list');
+    assert.deepEqual(registry.recipes[0].warnings, ['清單警告', '新增']);
 });
