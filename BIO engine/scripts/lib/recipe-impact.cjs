@@ -40,7 +40,9 @@ function recipeShape(recipe) {
         byproducts: (recipe.byproducts || []).map(ingredientShape).sort(byText),
         ingredients: (recipe.ingredients || []).map(ingredientShape).sort(byText),
         slots: ordered || recipe.layout === 'unknown' ? (recipe.slots || null) && recipe.slots.map(ingredientShape) : null,
-        layout: recipe.layout ?? null
+        layout: recipe.layout ?? null,
+        ...(recipe.sourceTypeProvider ? { typeProvider: recipe.sourceTypeProvider } : {}),
+        ...(recipe.registeredBy ? { registeredBy: recipe.registeredBy } : {})
     });
 }
 
@@ -101,17 +103,26 @@ function diffRegistries(base, target) {
     const old = new Map(base.items.map(item => [item.id, item]));
     const next = new Map(target.items.map(item => [item.id, item]));
     const changed = [];
+    const foreign = item => item?.foreignIdentity === true;
     for (const [id, item] of next) {
-        const previous = old.get(id);
+        const previous = old.get(id) || (foreign(item) ? { ...item, recipes: [] } : null);
         if (!previous) continue;
         const recipes = diffItem(previous, item);
         const names = previous.name !== item.name || previous.localizedName !== item.localizedName;
-        const semantic = Object.values(recipes).some(value => value.length);
+        const provider = previous.provider && item.provider && previous.provider !== item.provider
+            ? { providerChanged: { from: previous.provider, to: item.provider } } : {};
+        const semantic = Object.values(recipes).some(value => value.length) || Boolean(provider.providerChanged);
         if (semantic || names) changed.push({ id, name: item.localizedName || item.name, semantic, renamedDisplay: names, ...recipes,
+            ...provider, ...(foreign(item) || foreign(previous) ? { foreign: true } : {}),
             baseRecipeIds: previous.recipes.map(recipe => recipe.recipeId) });
     }
-    const added = [...next.keys()].filter(id => !old.has(id)).sort();
-    const removed = [...old.keys()].filter(id => !next.has(id)).sort();
+    for (const [id, previous] of old) if (!next.has(id) && foreign(previous)) {
+        const recipes = diffItem(previous, { ...previous, recipes: [] });
+        if (recipes.removed.length) changed.push({ id, name: previous.localizedName || previous.name, semantic: true,
+            renamedDisplay: false, ...recipes, foreign: true, baseRecipeIds: previous.recipes.map(recipe => recipe.recipeId) });
+    }
+    const added = [...next.keys()].filter(id => !old.has(id) && !foreign(next.get(id))).sort();
+    const removed = [...old.keys()].filter(id => !next.has(id) && !foreign(old.get(id))).sort();
     const tags = diffTags(base.sf5ResourceTags, target.sf5ResourceTags);
     const allItems = [...base.items, ...target.items];
     const consumersOf = test => [...new Set(allItems.filter(item => item.recipes.some(test)).map(item => item.id))].sort();
@@ -136,6 +147,10 @@ function diffRegistries(base, target) {
     if (!comparable) limitations.push('兩側 registry 只有一側帶機器設定／版型證據（版本不同的 Parser？），無法判定執行條件是否相同');
     for (const key of ['schema', 'schemaVersion', 'adapter', 'provider_id']) if ((base[key] ?? null) !== (target[key] ?? null))
         limitations.push('兩側 registry 的 ' + key + ' 不同：' + base[key] + ' → ' + target[key]);
+    const assumptions = registry => JSON.stringify(registry.source?.configAssumptions ?? null);
+    if (assumptions(base) !== assumptions(target)) limitations.push('兩側 registry 的設定假設不同：影響範圍未知');
+    if ([base, target].some(registry => registry.completeness?.complete === false))
+        limitations.push('registry 解析不完整，缺少的配方不代表已移除：影響範圍未知');
     if (!evidenced(base) && !evidenced(target)) limitations.push('兩側 registry 都沒有機器設定／版型證據，執行時間與機器設定的變化無法偵測');
 
     return { added, removed, changed: changed.sort((a, b) => a.id.localeCompare(b.id)), tags, consumers, tagConsumers,
@@ -223,9 +238,10 @@ function assessImpact(diff, index, { folderProviders = new Map(), mappingRows = 
         });
         return matching.length === 1 ? { entries: matching, sure: true } : { entries: candidates, sure: false };
     }
+    const owners = id => byIdentity.get('item:' + id) || [];
 
     function assess(id, change) {
-        const found = sourcesFor(id);
+        const found = change.foreign ? { entries: owners(id), sure: owners(id).length === 1 } : sourcesFor(id);
         for (const entry of found.entries) for (const stage of stagesOf(entry)) {
             const route = chosenRoute(entry, { stage, entries });
             const sourceIds = route?.recipeIds || [];
@@ -239,7 +255,11 @@ function assessImpact(diff, index, { folderProviders = new Map(), mappingRows = 
             else if (sourceIds.some(touched)) [status, reason] = ['REVIEW_PREFERRED', '所選路線的來源配方有修改、移除、改名或狀態改變'];
             else if (sourceIds.some(sourceId => change.unverified?.includes(sourceId)))
                 [status, reason] = ['UNDETERMINED', '所選路線的來源配方只有一側有執行證據，無法判定是否改變'];
-            else if (!sourceIds.length) [status, reason] = ['REVIEW_UNTRACKED', '所選路線沒有來源配方 ID'];
+            else if (!sourceIds.length) [status, reason] = change.foreign
+                ? ['UNDETERMINED', '所選路線沒有來源配方 ID，無法確認是否來自這個來源']
+                : ['REVIEW_UNTRACKED', '所選路線沒有來源配方 ID'];
+            else if (change.foreign && !sourceIds.some(sourceId => known.has(sourceId)))
+                [status, reason] = ['KEEP_ROUTES_CHANGED', '所選路線來自其他來源'];
             else if (sourceIds.some(sourceId => !known.has(sourceId))) [status, reason] = ['UNDETERMINED', '所選路線的來源配方 ID 不在舊 registry'];
             else [status, reason] = ['KEEP_ROUTES_CHANGED', '只有其他路線改變'];
             if (!found.sure && substantive(status) === false) [status, reason] = ['UNDETERMINED', '無法唯一對到這個 registry 的來源 BIO'];
@@ -333,7 +353,7 @@ function diffMachineMapping(beforeText, afterText, index) {
     for (const entry of index.entries) for (const route of entry.routes) {
         const shape = { ...route, machine: route.machineName };
         const from = classifyMachineRecipe(shape, before).section, to = classifyMachineRecipe(shape, after).section;
-        if (from !== to) rows.push({ path: entry.path, machine: route.machineName, from, to, preferred: route.selected });
+        if (from !== to) rows.push({ path: entry.path, machine: route.machineName, from, to, preferred: Boolean(route.selected || route.preferredStages?.length) });
     }
     return rows;
 }

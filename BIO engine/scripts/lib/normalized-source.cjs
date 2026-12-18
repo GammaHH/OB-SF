@@ -131,6 +131,7 @@ function parseNormalizedReview(text, registry, roots, formalIndex) {
         if (reason) { pending.push({ id: item.id, reason }); continue; }
         decisions[item.id] = { fingerprint: registry.fingerprint, provider_id: registry.provider_id, name, folder, external,
             obtainment, recipeId: external ? null : recipe.recipeId, reviewed: true,
+            ...(/^reviewOrigin:[ \t]*synthetic[ \t]*\r?$/m.test(text) ? { synthetic: true } : {}),
             ...(preferredUpdate ? { preferredUpdate } : {}),
             ...(Object.keys(stageRecipeIds).length ? { stageRecipeIds } : {}) };
     }

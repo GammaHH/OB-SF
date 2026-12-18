@@ -61,7 +61,7 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
         if (match.presence === 'CONFLICT') throw new Error('材料 BIO 身分有歧義：' + id);
         if (match.presence === 'PRESENT') return { text: '[[' + match.matches[0].path.replace(/\.md$/i,'') + '|' + match.matches[0].name + ']]',
             field: match.matches[0].type.endsWith('drop') ? 'drop' : match.matches[0].type === 'sf-GEO' ? 'GEO' : 'item' };
-        return { text: id.startsWith('slimefun:') ? id.slice(9) : id, field: 'item' };
+        return { text: id, field: 'item' };
     }
     function material(ingredient, indent='\t') {
         if (ingredient.kind === 'item') {
@@ -84,8 +84,11 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
         if (!item.id.startsWith('slimefun:') && !item.id.startsWith('minecraft:')) throw new Error('此 namespace 尚未定義 BIO 身分 adapter：'+item.id);
         const existing = inventory.get('item', item.id);
         if (fromFormal && existing.presence !== 'PRESENT') throw new Error('--from-formal 需要唯一正式 BIO：' + item.id);
-        const decision = fromFormal ? { name: existing.matches[0].name, folder: path.posix.dirname(existing.matches[0].path) } : decisions[item.id];
-        if (!fromFormal && (!decision?.reviewed || decision.fingerprint !== registry.fingerprint)) throw new Error('目標尚未完成目前來源的 Review：' + item.id);
+        const queued = !fromFormal || Boolean(registry.completeness);
+        if (item.foreignIdentity && (!fromFormal || existing.presence !== 'PRESENT'))
+            throw new Error('其他擁有者的物品只能用 --from-formal 併入既有正式 BIO：' + item.id);
+        const decision = !queued ? { name: existing.matches[0].name, folder: path.posix.dirname(existing.matches[0].path) } : decisions[item.id];
+        if (queued && (!decision?.reviewed || decision.fingerprint !== registry.fingerprint)) throw new Error('目標尚未完成目前來源的 Review：' + item.id);
         validateStageRecipes(item, decision.stageRecipeIds, decision.external);
         const stageSelections = Object.entries(decision.stageRecipeIds || {});
         if (!roots.some(value=>value.folder===decision.folder || (value.recursive && decision.folder.startsWith(value.folder+'/'))) ||
@@ -270,6 +273,7 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
         artifacts.push({ path: preview, text, target, refs });
     }
     const manifest = { schemaVersion:1, kind:'obsf-bio-publication', batchDirectory:batch, inputFingerprint:inputFingerprint(root),
+        ...(eligible.some(item => decisions[item.id]?.synthetic) ? { reviewOrigin: 'synthetic' } : {}),
         normalizedSourceSHA256:sha(evidenceText), normalizedFingerprint:registry.fingerprint, entries:[],
         normalizedRecipeRefs: Object.fromEntries(artifacts.filter(value => value.refs).map(value => [value.target,value.refs])) };
     const outputs = artifacts.length ? [{path:evidence,text:evidenceText}, ...artifacts,

@@ -178,7 +178,7 @@ function previewDuplicates(entries) {
     const groups = new Map();
     for (const entry of entries) {
         if (entry.scope !== 'preview' || !entry.identity) continue;
-        const key = JSON.stringify([batchOf(entry.path), entry.identity]);
+        const key = JSON.stringify([batchOf(entry), entry.identity]);
         if (!groups.has(key)) groups.set(key, []);
         groups.get(key).push(entry);
     }
