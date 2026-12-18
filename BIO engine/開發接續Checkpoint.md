@@ -223,3 +223,7 @@ P0 的上述實際事件與 CI 證據在驗收當時成立。後續唯讀核對�
 #### 本輪發布驗收摘要（自有L0，延後併入下次實質發布）
 
 Commit 3d2b45a0ae6b5438b7325fc714b8d3a281bf15d6 已Push；Draft PR26：https://github.com/GammaHH/OB-SF/pull/26。2026-12-06 01:45:56+08:00核對精確HEAD，Node／Python全部SUCCESS；Node442/442、Python29/29，兩項新增測試及擴充JVM插樁回歸確實執行。Run：https://github.com/GammaHH/OB-SF/actions/runs/47549239284。僅存ci-summary.json，未永久保存一般成功完整日誌。首次查詢01:40:55、次次01:45:56，間隔>=300秒，已終止等待。正常commit hook回報22個Java檔缺詞法器整合，未繞過；JDK／Classfile／JVM另行通過。下一步僅人工依MASTER NOTE原SOP更新三JAR、false四類／true Freezer兩輪，延遲回呼完成後console-command匯出；未部署／啟動／Merge，沒有正式配方提升。發布時工作樹乾淨；本段及日誌收尾為自有未提交L0，勿Reset／Clean。
+
+#### PR26 本輪精確SHA收尾（自有L0，延後併下次實質發布）
+
+48d3eadde17ce1aba82e158c37b77227bfe9779b 已Commit／Push至原PR26 Draft，2026-12-06 16:07:29+08:00核對全部CI SUCCESS，Node445/445／Python29/29，新增三組與擴充JVM確實執行；Run https://github.com/GammaHH/OB-SF/actions/runs/47625770304。首次16:02:28、次次16:07:29，>=300秒，已停止等待。只保存ci-summary.json，不保存成功完整日誌。正常commit hook回報10個Java檔無詞法器整合，未繞過，JDK／Classfile／JVM另驗。發布後工作樹乾淨；本段／日誌是自有未提交L0。下一步仍人工按MASTER NOTE既有SOP驗收新三JAR、增長率、AIR與兩輪操作；M2未解，不Merge／部署／啟動。其餘大架構及M3維持Deferred。
