@@ -28,7 +28,8 @@ function snapshotAst(repository, commit, prefix, folder, name) {
     const output = path.join(folder, name + '.json');
     const java = path.join(__dirname, 'java');
     run('java', ['-Dfile.encoding=UTF-8', path.join(java, 'AddonAst.java'), path.join(target, prefix), output]);
-    return JSON.parse(fs.readFileSync(output, 'utf8'));
+    const bytes = fs.readFileSync(output);
+    return { ast: JSON.parse(bytes.toString('utf8')), sha256: sha256(bytes) };
 }
 
 function readNames(repository, profile) {
@@ -44,18 +45,39 @@ function readNames(repository, profile) {
     return { names, files, problems };
 }
 
-function parseAddon({ addon, sourceRoot, coreRoot, minecraftVersion, profile = addonProfiles[addon], core = sourceProfiles[profile?.core] }) {
+function readMaterials(profile, minecraftVersion) {
+    const table = profile.materialTable;
+    if (!table || table.version !== minecraftVersion) return {};
+    const bytes = fs.readFileSync(path.join(root, table.file));
+    const keys = Object.keys(JSON.parse(bytes.toString('utf8').replace(/^\uFEFF/, '')));
+    const materials = new Set(keys.flatMap(key => {
+        const match = /^(?:item|block)\.minecraft\.([a-z0-9_]+)$/.exec(key);
+        return match ? ['minecraft:' + match[1]] : [];
+    }));
+    return { materials, evidence: { ...table, sha256: sha256(bytes) } };
+}
+
+function toolVersion() {
+    const result = spawnSync('java', ['-version'], { windowsHide: true, encoding: 'utf8' });
+    return (result.stderr || result.stdout || '').split(/\r?\n/)[0];
+}
+
+function parseAddon({ addon, sourceRoot, coreRoot, minecraftVersion, profile = addonProfiles[addon], core = sourceProfiles[profile?.core], foreignIds }) {
     if (!profile) throw new Error('未知的 Addon profile：' + addon + '（可用：' + Object.keys(addonProfiles).join('、') + '）');
     const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'obsf-addon-ast-'));
     try {
         const { names, files, problems } = readNames(sourceRoot, profile);
+        const addonSource = snapshotAst(sourceRoot, profile.commit, profile.sourceRoot, folder, 'addon');
+        const coreSource = snapshotAst(coreRoot, core.commit, core.sourcePrefix, folder, 'core');
+        const { materials, evidence } = readMaterials(profile, minecraftVersion);
         const registry = normalizeAddon({
-            ast: snapshotAst(sourceRoot, profile.commit, profile.sourceRoot, folder, 'addon'),
-            coreAst: snapshotAst(coreRoot, core.commit, core.sourcePrefix, folder, 'core'),
-            profile, names, minecraftVersion,
+            ast: addonSource.ast, coreAst: coreSource.ast, profile, names, minecraftVersion, materials, foreignIds,
             source: { repository: profile.repository, commit: profile.commit, ref: profile.ref, releaseAssetSha256: profile.releaseAssetSha256,
                 core: { repository: core.repository, commit: core.commit }, languages: files, dependencies: profile.dependencies,
                 ...(profile.configDefaults ? { configAssumptions: profile.configDefaults } : {}),
+                provenance: { sourceReplay: { java: toolVersion(), addonAstSha256: addonSource.sha256, coreAstSha256: coreSource.sha256 },
+                    jar: 'PROFILE_DECLARED_NOT_VERIFIED', runtime: 'NOT_VERIFIED', config: profile.configDefaults ? 'DEFAULTS_ONLY' : 'NOT_MODELLED' },
+                ...(evidence ? { materialTable: evidence } : {}),
                 ...(minecraftVersion ? { minecraftVersion } : {}) }
         });
         registry.diagnostics.push(...problems);
@@ -82,8 +104,12 @@ function renderCoverage(registry) {
 function main() {
     const option = name => process.argv.find(value => value.startsWith('--' + name + '='))?.slice(name.length + 3);
     const addon = option('addon'), sourceRoot = option('source-root'), coreRoot = option('core-root');
-    if (!addon || !sourceRoot || !coreRoot) throw new Error('用法：addon-parse --addon=<id> --source-root=<Addon Git> --core-root=<Slimefun5 Git> [--minecraft-version=<v>] [--out=<dir>]');
-    const registry = parseAddon({ addon, sourceRoot: path.resolve(root, sourceRoot), coreRoot: path.resolve(root, coreRoot), minecraftVersion: option('minecraft-version') });
+    if (!addon || !sourceRoot || !coreRoot) throw new Error('用法：addon-parse --addon=<id> --source-root=<Addon Git> --core-root=<Slimefun5 Git> [--minecraft-version=<v>] [--also=<其他 Addon registry.json,...>] [--out=<dir>]');
+    const foreignIds = new Map((option('also')?.split(',') || []).flatMap(file => {
+        const other = JSON.parse(fs.readFileSync(path.resolve(root, file), 'utf8'));
+        return other.items.filter(item => item.registration).map(item => [item.id, other.provider_id]);
+    }));
+    const registry = parseAddon({ addon, sourceRoot: path.resolve(root, sourceRoot), coreRoot: path.resolve(root, coreRoot), minecraftVersion: option('minecraft-version'), foreignIds });
     const folder = path.resolve(option('out') || path.join(root, '開發資料', 'review'));
     const stem = path.join(folder, 'Addon ' + addon + '-' + new Date().toISOString().replace(/[:.]/g, '-'));
     fs.mkdirSync(folder, { recursive: true });

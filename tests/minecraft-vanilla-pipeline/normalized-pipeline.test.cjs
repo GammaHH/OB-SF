@@ -1268,3 +1268,32 @@ test('probabilistic Preview keeps amount, byproduct and Preferred selections thr
     assert.deepEqual(route.byproducts.map(({ name, qty }) => [name, qty]), [['minecraft:cobblestone', 1]]);
     assert.equal(route.output, 8);
 });
+
+test('audit H5/H7: foreign outputs, addon --from-formal and synthetic reviews are gated', t => {
+    const f = fixture(t);
+    f.write('Recipe Mapping Draft.md', mapping.replace('| SF-Test | true | true |', '| SF-Test | true | true |\n| SF-Addon | true | true |')
+        .replace('| SF-Test | slimefun4 | Slimefun4 | true |', '| SF-Test | slimefun4 | Slimefun4 | true |\n| SF-Addon | addon | Addon | true |')
+        .replace('| Slimefun4 | 無/手動 | 常規 | true |', '| Slimefun4 | 無/手動 | 常規 | true |\n| Addon | 無/手動 | 常規 | true |'));
+    const source = extra => ({ ...input(), provider_id: 'addon', source: { repository: 'example/addon' }, completeness: { complete: true }, ...extra });
+    const options = { fromFormal: true, targets: ['slimefun:CAN'], write: true, stamp: 'gate' };
+    f.write('SF-Test/罐頭.md', ['---', 'type: sf-item', 'id: CAN', 'provider_id: slimefun4', '---', '# 合成/取得',
+        '### 外部取得', '- 採集：舊來源。', ''].join('\n'));
+    assert.throws(() => generateNormalizedBatch(f.root, source(), {}, options), /Review/);
+    const foreign = source();
+    foreign.items[0].foreignIdentity = true;
+    assert.throws(() => generateNormalizedBatch(f.root, foreign, {}, { ...options, fromFormal: false }), /--from-formal/);
+
+    const registry = normalizedSource(input());
+    const review = renderNormalizedReview(registry).replaceAll('- 中文名稱：', '- 中文名稱：罐頭').replaceAll('- 正式資料夾：', '- 正式資料夾：SF-Test')
+        .replace('- [ ] `', '- [x] `');
+    const roots = [{ folder: 'SF-Test', recursive: true }];
+    const human = parseNormalizedReview(review, registry, roots).decisions;
+    const synthetic = parseNormalizedReview(review.replace('---\n', '---\nreviewOrigin: synthetic\n'), registry, roots).decisions;
+    const id = registry.items[0].id;
+    assert.deepEqual([human[id].synthetic, synthetic[id].synthetic], [undefined, true]);
+
+    fs.rmSync(path.join(f.root, 'SF-Test/罐頭.md'));
+    const batch = generateNormalizedBatch(f.root, registry, synthetic, { write: true, stamp: 'synthetic' });
+    assert.equal(JSON.parse(fs.readFileSync(path.join(f.root, batch.manifest), 'utf8')).reviewOrigin, 'synthetic');
+    assert.throws(() => publishBIOBatch(f.root, batch.manifest, { central: true, write: true }), /合成 Review/);
+});
