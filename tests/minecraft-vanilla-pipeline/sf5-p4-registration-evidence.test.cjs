@@ -109,3 +109,351 @@ test('P4 rejects publishing a conditional Grinder row as a new fixed route and r
     assert.throws(() => applyP4Rows(base, [{ ...row, classification: 'NEW_CANDIDATE' }], sessions), /approved GOLD_4K/);
     assert.throws(() => integrateApprovedP4(base, 'unused'), /Full baseline SHA-256/);
 });
+
+function firstMatch(f) {
+    return f.sessions.get('freezer-false').matches.values().next().value;
+}
+
+const negativeCases = [
+    ['m01', 'registration ticks', f => { firstMatch(f).ticks++; }, /registration route\/source\/ticks\/stacks/],
+    ['m02', 'capture sequence', f => { f.row.runtime[0].captureSequence++; }, /registration route\/source\/ticks\/stacks/],
+    ['m03', 'registration phase', f => { firstMatch(f).phase = 'other-registration'; }, /registration route\/source\/ticks\/stacks/],
+    ['m04', 'distinct capture contexts', f => { f.row.runtime[1].context = f.row.runtime[0].context; }, /row multiplicity or session coverage/],
+    ['m05', 'seconds to ticks', f => { f.row.sourceSeconds = 5; }, /effective device settings\/ticks/],
+    ['m06', 'enabled device', f => { f.sessions.get('freezer-false').snapshot.items[0].enabled = false; }, /effective device settings\/ticks/],
+    ['m07', 'effective configuration', f => { f.row.effectiveConfiguration.getCapacity++; }, /effective device settings\/ticks/],
+    ['m08', 'fluent receiver diagnostic', f => { f.base.diagnostics[0].source.line++; }, /approved GOLD_4K/, true],
+    ['m09', 'static dispatch line', f => { f.base.items[0].recipes[0].machineEvidence.dispatch.line++; }, /existing route identity/],
+    ['m14', 'capture session ID', f => { f.row.runtime[0].session += '-other'; }, /session ID\/context/],
+    ['m16', 'GOLD_4K quantity', f => {
+        f.row.outputs[0].qty = 2;
+        for (const session of f.sessions.values()) {
+            session.matches.values().next().value.outputs[0].amount = 2;
+            session.snapshot.items[1].item.amount = 2;
+        }
+    }, /approved GOLD_4K/, true],
+    ['m17', 'canonical PostSetup file', f => {
+        f.row.source.file = 'fixture/OtherSetup.java';
+        f.base.items[0].recipes[0].machineEvidence.dispatch.file = f.row.source.file;
+    }, /registration route\/source\/ticks\/stacks/],
+    ['m18', 'existing output', f => { f.base.items[0].recipes[0].output++; }, /existing route identity/],
+    ['m22', 'core device addon', f => { f.sessions.get('freezer-false').snapshot.items[0].addon = 'FixtureAddon'; }, /effective device settings\/ticks/]
+];
+
+for (const [id, name, change, expected, gold] of negativeCases) {
+    test(id + ' rejects ' + name, () => {
+        const f = fixture(gold);
+        assert.doesNotThrow(() => applyP4Rows(f.base, [f.row], f.sessions));
+        change(f);
+        assert.throws(() => applyP4Rows(f.base, [f.row], f.sessions), expected);
+    });
+}
+
+test('m10 rejects Recipe ID collision outside the Gold input siblings', () => {
+    const f = fixture(true);
+    f.base.items.push({ id: 'minecraft:stone', recipes: [{ recipeId: 'fixture-unrelated',
+        machineId: 'slimefun:OTHER', ingredients: [], output: 1 }] });
+    f.base.stats.recipes++;
+    const valid = applyP4Rows(f.base, [f.row], f.sessions);
+    const minted = valid.items.find(item => item.id === 'slimefun:GOLD_4K').recipes[0].recipeId;
+    f.base.items[0].recipes[0].recipeId = minted;
+    assert.throws(() => applyP4Rows(f.base, [f.row], f.sessions), /duplicate GOLD_4K Recipe ID/);
+});
+
+test('m19 rejects the second occurrence of an existing reconciliation route', () => {
+    const f = fixture();
+    assert.doesNotThrow(() => applyP4Rows(f.base, [f.row], f.sessions));
+    assert.throws(() => applyP4Rows(f.base, [f.row, structuredClone(f.row)], f.sessions), /duplicate reconciliation route/);
+});
+
+test('m20 increases the REVIEW count by the exact number of new routes', () => {
+    const f = fixture(true);
+    assert.equal(applyP4Rows(f.base, [f.row], f.sessions).stats.REVIEW, f.base.stats.REVIEW + 1);
+});
+
+test('m23/m24 reject a GOLD_4K input sibling even with a different Recipe ID', () => {
+    const f = fixture(true);
+    const valid = applyP4Rows(f.base, [f.row], f.sessions);
+    valid.items[0].recipes[0].recipeId = 'fixture-different-recipe-id';
+    assert.throws(() => applyP4Rows(valid, [f.row], f.sessions), /approved GOLD_4K route or input conflict/);
+});
+
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { createRequire } = require('node:module');
+const { runInThisContext } = require('node:vm');
+const { spawnSync } = require('node:child_process');
+const evidenceModule = require.resolve('../../BIO engine/scripts/lib/sf5-p4-registration-evidence.cjs');
+const parser = require.resolve('../../BIO engine/scripts/slimefun-parser.cjs');
+const encode = value => JSON.stringify(value, null, 2) + '\n';
+
+function fixturePins(filename, full, reconciliation) {
+    const source = fs.readFileSync(filename, 'utf8');
+    return [['FULL_SHA', full], ['RECONCILIATION_SHA', reconciliation]].reduce((code, [name, digest]) => {
+        const declaration = new RegExp("const " + name + " = '[a-f0-9]{64}';");
+        if (!declaration.test(code) || !/^[a-f0-9]{64}$/.test(digest)) throw new Error('invalid fixture pin');
+        return code.replace(declaration, "const " + name + " = '" + digest + "';");
+    }, source);
+}
+
+function integrationFixture(t) {
+    const dir = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'obsf-p4-test-'));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    const lead = fixture();
+    const base = { ...lead.base, items: [], itemDefinitions: [], stats: { items: 17, recipes: 17, machineRecipes: 17, REVIEW: 18 } };
+    const definitions = new Map();
+    const entries = Array.from({ length: 17 }, (_, index) => {
+        const f = fixture();
+        const { row } = f;
+        row.inputs[0].id = row.inputs[0].material = 'minecraft:fixture_input_' + index;
+        row.outputs[0].id = 'slimefun:FIXTURE_OUTPUT_' + index;
+        row.static.recipeId = 'fixture-existing-' + index;
+        const item = f.base.items[0];
+        item.id = row.outputs[0].id;
+        item.recipes[0].recipeId = row.static.recipeId;
+        item.recipes[0].ingredients[0].id = row.inputs[0].id;
+        base.items.push(item);
+        const match = firstMatch(f);
+        match.inputs[0].material = row.inputs[0].id;
+        match.outputs[0].slimefunId = 'FIXTURE_OUTPUT_' + index;
+        return { f, match };
+    });
+    for (const [suffix, speed, ticks] of [['', 1, 16], ['_2', 2, 8], ['_3', 8, 2], ['reverse', 1, 6]]) {
+        const f = fixture(true);
+        const match = firstMatch(f);
+        const device = f.sessions.get('freezer-false').snapshot.items[0];
+        if (suffix === 'reverse') {
+            device.id = match.machineId = 'ELECTRIC_INGOT_PULVERIZER';
+            device.className = f.row.runtimeMachineClass = 'ElectricIngotPulverizer';
+            f.row.source.line = 338;
+            f.row.sourceSeconds = 3;
+            [f.row.inputs, f.row.outputs] = [f.row.outputs, f.row.inputs];
+            [match.inputs, match.outputs] = [match.outputs, match.inputs];
+        } else device.id = match.machineId += suffix;
+        f.row.machine = 'slimefun:' + device.id;
+        device.runtimeConfiguration.getSpeed = f.row.effectiveConfiguration.getSpeed = speed;
+        match.ticks = f.row.ticks = ticks;
+        for (const id of [f.row.machine, f.row.inputs[0].id, f.row.outputs[0].id]) {
+            definitions.set(id, { id, constant: id.split(':')[1] });
+        }
+        entries.push({ f, match });
+    }
+    base.itemDefinitions = [...definitions.values()];
+    const context = require('../fixtures/sf5-registration-trace.cjs')().context;
+    const jar = 'ba24c1eb2a5b148c4387457fa4dcfc710e48b0a9281cf5868715a3fa8807c4fc';
+    const agent = 'e8c1707844fba1a3304e9f1a586d0528183f4ec99f472366606056a5b918aa8b';
+    const hooks = '0027bd481af85c14510591208f08c1770ffc32819a6d248293abff1025f95340';
+    const exporter = 'bf7808483a3458b49548bec90e3acb961eab8e702d9907e5b61599a23153ec2f';
+    const now = '2026-12-04T00:00:00Z';
+    const stub = { addon: 'Slimefun', enabled: true, state: 'ENABLED', issues: [], className: 'Fixture',
+        settings: {}, recipeType: 'slimefun:fixture', ingredients: [], recipeOutput: null,
+        item: { material: 'minecraft:stone', amount: 1, plain: true, slimefunId: null, bytes: 'AQID' } };
+    const reconciliation = { rows: entries.map(({ f }) => f.row), verifiedInputsSHA256: {} };
+    const manifests = [];
+    for (const active of ['freezer-false', 'freezer-true']) {
+        const directory = path.join(dir, active);
+        fs.mkdirSync(directory);
+        const items = [];
+        const events = [{ sequence: 1, kind: 'agent-start', layer: 'Instrumentation', capturedAt: now }];
+        for (const { f, match } of entries) {
+            let index = items.findIndex(item => item.id === match.machineId);
+            if (index < 0) {
+                index = items.length;
+                const device = f.sessions.get('freezer-false').snapshot.items[0];
+                items.push({ ...stub, ...device, processingRecipes: [] });
+            }
+            const { inputs, outputs, ticks } = match;
+            const processing = items[index].processingRecipes;
+            const pointer = '/items/' + index + '/processingRecipes/' + processing.length;
+            processing.push({ inputs, outputs, ticks });
+            const capture = f.row.runtime.find(c => c.context === active);
+            Object.assign(capture, { bundle: directory, registryPointer: pointer, traceSequence: events.length,
+                captureSequence: events.length + 1 });
+            events.push({ ...match, sequence: capture.captureSequence, kind: 'processing-registration',
+                layer: 'Instrumentation', capturedAt: now, postSetupSources: [match.source],
+                callerChain: [match.source, { file: 'fixture/Container.java', method: 'registerRecipe', line: 1 }] });
+        }
+        for (const item of entries.at(-1).f.sessions.get('freezer-false').snapshot.items.slice(1)) {
+            items.push({ ...stub, ...item });
+        }
+        for (const id of ['FREEZER', 'FREEZER_2', 'FREEZER_3']) {
+            items.push({ ...stub, id, settings: { 'use-vanilla-ratios': active === 'freezer-true' } });
+        }
+        const registry = { schemaVersion: 1, phase: 'after-startup-postsetup-recipe-refresh', minecraftVersion: '26.1.2',
+            sf5Version: '5.3.3', descriptorVersion: '5.0.0-UNOFFICIAL', sf5Commit: context.sourceCommit,
+            jarSha256: jar, paperBuild: 'fixture', capturedAt: now, items };
+        const instrumentation = { schemaVersion: 1, sessionId: active + '-test', sourceCommit: context.sourceCommit,
+            jarSha256: jar, instrumentationSha256: agent, hooksSha256: hooks, startedAt: now, capturedAt: now,
+            truncated: false, failures: 0, events };
+        const files = Object.entries({ 'registry.json': registry, 'instrumentation.json': instrumentation }).map(([name, value]) => {
+            const bytes = Buffer.from(encode(value));
+            fs.writeFileSync(path.join(directory, name), bytes);
+            return { path: name, bytes: bytes.length, sha256: sha(bytes) };
+        });
+        const file = path.join(directory, 'manifest.json');
+        fs.writeFileSync(file, encode({ schemaVersion: 1, bundle: 'SF5 Runtime Probe V1', context: active,
+            captureTrigger: 'console-command', capturedAt: now, sf5Commit: context.sourceCommit, jarSha256: jar,
+            exporterSha256: exporter, plugins: [{ name: 'ObsfSf5Registry', enabled: true, sha256: exporter }], files }));
+        manifests.push(file);
+        reconciliation.verifiedInputsSHA256[file] = sha(fs.readFileSync(file));
+        reconciliation.verifiedInputsSHA256[path.join(directory, 'registry.json')] = files[0].sha256;
+    }
+    const recon = path.join(dir, 'reconciliation.json');
+    function approve() {
+        const bytes = encode(reconciliation);
+        fs.writeFileSync(recon, bytes);
+        const mod = { exports: {} };
+        const code = fixturePins(evidenceModule, sha(encode(base)), sha(bytes));
+        runInThisContext('(function(require, module) {\n' + code + '\n})', { filename: evidenceModule })(
+            createRequire(evidenceModule), mod);
+        return mod.exports.integrateApprovedP4;
+    }
+    return { dir, base, recon, reconciliation, manifests, approve };
+}
+
+test('integrateApprovedP4 and readSession validate both real-format fixture bundles and keep the conditional row excluded', t => {
+    const f = integrationFixture(t);
+    f.reconciliation.rows.push({ classification: 'NEW_CANDIDATE', family: 'grinder' });
+    const result = f.approve()(f.base, f.recon);
+    assert.equal(result.stats.recipes, 21);
+    assert.equal(result.stats.REVIEW, 22);
+    const merged = result.items.flatMap(item => item.recipes);
+    assert.equal(merged.filter(recipe => recipe.recipeId.startsWith('fixture-existing-')).length, 17);
+    assert.deepEqual(merged.filter(recipe => recipe.machineEvidence.effectiveProcessingTicks !== undefined)
+        .map(recipe => recipe.machineEvidence.effectiveProcessingTicks).sort((a, b) => a - b), [2, 6, 8, 16]);
+    for (const recipe of merged) {
+        const proof = recipe.machineEvidence.runtimeRegistration;
+        assert.equal(proof.captures.length, 2);
+        assert.ok(proof.captures.every(c => c.captureSequence === c.traceSequence + 1));
+        assert.equal(recipe.status, 'REVIEW');
+    }
+});
+
+test('m11 rejects an otherwise approved reconciliation with 20 eligible rows', t => {
+    const f = integrationFixture(t);
+    assert.doesNotThrow(() => f.approve()(f.base, f.recon));
+    f.reconciliation.rows.pop();
+    assert.throws(() => f.approve()(f.base, f.recon), /approved M1 and GOLD_4K count/);
+});
+
+test('m12 rejects tampered reconciliation bytes despite unchanged JSON content', t => {
+    const f = integrationFixture(t);
+    const integrate = f.approve();
+    assert.doesNotThrow(() => integrate(f.base, f.recon));
+    fs.appendFileSync(f.recon, ' ');
+    assert.throws(() => integrate(f.base, f.recon), /approved reconciliation SHA-256/);
+});
+
+test('m13 readSession rejects changed manifest bytes with intact contained hashes', t => {
+    const f = integrationFixture(t);
+    const integrate = f.approve();
+    assert.doesNotThrow(() => integrate(f.base, f.recon));
+    fs.appendFileSync(f.manifests[1], ' ');
+    assert.throws(() => integrate(f.base, f.recon), /manifest SHA-256/);
+});
+
+test('readSession rejects a changed registry payload before it can provide registration matches', t => {
+    const f = integrationFixture(t);
+    const integrate = f.approve();
+    assert.doesNotThrow(() => integrate(f.base, f.recon));
+    fs.appendFileSync(path.join(path.dirname(f.manifests[1]), 'registry.json'), ' ');
+    assert.throws(() => integrate(f.base, f.recon), /Invalid SF5 Runtime Probe: integrity/);
+});
+
+function cliFixture(t) {
+    const f = integrationFixture(t);
+    const scripts = path.join(f.dir, 'BIO engine', 'scripts');
+    const input = path.join(f.dir, '開發資料', 'review', 'parser-runs', 'source');
+    fs.mkdirSync(scripts, { recursive: true });
+    fs.mkdirSync(input, { recursive: true });
+    const { sourceProfiles } = createRequire(parser)('../BIO 相關模組/Slimefun解析器模塊/slimefun_parser');
+    const source = sourceProfiles.slimefun5;
+    const ref = name => ({ kind: 'ref', name });
+    const material = name => ({ kind: 'new', type: 'ItemStack', args: [ref('Material.' + name)] });
+    const array = (...values) => ({ kind: 'array', type: 'ItemStack', values });
+    const base = 'io/github/thebusybiscuit/slimefun5/';
+    const cls = (name, relative, fields = []) => ({ name, package: (base + relative).replaceAll('/', '.'),
+        source: { file: base + relative + '/' + name + '.java', line: 1 }, fields,
+        methods: [], initializerEffects: [], constructors: [] });
+    const ast = { schema: 'OB-SF Java AST V1', files: 3, subclassEffectsVersion: 1,
+        classes: [
+            cls('SlimefunItems', 'implementation', [{ name: 'FIXTURE_ITEM', type: 'SlimefunItemStack',
+                modifiers: 'public static final', source: { file: base + 'implementation/SlimefunItems.java', line: 3 },
+                value: { kind: 'new', type: 'SlimefunItemStack', args: [
+                    { kind: 'literal', value: 'FIXTURE_ITEM', literalType: 'STRING_LITERAL' }, material('STONE')
+                ] } }]),
+            { ...cls('SlimefunItem', 'api/items'), constructors: [{
+                params: ['ItemGroup', 'ItemStack', 'String', 'RecipeType', 'ItemStack[]']
+                    .map((type, index) => ({ type, name: 'arg' + index })),
+                body: [], effects: [], source: { file: base + 'api/items/SlimefunItem.java', line: 10 }
+            }] },
+            cls('RecipeType', 'api/recipes', [{ name: 'ENHANCED_CRAFTING_TABLE', type: 'RecipeType',
+                value: { kind: 'new', type: 'RecipeType', args: [] },
+                source: { file: base + 'api/recipes/RecipeType.java', line: 3 } }])
+        ],
+        registrations: [{ method: 'register', owner: 'SlimefunItemSetup', source: { file: setup, line: 20 },
+            expression: { kind: 'new', type: 'SlimefunItem', anonymous: false,
+                args: [{ kind: 'literal', value: null, literalType: 'NULL_LITERAL' }, material('STONE'), { kind: 'literal', value: 'FIXTURE_ITEM', literalType: 'STRING_LITERAL' },
+                    ref('RecipeType.ENHANCED_CRAFTING_TABLE'), array(material('STONE'))] },
+            arguments: [ref('plugin')] }] };
+    const astBytes = encode(ast);
+    const tags = { FIXTURE: { values: ['minecraft:stone'], file: 'core/src/main/resources/tags/fixture.json',
+        commit: source.commit, sha256: sha('fixture') } };
+    const seed = { provider_id: 'slimefun5', source, stats: { parsedJavaFiles: 3, registrations: 1 },
+        astSHA256: sha(astBytes), sf5ResourceTags: tags, sf5ResourceTagsSHA256: sha(JSON.stringify(tags)) };
+    fs.writeFileSync(path.join(input, 'Java AST.json'), astBytes);
+    const registryFile = path.join(input, 'Normalized Recipes.json');
+    fs.writeFileSync(registryFile, encode(seed));
+    const wrapper = path.join(f.dir, 'run-cli.cjs');
+    fs.writeFileSync(wrapper, `
+const fs = require('node:fs');
+const vm = require('node:vm');
+const { createRequire } = require('node:module');
+const [cli, dirname, pinned, ...args] = process.argv.slice(2);
+process.argv = [process.execPath, cli, ...args];
+const realRequire = createRequire(cli);
+const localRequire = name => pinned !== '-' && name === './lib/sf5-p4-registration-evidence.cjs' ? require(pinned) : realRequire(name);
+vm.runInThisContext('(function(require, __dirname) {\\n' + fs.readFileSync(cli, 'utf8').replace(/^#![^\\n]*\\n/, '') + '\\n})', { filename: cli })(localRequire, dirname);
+`);
+    function run(name, pinned = '-', ...extra) {
+        const output = path.join(f.dir, name);
+        const result = spawnSync(process.execPath, [wrapper, parser, scripts, pinned,
+            '--from-run=' + input, '--output=' + output, '--minecraft-version=26.1.2', ...extra],
+        { encoding: 'utf8', windowsHide: true });
+        assert.ifError(result.error);
+        assert.equal(result.signal, null);
+        return { ...result, normalized: path.join(output, 'Normalized Recipes.json') };
+    }
+    const valid = run('control');
+    assert.equal(valid.status, 0, valid.stdout + valid.stderr);
+    const baseline = fs.readFileSync(valid.normalized);
+    assert.equal(JSON.parse(baseline).stats.recipes, 1);
+    return { ...f, run, baseline, seed, registryFile };
+}
+
+test('CLI rejects tampered P4 reconciliation without writing Normalized output', t => {
+    const f = cliFixture(t);
+    f.approve();
+    const pinned = path.join(path.dirname(evidenceModule), 'sf5-p4-registration-evidence.cjs');
+    const copy = path.join(f.dir, 'pinned-evidence.cjs');
+    const code = fixturePins(pinned, sha(f.baseline), sha(fs.readFileSync(f.recon)))
+        .replace("require('./sf5-runtime-probe.cjs')", 'require(' + JSON.stringify(createRequire(pinned).resolve('./sf5-runtime-probe.cjs')) + ')');
+    fs.writeFileSync(copy, code);
+    fs.appendFileSync(f.recon, ' ');
+    const result = f.run('tampered', copy, '--p4-reconciliation=' + f.recon);
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /approved reconciliation SHA-256/);
+    assert.equal(fs.existsSync(result.normalized), false);
+});
+
+test('CLI rejects replay of a P4 batch without its reconciliation flag and writes no Normalized output', t => {
+    const f = cliFixture(t);
+    f.approve();
+    f.seed.p4RegistrationEvidenceSource = { sha256: sha(fs.readFileSync(f.recon)), baselineSha256: sha(f.baseline) };
+    fs.writeFileSync(f.registryFile, encode(f.seed));
+    const result = f.run('missing-flag');
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /重新提供 --p4-reconciliation/);
+    assert.equal(fs.existsSync(result.normalized), false);
+});

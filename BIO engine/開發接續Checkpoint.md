@@ -235,3 +235,11 @@ P4 專用工作樹 `C:/Users/Owner/.codex/worktrees/p4-recipe-evidence/OB-SF`，
 - Parser 使用選用 `--p4-reconciliation=<已核對 JSON>`，限定 PR #32 Full 輸出雜湊、核准對帳檔 SHA、兩份原 Bundle manifest／檔案 SHA、固定 SF5 工具雜湊與相符的 Session／Pointer／事件。對帳檔中兩個 Bundle 路徑須可唯讀存取。保留 P4 來源記號的批次重播時須重新供應該參數。一般 Full Replay 仍為 1,209 筆，SHA-256 `5dc69f47741b2855c295d92792b448a26b7c88ad408126066c4e358172312e12`。
 - 整合重播 1,213 筆，SHA-256 `2b7be88f5a456950dfd85ee638b7adde731222f8a37f31d062b2f9ebfb10072e`。Structured Diff 4 added、17 metadata changes、1,192 unchanged、0 semantic／removed／duplicate。驗收與 [逐筆處置矩陣](../開發資料/logs/p4-integration-20261219-002748-212/candidate-disposition.csv)、[Structured Diff](../開發資料/logs/p4-integration-20261219-002748-212/structured-diff.json) 同目錄。篡改對帳檔及缺少證據參數兩項 CLI 負控各依預期 Exit 1，未輸出 Normalized。
 - Node 全回歸 546/546、Python 29/29，日誌 `開發資料/logs/p4-full-regression-20261219-002812-042/`。Node 包含 4 個永久 P4 測試。正式 BIO、發布閘門及 Decision Registry 未變更；Git 發布待另行授權。
+
+
+### PR #33 DUET H-1 修正（2026-12-19）
+
+- 獨立審查 HEAD `33ea2bbda2e1b64b63d16096058960fca80914f2`；ZIP SHA-256 `6ac2c5f590ee26e16a0fc9f336289981403500c08d8614ffd8c6ae467341dd20`，69 個內部雜湊核對。原版以 DUET 原始 diff 重現 20 存活、4 捕捉；新版未變異 29/29，24 個原始變異皆由對應測試捕捉，已先通過逐組語法檢查。m04 驗證 distinct-context 必須由原本守門拒絕，m24 的複合變異由 sibling 與 ID collision 兩個獨立測試捕捉。
+- 永久案例覆蓋證據欄、設備、ticks 公式、路線來源與去重、REVIEW 計數與範圍、雙 Bundle 驗證、核准筆數與檔案竄改，另驗兩項 CLI 拒絕均未寫 Normalized Recipes。測試用釘選只於隔離合成程式副本改成其 fixture 雜湊，正式常數、參數及驗證器與審查 HEAD 一致。
+- 本機 Node 571/571、Python 29/29。Full 1,209 與 P4 1,213 皆重播至原 SHA-256。Structured Diff 4 added、17 metadata、1,192 unchanged、0 semantic／removed／duplicate。39 筆維持阻擋。
+- 原始報告、逐項矩陣與本機執行證據在 `開發資料/logs/p4-h1-20261219-010844-464/`，保留未通過的早期測試記錄。H-2／M-1／M-2／M-3 另列而未實作。啟動註冊證據只適用註冊結論；本次修正等待 DUET Delta Review。
