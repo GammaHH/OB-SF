@@ -213,12 +213,66 @@ function listInitializer(cls, ctor) {
     return { field, seed };
 }
 
+const rawNode = (node, syntax, raw) => node?.kind === 'unsupported' && node.syntax === syntax &&
+    (raw === undefined || node.raw === raw);
+const pairEntry = (node, field, index, offset) => fieldCall(node, field, 'get', 1) && (offset === 0 ? ref(node.args[0], index) :
+    node.args[0]?.kind === 'binary' && node.args[0].operator === 'PLUS' &&
+    ref(node.args[0].left, index) && int(node.args[0].right, offset));
+
+function pairCounter(loop, field) {
+    const [counter] = loop?.initializers || [], [update] = loop?.updates || [];
+    const index = counter?.name;
+    return loop?.kind === 'for' && loop.initializers.length === 1 && counter?.kind === 'variable' &&
+        counter.type === 'int' && int(counter.value, 0) && loop.condition?.kind === 'binary' &&
+        loop.condition.operator === 'LESS_THAN' && ref(loop.condition.left, index) &&
+        fieldCall(loop.condition.right, field, 'size', 0) && loop.updates.length === 1 &&
+        update?.kind === 'compound' && update.operator === 'PLUS_ASSIGNMENT' && ref(update.target, index) &&
+        int(update.value, 2) ? index : null;
+}
+
+function versionFilteredPairing(statements, field) {
+    const [declaration, loop, clear, refill] = statements;
+    const kept = declaration?.name;
+    if (declaration?.kind !== 'variable' || declaration.type !== 'List<ItemStack>' || !identifierName(kept) ||
+        declaration.value?.kind !== 'new' || declaration.value.type !== 'ArrayList<>' || declaration.value.anonymous ||
+        declaration.value.args.length !== 1 || !fieldCall(declaration.value.args[0], field, 'size', 0)) return null;
+    const index = pairCounter(loop, field);
+    if (!index || loop.body.length !== 8) return null;
+    const [first, second, filter, keepInput, keepOutput, inputItem, outputItem, register] = loop.body;
+    const input = first?.name, output = second?.name;
+    const single = (statement, offset) => statement?.kind === 'variable' && statement.type === 'ItemStack[]' &&
+        identifierName(statement.name) && statement.value?.kind === 'array' && statement.value.values?.length === 1 &&
+        pairEntry(statement.value.values[0], field, index, offset);
+    if (!single(first, 0) || !single(second, 1) || input === output) return null;
+    if (filter?.kind !== 'if' || filter.whenFalse?.length || filter.whenTrue.length !== 1 ||
+        !rawNode(filter.whenTrue[0], 'CONTINUE') || !rawNode(filter.condition, 'LOGICAL_COMPLEMENT',
+            `!VersionItemForms.resolve(${input}, ${output})`)) return null;
+    const head = (node, stack) => rawNode(node, 'ARRAY_ACCESS', `${stack}[0]`);
+    const keep = (statement, stack) => statement?.kind === 'expression' &&
+        fieldCall(statement.expression, kept, 'add', 1) && head(statement.expression.args[0], stack);
+    const lookup = (statement, stack) => statement?.kind === 'variable' && statement.type === 'SlimefunItem' &&
+        identifierName(statement.name) && statement.value?.kind === 'call' && statement.value.name === 'getByItem' &&
+        ref(statement.value.receiver, 'SlimefunItem') && statement.value.args.length === 1 &&
+        head(statement.value.args[0], stack);
+    if (!keep(keepInput, input) || !keep(keepOutput, output) || !lookup(inputItem, input) ||
+        !lookup(outputItem, output) || register?.kind !== 'if' || register.whenFalse?.length ||
+        register.whenTrue.length !== 2) return null;
+    const target = String(register.whenTrue[0]?.expression?.receiver?.name || '').replace(/^this\./, '');
+    const add = (statement, stack) => statement?.kind === 'expression' &&
+        fieldCall(statement.expression, target, 'add', 1) && ref(statement.expression.args[0], stack);
+    if (!add(register.whenTrue[0], input) || !add(register.whenTrue[1], output) ||
+        clear?.kind !== 'expression' || !fieldCall(clear.expression, field, 'clear', 0) ||
+        refill?.kind !== 'expression' || !fieldCall(refill.expression, field, 'addAll', 1) ||
+        !ref(refill.expression.args[0], kept)) return null;
+    return { loop, register, target };
+}
+
 function pairingProof(program, cls, field) {
     const methods = (program?.methods || []).filter(method => method.name === 'load' &&
         method.returnType === 'void' && !method.static && !method.parameters.length);
-    if (methods.length !== 1 || methods[0].body.length !== 3) return null;
+    if (methods.length !== 1 || ![3, 6].includes(methods[0].body.length)) return null;
     const [method] = methods;
-    const [parent, invariant, loop] = method.body;
+    const [parent, invariant, ...rest] = method.body;
     const inherited = parent?.expression;
     if (parent?.kind !== 'expression' || inherited?.kind !== 'call' || inherited.name !== 'load' ||
         !ref(inherited.receiver, 'super') || inherited.args.length) return null;
@@ -230,20 +284,21 @@ function pairingProof(program, cls, field) {
         even.left?.kind !== 'binary' || even.left.operator !== 'REMAINDER' ||
         !fieldCall(even.left.left, field, 'size', 0) || !int(even.left.right, 2)) return null;
 
-    const [counter] = loop?.initializers || [], [update] = loop?.updates || [];
-    const index = counter?.name;
-    if (loop?.kind !== 'for' || loop.initializers.length !== 1 || counter?.kind !== 'variable' ||
-        counter.type !== 'int' || !int(counter.value, 0) || loop.condition?.kind !== 'binary' ||
-        loop.condition.operator !== 'LESS_THAN' || !ref(loop.condition.left, index) ||
-        !fieldCall(loop.condition.right, field, 'size', 0) || loop.updates.length !== 1 ||
-        update?.kind !== 'compound' || update.operator !== 'PLUS_ASSIGNMENT' || !ref(update.target, index) ||
-        !int(update.value, 2) || loop.body.length !== 6) return null;
+    const proven = ({ loop, register, target }, versionFiltered) => target !== field && cls.fields?.some(row =>
+        row.name === target && row.type === pairedListType && /\bfinal\b/.test(row.modifiers) && !/\bstatic\b/.test(row.modifiers))
+        ? { source: method.source, invariant: invariant.source, loop: loop.source,
+            enabled: { source: register.source, condition: register.condition }, target, versionFiltered } : null;
+    if (rest.length === 4) {
+        const filtered = versionFilteredPairing(rest, field);
+        return filtered && proven(filtered, true);
+    }
 
+    const [loop] = rest;
+    const index = pairCounter(loop, field);
+    if (!index || loop.body.length !== 6) return null;
     const [first, second, optional, inputItem, outputItem, register] = loop.body;
     const input = first?.name, output = second?.name;
-    const entry = (node, offset) => fieldCall(node, field, 'get', 1) && (offset === 0 ? ref(node.args[0], index) :
-        node.args[0]?.kind === 'binary' && node.args[0].operator === 'PLUS' &&
-        ref(node.args[0].left, index) && int(node.args[0].right, offset));
+    const entry = (node, offset) => pairEntry(node, field, index, offset);
     if (first?.kind !== 'variable' || first.type !== 'ItemStack' || !identifierName(input) || !entry(first.value, 0) ||
         second?.kind !== 'variable' || second.type !== 'ItemStack' || !identifierName(output) ||
         second.value?.literalType !== 'NULL_LITERAL') return null;
@@ -265,11 +320,8 @@ function pairingProof(program, cls, field) {
         fieldCall(statement.expression, target, 'add', 1) && statement.expression.args[0]?.kind === 'array' &&
         statement.expression.args[0].type === 'ItemStack' && Array.isArray(statement.expression.args[0].values) &&
         statement.expression.args[0].values.length === 1 && ref(statement.expression.args[0].values[0], stack);
-    if (target === field || !cls.fields?.some(row => row.name === target && row.type === pairedListType &&
-        /\bfinal\b/.test(row.modifiers) && !/\bstatic\b/.test(row.modifiers)) ||
-        !single(register.whenTrue[0], input) || !single(register.whenTrue[1], output)) return null;
-    return { source: method.source, invariant: invariant.source, loop: loop.source,
-        enabled: { source: register.source, condition: register.condition }, target };
+    if (!single(register.whenTrue[0], input) || !single(register.whenTrue[1], output)) return null;
+    return proven({ loop, register, target }, false);
 }
 
 function listOwner(classes, programs, start) {
@@ -335,7 +387,9 @@ function resolveMultiBlockRecipeList(program, cls, { classes, programs, evaluate
     const pending = [];
     const result = { entry: method.source, initializer: owner.ctor.source, pairingSource: owner.pairing.source,
         invariantSource: owner.pairing.invariant, enabled: owner.pairing.enabled, list: owner.field,
-        paired: owner.pairing.target, routes: [], pending };
+        paired: owner.pairing.target, routes: [], pending,
+        warnings: owner.pairing.versionFiltered
+            ? ['上游 load() 會以 VersionItemForms.resolve 丟棄或改寫部分配對；未模擬該篩選，須依目標版本核對。'] : [] };
     const values = [];
     try {
         collectAppends({ block: method.body, target, program, versionBranch, resolveTag, substitute,

@@ -195,7 +195,7 @@ function resolveSF5MachineRecipes(ast, registered, { evaluate, identify, add, at
                 if (add({ sourceType: machine.id.split(':').at(-1), machineId: machine.id, inputs: route.inputs,
                     output: route.output, source: route.source, recipeKind: 'machine-default',
                     additionalSources: [machine.source, route.outputSource, list.pairingSource, list.initializer],
-                    warnings: [], deduplicate: false,
+                    warnings: list.warnings, deduplicate: false,
                     evidence: { entry: list.entry, initializer: list.initializer, pairingSource: list.pairingSource,
                         invariantSource: list.invariantSource, enabled: list.enabled, list: list.list, paired: list.paired,
                         outputSource: route.outputSource, guards: route.guards, machine: machine.source }
@@ -209,7 +209,7 @@ function resolveSF5MachineRecipes(ast, registered, { evaluate, identify, add, at
                 if (rows.has(line)) covered.add(rows.get(line));
             if (grinder && grinderSources.has(program.owner))
                 emit({ owner: 'ElectricOreGrinder', sourceType: 'ELECTRIC_ORE_GRINDER', inputs: route.inputs,
-                    output: route.output, source: route.source, recipeKind: 'machine-inherited', extra: [grinder.source] });
+                    output: route.output, source: route.source, recipeKind: 'machine-inherited', extra: [grinder.source], warnings: list.warnings });
         }
         if (!list.pending.length) continue;
         coverage.multiBlockListPendingSections += list.pending.length;
