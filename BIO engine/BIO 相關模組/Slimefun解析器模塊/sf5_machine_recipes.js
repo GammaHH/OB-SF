@@ -85,6 +85,15 @@ const postSetupFile = basePackage + 'setup/PostSetup.java';
 const furnaceFile = basePackage + 'items/electric/machines/ElectricFurnace.java';
 const freezerFile = basePackage + 'items/electric/machines/Freezer.java';
 const dustWasherFile = basePackage + 'items/electric/machines/ElectricDustWasher.java';
+const dustWasherReceipt = Object.freeze({
+    id: 'A4-G02-20261218-freezer-false',
+    sourceCommit: '3d284a62778991708f69274e4830c464e4aa8589',
+    minecraftVersion: '26.1.2',
+    session: '09c3e491-2931-4dc2-8e94-88ad097b61aa',
+    manifestSHA256: '511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd',
+    registrySHA256: 'f6300aed9b21a53644505b860c9f4a4c5bfdd5bc42842f96671397989159bfe6',
+    instrumentationSHA256: '4954e599b1a42e2520334a2d9c7b2e80eb4dd9b2bc57de3b5cdf12a49ff4de8a'
+});
 const dustWasherTiers = new Map([
     ['slimefun:ELECTRIC_DUST_WASHER', { capacity: 128, consumption: 3, speed: 1, selection: 4175, completion: 4194 }],
     ['slimefun:ELECTRIC_DUST_WASHER_2', { capacity: 128, consumption: 5, speed: 2, selection: 2005, completion: 2026 }],
@@ -659,8 +668,14 @@ function resolveSF5MachineRecipes(ast, registered, { evaluate, identify, add, at
         }
     }
     const dustWasher = qualifiedMachines.get('ElectricDustWasher');
-    if (minecraftVersion === '26.1.2' && sourceCommit === '3d284a62778991708f69274e4830c464e4aa8589' &&
-        dustWasher?.chain[0].source.file === dustWasherFile && identifier(dustWasher.chain[0]) === 'ELECTRIC_DUST_WASHER') {
+    const diagnostic = (line, message) => helperDiagnostics.push({ owner: 'ElectricDustWasher',
+        method: 'findNextRecipe', source: { file: dustWasherFile, line }, message });
+    if (dustWasher && (minecraftVersion !== dustWasherReceipt.minecraftVersion ||
+        sourceCommit !== dustWasherReceipt.sourceCommit)) {
+        diagnostic(48, `A4-G02 證據限於 SF5 ${dustWasherReceipt.sourceCommit}／Minecraft ${dustWasherReceipt.minecraftVersion}；` +
+            `本次來源 ${sourceCommit ?? '未指定'}／版本 ${minecraftVersion ?? '未指定'}，配方待重新核對。`);
+    } else if (dustWasher?.chain[0].source.file === dustWasherFile &&
+        identifier(dustWasher.chain[0]) === 'ELECTRIC_DUST_WASHER') {
         const method = dustWasher.chain[0].methods?.find(entry => entry.name === 'findNextRecipe' &&
             entry.returnType === 'MachineRecipe' && entry.source?.line === 48 && entry.params?.length === 1 &&
             entry.params[0].type === 'BlockMenu');
@@ -669,8 +684,6 @@ function resolveSF5MachineRecipes(ast, registered, { evaluate, identify, add, at
         const verifiedShape = effect(64, 'isItemSimilar', 'SlimefunUtils') &&
             effect(65, 'item', 'SlimefunItems.PULVERIZED_ORE') && effect(65, 'item', 'SlimefunItems.PURE_ORE_CLUSTER') &&
             effect(70, 'fits', 'menu') && effect(71, 'consumeItem', 'menu');
-        const diagnostic = (line, message) => helperDiagnostics.push({ owner: 'ElectricDustWasher',
-            method: 'findNextRecipe', source: { file: dustWasherFile, line }, message });
         const input = { kind: 'item', id: 'slimefun:PULVERIZED_ORE', qty: 1 };
         const output = { kind: 'item', id: 'slimefun:PURE_ORE_CLUSTER', qty: 1 };
         const source = { file: dustWasherFile, line: 65 };
@@ -688,11 +701,17 @@ function resolveSF5MachineRecipes(ast, registered, { evaluate, identify, add, at
             const added = add({ sourceType: 'ELECTRIC_DUST_WASHER', machineId: id, inputs: [input], output,
                 source, recipeKind: 'machine-default', additionalSources: [machine.source, { file: dustWasherFile, line: 70 }],
                 rejectInputConflict: true,
-                warnings: ['依輸入槽順序選方，耗料前檢查輸出容量，完成時另需供電及可用輸出空間。'],
+                warnings: [
+                    '依輸入槽順序選方，耗料前檢查輸出容量。完成輪仍需供電，輸出槽容量不足時會丟失未入庫產物。',
+                    `設備的靜態註冊檢查仍待確認：REGISTRATION_UNRESOLVED（FLUENT_RECEIVER，${machine.source.file}:${machine.source.line}）。`
+                ],
                 evidence: { effectiveProcessingTicks: 2 * Math.floor(4 / tier.speed), speed: tier.speed,
                     energyCapacity: tier.capacity, energyConsumption: tier.consumption,
                     operationWitness: { legacyMode: false, selection: tier.selection, completion: tier.completion,
-                        instrumentationSHA256: '4954e599b1a42e2520334a2d9c7b2e80eb4dd9b2bc57de3b5cdf12a49ff4de8a' } } });
+                        verification: 'OFFLINE_RECEIPT_NOT_CHECKED_BY_PARSER',
+                        receiptId: dustWasherReceipt.id, session: dustWasherReceipt.session,
+                        manifestSHA256: dustWasherReceipt.manifestSHA256, registrySHA256: dustWasherReceipt.registrySHA256,
+                        instrumentationSHA256: dustWasherReceipt.instrumentationSHA256 } } });
             if (!added) diagnostic(65, `${id} 已有相同投入，保留現有路線並待比對。`);
         }
     }

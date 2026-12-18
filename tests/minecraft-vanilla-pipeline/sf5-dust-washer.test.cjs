@@ -52,20 +52,40 @@ test('A4-G02 emits only the fixed pulverized ore route, independently per witnes
     const { routes, diagnostics } = resolve();
     assert.deepEqual(routes.map(row => row.machineId), ids.map(id => 'slimefun:' + id));
     assert.deepEqual(routes.map(row => row.evidence.effectiveProcessingTicks), [8, 4, 0]);
-    assert.deepEqual(routes.map(row => row.evidence.operationWitness.selection), [4175, 2005, 2010]);
-    for (const route of routes) {
+    const evidence = [
+        { effectiveProcessingTicks: 8, speed: 1, energyCapacity: 128, energyConsumption: 3, selection: 4175, completion: 4194 },
+        { effectiveProcessingTicks: 4, speed: 2, energyCapacity: 128, energyConsumption: 5, selection: 2005, completion: 2026 },
+        { effectiveProcessingTicks: 0, speed: 10, energyCapacity: 512, energyConsumption: 15, selection: 2010, completion: 2015 }
+    ];
+    for (const [index, route] of routes.entries()) {
+        const { selection, completion, ...machineEvidence } = evidence[index];
+        assert.deepEqual(route.evidence, { ...machineEvidence, operationWitness: {
+            legacyMode: false, selection, completion, verification: 'OFFLINE_RECEIPT_NOT_CHECKED_BY_PARSER',
+            receiptId: 'A4-G02-20261218-freezer-false', session: '09c3e491-2931-4dc2-8e94-88ad097b61aa',
+            manifestSHA256: '511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd',
+            registrySHA256: 'f6300aed9b21a53644505b860c9f4a4c5bfdd5bc42842f96671397989159bfe6',
+            instrumentationSHA256: '4954e599b1a42e2520334a2d9c7b2e80eb4dd9b2bc57de3b5cdf12a49ff4de8a'
+        } });
         assert.deepEqual(route.inputs, [{ kind: 'item', id: 'slimefun:PULVERIZED_ORE', qty: 1 }]);
         assert.deepEqual(route.output, { kind: 'item', id: 'slimefun:PURE_ORE_CLUSTER', qty: 1 });
         assert.equal(route.source.line, 65);
         assert.ok(route.rejectInputConflict);
+        assert.match(route.warnings[0], /會丟失未入庫產物/);
+        assert.ok(route.warnings[1].includes('REGISTRATION_UNRESOLVED'));
+        assert.ok(route.warnings[1].includes('SlimefunItemSetup.java:' + (1664 + 7 * index)));
     }
     assert.deepEqual(diagnostics.map(row => row.source.line), [67]);
     assert.match(diagnostics[0].message, /SAND×1 → SALT×1/);
 });
 
 test('A4-G02 requires pinned source, match/capacity/consume shape, and both registered stack identities', () => {
-    assert.equal(resolve(fixture(), { sourceCommit: 'unrelated' }).routes.length, 0);
-    assert.equal(resolve(fixture(), { minecraftVersion: '1.21.11' }).routes.length, 0);
+    for (const overrides of [{ sourceCommit: 'unrelated' }, { minecraftVersion: '1.21.11' }, { minecraftVersion: undefined }]) {
+        const { routes, diagnostics } = resolve(fixture(), overrides);
+        assert.equal(routes.length, 0);
+        assert.equal(diagnostics.length, 1);
+        assert.equal(diagnostics[0].source.line, 48);
+        assert.match(diagnostics[0].message, /證據限於 .*26\.1\.2/);
+    }
     for (const line of [64, 65, 70, 71]) {
         const ast = fixture();
         const method = ast.classes[0].methods[0];
@@ -76,6 +96,27 @@ test('A4-G02 requires pinned source, match/capacity/consume shape, and both regi
     }
     const registeredIds = new Set(['slimefun:PULVERIZED_ORE', ...ids.map(id => 'slimefun:' + id)]);
     assert.equal(resolve(fixture(), { registeredIds }).routes.length, 0);
+});
+
+test('A4-G02 rejects a fourth setter even when the expected literals remain', () => {
+    const ast = fixture();
+    const settings = ast.registrations[0].expression.settings;
+    settings.push(settings[0]);
+    const { routes, diagnostics } = resolve(ast);
+    assert.deepEqual(routes.map(row => row.machineId), ids.slice(1).map(id => 'slimefun:' + id));
+    assert.ok(diagnostics.some(row => row.source.line === 65 && row.message.includes('slimefun:' + ids[0] + ' ')));
+});
+
+test('A4-G02 requires the exact machine identifier and method location', () => {
+    const wrongIdentifier = fixture();
+    wrongIdentifier.machinePrograms[0].methods[0].body[0].value.value = 'ELECTRIC_DUST_WASHER_2';
+    assert.equal(resolve(wrongIdentifier).routes.length, 0);
+
+    const wrongMethodLocation = fixture();
+    wrongMethodLocation.classes[0].methods[0].source.line = 49;
+    const { routes, diagnostics } = resolve(wrongMethodLocation);
+    assert.equal(routes.length, 0);
+    assert.equal(diagnostics.filter(row => row.source.line === 65).length, 3);
 });
 
 test('A4-G02 rejects changed tier configuration or a tier outside the witnessed set', () => {
