@@ -141,7 +141,8 @@ function applyP4Rows(base, rows, sessions, localizedNames = new Map()) {
         const def = definitions.get(id);
         if (!items.has(id)) {
             const item = { id, actualId: id.split(':')[1], name: def.name || null,
-                javaConstant: def.constant, recipes: [], warnings: [] };
+                javaConstant: def.constant, recipes: [],
+                warnings: id === 'slimefun:GOLD_4K' ? ['主要冶煉爐來源尚未解析；本輪證據僅驗證啟動註冊。'] : [] };
             const localizedName = localName(id);
             if (localizedName) item.localizedName = localizedName;
             items.set(id, item);
@@ -152,7 +153,8 @@ function applyP4Rows(base, rows, sessions, localizedNames = new Map()) {
             layout: 'unknown', output: qty, ingredients, slots: ingredients, status: 'REVIEW',
             warnings: ['來源與設定綁定為啟動註冊證據，配方執行及交付仍須審查。'],
             source: { ...registry.source, ...location }, additionalSources: [{ ...registry.source, ...row.source }],
-            machineEvidence: { runtimeRegistration: proof, effectiveProcessingTicks: row.ticks } };
+            machineEvidence: { runtimeRegistration: proof, effectiveProcessingTicks: row.ticks,
+                seconds: proof.sourceSeconds, direction: proof.source.line === 337 ? 'forward' : 'reverse' } };
         const machineName = localName(row.machine);
         if (machineName) recipe.machineName = machineName;
         recipe.slots = ingredients.map(ingredient => ({ ...ingredient }));

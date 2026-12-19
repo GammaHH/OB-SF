@@ -547,3 +547,37 @@ test('P4 integrates an approved synthetic descendant and rejects replay against 
     const prior = integrate(f.base, f.recon).p4RegistrationEvidenceSource;
     assert.throws(() => integrate(next, f.recon, undefined, prior), /previous P4 replay/);
 });
+
+
+test('M-3 persists only witnessed GOLD_4K dispatch duration and direction for all four REVIEW routes', t => {
+    const f = integrationFixture(t);
+    const result = f.approve()(f.base, f.recon);
+    const gold = result.items.find(item => item.id === 'slimefun:GOLD_4K');
+    assert.deepEqual(gold.warnings, ['主要冶煉爐來源尚未解析；本輪證據僅驗證啟動註冊。']);
+    assert.deepEqual(result.diagnostics, f.base.diagnostics);
+    const minted = result.items.flatMap(item => item.recipes)
+        .filter(route => Object.hasOwn(route.machineEvidence, 'effectiveProcessingTicks'));
+    const evidence = minted.map(route => {
+        const e = route.machineEvidence;
+        assert.equal(route.status, 'REVIEW');
+        assert.equal(e.runtimeRegistration.scope, 'registration-only');
+        for (const field of ['dispatch', 'originRecipeId', 'sourceEnabled', 'targetMachine']) {
+            assert.equal(Object.hasOwn(e, field), false, field);
+        }
+        return [e.runtimeRegistration.source.line, e.seconds, e.direction, e.effectiveProcessingTicks];
+    });
+    assert.deepEqual(evidence.sort((a,b) => a[3] - b[3]), [
+        [337, 8, 'forward', 2], [338, 3, 'reverse', 6],
+        [337, 8, 'forward', 8], [337, 8, 'forward', 16]
+    ]);
+});
+
+test('M-3 refuses conflicting PostSetup direction or duration evidence before minting GOLD_4K', () => {
+    const factory = fixture(true);
+    assert.doesNotThrow(() => applyP4Rows(factory.base, [factory.row], factory.sessions));
+    factory.row.source.line = 338;
+    assert.throws(() => applyP4Rows(factory.base, [factory.row], factory.sessions), /approved GOLD_4K/);
+    const wrongDuration = fixture(true);
+    wrongDuration.row.sourceSeconds = 3;
+    assert.throws(() => applyP4Rows(wrongDuration.base, [wrongDuration.row], wrongDuration.sessions), /effective device settings\/ticks/);
+});

@@ -272,3 +272,12 @@ P4 專用工作樹 `C:/Users/Owner/.codex/worktrees/p4-recipe-evidence/OB-SF`，
 - Node 578/578、Python 29/29。合成回歸確認未核准基準、受污染或偽造的譜系、舊批次基準漂移、Bundle 竄改與折半搬移會被拒絕。
 - 1,209 條原 Full SHA 一致；原位置、可攜位置、可攜產物再重播三次皆為 1,213 條且 SHA-256 `2b7be88f5a456950dfd85ee638b7adde731222f8a37f31d062b2f9ebfb10072e` 一致。Structured Diff 為 4 added、17 evidence metadata、1,192 unchanged、0 semantic／removed／duplicate。4 條 GOLD_4K 維持 REVIEW、39 條維持阻擋。
 - 本機證據：`開發資料/logs/p4-track-a-20261219-112258-127/`，含 Structured Diff、原 24 項測試紀錄、重播 SHA、輸入換行對照與離線回歸。可攜包為本機副本。等待 CTO 對後代基準及發布的獨立授權；未做整合後正式驗收。
+
+
+### Track A checkpoint 已交付及 M-3 核心交接（2026-12-19）
+
+- Track A checkpoint `b08c7f9426d5cad2e709f93788db0343e0931679`，Draft PR #34 以 `codex/p4-recipe-evidence` 的 `023aa7b80f83613ec93c6ae19cadadeac39599aa` 為 base。[CI](https://github.com/GammaHH/OB-SF/actions/runs/50438242228) 同一測試合併 checkout 確認 Node 578/578、Python 29/29、原生 Ubuntu P4 專項 36/36。Ubuntu 使用合成 Bundle，兩輪真實證據重播仍使用 Windows。CI 收據在 `開發資料/logs/p4-track-a-20261219-112258-127/ci-checkpoint/`。
+- 已唯讀核對 Claude `P4 Evidence Visibility Checkpoint.md` 的 M-3 handoff（SHA-256 `f1f0859308f80738bb5d48eeac24d5f4fba1ec9a6cacaadf4ec7e29e05aff0e4`）。M-3 在獨立提交中為 GOLD_4K 四路補 `seconds`、`direction` 與新 GOLD_4K 物品的證據警告。三階製錠以 PostSetup 337 為 forward、8 秒；粉碎以 338 為 reverse、3 秒。保留 16／8／2／6 ticks、Recipe IDs、REVIEW 及 `FLUENT_RECEIVER` 診斷。
+- Claude 目前的 `compatibilityLine` 遇到頂層 `machineEvidence.dispatch` 會略過尚缺來源欄位的提示。為保留現有下游提示，dispatch 位置維持在 `runtimeRegistration.source`，由下游讀取；頂層 dispatch 待該契約協調。未加入 `originRecipeId`、`sourceEnabled` 或 `targetMachine`，此提交無 M-1 程式依賴。
+- M-3 本機 Node 580/580、Python 29/29、未變異對照 35/35、原 DUET mutation 24/24 捕捉。原 Full SHA 不變；1,213 條產物及其可攜重播 SHA-256 為 `2b677d74c2a0bc6e6b3ec669a52fc00b168360b2a2e47add2a3b46ea7dd28bba`。已逐欄確認相對 Track A 的唯一配方差異為上述四路補兩欄及一個物品警告。Structured Diff 相對原 Full 仍為 4 新增、17 僅證據、1,192 一致、0 既有語意變更／移除／重複。證據在 `開發資料/logs/p4-m3-20261219-113451-935/`。
+- A4 整合基準仍未核准，39 條維持阻擋。待獨立審查。
