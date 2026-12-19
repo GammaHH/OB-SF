@@ -1,3 +1,4 @@
+const emptyFullEvidence = require('../fixtures/sf5-p4-full.cjs');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
@@ -28,12 +29,12 @@ function fixture(gold = false) {
     const ticks = gold ? 16 : 0;
     const definition = { id: describe(output).id, name: null, constant: output.slimefunId };
     const staticRecipe = { recipeId: 'recipe-existing', machineId: machine, ingredients: [{ kind: 'item', id: describe(input).id, qty: 1 }],
-        output: 1, status: 'REVIEW', machineEvidence: { dispatch: { file: post, line: source.line } } };
-    const base = { source: { commit: '3d284a62778991708f69274e4830c464e4aa8589' },
+        output: 1, status: 'REVIEW', recipeKind: 'machine-inherited', machineEvidence: { dispatch: { file: post, line: source.line } } };
+    const base = { ...emptyFullEvidence(), schema: 'OB-SF Normalized Recipe V1', schemaVersion: 1, provider_id: 'slimefun5', source: { commit: '3d284a62778991708f69274e4830c464e4aa8589' },
         items: gold ? [] : [{ id: definition.id, recipes: [staticRecipe] }],
         itemDefinitions: [definition, { id: machine }, { id: describe(input).id }],
-        diagnostics: [{ kind: 'FLUENT_RECEIVER', source: { file: setup, line: 809 } }],
-        stats: { recipes: gold ? 0 : 1, items: gold ? 0 : 1, machineRecipes: gold ? 0 : 1, REVIEW: gold ? 1 : 2 } };
+        diagnostics: [{ status: 'REVIEW', kind: 'FLUENT_RECEIVER', source: { file: setup, line: 809 } }],
+        stats: { ...emptyFullEvidence().stats, unresolved: 1, recipes: gold ? 0 : 1, items: gold ? 0 : 1, machineRecipes: gold ? 0 : 1, REVIEW: gold ? 1 : 2, multipleRecipes: 0, missingNames: gold ? 0 : 1 } };
     const ptr = '/items/0/processingRecipes/0';
     const row = { classification: gold ? 'NEW_CANDIDATE' : 'ALREADY_COVERED', family: gold ? 'gold' : 'grinder',
         machine, inputs: [describe(input)], outputs: [describe(output)], ticks,
@@ -164,6 +165,13 @@ const negativeCases = [
     ['S37', 'ambiguous existing route', f => {
         const recipes = f.base.items[0].recipes;
         recipes.push({ ...recipes[0], recipeId: 'recipe-second' });
+        const { stats } = f.base;
+        stats.recipes++;
+        stats.machineRecipes++;
+        stats.REVIEW++;
+        stats.multipleRecipes++;
+        const { validateP4Full } = require('../../BIO engine/scripts/lib/sf5-p4-full-contract.cjs');
+        assert.doesNotThrow(() => validateP4Full(f.base));
     }, /existing route cardinality/],
     ['S38', 'wrong diagnostic file at line 809', f => { f.base.diagnostics[0].source.file = post; }, /approved GOLD_4K route or input conflict/, true],
     ['m01', 'registration ticks', f => { firstMatch(f).ticks++; }, /registration route\/source\/ticks\/stacks/],
@@ -203,8 +211,11 @@ for (const [id, name, change, expected, gold] of negativeCases) {
 test('m10 rejects Recipe ID collision outside the Gold input siblings', () => {
     const f = fixture(true);
     f.base.items.push({ id: 'minecraft:stone', recipes: [{ recipeId: 'fixture-unrelated',
-        machineId: 'slimefun:OTHER', ingredients: [], output: 1 }] });
+        machineId: 'slimefun:OTHER', ingredients: [], output: 1, recipeKind: 'registration', status: 'OK' }] });
     f.base.stats.recipes++;
+    f.base.stats.OK++;
+    f.base.stats.items++;
+    f.base.stats.missingNames++;
     const valid = applyP4Rows(f.base, [f.row], f.sessions);
     const minted = valid.items.find(item => item.id === 'slimefun:GOLD_4K').recipes[0].recipeId;
     f.base.items[0].recipes[0].recipeId = minted;
@@ -252,7 +263,7 @@ function integrationFixture(t) {
     const dir = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'obsf-p4-test-'));
     t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
     const lead = fixture();
-    const base = { ...lead.base, items: [], itemDefinitions: [], stats: { items: 17, recipes: 17, machineRecipes: 17, REVIEW: 18 } };
+    const base = { ...lead.base, items: [], itemDefinitions: [], stats: { ...lead.base.stats, items: 17, recipes: 17, machineRecipes: 17, REVIEW: 18, multipleRecipes: 0, missingNames: 17 } };
     const definitions = new Map();
     const entries = Array.from({ length: 17 }, (_, index) => {
         const f = fixture();
@@ -380,6 +391,15 @@ test('integrateApprovedP4 and readSession validate both real-format fixture bund
         assert.ok(proof.captures.every(c => c.captureSequence === c.traceSequence + 1));
         assert.equal(recipe.status, 'REVIEW');
     }
+});
+
+test('S33 rejects an unapproved Full before integrating a valid reconciliation', t => {
+    const f = integrationFixture(t);
+    const integrate = f.approve();
+    assert.equal(integrate(f.base, f.recon).stats.recipes, 21);
+    const unapproved = structuredClone(f.base);
+    unapproved.stats.extension = { revision: 1 };
+    assert.throws(() => integrate(unapproved, f.recon), /PR #32 Full baseline SHA-256/);
 });
 
 test('m11 rejects an otherwise approved reconciliation with 20 eligible rows', t => {
@@ -577,9 +597,12 @@ test('P4 integrates an approved synthetic descendant and rejects replay against 
     const f = integrationFixture(t);
     const next = structuredClone(f.base);
     next.items.push({ id: 'slimefun:OUTSIDE_P4', recipes: [{
-        recipeId: 'fixture-unrelated-addition', machineId: 'slimefun:OTHER', ingredients: [], output: 1
+        recipeId: 'fixture-unrelated-addition', machineId: 'slimefun:OTHER', ingredients: [], output: 1, status: 'OK', recipeKind: 'manual'
     }] });
     next.stats.recipes++;
+    next.stats.OK++;
+    next.stats.items++;
+    next.stats.missingNames++;
     const before = encode(f.base);
     const after = encode(next);
     const diffBytes = encode(compare(Buffer.from(before), Buffer.from(after), profile));
@@ -631,5 +654,107 @@ test('M-3 refuses conflicting PostSetup direction or duration evidence before mi
     assert.throws(() => applyP4Rows(factory.base, [factory.row], factory.sessions), /approved GOLD_4K/);
     const wrongDuration = fixture(true);
     wrongDuration.row.sourceSeconds = 3;
-    assert.throws(() => applyP4Rows(wrongDuration.base, [wrongDuration.row], wrongDuration.sessions), /effective device settings\/ticks/);
+    assert.throws(() => applyP4Rows(wrongDuration.base, [wrongDuration.row], wrongDuration.sessions), /source seconds do not match PostSetup/);
+});
+
+
+test('H2-A rejects a byte-approved descendant whose Full statistics are absent before projection', t => {
+    const f = integrationFixture(t);
+    const next = structuredClone(f.base);
+    next.items.push({ id: 'slimefun:UNRELATED', recipes: [{
+        recipeId: 'dot-reproduction', machineId: 'slimefun:OTHER', ingredients: [], output: 1,
+        recipeKind: 'registration', status: 'REVIEW'
+    }] });
+    next.stats = { items: 18 };
+    const before = encode(f.base);
+    const after = encode(next);
+    const diffBytes = encode(compare(Buffer.from(before), Buffer.from(after), profile));
+    const entry = { sha256: sha(after), parentSha256: sha(before), structuredDiffSha256: sha(diffBytes),
+        approvedBy: 'synthetic CTO', approvalReference: 'dot H2-A reproduction', reason: 'unrelated additive route' };
+    fs.mkdirSync(path.join(f.dir, 'baselines'));
+    fs.mkdirSync(path.join(f.dir, 'diffs'));
+    fs.writeFileSync(path.join(f.dir, 'baselines', entry.parentSha256 + '.json'), before);
+    fs.writeFileSync(path.join(f.dir, 'diffs', entry.structuredDiffSha256 + '.json'), diffBytes);
+    const integrate = f.approve({ schemaVersion: 1, approvals: [entry] });
+    assert.throws(() => integrate(next, f.recon), /Invalid P4 Full: stats\.recipes must be a nonnegative safe integer/);
+});
+
+test('H2-A derives exact statistics after projecting four GOLD_4K routes without rescaling existing totals', t => {
+    const f = integrationFixture(t);
+    const result = f.approve()(f.base, f.recon);
+    assert.deepEqual(result.stats, { ...f.base.stats, items: 19, recipes: 21, machineRecipes: 21, REVIEW: 22,
+        multipleRecipes: 1, missingNames: 19 });
+});
+
+test('M3-A rejects string, null, fractional, zero and non-finite GOLD_4K source seconds', () => {
+    for (const invalid of ['8', null, 8.1, 0, Infinity, NaN]) {
+        const f = fixture(true);
+        assert.doesNotThrow(() => applyP4Rows(f.base, [f.row], f.sessions));
+        f.row.sourceSeconds = invalid;
+        assert.throws(() => applyP4Rows(f.base, [f.row], f.sessions), /source seconds must be a positive integer/);
+    }
+});
+
+test('M3-A rejects a wrong fixed source time even when effective ticks coincide', () => {
+    const f = fixture(true);
+    f.row.ticks = 1;
+    f.row.effectiveConfiguration.getSpeed = 16;
+    for (const session of f.sessions.values()) {
+        session.snapshot.items[0].runtimeConfiguration.getSpeed = 16;
+        session.matches.values().next().value.ticks = 1;
+    }
+    assert.doesNotThrow(() => applyP4Rows(f.base, [f.row], f.sessions));
+    f.row.sourceSeconds = 9;
+    assert.equal(Math.trunc(f.row.sourceSeconds * 2 / 16), f.row.ticks);
+    assert.throws(() => applyP4Rows(f.base, [f.row], f.sessions), /source seconds do not match PostSetup/);
+});
+
+test('M3-A rejects a contradictory direction even if source and ticks remain valid', () => {
+    const f = fixture(true);
+    f.row.direction = 'forward';
+    assert.doesNotThrow(() => applyP4Rows(f.base, [f.row], f.sessions));
+    f.row.direction = 'reverse';
+    assert.throws(() => applyP4Rows(f.base, [f.row], f.sessions), /GOLD_4K dispatch direction/);
+});
+
+test('M3-A rejects an incorrect fixed reverse time in an approved synthetic replay', t => {
+    const f = integrationFixture(t);
+    const prior = f.approve()(f.base, f.recon);
+    assert.ok(prior.items.flatMap(item => item.recipes).some(route => route.machineEvidence.direction === 'reverse'));
+    const reverse = f.reconciliation.rows.find(row => row.source.line === 338);
+    reverse.sourceSeconds = 8;
+    assert.throws(() => f.approve()(f.base, f.recon), /source seconds do not match PostSetup/);
+});
+
+test('L4-A replay evidence identity is independent of previous projection bytes', t => {
+    const f = integrationFixture(t);
+    const integrate = f.approve();
+    const original = integrate(f.base, f.recon);
+    const previouslyProjected = structuredClone(original);
+    const gold = previouslyProjected.items.find(item => item.id === 'slimefun:GOLD_4K');
+    delete gold.recipes[0].machineEvidence.seconds;
+    assert.deepEqual(original.p4RegistrationEvidenceSource, previouslyProjected.p4RegistrationEvidenceSource);
+    const reprojected = integrate(f.base, f.recon, undefined, previouslyProjected.p4RegistrationEvidenceSource);
+    assert.deepEqual(reprojected, original);
+    assert.notEqual(encode(reprojected), encode(previouslyProjected));
+});
+
+test('H2-A R2 applies the Full contract to projection before returning any registry', () => {
+    const contract = require('../../BIO engine/scripts/lib/sf5-p4-full-contract.cjs');
+    const load = createRequire(evidenceModule);
+    const mod = { exports: {} };
+    let drift;
+    const hooked = { ...contract, validateP4Projection(projected, baseline) {
+        if (drift) projected.stats[drift]++;
+        contract.validateP4Projection(projected, baseline);
+    } };
+    const code = fs.readFileSync(evidenceModule, 'utf8');
+    runInThisContext('(function(require, module) {\n' + code + '\n})', { filename: evidenceModule })(
+        name => name === './sf5-p4-full-contract.cjs' ? hooked : load(name), mod);
+    const f = fixture(true);
+    const project = () => mod.exports.applyP4Rows(f.base, [f.row], f.sessions);
+    assert.equal(project().stats.REVIEW, 2);
+    for (drift of ['unresolvedIngredients', 'helperCallsResolved']) {
+        assert.throws(project, new RegExp('Invalid P4 Full: stats\\.' + drift + ' '));
+    }
 });

@@ -281,3 +281,13 @@ P4 專用工作樹 `C:/Users/Owner/.codex/worktrees/p4-recipe-evidence/OB-SF`，
 - Claude 目前的 `compatibilityLine` 遇到頂層 `machineEvidence.dispatch` 會略過尚缺來源欄位的提示。為保留現有下游提示，dispatch 位置維持在 `runtimeRegistration.source`，由下游讀取；頂層 dispatch 待該契約協調。未加入 `originRecipeId`、`sourceEnabled` 或 `targetMachine`，此提交無 M-1 程式依賴。
 - M-3 本機 Node 580/580、Python 29/29、未變異對照 35/35、原 DUET mutation 24/24 捕捉。原 Full SHA 不變；1,213 條產物及其可攜重播 SHA-256 為 `2b677d74c2a0bc6e6b3ec669a52fc00b168360b2a2e47add2a3b46ea7dd28bba`。已逐欄確認相對 Track A 的唯一配方差異為上述四路補兩欄及一個物品警告。Structured Diff 相對原 Full 仍為 4 新增、17 僅證據、1,192 一致、0 既有語意變更／移除／重複。證據在 `開發資料/logs/p4-m3-20261219-113451-935/`。
 - A4 整合基準仍未核准，39 條維持阻擋。待獨立審查。
+
+### PR #34 dot Delta Review｜H2-A、M3-A、L4-A（2026-12-19）
+
+受審基準 `21821cc24f69af4224bec1fe32717a31d5da9554`。在未修改的基準以兩個合成對照分別重現：缺統計欄位的已核准後代投影出 `recipes: 22`、`machineRecipes: null`、`REVIEW: null`，而字串 `"8"` 被接收為 16 ticks。
+
+- H2-A：投影前驗證目前 Full 與譜系每一跳的必要資料結構、P4 使用的非負安全整數統計及實際衍生值。四條 GOLD_4K 投影後再以同一契約檢查統計，含所有配方及診斷的 REVIEW 總數。合成後代的核准紀錄無法取代資料契約。正式後代核准清單維持空白。
+- M3-A：固定 PostSetup 337 正向 8 秒、338 反向 3 秒。先核對正整數、固定來源秒數及 dispatch 方向，再核對有效設備設定和 ticks。GOLD_4K 四條仍為 REVIEW，維持 16／8／2／6 ticks，並保留 `FLUENT_RECEIVER` 診斷及來源缺口。
+- L4-A：`--from-run` 鎖定 baseline 身分、reconciliation 身分及已驗證的 evidence lineage，包含原始 Bundle manifest 與所需 payload 的雜湊。位元組一致性可在同版本、相同有效輸入的重播中以輸出 SHA-256 驗證。新版 Parser 會用相同證據重新投影，其輸出可隨 Parser 版本改變。現行 replay 契約沒有鎖定前次 Parser SHA 或前次輸出位元組。
+- 原 DUET 24 項變異與新增 6 項變異都由對應回歸捕捉，未變異對照組通過。真實 Windows Bundle 的 Full、可攜投影及再重播均與對應的受審版輸出雜湊一致。Structured Diff 為 4 新增、17 僅補證據、1,192 一致、0 既有語意變更、0 移除、0 重複。39 條條件路線維持阻擋。
+- 重現記錄、測試日誌、mutation 結果、Structured Diff、SHA-256 與精確 HEAD CI 收據保存於 `開發資料/logs/p4-pr34-dot-remediation-20261219-120549-412/`。真實 Bundle 證據限於 Windows 離線重播及啟動註冊，Ubuntu 回歸使用合成 Bundle。交由 dot 進行 Delta Review。

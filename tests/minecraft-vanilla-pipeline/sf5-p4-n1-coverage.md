@@ -1,5 +1,16 @@
 # P4 N-1 證據守門回歸
 
+## I-1 整合基準
+
+#36 的獨立審查提交為 7c195f5f164c98e4c66f27ffa14386fd9ff1be95。整合採用 #34 的 3129131d0e0921ee1e6573222b21ece98212174b，保留兩個父提交。下方歷史數據只描述原始 Delta。
+
+- S37 在既有物品加入同機器、同材料但不同 ID 的第二條 REVIEW 路線。recipes、machineRecipes、REVIEW、multipleRecipes 各加一。先直接驗證 Full，再要求 applyP4Rows 報 existing route cardinality。移除唯一性檢查時應得到 Missing expected exception。
+- m08m 取代原 m08 的定位。只移除 GOLD 守門中的 FLUENT_RECEIVER 檔名及行號存在性檢查，保留三項 definitions、正整數秒數、PostSetup 時間及方向檢查。
+- S33p 將 integrateApprovedP4 的 approvedChain 呼叫替換為空鏈，保留 reconciliation 雜湊、verifyLineage 與 Full 檢查。使用已有完整 Bundle 與可解析的 Full 驗證未核准後代仍被拒絕。
+- 變異只在隔離副本套用。所有正式證據與核准清單均沿用 #34。
+
+## 原始 N-1 審查（歷史）
+
 以 21821cc24f69af4224bec1fe32717a31d5da9554 的 sf5-p4-registration-evidence.cjs 為準。編號沿用 DUET PR33 R2（023aa7b8）的 SUPP_RESULTS.csv 與 S*.diff。原 m01–m24 沿用第一輪 33ea2bbd 的語意，包含 m24 同時移除新路線衝突與重複 ID 檢查。每個變異從相同原始碼獨立替換唯一目標，在副本執行 sf5-p4-registration-evidence.test.cjs。#34 的 lineage 與 portable bundle 檢查保持啟用。
 
 ## Windows Node 24.19.0 結果

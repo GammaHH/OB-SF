@@ -6,6 +6,7 @@ const { validateBundle } = require('./sf5-runtime-probe.cjs');
 const { approvedChain, verifyLineage, encode } = require('./sf5-p4-baseline-lineage.cjs');
 const approvals = require('./sf5-p4-approved-baselines.json');
 const { locateBundles } = require('./sf5-p4-portable-evidence.cjs');
+const { validateP4Full, validateP4Projection } = require('./sf5-p4-full-contract.cjs');
 
 const FULL_SHA = '5dc69f47741b2855c295d92792b448a26b7c88ad408126066c4e358172312e12';
 const RECONCILIATION_SHA = '1ce0d2c44bee5bc5da8343e2e07ff2e8c6fe518b2962f41b9a694392ccfe00f6';
@@ -24,10 +25,10 @@ const stackProof = stack => ({ id: stackId(stack), qty: stack.amount, material: 
     plain: stack.plain, serializedBytesSHA256: hash(Buffer.from(stack.bytes, 'base64')) });
 const project = list => list.map(({ id, qty }) => ({ kind: 'item', id, qty }));
 const supportedGold = new Map([
-    ['slimefun:ELECTRIC_INGOT_FACTORY', [337, 'GOLD_DUST', 'GOLD_4K']],
-    ['slimefun:ELECTRIC_INGOT_FACTORY_2', [337, 'GOLD_DUST', 'GOLD_4K']],
-    ['slimefun:ELECTRIC_INGOT_FACTORY_3', [337, 'GOLD_DUST', 'GOLD_4K']],
-    ['slimefun:ELECTRIC_INGOT_PULVERIZER', [338, 'GOLD_4K', 'GOLD_DUST']]
+    ['slimefun:ELECTRIC_INGOT_FACTORY', [337, 'GOLD_DUST', 'GOLD_4K', 8, 'forward']],
+    ['slimefun:ELECTRIC_INGOT_FACTORY_2', [337, 'GOLD_DUST', 'GOLD_4K', 8, 'forward']],
+    ['slimefun:ELECTRIC_INGOT_FACTORY_3', [337, 'GOLD_DUST', 'GOLD_4K', 8, 'forward']],
+    ['slimefun:ELECTRIC_INGOT_PULVERIZER', [338, 'GOLD_4K', 'GOLD_DUST', 3, 'reverse']]
 ]);
 const postSetup = 'io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java';
 const itemSetup = 'io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java';
@@ -86,6 +87,7 @@ function registrationEvidence(row, capture, session) {
 }
 
 function applyP4Rows(base, rows, sessions, localizedNames = new Map()) {
+    validateP4Full(base);
     const registry = structuredClone(base);
     const items = new Map(registry.items.map(item => [item.id, item]));
     const definitions = new Map(registry.itemDefinitions.map(item => [item.id, item]));
@@ -106,6 +108,7 @@ function applyP4Rows(base, rows, sessions, localizedNames = new Map()) {
         requireEvidence(!cases.has(signature), 'duplicate reconciliation route');
         cases.add(signature);
         const existing = row.classification === 'ALREADY_COVERED';
+        let direction;
         if (existing) {
             requireEvidence(siblings.length === 1, 'existing route cardinality');
             const [{ item, recipe }] = siblings;
@@ -121,6 +124,11 @@ function applyP4Rows(base, rows, sessions, localizedNames = new Map()) {
                 definitions.has(row.machine) && definitions.has(id) && definitions.has(ingredients[0].id) &&
                 registry.diagnostics.some(d => d.kind === 'FLUENT_RECEIVER' &&
                     d.source?.file === itemSetup && d.source.line === 809), 'approved GOLD_4K route or input conflict');
+            requireEvidence(Number.isSafeInteger(row.sourceSeconds) && row.sourceSeconds > 0,
+                'GOLD_4K source seconds must be a positive integer');
+            requireEvidence(row.sourceSeconds === gold[3], 'GOLD_4K source seconds do not match PostSetup');
+            direction = gold[4];
+            requireEvidence(row.direction === undefined || row.direction === direction, 'GOLD_4K dispatch direction');
         }
         const proof = { phase: 'startup-postsetup', scope: 'registration-only', source: row.source,
             sourceCommit: inputs.sourceCommit, sf5JarSha256: inputs.jarSha256, instrumentationSha256: inputs.instrumentationSha256, hooksSha256: inputs.hooksSha256,
@@ -154,7 +162,7 @@ function applyP4Rows(base, rows, sessions, localizedNames = new Map()) {
             warnings: ['來源與設定綁定為啟動註冊證據，配方執行及交付仍須審查。'],
             source: { ...registry.source, ...location }, additionalSources: [{ ...registry.source, ...row.source }],
             machineEvidence: { runtimeRegistration: proof, effectiveProcessingTicks: row.ticks,
-                seconds: proof.sourceSeconds, direction: proof.source.line === 337 ? 'forward' : 'reverse' } };
+                seconds: proof.sourceSeconds, direction } };
         const machineName = localName(row.machine);
         if (machineName) recipe.machineName = machineName;
         recipe.slots = ingredients.map(ingredient => ({ ...ingredient }));
@@ -177,6 +185,7 @@ function applyP4Rows(base, rows, sessions, localizedNames = new Map()) {
         registry.stats.localizedItems = registry.items.filter(item => item.localizedName).length;
         registry.stats.missingLocalizedNames = registry.items.length - registry.stats.localizedItems;
     }
+    validateP4Projection(registry, base);
     registry.registryFingerprint = 'sha256:' + hash(json({ source: registry.source, items: registry.items }));
     return registry;
 }
