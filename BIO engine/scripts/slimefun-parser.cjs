@@ -140,7 +140,7 @@ function main() {
     const input = fromRun ? loadExistingAST(fromRun) : checkedSource();
     const { provider, profile } = input;
     const reconciliation = option('p4-reconciliation');
-    if (input.p4RegistrationEvidenceSource && !reconciliation)
+    if (input.p4RegistrationEvidenceSource !== undefined && !reconciliation)
         throw new Error('原批次使用 P4 註冊證據，請重新提供 --p4-reconciliation');
     const registryOption = option('registry-runtime');
     const jarOption = option('registry-sf5-jar');
@@ -230,7 +230,7 @@ function main() {
     }
     if (reconciliation) {
         const { integrateApprovedP4 } = require('./lib/sf5-p4-registration-evidence.cjs');
-        registry = integrateApprovedP4(registry, path.resolve(root, reconciliation), localizedNames);
+        registry = integrateApprovedP4(registry, path.resolve(root, reconciliation), localizedNames, input.p4RegistrationEvidenceSource);
     }
     const json = path.join(output,'Normalized Recipes.json'), manifest = path.join(output,'Slimefun Recipe Manifest.md');
     fs.writeFileSync(json, JSON.stringify(registry,null,2) + '\n', { flag: 'wx' });

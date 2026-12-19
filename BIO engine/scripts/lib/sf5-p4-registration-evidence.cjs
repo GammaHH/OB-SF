@@ -3,6 +3,10 @@ const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { isDeepStrictEqual } = require('node:util');
 const { validateBundle } = require('./sf5-runtime-probe.cjs');
+const { approvedChain, verifyLineage, encode } = require('./sf5-p4-baseline-lineage.cjs');
+const approvals = require('./sf5-p4-approved-baselines.json');
+const { locateBundles } = require('./sf5-p4-portable-evidence.cjs');
+const { validateP4Full, validateP4Projection } = require('./sf5-p4-full-contract.cjs');
 
 const FULL_SHA = '5dc69f47741b2855c295d92792b448a26b7c88ad408126066c4e358172312e12';
 const RECONCILIATION_SHA = '1ce0d2c44bee5bc5da8343e2e07ff2e8c6fe518b2962f41b9a694392ccfe00f6';
@@ -21,10 +25,10 @@ const stackProof = stack => ({ id: stackId(stack), qty: stack.amount, material: 
     plain: stack.plain, serializedBytesSHA256: hash(Buffer.from(stack.bytes, 'base64')) });
 const project = list => list.map(({ id, qty }) => ({ kind: 'item', id, qty }));
 const supportedGold = new Map([
-    ['slimefun:ELECTRIC_INGOT_FACTORY', [337, 'GOLD_DUST', 'GOLD_4K']],
-    ['slimefun:ELECTRIC_INGOT_FACTORY_2', [337, 'GOLD_DUST', 'GOLD_4K']],
-    ['slimefun:ELECTRIC_INGOT_FACTORY_3', [337, 'GOLD_DUST', 'GOLD_4K']],
-    ['slimefun:ELECTRIC_INGOT_PULVERIZER', [338, 'GOLD_4K', 'GOLD_DUST']]
+    ['slimefun:ELECTRIC_INGOT_FACTORY', [337, 'GOLD_DUST', 'GOLD_4K', 8, 'forward']],
+    ['slimefun:ELECTRIC_INGOT_FACTORY_2', [337, 'GOLD_DUST', 'GOLD_4K', 8, 'forward']],
+    ['slimefun:ELECTRIC_INGOT_FACTORY_3', [337, 'GOLD_DUST', 'GOLD_4K', 8, 'forward']],
+    ['slimefun:ELECTRIC_INGOT_PULVERIZER', [338, 'GOLD_4K', 'GOLD_DUST', 3, 'reverse']]
 ]);
 const postSetup = 'io/github/thebusybiscuit/slimefun5/implementation/setup/PostSetup.java';
 const itemSetup = 'io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java';
@@ -35,9 +39,10 @@ function requireEvidence(condition, label) {
 
 function readSession(directory, context, approvedHashes) {
     const manifestPath = path.join(directory, 'manifest.json');
+    requireEvidence(fs.lstatSync(manifestPath, { throwIfNoEntry: false })?.isFile(), 'manifest file');
     const manifestSha256 = hash(fs.readFileSync(manifestPath));
     requireEvidence(manifestSha256 === approvedHashes[manifestPath], 'manifest SHA-256');
-    const report = validateBundle(directory, inputs);
+    const report = validateBundle(directory, { ...inputs, manifestSha256 });
     requireEvidence(report.context === context && report.captureTrigger === 'console-command' &&
         report.captureTriggerVerified && report.registration?.eventAccounting.mismatched === 0, 'session or registration');
     const registryPath = path.join(directory, 'registry.json');
@@ -82,6 +87,7 @@ function registrationEvidence(row, capture, session) {
 }
 
 function applyP4Rows(base, rows, sessions, localizedNames = new Map()) {
+    validateP4Full(base);
     const registry = structuredClone(base);
     const items = new Map(registry.items.map(item => [item.id, item]));
     const definitions = new Map(registry.itemDefinitions.map(item => [item.id, item]));
@@ -102,6 +108,7 @@ function applyP4Rows(base, rows, sessions, localizedNames = new Map()) {
         requireEvidence(!cases.has(signature), 'duplicate reconciliation route');
         cases.add(signature);
         const existing = row.classification === 'ALREADY_COVERED';
+        let direction;
         if (existing) {
             requireEvidence(siblings.length === 1, 'existing route cardinality');
             const [{ item, recipe }] = siblings;
@@ -117,6 +124,11 @@ function applyP4Rows(base, rows, sessions, localizedNames = new Map()) {
                 definitions.has(row.machine) && definitions.has(id) && definitions.has(ingredients[0].id) &&
                 registry.diagnostics.some(d => d.kind === 'FLUENT_RECEIVER' &&
                     d.source?.file === itemSetup && d.source.line === 809), 'approved GOLD_4K route or input conflict');
+            requireEvidence(Number.isSafeInteger(row.sourceSeconds) && row.sourceSeconds > 0,
+                'GOLD_4K source seconds must be a positive integer');
+            requireEvidence(row.sourceSeconds === gold[3], 'GOLD_4K source seconds do not match PostSetup');
+            direction = gold[4];
+            requireEvidence(row.direction === undefined || row.direction === direction, 'GOLD_4K dispatch direction');
         }
         const proof = { phase: 'startup-postsetup', scope: 'registration-only', source: row.source,
             sourceCommit: inputs.sourceCommit, sf5JarSha256: inputs.jarSha256, instrumentationSha256: inputs.instrumentationSha256, hooksSha256: inputs.hooksSha256,
@@ -137,7 +149,8 @@ function applyP4Rows(base, rows, sessions, localizedNames = new Map()) {
         const def = definitions.get(id);
         if (!items.has(id)) {
             const item = { id, actualId: id.split(':')[1], name: def.name || null,
-                javaConstant: def.constant, recipes: [], warnings: [] };
+                javaConstant: def.constant, recipes: [],
+                warnings: id === 'slimefun:GOLD_4K' ? ['主要冶煉爐來源尚未解析；本輪證據僅驗證啟動註冊。'] : [] };
             const localizedName = localName(id);
             if (localizedName) item.localizedName = localizedName;
             items.set(id, item);
@@ -148,7 +161,8 @@ function applyP4Rows(base, rows, sessions, localizedNames = new Map()) {
             layout: 'unknown', output: qty, ingredients, slots: ingredients, status: 'REVIEW',
             warnings: ['來源與設定綁定為啟動註冊證據，配方執行及交付仍須審查。'],
             source: { ...registry.source, ...location }, additionalSources: [{ ...registry.source, ...row.source }],
-            machineEvidence: { runtimeRegistration: proof, effectiveProcessingTicks: row.ticks } };
+            machineEvidence: { runtimeRegistration: proof, effectiveProcessingTicks: row.ticks,
+                seconds: proof.sourceSeconds, direction } };
         const machineName = localName(row.machine);
         if (machineName) recipe.machineName = machineName;
         recipe.slots = ingredients.map(ingredient => ({ ...ingredient }));
@@ -171,23 +185,39 @@ function applyP4Rows(base, rows, sessions, localizedNames = new Map()) {
         registry.stats.localizedItems = registry.items.filter(item => item.localizedName).length;
         registry.stats.missingLocalizedNames = registry.items.length - registry.stats.localizedItems;
     }
+    validateP4Projection(registry, base);
     registry.registryFingerprint = 'sha256:' + hash(json({ source: registry.source, items: registry.items }));
     return registry;
 }
 
-function integrateApprovedP4(base, reconciliationPath, localizedNames) {
-    requireEvidence(hash(JSON.stringify(base, null, 2) + '\n') === FULL_SHA, 'PR #32 Full baseline SHA-256');
+function integrateApprovedP4(base, reconciliationPath, localizedNames, previousSource) {
+    const baselineBytes = encode(base);
+    const baselineSha256 = hash(baselineBytes);
+    let chain;
+    try {
+        chain = approvedChain(baselineSha256, FULL_SHA, approvals);
+    } catch (error) {
+        throw new Error('Invalid P4 registration evidence: PR #32 Full baseline SHA-256; ' + error.message, { cause: error });
+    }
     const bytes = fs.readFileSync(reconciliationPath);
     requireEvidence(hash(bytes) === RECONCILIATION_SHA, 'approved reconciliation SHA-256');
     const reconciliation = JSON.parse(bytes);
     const rows = reconciliation.rows.filter(row => row.classification === 'ALREADY_COVERED' ||
         (row.classification === 'NEW_CANDIDATE' && row.family === 'gold'));
     requireEvidence(rows.length === 21, 'approved M1 and GOLD_4K count');
-    const sessions = new Map(rows[0].runtime.map(capture => [
-        capture.context, readSession(capture.bundle, capture.context, reconciliation.verifiedInputsSHA256)
+
+    const provenance = { sha256: RECONCILIATION_SHA, baselineSha256,
+        ...(chain.length ? { baselineLineage: chain } : {}) };
+    requireEvidence(previousSource === undefined || isDeepStrictEqual(previousSource, provenance),
+        'previous P4 replay baseline or reconciliation does not match');
+    const directory = path.dirname(fs.realpathSync(reconciliationPath));
+    verifyLineage(baselineBytes, chain, directory, rows);
+    const locations = locateBundles(directory, rows, reconciliation.verifiedInputsSHA256);
+    const sessions = new Map([...locations].map(([context, location]) => [
+        context, readSession(location.target, context, location.hashes)
     ]));
     const result = applyP4Rows(base, rows, sessions, localizedNames);
-    result.p4RegistrationEvidenceSource = { sha256: RECONCILIATION_SHA, baselineSha256: FULL_SHA };
+    result.p4RegistrationEvidenceSource = provenance;
     return result;
 }
 
