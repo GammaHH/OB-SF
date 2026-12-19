@@ -118,3 +118,16 @@ P4 鑄造的 GOLD_4K 路線只有 `{ runtimeRegistration, effectiveProcessingTic
 - 專項 29 項；完整序列（JDK 25 子程序）**669/669**，含 #34 Full V1 契約、Publication Gate 與 P4 全部測試（包含 39 條條件路線持續阻擋的既有測試）。預設 JDK 17 的 24 項 Java 失敗為既有環境問題。
 - 真實 P4 Full（Codex `p4n1` 唯讀 Registry，SHA-256 `2b677d74…8bba`）Review 顯示差異：相對 main 渲染器 **0 行移除、+25 行**＝21 條證據範圍行（21/21 見證形狀完整，未獨立驗證）＋4 條 GOLD_4K 缺口行；**17/17 既有路線無缺口行**、**4/4 GOLD_4K 保留 SlimefunItemSetup.java:809 缺口**；GOLD_4K 欄位狀態：dispatch=derived、seconds／direction=present、originRecipeId／sourceEnabled／targetMachine=missing。Recipe ID、ticks、REVIEW 狀態、配方語意未動；Registry 層 Structured Diff 未由我重跑（本輪沒有 Registry 產生程式改動）。
 - Obsidian UAT：`D:\OB-SF-UAT\p4-m1-round3-20261219-182558\UAT-README.md`（14 項）；前兩版已過時。**人工 UAT 未執行，視覺驗收 NOT RUN。**
+
+## Final UX Adjustment & Closure（Head cdc41d7 之後）
+
+證據目錄（本機忽略）：`開發資料/logs/p4-m1-final-ux-20261219-200935/`。
+
+- **決策來源**：Round 3 Human UAT 14/14 PASS（HH，實機）；驗收後 HH 決定 BIO Preview 與正式 BIO 不再顯示 registration-only 可見警示框，改沿用既有 TAG 與 Publication Gate。此決策取代 M1-01 原本的「可見 Preview 警示框」要求。UAT 暫存 Vault 曾執行草稿儲存。原 UAT 紀錄不覆寫。
+- **移除**：`previewNotice` 及 Generator 內的 `> [!warning]` 區塊（含混合 Tag 的合併警示框）。
+- **保留**：`obsf:evidence-scope` 機器可讀註解（每個受限來源配方一行，含 Recipe ID）；混合 Tag 時，每個成員配方都有一行（一般來源標 `none`），維持逐筆 Recipe ID／證據範圍可追溯（此為本次為了取代原警示框清單而做的最小補強）；Review 靜態清單與 Dataview 表單提示、路線欄位缺口診斷皆未動。
+- **測試替換原因**：「可見警示框」測試改為「Preview 無可見框、僅有機器註解、仍被 #未人工檢查 擋住」；「混合群組標題」測試改為驗證 `groupScope`／`markerLines` 逐筆標記；混合 Tag 測試改驗無警示框且逐筆標記。
+- **Mutation**：26 項全數被攔截。M1-01 與 M1-02 改為對應機器註解（M1-01r、M1-02r）；R2-6（標題）因標題已移除，改為 R2-6r（群組判定忽略後續成員）；新增 UX-1（重新引入可見框）、UX-2（混合群組缺逐筆標記）、UX-3（純一般群組誤出標記）。其餘 21 項未動。
+- **回歸**：完整序列（JDK 25 子程序）669/669；未改 P4 Core、Registry Producer、Parser、Publication Gate、正式 BIO。Review 輸出路徑未改，先前真實 Registry Review diff 結果（0 移除、+25）不受影響。
+- **補充驗收**：`D:\OB-SF-UAT\p4-m1-final-ux-20261219-202006\SUPPLEMENTAL-UAT.md`（7 項，NOT RUN）。
+- **未處理**：指示中「回溯時所有相關配方重新 REVIEW」一句語意不完整，且不在修正範圍／驗收清單內，本輪未實作；現行行為仍是 Update Preview 後由 Publication Gate 對更新項目要求 REVIEW。

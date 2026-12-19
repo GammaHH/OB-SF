@@ -169,23 +169,13 @@ function groupScope(recipes) {
 }
 
 function markerLines(recipes) {
-    return groupScope(recipes).limited.map(entry => '<!-- obsf:evidence-scope ' + entry.level +
-        '; unverified=' + UNVERIFIED.join(',') + '; recipe=' + entry.recipeId + ' -->');
-}
-
-function previewNotice(recipes) {
     const group = groupScope(recipes);
     if (!group.limited.length) return [];
-    const label = level => level === LEVELS.registrationOnly ? '僅啟動註冊證據' :
-        level === LEVELS.unrecognized ? '證據範圍無法辨識（視為未驗證）' : '一般來源';
-    const title = group.mixed ? '混合證據範圍的合併路線' : group.levels[0] === LEVELS.registrationOnly
-        ? '僅啟動註冊證據（registration-only）' : '證據範圍無法辨識，視為未驗證';
-    const lines = ['> [!warning] ' + title];
-    if (group.entries.length > 1) lines.push('> 來源配方：' + group.entries.map(entry => entry.recipeId + '＝' + label(entry.level)).join('；'));
-    lines.push('> ' + (group.mixed ? '上列受限來源：' : '') + UNVERIFIED.map(stage => stage + '尚未驗證').join('；') +
-        '。不等於 Runtime Verified。');
-    return lines;
+    const shown = group.mixed ? group.entries : group.limited;
+    return shown.map(entry => entry.level === LEVELS.none
+        ? '<!-- obsf:evidence-scope none; recipe=' + entry.recipeId + ' -->'
+        : '<!-- obsf:evidence-scope ' + entry.level + '; unverified=' + UNVERIFIED.join(',') + '; recipe=' + entry.recipeId + ' -->');
 }
 
 module.exports = { evidenceScope, scopeLine, scopeLevelOf, dispatchCompatibility, compatibilityLine, groupScope,
-    markerLines, previewNotice, routeFamily, NATIVE_DISPATCH_FIELDS, EXPECTED_CONTEXTS, UNVERIFIED, LEVELS, STATUS, PRODUCER_ROUTES, POSTSETUP_FILE };
+    markerLines, routeFamily, NATIVE_DISPATCH_FIELDS, EXPECTED_CONTEXTS, UNVERIFIED, LEVELS, STATUS, PRODUCER_ROUTES, POSTSETUP_FILE };

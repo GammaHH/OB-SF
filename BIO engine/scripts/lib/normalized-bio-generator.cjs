@@ -3,7 +3,7 @@ const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { formalBIOIndex } = require('./formal-bio-index.cjs');
 const { inputFingerprint } = require('./bio-publication.cjs');
-const { markerLines, previewNotice } = require('./registration-evidence-scope.cjs');
+const { markerLines } = require('./registration-evidence-scope.cjs');
 const { providerRecords, parseMachineDictionary, parseMachineRecipeMappings, classifyMachineRecipe } = require('../../BIO 相關模組/MC解析器模塊/bio/machine_recipe_mapping');
 const { parseFrontmatter } = require('../../BIO 相關模組/MC解析器模塊/bio/bio_scanner');
 const reader = require('../../BIO 相關模組/搜尋介面模塊/bio_reader_v4');
@@ -238,8 +238,7 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
                     ...byproducts.map(product => '\t- [byproduct:: ' + product.text + '] (qty:: ' + product.qty + ')'),
                     '<!-- obsf:source-recipe ' + ids.join(',') + ' -->',
                     ...(recipe.machineId ? ['<!-- obsf:source-machine ' + recipe.machineId + ' -->'] : []),
-                    ...markerLines(sourceRecipes),
-                    ...previewNotice(sourceRecipes)],
+                    ...markerLines(sourceRecipes)],
                     ids.length > 1 ? ids : ids[0], expectedOutputs);
             }
         }
