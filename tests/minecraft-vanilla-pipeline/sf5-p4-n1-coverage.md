@@ -9,6 +9,38 @@
 - S33p 將 integrateApprovedP4 的 approvedChain 呼叫替換為空鏈，保留 reconciliation 雜湊、verifyLineage 與 Full 檢查。使用已有完整 Bundle 與可解析的 Full 驗證未核准後代仍被拒絕。
 - 變異只在隔離副本套用。所有正式證據與核准清單均沿用 #34。
 
+## N-3 與 Evidence Inventory
+
+整合提交 d206dee67df014ee4e014825653303bf6875e370。以下案例依 DUET PR36 獨立複審的 evidence/probes 和 scripts/probes.cjs.txt，在整合版建立永久測試。以原測試檔的 fixture 和兩個 context 為基礎，每例都有可通過對照，並比對預期拒絕原因。只在測試副本重設合成輸入的雜湊。
+
+| 編號 | 如何隔離守門 |
+| --- | --- |
+| S06 | 改 registry 的 paperBuild，更新檔案長度、manifest 檔案雜湊及對帳中的 manifest pin。單留舊 registry pin 時整合必須報 registry SHA-256，補正後同一 Bundle 必須通過 |
+| S16 | 兩個裝置及對帳速度一致，分測 10.5 與 −10。截斷結果都與零 ticks 相等，必須拒絕非正安全整數 |
+| S21 | 更新上游粉末 bytes 與金錠 ingredients，維持 S19。見證與對帳維持原輸入，隔離上游完整 stack 比對 |
+| S22 | 既有路線另加一個輸出，見證與對帳同步更新，保留第一個輸出與靜態身分 |
+| S24 | 兩個 context 及其 report 共用同一 session ID，另測第三筆重複 capture。兩例均保留兩個不同 context |
+| S31 | 對帳、裝置見證及上游材料數量均為 2 |
+| S39、S40 | 各自更換材料或輸出的內層 slimefunId，同步上游、見證與對帳並加入對應定義。外層登錄 ID 不變 |
+
+### 變異分類
+
+- m01–m24（含 m08m）、S01–S40（含 S33p）依 DUET mergefix 各自變異一份乾淨副本。S36 由四路線警告斷言保護。S30 由 M-3 的拒絕原因攔截。S34、S35 拿掉分類過濾後，合成的 39 筆條件列讓整合正例觸發 21 筆數量守門。
+- S01/S07 在正式入口互為備援，S03 由必傳 exporter pin 保證，S05 防兩次讀取期間被替換，S13 的 pointer 由相同機器建立，S23 已有 trace 與 snapshot 的 ticks 驗證，S29 在整合入口先篩選。這七項保留原本的等價、構造或縱深防禦分類，直接呼叫 applyP4Rows 時的限制見下方歷史表。
+- #34 前輪六項與 H2-A R2 的 51 項另跑。原始 24 項與 DUET 的 m 系列相同，不重複計分。
+
+Windows 整合對照為 registration 72/72、兩檔 127/127、完整 Node 669/669、Python 29/29。DUET 64 項中 57 項攔截，N-3 的 8 項各由對應測試攔截，共 10 個 Missing expected exception。其餘 7 項列於上方。另 6/6 及 51/51 攔截。真實 Bundle 投影與再重播 SHA-256 同為 2b677d74c2a0bc6e6b3ec669a52fc00b168360b2a2e47add2a3b46ea7dd28bba。
+
+### 審查封包索引
+
+| 路徑 | 內容 |
+| --- | --- |
+| integration/ | I-1 修正前失敗、修正後對照、S37、m08m、S33p 與獨立 Checkpoint |
+| duet/、tools/duet/ | 64 項結果、各案 TAP 與精確變異內容 |
+| local/new-mutations-matrix/、local/r2-matrix/ | #34 的 6 與 51 項、語法檢查及兩檔對照 |
+| local/、CI/ | Windows 完整回歸、Structured Diff、跨平台 PR HEAD、checkout 與測試執行紀錄 |
+| inputs/、outputs/、audit.cjs | 真實 Windows 啟動註冊證據、投影、再重播與 39 筆排除核對。Ubuntu 為合成 Bundle 專項 |
+
 ## 原始 N-1 審查（歷史）
 
 以 21821cc24f69af4224bec1fe32717a31d5da9554 的 sf5-p4-registration-evidence.cjs 為準。編號沿用 DUET PR33 R2（023aa7b8）的 SUPP_RESULTS.csv 與 S*.diff。原 m01–m24 沿用第一輪 33ea2bbd 的語意，包含 m24 同時移除新路線衝突與重複 ID 檢查。每個變異從相同原始碼獨立替換唯一目標，在副本執行 sf5-p4-registration-evidence.test.cjs。#34 的 lineage 與 portable bundle 檢查保持啟用。

@@ -144,7 +144,84 @@ for (const [id, label] of [['S02', 'startup-auto'], ['S04', 'extra unmatched reg
     });
 }
 
+test('S06 rejects a stale independent registry digest despite a valid updated manifest', t => {
+    const f = integrationFixture(t);
+    const file = f.manifests[0];
+    const manifest = JSON.parse(fs.readFileSync(file));
+    const entry = manifest.files.find(record => record.path === 'registry.json');
+    const registryFile = path.join(path.dirname(file), entry.path);
+    const registry = JSON.parse(fs.readFileSync(registryFile));
+    const hashes = f.reconciliation.verifiedInputsSHA256;
+    assert.equal(hashes[registryFile], entry.sha256);
+    registry.paperBuild = 'fixture-updated';
+    const bytes = Buffer.from(encode(registry));
+    fs.writeFileSync(registryFile, bytes);
+    entry.bytes = bytes.length;
+    entry.sha256 = sha(bytes);
+    fs.writeFileSync(file, encode(manifest));
+    hashes[file] = sha(fs.readFileSync(file));
+    assert.notEqual(hashes[registryFile], entry.sha256);
+    const integrate = f.approve();
+    assert.throws(() => integrate(f.base, f.recon), /^Error: Invalid P4 registration evidence: registry SHA-256$/);
+    hashes[registryFile] = entry.sha256;
+    assert.equal(f.approve()(f.base, f.recon).stats.recipes, 21);
+});
+
+function changeGoldStack(f, side, changes) {
+    for (const capture of f.row.runtime) {
+        const session = f.sessions.get(capture.context);
+        const gold = session.snapshot.items.find(item => item.id === 'GOLD_4K');
+        const dust = session.snapshot.items.find(item => item.id === 'GOLD_DUST');
+        const item = side === 'inputs' ? dust : gold;
+        item.item = { ...item.item, ...changes };
+        gold.ingredients = [dust.item];
+        gold.recipeOutput = gold.item;
+        session.matches.get(capture.registryPointer)[side] = [structuredClone(item.item)];
+    }
+}
+
 const negativeCases = [
+    ...[10.5, -10].map(speed => ['S16', 'speed ' + speed + ' despite matching zero ticks', f => {
+        f.row.effectiveConfiguration.getSpeed = speed;
+        for (const { snapshot } of f.sessions.values()) snapshot.items[0].runtimeConfiguration.getSpeed = speed;
+        assert.ok(Math.trunc(f.row.sourceSeconds * 2 / speed) === f.row.ticks);
+    }, /effective device settings\/ticks/]),
+    ['S21', 'registered dust bytes differing from witnessed input', f => {
+        for (const { snapshot } of f.sessions.values()) {
+            const dust = snapshot.items.find(item => item.id === 'GOLD_DUST');
+            dust.item = { ...dust.item, bytes: Buffer.from('different dust').toString('base64') };
+            snapshot.items.find(item => item.id === 'GOLD_4K').ingredients = [dust.item];
+        }
+    }, /GOLD_4K upstream registration/, true],
+    ['S22', 'a second witnessed output on an existing route', f => {
+        const material = 'minecraft:bone_meal';
+        const bytes = Buffer.from('second output');
+        f.row.outputs.push({ id: material, material, qty: 1, plain: true, serializedBytesSHA256: sha(bytes) });
+        for (const capture of f.row.runtime) {
+            const match = f.sessions.get(capture.context).matches.get(capture.registryPointer);
+            match.outputs.push({ material, slimefunId: null, amount: 1, plain: true, bytes: bytes.toString('base64') });
+        }
+    }, /row multiplicity or session coverage/],
+    ['S24', 'one session shared by distinct contexts', f => {
+        for (const capture of f.row.runtime) {
+            capture.session = 'shared-session';
+            f.sessions.get(capture.context).report.sessionId = capture.session;
+        }
+    }, /row multiplicity or session coverage/],
+    ['S24', 'a third capture across two contexts', f => {
+        f.row.runtime.push(structuredClone(f.row.runtime[0]));
+    }, /row multiplicity or session coverage/],
+    ['S31', 'two registered and witnessed dust units', f => {
+        changeGoldStack(f, 'inputs', { amount: 2 });
+        f.row.inputs[0].qty = 2;
+    }, /approved GOLD_4K route or input conflict/, true],
+    ...[['S39', 'inputs', 'OTHER_DUST'], ['S40', 'outputs', 'OTHER_INGOT']].map(([id, side, slimefunId]) =>
+        [id, 'registered inner ID ' + slimefunId + ' despite consistent ' + side, f => {
+            changeGoldStack(f, side, { slimefunId });
+            const stack = f.row[side][0];
+            stack.id = 'slimefun:' + slimefunId;
+            f.base.itemDefinitions.push({ id: stack.id, constant: slimefunId });
+        }, /approved GOLD_4K route or input conflict/, true]),
     ['S08', 'pointer bound to another trace sequence', f => { firstMatch(f).sequence++; }, /registration route\/source\/ticks\/stacks/],
     ['S09', 'runtime machine inconsistent with static route', f => {
         firstMatch(f).machineId = f.sessions.get('freezer-false').snapshot.items[0].id = 'OTHER_MACHINE';
