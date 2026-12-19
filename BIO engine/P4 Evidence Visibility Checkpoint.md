@@ -27,15 +27,31 @@ P4 鑄造的 GOLD_4K 路線只有 `{ runtimeRegistration, effectiveProcessingTic
 | effectiveProcessingTicks | 已有 | 不變 |
 | originRecipeId／sourceEnabled／targetMachine | 無 | **不補造**。主來源 `SlimefunItemSetup.java:809`（SMELTERY）因 FLUENT_RECEIVER 診斷尚未解析，列為缺口 |
 
-數量註記：離線可得的最新 Parser run（`slimefun5-2026-11-29T09-56-24-081Z`，早於 PR #32）為 7 種粉 × 5 設備 = 35 條原生路線，且不含 GOLD_4K。任務所稱的 34 條來自 PR #32 之後的 Full 基準（SHA `5dc69f47…`），該檔不在本機，**未能核對 34 的組成**。
+34 與 35 的差異為不同基準下尚待核對，不推定為 Regression。數量註記：離線可得的最新 Parser run（`slimefun5-2026-11-29T09-56-24-081Z`，早於 PR #32）為 7 種粉 × 5 設備 = 35 條原生路線，且不含 GOLD_4K。任務所稱的 34 條來自 PR #32 之後的 Full 基準（SHA `5dc69f47…`），該檔不在本機，**未能核對 34 的組成**。
 
-## 驗證
+## 驗證與 Regression 根因（更正前版推斷）
 
-- 新增永久測試 `tests/minecraft-vanilla-pipeline/registration-evidence-scope.test.cjs`，8 項，8/8 通過。涵蓋：精確形狀、偽造 scope／phase／null／陣列、推導欄位與缺口、不猜方向／非 PostSetup、native 與一般路線輸出不變、無突變、Review 往返（人工勾選前不產生決策，Recipe ID／數量／ticks／REVIEW 不變）、Preview 註解與解析、偽造標記只記為 unrecognized。
-- 負向控制：拿掉 `scope !== 'registration-only'` 判斷後 2/8 失敗（Exit 1），還原後 8/8。
-- 既有 `normalized-pipeline` 與 `sf5-p4-registration-evidence` 合計 60/60。
-- 全測試並行跑 579 項、24 失敗（日誌 `開發資料/logs/p4-evidence-visibility-full-20261219-112148.log`，本機忽略目錄）：`slimefun-parser`＋`sf5-runtime-probe` 單獨重跑僅剩 `JDK probe transforms real branch bytecode…` 1 項失敗（本機 JDK 環境，與本輪檔案無關）；其餘 23 項在整批並行時失敗、單獨通過，判斷為並行資源競爭。**未以乾淨基準逐項重跑比對**，此結論屬推斷。
+證據目錄（本機忽略）：`開發資料/logs/p4-regression-20261219-112756/`，含原始日誌與各組失敗名單。
 
+| 組別 | 環境 | tests | pass | fail |
+| --- | --- | --- | --- | --- |
+| 乾淨基準 `023aa7b`（獨立 detached worktree）並行 | PATH 預設 JDK 17 | 571 | 547 | 24 |
+| 乾淨基準 序列 | JDK 17 | 571 | 547 | 24 |
+| 本分支 序列 | JDK 17 | 579 | 555 | 24 |
+| 乾淨基準 序列 | 子程序 JDK 25 | 571 | 571 | 0 |
+| 本分支 最終 序列 | 子程序 JDK 25 | 581 | 581 | 0 |
+
+- 基準與本分支的失敗名單逐項相同（Compare-Object 0 差異）：24 項皆為既有失敗，**非本輪新增 Regression**。
+- 前版「並行資源競爭」推斷**不成立**：序列結果相同。真正根因為環境：PATH 的 `javac` 是 JDK 17，而 Parser 編譯 `AddonAst.java`／`SlimefunAst.java`（23 項）與 Runtime Probe（1 項，`JDK 25 required`）需要 JDK 25。機器已有 `C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot`；只在測試子程序設定 `JAVA_HOME`、`OBSF_PROBE_JDK`、`PATH`，未改全域環境，未降低或跳過任何測試。
+- 執行時另有 3 個 Codex 的 node 程序在機器上；本輪序列測試未見互相干擾，但不能排除其佔用資源。
+
+## M-1 補充
+
+- Review 筆記：P4 路線有「證據範圍」行；Dataview 單筆審核表單（`normalized_review_form.js`）的路線下拉選項現附「僅啟動註冊證據，配方選擇／材料消耗／輸出交付未驗證」，option value（Recipe ID）不變；偽造 scope 顯示「無法辨識，視為未驗證」。
+- Preview `obsf:evidence-scope` 註解：新增測試涵蓋 `parseBIO` 診斷為空、路線／數量一致、未人工檢查標籤時發布被阻擋、人工清除後 scan READY 且可發布，正式 BIO 解析一致。
+- 未以真實 Obsidian 視窗目視；以 `renderNormalizedReview`／`readDraft` 輸出與既有巢狀清單格式一致作為替代，**尚待人工目視**。
+- 發布後的正式 BIO 是否保留該註解未斷言（註解可能過期，Codex 提升證據後須同步處理）。
+- 新增測試共 10 項（本檔），全數通過。
 ## Handoff → Codex（`sf5-p4-registration-evidence.cjs`）
 
 1. **物品 warnings**：新鑄造的 GOLD_4K 物品 `warnings: []`（約第 139–140 行）。建議加入與路線一致的「僅啟動註冊證據」警告；Review 目前不顯示物品層 warnings，下游需另行決定。

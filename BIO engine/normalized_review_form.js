@@ -83,6 +83,9 @@ function readDraft(text) {
             recipes.push(recipe);
         } else if (recipe && line.startsWith('  - 設備：')) {
             recipe.machine = line.slice('  - 設備：'.length);
+        } else if (recipe && line.startsWith('  - 證據範圍：')) {
+            recipe.scopeNote = line.includes('registration-only') ? '僅啟動註冊證據，配方選擇／材料消耗／輸出交付未驗證' :
+                '證據範圍無法辨識，視為未驗證';
         } else if (recipe && line.startsWith('  - 材料：')) {
             const output = recipe.label.match(/ → (\d+)$/)?.[1];
             if (output) recipe.materialRoute = line.slice('  - 材料：'.length) + ' → ×' + output;
@@ -255,9 +258,10 @@ async function renderReviewForm(app, dv, providerId, loadNode = globalThis.requi
             const grouped = new Map();
             for (const recipe of opened.recipes) {
                 const key = recipe.materialRoute;
-                if (!key) { addRouteOption(control, recipe.id, recipe.label); continue; }
+                const note = recipe.scopeNote ? ' ｜ ' + recipe.scopeNote : '';
+                if (!key) { addRouteOption(control, recipe.id, recipe.label + note); continue; }
                 if (!grouped.has(key)) grouped.set(key, control.createEl('optgroup', { attr: { label: key } }));
-                addRouteOption(grouped.get(key), recipe.id, recipe.machine ? recipe.machine + ' ｜ ' + recipe.id : recipe.label);
+                addRouteOption(grouped.get(key), recipe.id, (recipe.machine ? recipe.machine + ' ｜ ' + recipe.id : recipe.label) + note);
             }
         }
         addRecipeOptions(route);

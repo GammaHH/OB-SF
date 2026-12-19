@@ -8,6 +8,8 @@ const { evidenceScope, scopeLine, dispatchCompatibility, compatibilityLine, UNVE
     require('../../BIO engine/scripts/lib/registration-evidence-scope.cjs');
 const { normalizedSource, renderNormalizedReview, parseNormalizedReview } = require('../../BIO engine/scripts/lib/normalized-source.cjs');
 const { generateNormalizedBatch } = require('../../BIO engine/scripts/lib/normalized-bio-generator.cjs');
+const { readDraft } = require('../../BIO engine/normalized_review_form');
+const { scanPublication, publishBIOBatch } = require('../../BIO engine/scripts/lib/bio-publication.cjs');
 const reader = require('../../BIO engine/BIO 相關模組/搜尋介面模塊/bio_reader_v4');
 
 const setup = 'io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java';
@@ -170,4 +172,36 @@ test('forged scope markers are recorded as unrecognized, never as verified', t =
     const text = fs.readFileSync(path.join(root, result.previews[0]), 'utf8');
     assert.match(text, /obsf:evidence-scope unrecognized;/);
     assert.doesNotMatch(text, /evidence-scope runtime/);
+});
+
+test('review form lists registration-only routes with their scope and leaves ordinary options unchanged', () => {
+    const value = registry([goldRecipe(), plainRecipe()]);
+    const opened = readDraft(renderNormalizedReview(value));
+    const byId = Object.fromEntries(opened.recipes.map(recipe => [recipe.id, recipe]));
+    assert.match(byId['recipe-gold'].scopeNote, /僅啟動註冊證據.*配方選擇.*材料消耗.*輸出交付未驗證/);
+    assert.equal(byId['recipe-plain'].scopeNote, undefined);
+    const forged = goldRecipe();
+    forged.machineEvidence.runtimeRegistration.scope = 'runtime-verified';
+    const unknown = readDraft(renderNormalizedReview(registry([forged]))).recipes[0];
+    assert.match(unknown.scopeNote, /無法辨識，視為未驗證/);
+    assert.equal(opened.route, '');
+});
+
+test('Preview with the scope comment stays blocked until a human clears it, then publishes the same route', t => {
+    const f = generate(t, [goldRecipe()]);
+    const manifest = f.result.manifest;
+    const preview = path.join(f.root, f.result.previews[0]);
+    const blocked = scanPublication(f.root, manifest);
+    assert.equal(blocked.status, 'BLOCKED', JSON.stringify(blocked.diagnostics));
+    assert.throws(() => publishBIOBatch(f.root, manifest, { central: true, write: true }), /審核有阻斷問題/);
+    fs.writeFileSync(preview, fs.readFileSync(preview, 'utf8').replace(/^#(?:未人工檢查|需攻略補充)\r?\n/gm, ''));
+    const ready = scanPublication(f.root, manifest);
+    assert.equal(ready.status, 'READY', JSON.stringify(ready.diagnostics));
+    const published = publishBIOBatch(f.root, manifest, { central: true, write: true });
+    const receipt = JSON.parse(fs.readFileSync(path.join(f.root, published.receipt), 'utf8'));
+    const formal = reader.parseBIO(fs.readFileSync(path.join(f.root, 'SF-Test/金錠4K.md'), 'utf8'), { sourceRecipeRefs: receipt.files[0].sourceRecipeRefs });
+    assert.deepEqual(formal.diagnostics, []);
+    assert.equal(formal.recipes.length, 1);
+    assert.equal(formal.recipes[0].output, 1);
+    assert.equal(formal.recipes[0].ingredients[0].qty, 1);
 });
