@@ -2,6 +2,7 @@ const { createHash } = require('node:crypto');
 const { reviewFormBlock, stageLabels, readStageRoutes, stageRouteLines, readPreferredUpdate, preferredUpdateLines } = require('../../normalized_review_form');
 const { formalPreferred, validatePreferredUpdate } = require('./normalized-preferred.cjs');
 const { parseChance } = require('../../BIO 相關模組/搜尋介面模塊/bio_reader_v4');
+const { scopeLine, compatibilityLine } = require('./registration-evidence-scope.cjs');
 const digest = value => 'sha256:' + createHash('sha256').update(JSON.stringify(value)).digest('hex');
 function normalizedSource(input) {
     if (input?.schemaVersion !== undefined && input.schemaVersion !== 1) throw new Error('不支援的 Normalized schemaVersion');
@@ -88,6 +89,7 @@ function renderNormalizedReview(registry, existing = {}, { sourcePath, formalInd
                 ' → ' + recipe.output + ' <!-- obsf:normalized-recipe ' + recipe.recipeId + ' -->',
                 '  - 狀態：' + (recipe.status || 'OK') + '；layout：' + (recipe.layout || '來源未提供'),
                 ...(recipe.machineName ? ['  - 設備：' + recipe.machineName + '（' + recipe.machineId + '）'] : []),
+                ...[scopeLine(recipe), compatibilityLine(recipe)].filter(Boolean).map(line => '  - ' + line),
                 '  - 材料：' + recipe.ingredients.map(value =>
                     (value.name ? value.name + '（' + value.id + '）' : value.id) + ' ×' + value.qty).join('、'),
                 '  - 來源：' + (recipe.source?.file || recipe.meta?.sourceFile || '') + ':' + (recipe.source?.line || ''),
