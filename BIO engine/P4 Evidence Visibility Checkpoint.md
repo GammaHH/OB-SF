@@ -59,3 +59,29 @@ P4 鑄造的 GOLD_4K 路線只有 `{ runtimeRegistration, effectiveProcessingTic
 3. **路線警告文字**：minted 路線的警告與原生 dispatch 警告不同；統一與否由 Codex 決定，下游目前不依賴文字。
 4. 若採 2，本輪 `dispatchCompatibility` 會自動把已存在的欄位歸入 `present`，缺口行隨之縮小，無須再改下游。
 5. 39 條條件路線阻擋、Recipe ID、數量、ticks 均未動。
+
+## M-1 Remediation（獨立審查 REQUEST_CHANGES，Head a638ccc）
+
+基準：已合併 main `184e108`（#33／#34）合併進本分支，無衝突。證據目錄（本機忽略）：`開發資料/logs/p4-m1-remediation-20261219-142109/`。
+
+### Findings Remediation Matrix
+
+| Finding | 修正 | 永久回歸／負控 |
+| --- | --- | --- |
+| M1-01 Preview 對人不可見 | 保留 `obsf:evidence-scope` 註解，另加非配方語意的 `> [!warning]` 警示框，逐項寫「配方選擇／材料消耗／輸出交付尚未驗證，不等於 Runtime Verified」 | Preview 可見提示、`parseBIO` 診斷為空、路線數量一致、人工閘門仍阻擋；負控「移除可見提示」2 項失敗 |
+| M1-02 混合 Tag 漏標 | 合併路線改以全部來源配方（`sourceRecipeIds`）計算：每個受限 Recipe ID 一個機器註解（`recipe=`），警示框逐 ID 列出範圍；混合群組標題明示；一般路線不被標記 | 兩種排序 × 五種組合（一般＋註冊、註冊＋一般、註冊＋無法辨識、註冊＋註冊、一般＋一般）；負控「只取第一筆」失敗、「一般路線誤標」3 項失敗 |
+| M1-03 錯型來源使 Review 中止 | 先做型別／形狀檢查（`isLocation`），錯型降級為缺口，不補造；`source.file` 為物件／數字／null／陣列／缺欄／空字串等 12 種形狀皆不丟例外 | 12 種來源形狀＋錯型 scope/phase/captures/sourceSeconds＋getter；負控「直接字串化 source.file」失敗 |
+| M1-04 Dataview 子字串推論 | Review 行尾加精確機器值 `<!-- obsf:evidence-scope-level registration-only｜unrecognized -->`，表單只認此值；缺值或其他值一律 unrecognized；可見文案改為「宣告的證據範圍」，無見證資料另標「缺少見證資料」 | 編輯摘要成「並非 registration-only」、移除值、換成未知值皆維持 unrecognized；負控「子字串判斷」失敗 |
+| M1-05 無效 dispatch 遮蔽缺口 | 每個欄位以既有 dispatch 契約驗證（位置物件、direction、正整數 seconds…），無效者列為「欄位格式無效」且不算已提供；不新增頂層 dispatch，不改 P4 核心 | null／false／{}／[]／錯型各欄位共 29 種值；真實 #33 形狀（seconds＋direction 已有、dispatch 由 proof 推導、809 缺口保留）；負控「存在即有效」失敗 |
+
+另：未知 scope 不提升（負控 5 項失敗）、Review 證據行移除（負控 3 項失敗）。共 8 組 Mutation 全數被攔截，摘要 `mutation-summary.txt`，測後檔案已還原。
+
+### 驗證
+- 本檔專項 16 項；完整序列（JDK 25 子程序）**656/656**，含已合併 #34 的 Full V1 契約測試與 normalized-pipeline、Publication Gate、P4 測試。預設 JDK 17 環境的 24 項 Java 失敗為既有且與本輪無關（見前節）。
+- 真實 P4 Full（Codex `p4n1` 唯讀 Registry，SHA-256 `2b677d74c2a0bc6e6b3ec669a52fc00b168360b2a2e47add2a3b46ea7dd28bba`）的 Review 呈現差異（`render-diff.json`）：以 main 版渲染器對照本分支，**0 行移除**；僅新增 25 行 = 21 條 P4 路線的證據範圍行 + 4 條 GOLD_4K 的路線欄位缺口行。17 條有原生 dispatch 者不出現缺口行。Recipe ID、數量、ticks、39 條阻擋均未讀寫（本輪沒有修改任何 Registry 產生程式）。
+- **未**由我重播真實 Bundle 或重跑 Registry 層 Structured Diff：本輪沒有改動 Parser／P4 整合／Registry，Registry 層結果以 #34 與審查者的 4／17／1,192／0 為準；本輪提供的是顯示層差異。
+- Info：scope/phase 為宣告值，呈現函式不是證據驗證器；文案已改為「宣告的證據範圍」，缺 captures 時標示缺少見證資料，`runtimeVerified` 永遠 false。
+- 發布副作用：警示框與註解在人工清除 `#未人工檢查` 後會隨 Preview 進入正式 BIO（既有發布流程原樣，已有測試）；證據提升後須由 Codex／人工同步移除。
+
+### Obsidian UAT 套件
+`D:\OB-SF-UAT\p4-m1-20261219-142400\`（獨立暫存 Vault，內附 `UAT-README.md` 逐項清單）：真實 GOLD_4K 三條正向、GOLD_DUST 反向、CRUSHED_ORE（有 dispatch）、鐵錠（普通原生）及一筆標示為合成的混合 Tag 項目；Review 靜態筆記、三份單筆 Dataview 表單、五份 Preview。**人工 UAT 尚未執行：視覺驗收 NOT RUN。**

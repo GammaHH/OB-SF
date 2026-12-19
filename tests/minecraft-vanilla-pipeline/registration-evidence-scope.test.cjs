@@ -90,7 +90,7 @@ test('helpers never mutate recipes, IDs, quantities or ticks', () => {
     assert.equal(recipe.status, 'REVIEW');
 });
 
-const registry = recipes => normalizedSource({ schema: 'OB-SF Normalized Recipe V1', provider_id: 'slimefun5',
+const registry = (recipes, extra = {}) => normalizedSource({ schema: 'OB-SF Normalized Recipe V1', provider_id: 'slimefun5', ...extra,
     source: { repository: 'Slimefun5/Slimefun5', commit: 'x' },
     items: [{ id: 'slimefun:GOLD_4K', name: null, localizedName: '金錠 (4克拉)', warnings: [], recipes }] });
 
@@ -100,13 +100,13 @@ test('Review shows registration-only scope for P4 routes and leaves ordinary rou
     const text = renderNormalizedReview(registry([goldRecipe(), plainRecipe(), nativeRecipe()]));
     const lines = text.split('\n');
     const block = id => lines.slice(lines.findIndex(line => line.includes('`' + id + '`')), lines.findIndex(line => line.includes('`' + id + '`')) + 8);
-    assert.ok(block('recipe-gold').some(line => /證據範圍：僅啟動註冊證據（registration-only）.*不等於 Runtime Verified/.test(line)));
+    assert.ok(block('recipe-gold').some(line => /宣告的證據範圍：僅啟動註冊證據（registration-only）.*不等於 Runtime Verified/.test(line)));
     assert.ok(block('recipe-gold').some(line => /路線欄位：缺少 originRecipeId/.test(line)));
     for (const id of ['recipe-plain', 'recipe-native']) {
         const nextRecipe = lines.findIndex(line => line.includes('`' + id + '`'));
-        assert.ok(!lines.slice(nextRecipe, nextRecipe + 6).some(line => /證據範圍|路線欄位/.test(line)), id);
+        assert.ok(!lines.slice(nextRecipe, nextRecipe + 6).some(line => /(宣告的)?證據範圍|路線欄位/.test(line)), id);
     }
-    const stripped = text => text.split('\n').filter(line => !/^ {2}- (證據範圍|路線欄位)：/.test(line)).join('\n');
+    const stripped = text => text.split('\n').filter(line => !/^ {2}- ((宣告的)?證據範圍|路線欄位)：/.test(line)).join('\n');
     for (const value of [ordinary, withMetadata]) assert.equal(renderNormalizedReview(value), stripped(renderNormalizedReview(value)));
     assert.ok(renderNormalizedReview(withMetadata).includes('recipe-native'));
 });
@@ -132,7 +132,7 @@ const mapping = '<!-- obsf:formal-bio-roots:start -->\n| MC-物品資料庫 | tr
     '| ELECTRIC_INGOT_FACTORY | 電動鑄錠機 | true |\n<!-- obsf:machine-dictionary:end -->\n' +
     '| provider | machine | section | enabled |\n| --- | --- | --- | --- |\n| Slimefun5 | 電動鑄錠機 | 常規 | true |\n';
 
-function generate(t, recipes) {
+function generate(t, recipes, extra = {}) {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'obsf-evidence-scope-'));
     t.after(() => { assert.equal(path.dirname(root), path.resolve(os.tmpdir())); fs.rmSync(root, { recursive: true, force: true }); });
     const write = (relative, text) => { const file = path.join(root, relative); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, text); };
@@ -142,7 +142,8 @@ function generate(t, recipes) {
     write('Recipe Mapping Draft.md', mapping);
     write('MC-物品資料庫/金粉.md', '---\ntype: sf-item\nid: GOLD_DUST\n---\n# 合成/取得\n### 外部取得\n<!-- preferred -->\n- 採集：測試。\n');
     write('SF-Test/電動鑄錠機.md', '---\ntype: sf-item\nid: ELECTRIC_INGOT_FACTORY\n---\n# 合成/取得\n### 外部取得\n<!-- preferred -->\n- 採集：測試。\n');
-    const value = registry(recipes);
+    for (const [relative, text] of Object.entries(extra.files || {})) write(relative, text);
+    const value = registry(recipes, extra.registry);
     const decisions = { 'slimefun:GOLD_4K': { fingerprint: value.fingerprint, name: '金錠4K', folder: 'SF-Test',
         recipeId: recipes[0].recipeId, reviewed: true } };
     return { root, value, result: generateNormalizedBatch(root, value, decisions, { write: true, stamp: 'scope' }) };
@@ -153,9 +154,9 @@ test('generated Preview marks registration-only routes and still parses cleanly 
     const plain = generate(t, [plainRecipe()]);
     const read = f => fs.readFileSync(path.join(f.root, f.result.previews[0]), 'utf8');
     const markedText = read(marked), plainText = read(plain);
-    assert.match(markedText, /<!-- obsf:evidence-scope registration-only; unverified=配方選擇,材料消耗,輸出交付 -->/);
+    assert.match(markedText, /<!-- obsf:evidence-scope registration-only; unverified=配方選擇,材料消耗,輸出交付; recipe=recipe-gold -->/);
     assert.doesNotMatch(plainText, /obsf:evidence-scope/);
-    const stripped = markedText.replace(/<!-- obsf:evidence-scope [^>]*-->\r?\n/, '').replace(/recipe-(gold|plain)/g, 'recipe-x');
+    const stripped = markedText.replace(/^<!-- obsf:evidence-scope [^>]*-->\r?\n/gm, '').replace(/^> .*\r?\n/gm, '').replace(/recipe-(gold|plain)/g, 'recipe-x');
     assert.equal(stripped.replace(/preview_registry_sha256: .*\n/, ''), plainText.replace(/recipe-(gold|plain)/g, 'recipe-x').replace(/preview_registry_sha256: .*\n/, ''));
     const parsed = reader.parseBIO(markedText, { ...require('../../BIO engine/BIO 相關模組/MC解析器模塊/bio/bio_scanner').parseFrontmatter(markedText) });
     assert.deepEqual(parsed.diagnostics, []);
@@ -204,4 +205,152 @@ test('Preview with the scope comment stays blocked until a human clears it, then
     assert.equal(formal.recipes.length, 1);
     assert.equal(formal.recipes[0].output, 1);
     assert.equal(formal.recipes[0].ingredients[0].qty, 1);
+});
+const proofWith = (overrides = {}) => ({ ...proof(337, 8, 16), ...overrides });
+const withProof = (recipe, overrides) => ({ ...recipe, machineEvidence: { ...recipe.machineEvidence, runtimeRegistration: proofWith(overrides) } });
+
+test('malformed runtimeRegistration shapes never abort a Review and never fabricate a source', () => {
+    const malformedSources = [{ file: { toString: 1 }, line: 337 }, { file: 5, line: 337 }, null, [], 'PostSetup.java', 7,
+        { file: post }, { line: 337 }, { file: post, line: '337' }, { file: post, line: 0 }, { file: '', line: 337 }, undefined];
+    const recipes = malformedSources.map((source, index) => ({ ...goldRecipe(), recipeId: 'recipe-bad-' + index,
+        machineEvidence: { ...goldRecipe().machineEvidence, runtimeRegistration: proofWith({ source }) } }));
+    const good = { ...goldRecipe(), recipeId: 'recipe-good' };
+    const text = renderNormalizedReview(registry([...recipes, good]));
+    assert.ok(text.includes('`recipe-good`'));
+    for (const recipe of recipes) {
+        const info = dispatchCompatibility(recipe);
+        assert.equal(info.derived.dispatch, undefined, recipe.recipeId);
+        assert.equal(info.derived.direction, undefined, recipe.recipeId);
+        assert.ok(info.missing.includes('dispatch'), recipe.recipeId);
+        assert.match(compatibilityLine(recipe), /缺少 dispatch/);
+    }
+    for (const bad of [{ scope: { toString: 1 } }, { phase: [] }, { captures: 'x' }, { sourceSeconds: '8' }, { sourceSeconds: null }]) {
+        const recipe = withProof(goldRecipe(), bad);
+        assert.doesNotThrow(() => renderNormalizedReview(registry([recipe, good])));
+        assert.equal(evidenceScope(recipe).runtimeVerified, false);
+    }
+    const hostile = { ...goldRecipe(), recipeId: 'recipe-hostile', machineEvidence: { runtimeRegistration: { scope: 'registration-only', phase: 'startup-postsetup',
+        get source() { throw new Error('getter must not be trusted'); } } } };
+    assert.doesNotThrow(() => { try { scopeLine(hostile); } catch (error) { assert.match(error.message, /getter/); } });
+});
+
+test('declared scope without witnesses is labelled as such and never as verified', () => {
+    const recipe = withProof(goldRecipe(), { captures: [] });
+    assert.equal(evidenceScope(recipe).witnessed, false);
+    assert.match(scopeLine(recipe), /宣告的證據範圍：僅啟動註冊證據.*缺少見證資料.*不等於 Runtime Verified/);
+    assert.equal(evidenceScope(recipe).runtimeVerified, false);
+    assert.equal(evidenceScope(goldRecipe()).witnessed, true);
+});
+
+test('only well-formed native dispatch fields count as provided', () => {
+    const invalidValues = { dispatch: [null, false, {}, [], 'x', { file: 1, line: 2 }, { file: post, line: -1 }],
+        originRecipeId: [null, false, {}, '', 'bad id!'], sourceEnabled: [null, {}, 'SMELTERY'],
+        targetMachine: [null, {}, { file: setup }], direction: [null, 'up', 1], seconds: [null, 0, -1, '8', 1.5] };
+    for (const [field, values] of Object.entries(invalidValues)) for (const value of values) {
+        const recipe = goldRecipe();
+        recipe.machineEvidence[field] = value;
+        const info = dispatchCompatibility(recipe);
+        assert.ok(info.invalid.includes(field), field + JSON.stringify(value));
+        assert.ok(!info.present.includes(field), field + JSON.stringify(value));
+        assert.match(compatibilityLine(recipe), new RegExp('欄位格式無效 [^；]*' + field));
+    }
+    const realistic = goldRecipe();
+    Object.assign(realistic.machineEvidence, { seconds: 8, direction: 'forward' });
+    const info = dispatchCompatibility(realistic);
+    assert.deepEqual(info.present, ['direction', 'seconds']);
+    assert.deepEqual(info.derived, { dispatch: { file: post, line: 337 } });
+    assert.deepEqual(info.missing, ['originRecipeId', 'sourceEnabled', 'targetMachine']);
+    assert.match(compatibilityLine(realistic), /SlimefunItemSetup\.java:809 尚未解析/);
+    const complete = nativeRecipe();
+    complete.machineEvidence.runtimeRegistration = proofWith();
+    assert.equal(compatibilityLine(complete), null);
+    const maskedByNull = nativeRecipe();
+    maskedByNull.machineEvidence.runtimeRegistration = proofWith();
+    maskedByNull.machineEvidence.dispatch = null;
+    assert.match(compatibilityLine(maskedByNull), /欄位格式無效 dispatch/);
+});
+
+test('review form derives scope from the exact machine token, not from editable prose', () => {
+    const value = registry([goldRecipe(), { ...goldRecipe(), recipeId: 'recipe-forged', machineEvidence: { runtimeRegistration: proofWith({ scope: 'other' }) } }]);
+    const text = renderNormalizedReview(value);
+    const opened = readDraft(text);
+    const byId = Object.fromEntries(opened.recipes.map(recipe => [recipe.id, recipe]));
+    assert.match(byId['recipe-gold'].scopeNote, /宣告為僅啟動註冊證據/);
+    assert.match(byId['recipe-forged'].scopeNote, /無法辨識，視為未驗證/);
+    const edited = text.replace(/(  - 證據範圍：無法辨識，視為未驗證)[^\n]*(<!-- obsf:evidence-scope-level unrecognized -->)/, '$1（並非 registration-only） $2');
+    assert.notEqual(edited, text);
+    assert.match(readDraft(edited).recipes.find(recipe => recipe.id === 'recipe-forged').scopeNote, /無法辨識/);
+    const noToken = text.replace(/ <!-- obsf:evidence-scope-level registration-only -->/, '');
+    assert.match(readDraft(noToken).recipes.find(recipe => recipe.id === 'recipe-gold').scopeNote, /無法辨識，視為未驗證/);
+    const swapped = text.replace('obsf:evidence-scope-level unrecognized', 'obsf:evidence-scope-level verified');
+    assert.match(readDraft(swapped).recipes.find(recipe => recipe.id === 'recipe-forged').scopeNote, /無法辨識/);
+});
+
+const readPreview = f => fs.readFileSync(path.join(f.root, f.result.previews[0]), 'utf8');
+
+test('Preview shows a visible, non-recipe notice naming all three unverified stages in reading mode', t => {
+    const text = readPreview(generate(t, [goldRecipe()]));
+    assert.match(text, /^> \[!warning\] 僅啟動註冊證據（registration-only）$/m);
+    assert.match(text, /^> 配方選擇尚未驗證；材料消耗尚未驗證；輸出交付尚未驗證。不等於 Runtime Verified。$/m);
+    assert.match(text, /<!-- obsf:evidence-scope registration-only; unverified=配方選擇,材料消耗,輸出交付; recipe=recipe-gold -->/);
+    const parsed = reader.parseBIO(text, require('../../BIO engine/BIO 相關模組/MC解析器模塊/bio/bio_scanner').parseFrontmatter(text));
+    assert.deepEqual(parsed.diagnostics, []);
+    assert.equal(parsed.recipes.length, 1);
+    assert.match(parsed.recipes[0].machine, /電動鑄錠機/);
+    const plainText = readPreview(generate(t, [plainRecipe()]));
+    assert.doesNotMatch(plainText, /\[!warning\]|obsf:evidence-scope/);
+});
+
+const tagFile = 'tags/item/test_logs.json';
+const tagBytes = JSON.stringify({ values: ['minecraft:oak_log', 'minecraft:birch_log'] });
+const tagFixture = {
+    registry: { minecraftVersion: '1.21.11' },
+    files: {
+        ['參考資料/Minecraft/' + tagFile]: tagBytes,
+        'MC-物品資料庫/橡木原木.md': '---\ntype: mc-item\nid: OAK_LOG\nminecraft_id: minecraft:oak_log\n---\n# 合成/取得\n### 外部取得\n<!-- preferred -->\n- 採集：測試。\n',
+        'MC-物品資料庫/樺木原木.md': '---\ntype: mc-item\nid: BIRCH_LOG\nminecraft_id: minecraft:birch_log\n---\n# 合成/取得\n### 外部取得\n<!-- preferred -->\n- 採集：測試。\n'
+    }
+};
+const tagEvidence = { tag: { tag: 'Tag.ITEMS_TEST_LOGS', minecraftVersion: '1.21.11', file: tagFile,
+    sha256: require('node:crypto').createHash('sha256').update(tagBytes).digest('hex'), count: 2 },
+    registerSource: { file: setup, line: 900 }, seconds: 8 };
+const tagRoute = (id, member, runtimeRegistration) => ({ ...plainRecipe(), recipeId: id, ingredients: [{ kind: 'item', id: member, qty: 1 }],
+    machineEvidence: { ...tagEvidence, ...(runtimeRegistration ? { runtimeRegistration } : {}) } });
+const members = ['minecraft:oak_log', 'minecraft:birch_log'];
+
+test('mixed Tag groups keep per-route scope, all Recipe IDs and never mislabel ordinary routes, in either order', t => {
+    const cases = [
+        ['plain+registration', [undefined, proof(337, 8, 16)]],
+        ['registration+plain', [proof(337, 8, 16), undefined]],
+        ['registration+unrecognized', [proof(337, 8, 16), { scope: 'x', phase: 'startup-postsetup' }]],
+        ['registration+registration', [proof(337, 8, 16), proof(337, 8, 16)]],
+        ['plain+plain', [undefined, undefined]]
+    ];
+    for (const [name, scopes] of cases) for (const reverse of [false, true]) {
+        const routes = members.map((member, index) => tagRoute('recipe-tag-' + index, member, scopes[index]));
+        const ordered = reverse ? [...routes].reverse() : routes;
+        const batch = generate(t, ordered, tagFixture);
+        const text = readPreview(batch);
+        const where = name + (reverse ? ' reversed' : '');
+        const manifest = fs.readFileSync(path.join(batch.root, batch.result.manifest), 'utf8');
+        for (const id of ['recipe-tag-0', 'recipe-tag-1']) assert.ok(manifest.includes(id), where + ' manifest ' + id);
+        const markers = [...text.matchAll(/<!-- obsf:evidence-scope ([a-z-]+); [^>]*recipe=(recipe-tag-\d) -->/g)].map(match => match.slice(1, 3).join(':')).sort();
+        const expected = scopes.map((scope, index) => scope ? [scope.scope === 'registration-only' ? 'registration-only' : 'unrecognized', 'recipe-tag-' + index].join(':') : null).filter(Boolean).sort();
+        assert.deepEqual(markers, expected, where);
+        const limited = scopes.filter(Boolean).length;
+        if (!limited) { assert.doesNotMatch(text, /\[!warning\]/, where); continue; }
+        const listing = text.match(/^> 來源配方：.*$/m)?.[0] || '';
+        assert.ok(listing.includes('recipe-tag-0') && listing.includes('recipe-tag-1'), where);
+        if (limited < scopes.length) {
+            assert.match(text, /^> \[!warning\] 混合證據範圍的合併路線$/m, where);
+            scopes.forEach((scope, index) => {
+                const label = scope ? (scope.scope === 'registration-only' ? '僅啟動註冊證據' : '證據範圍無法辨識（視為未驗證）') : '一般來源';
+                assert.ok(text.includes('recipe-tag-' + index + '＝' + label), where + index);
+            });
+        } else assert.doesNotMatch(text, /混合證據範圍/, where);
+        const parsed = reader.parseBIO(text, require('../../BIO engine/BIO 相關模組/MC解析器模塊/bio/bio_scanner').parseFrontmatter(text));
+        assert.deepEqual(parsed.diagnostics, [], where);
+        assert.equal(parsed.recipes.length, 1, where);
+        assert.equal(parsed.recipes[0].output, 1, where);
+    }
 });

@@ -3,7 +3,7 @@ const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { formalBIOIndex } = require('./formal-bio-index.cjs');
 const { inputFingerprint } = require('./bio-publication.cjs');
-const { evidenceScope } = require('./registration-evidence-scope.cjs');
+const { markerLines, previewNotice } = require('./registration-evidence-scope.cjs');
 const { providerRecords, parseMachineDictionary, parseMachineRecipeMappings, classifyMachineRecipe } = require('../../BIO 相關模組/MC解析器模塊/bio/machine_recipe_mapping');
 const { parseFrontmatter } = require('../../BIO 相關模組/MC解析器模塊/bio/bio_scanner');
 const reader = require('../../BIO 相關模組/搜尋介面模塊/bio_reader_v4');
@@ -213,6 +213,7 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
                 if (entry === 'SKIP') continue;
                 const recipe = entry || rawRecipe;
                 const ids = entry?.sourceRecipeIds || [rawRecipe.recipeId];
+                const sourceRecipes = ids.map(id => item.recipes.find(value => value.recipeId === id)).filter(Boolean);
                 const machineId = recipe.machineId?.split(':').at(-1) || recipe.sourceType?.replace(/^RecipeType\./,'');
                 const machineLink = recipe.machineId ? reference(recipe.machineId).text : null;
                 const machine = reader.isManualMachine(recipe.machine) && recipe.machine ? recipe.machine :
@@ -237,8 +238,8 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
                     ...byproducts.map(product => '\t- [byproduct:: ' + product.text + '] (qty:: ' + product.qty + ')'),
                     '<!-- obsf:source-recipe ' + ids.join(',') + ' -->',
                     ...(recipe.machineId ? ['<!-- obsf:source-machine ' + recipe.machineId + ' -->'] : []),
-                    ...(['registration-only', 'unrecognized'].includes(evidenceScope(recipe).level)
-                        ? ['<!-- obsf:evidence-scope ' + evidenceScope(recipe).level + '; unverified=' + evidenceScope(recipe).unverified.join(',') + ' -->'] : [])],
+                    ...markerLines(sourceRecipes),
+                    ...previewNotice(sourceRecipes)],
                     ids.length > 1 ? ids : ids[0], expectedOutputs);
             }
         }

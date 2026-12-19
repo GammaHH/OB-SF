@@ -1,5 +1,6 @@
 const fieldLabels = { name: '中文名稱', folder: '正式資料夾', obtainment: '外部取得說明' };
 const recipeLine = /^- \[([ xX])\] (.+) <!-- obsf:normalized-recipe ([A-Za-z0-9_-]+) -->[ \t]*$/;
+const scopeLevelToken = / <!-- obsf:evidence-scope-level (registration-only|unrecognized) -->$/;
 const externalLine = /^- \[([ xX])\] .*<!-- obsf:normalized-external -->[ \t]*$/;
 const externalRoute = ':external';
 const activeReviewPath = 'BIO-相關介面/BIO Recipe Review.md';
@@ -83,8 +84,9 @@ function readDraft(text) {
             recipes.push(recipe);
         } else if (recipe && line.startsWith('  - 設備：')) {
             recipe.machine = line.slice('  - 設備：'.length);
-        } else if (recipe && line.startsWith('  - 證據範圍：')) {
-            recipe.scopeNote = line.includes('registration-only') ? '僅啟動註冊證據，配方選擇／材料消耗／輸出交付未驗證' :
+        } else if (recipe && /^  - (宣告的)?證據範圍：/.test(line)) {
+            const level = line.match(scopeLevelToken)?.[1];
+            recipe.scopeNote = level === 'registration-only' ? '宣告為僅啟動註冊證據，配方選擇／材料消耗／輸出交付未驗證' :
                 '證據範圍無法辨識，視為未驗證';
         } else if (recipe && line.startsWith('  - 材料：')) {
             const output = recipe.label.match(/ → (\d+)$/)?.[1];
