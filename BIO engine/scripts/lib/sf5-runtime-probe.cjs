@@ -158,7 +158,10 @@ function summarizeExecution(probe) {
     recipePromotionAllowed: false };
 }
 function validateBundle(directory, context) {
-    const manifest = JSON.parse(fs.readFileSync(path.join(directory, 'manifest.json')));
+    const manifestBytes = fs.readFileSync(path.join(directory, 'manifest.json'));
+    if (context.manifestSha256 !== undefined)
+        requireValue(digest(manifestBytes) === context.manifestSha256, 'manifest read changed');
+    const manifest = JSON.parse(manifestBytes);
     const exporterBound = context.exporterSha256 !== undefined;
     if (exporterBound) requireValue(/^[a-f0-9]{64}$/.test(context.exporterSha256) &&
         manifest.exporterSha256 === context.exporterSha256 &&

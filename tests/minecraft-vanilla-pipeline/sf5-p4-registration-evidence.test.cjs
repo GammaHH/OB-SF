@@ -300,13 +300,14 @@ function integrationFixture(t) {
         reconciliation.verifiedInputsSHA256[path.join(directory, 'registry.json')] = files[0].sha256;
     }
     const recon = path.join(dir, 'reconciliation.json');
-    function approve() {
+    function approve(testApprovals) {
         const bytes = encode(reconciliation);
         fs.writeFileSync(recon, bytes);
         const mod = { exports: {} };
         const code = fixturePins(evidenceModule, sha(encode(base)), sha(bytes));
         runInThisContext('(function(require, module) {\n' + code + '\n})', { filename: evidenceModule })(
-            createRequire(evidenceModule), mod);
+            name => testApprovals && name === './sf5-p4-approved-baselines.json' ?
+                testApprovals : createRequire(evidenceModule)(name), mod);
         return mod.exports.integrateApprovedP4;
     }
     return { dir, base, recon, reconciliation, manifests, approve };
@@ -438,7 +439,8 @@ test('CLI rejects tampered P4 reconciliation without writing Normalized output',
     const pinned = path.join(path.dirname(evidenceModule), 'sf5-p4-registration-evidence.cjs');
     const copy = path.join(f.dir, 'pinned-evidence.cjs');
     const code = fixturePins(pinned, sha(f.baseline), sha(fs.readFileSync(f.recon)))
-        .replace("require('./sf5-runtime-probe.cjs')", 'require(' + JSON.stringify(createRequire(pinned).resolve('./sf5-runtime-probe.cjs')) + ')');
+        .replace(/require\('(\.\/[^']+)'\)/g, (_, name) =>
+            'require(' + JSON.stringify(createRequire(pinned).resolve(name)) + ')');
     fs.writeFileSync(copy, code);
     fs.appendFileSync(f.recon, ' ');
     const result = f.run('tampered', copy, '--p4-reconciliation=' + f.recon);
@@ -456,4 +458,92 @@ test('CLI rejects replay of a P4 batch without its reconciliation flag and write
     assert.equal(result.status, 1, result.stderr);
     assert.match(result.stderr, /重新提供 --p4-reconciliation/);
     assert.equal(fs.existsSync(result.normalized), false);
+});
+
+test('P4 replays an unchanged reconciliation after relocating bundles recorded on Windows or Linux', t => {
+    const f = integrationFixture(t);
+    const store = path.join(f.dir, 'bundles');
+    fs.mkdirSync(store);
+    const replacements = new Map();
+    for (const [index, file] of f.manifests.entries()) {
+        const directory = path.dirname(file);
+        const reference = index === 0 ? 'X:\\offline\\freezer-false' : '/offline/freezer-true';
+        const foreign = index === 0 ? path.win32 : path.posix;
+        replacements.set(directory, reference);
+        for (const name of ['manifest.json', 'registry.json']) {
+            const key = path.join(directory, name);
+            f.reconciliation.verifiedInputsSHA256[foreign.join(reference, name)] =
+                f.reconciliation.verifiedInputsSHA256[key];
+            delete f.reconciliation.verifiedInputsSHA256[key];
+        }
+        fs.renameSync(directory, path.join(store, sha(fs.readFileSync(file))));
+    }
+    for (const row of f.reconciliation.rows) {
+        for (const capture of row.runtime) capture.bundle = replacements.get(capture.bundle);
+    }
+    const integrate = f.approve();
+    const before = fs.readFileSync(f.recon);
+    const result = integrate(f.base, f.recon);
+    assert.equal(result.stats.recipes, 21);
+    const relocated = path.join(f.dir, 'relocated');
+    fs.mkdirSync(relocated);
+    fs.renameSync(store, path.join(relocated, 'bundles'));
+    const moved = path.join(relocated, 'reconciliation.json');
+    fs.renameSync(f.recon, moved);
+    assert.deepEqual(fs.readFileSync(moved), before);
+    assert.deepEqual(integrate(f.base, moved, undefined, result.p4RegistrationEvidenceSource), result);
+    const hashes = Object.entries(f.reconciliation.verifiedInputsSHA256);
+    const manifest = hashes.find(([file]) => file.endsWith('manifest.json'))[1];
+    const payload = path.join(relocated, 'bundles', manifest, 'registry.json');
+    fs.appendFileSync(payload, ' ');
+    assert.throws(() => integrate(f.base, moved), /Invalid SF5 Runtime Probe: integrity/);
+});
+
+test('P4 rejects a cross-row bundle identity mismatch and a partial portable store', t => {
+    const f = integrationFixture(t);
+    const original = f.reconciliation.rows[1].runtime[0];
+    original.bundle = f.reconciliation.rows[1].runtime[1].bundle;
+    assert.throws(() => f.approve()(f.base, f.recon), /inconsistent bundle identity/);
+    original.bundle = f.reconciliation.rows[0].runtime[0].bundle;
+    const integrate = f.approve();
+    assert.equal(integrate(f.base, f.recon).stats.recipes, 21);
+    fs.mkdirSync(path.join(f.dir, 'bundles'));
+    assert.throws(() => integrate(f.base, f.recon), /bundle directory not found/);
+});
+
+test('P4 replay binds the previous reconciliation and baseline to the exact approved output', t => {
+    const f = integrationFixture(t);
+    const integrate = f.approve();
+    const result = integrate(f.base, f.recon);
+    const prior = result.p4RegistrationEvidenceSource;
+    assert.deepEqual(integrate(f.base, f.recon, undefined, prior), result);
+    for (const key of ['baselineSha256', 'sha256']) {
+        assert.throws(() => integrate(f.base, f.recon, undefined, { ...prior, [key]: '0'.repeat(64) }), /previous P4 replay/);
+    }
+});
+
+test('P4 integrates an approved synthetic descendant and rejects replay against a different baseline', t => {
+    const f = integrationFixture(t);
+    const next = structuredClone(f.base);
+    next.items.push({ id: 'slimefun:OUTSIDE_P4', recipes: [{
+        recipeId: 'fixture-unrelated-addition', machineId: 'slimefun:OTHER', ingredients: [], output: 1
+    }] });
+    next.stats.recipes++;
+    const before = encode(f.base);
+    const after = encode(next);
+    const diffBytes = encode(compare(Buffer.from(before), Buffer.from(after), profile));
+    const entry = { sha256: sha(after), parentSha256: sha(before), structuredDiffSha256: sha(diffBytes),
+        approvedBy: 'synthetic CTO', approvalReference: 'fixture approval', reason: 'unrelated additive route' };
+    fs.mkdirSync(path.join(f.dir, 'baselines'));
+    fs.mkdirSync(path.join(f.dir, 'diffs'));
+    fs.writeFileSync(path.join(f.dir, 'baselines', entry.parentSha256 + '.json'), before);
+    fs.writeFileSync(path.join(f.dir, 'diffs', entry.structuredDiffSha256 + '.json'), diffBytes);
+    assert.throws(() => f.approve()(next, f.recon), /baseline is not approved/);
+    const integrate = f.approve({ schemaVersion: 1, approvals: [entry] });
+    const result = integrate(next, f.recon);
+    assert.equal(result.stats.recipes, 22);
+    assert.equal(result.p4RegistrationEvidenceSource.baselineSha256, entry.sha256);
+    assert.deepEqual(result.p4RegistrationEvidenceSource.baselineLineage, [entry]);
+    const prior = integrate(f.base, f.recon).p4RegistrationEvidenceSource;
+    assert.throws(() => integrate(next, f.recon, undefined, prior), /previous P4 replay/);
 });

@@ -243,3 +243,32 @@ P4 專用工作樹 `C:/Users/Owner/.codex/worktrees/p4-recipe-evidence/OB-SF`，
 - 永久案例覆蓋證據欄、設備、ticks 公式、路線來源與去重、REVIEW 計數與範圍、雙 Bundle 驗證、核准筆數與檔案竄改，另驗兩項 CLI 拒絕均未寫 Normalized Recipes。測試用釘選只於隔離合成程式副本改成其 fixture 雜湊，正式常數、參數及驗證器與審查 HEAD 一致。
 - 本機 Node 571/571、Python 29/29。Full 1,209 與 P4 1,213 皆重播至原 SHA-256。Structured Diff 4 added、17 metadata、1,192 unchanged、0 semantic／removed／duplicate。39 筆維持阻擋。
 - 原始報告、逐項矩陣與本機執行證據在 `開發資料/logs/p4-h1-20261219-010844-464/`，保留未通過的早期測試記錄。H-2／M-1／M-2／M-3 另列而未實作。啟動註冊證據只適用註冊結論；本次修正等待 DUET Delta Review。
+
+
+
+## 2026-12-19 Track A｜P4 基準譜系與可攜證據
+
+工作樹 `C:/Users/Owner/.codex/worktrees/p4-baseline-portability/OB-SF`，分支 `codex/p4-baseline-portability`，開發起點 `023aa7b80f83613ec93c6ae19cadadeac39599aa`。PR #33 的審查分支保留。M-3 尚未接入。此 Track 為本機實作及驗證，Git 發布及新增基準仍需 CTO 決策。
+
+### 基準譜系與核准
+
+產品信任根仍是原核准 Full SHA-256 `5dc69f47741b2855c295d92792b448a26b7c88ad408126066c4e358172312e12`。隨程式碼審查的 `BIO engine/scripts/lib/sf5-p4-approved-baselines.json` 目前只有空的 `approvals`；沒有新增核准值。每筆後代核准項包含 `sha256`、`parentSha256`、`structuredDiffSha256`、`approvedBy`、`approvalReference`、`reason`。證據包只能提供被此目錄信任的內容。
+
+1. 保存新 Full 與直接父 Full 的原始 `Normalized Recipes.json` 位元組及 SHA-256。在候選上使用 `structured-diff.cjs BEFORE AFTER REPORT --profile=sf5 --gate=report` 產生完整 Structured Diff，保存報告 SHA-256。CTO 確認來源與理由後才更新核准目錄。
+2. 對帳檔相鄰的 `baselines/<parentSha256>.json`、`diffs/<structuredDiffSha256>.json` 存放每一跳所需的原始檔。程式會核對檔案 SHA、重新計算完整 Diff、逐跳走到信任根。缺父基準、重複／循環核准、報告不一致、修改／移除／重複 Recipe、既有物品和路線順序變動、鎖定輸入變更均拒絕。P4 機器上的新增路線、GOLD_4K 產出重疊或 P4 來源診斷變更也拒絕。
+3. 後代輸出記錄實際 `baselineSha256`、對帳 SHA 和核准鏈。L-4 要求 `--from-run` 以原 provenance 重播，即使新基準也已核准，仍不能替換舊批次的基準或對帳證據。
+
+### 可攜證據
+
+複製核准的 `reconciliation.json` 原件，維持其位元組與 SHA-256。相鄰的 `bundles/<manifestSha256>/` 內放入該 Session 的原始 `manifest.json`、`registry.json`、`instrumentation.json`。兩個雜湊目錄均需存在。程式用對帳檔綁定的雜湊作為目錄名稱，辨識原紀錄的 Windows／POSIX 路徑格式。可攜目錄存在時缺件即拒絕；既有原路徑模式仍可重播原批次。每列 Session／context 的 Bundle 身分必須一致，並照舊核對 manifest、payload、registry、trace 和對帳 SHA。Bundle Validator 同時核對其實際讀入的 manifest 位元組。
+
+### 換行與跨工程輸入
+
+原 Windows Full 使用 AST `5b2e74db…`、items.yml 的 LF `0617dfc8…` 及 zh_tw.json 的 LF `248a6206…`。其中原版 leaves 和 saplings Tag 是 CRLF，單純改成 LF 便會分別由 `273ea9c0…`／`704588bf…` 變成 `0f8babec…`／`26aae4ff…`。DUET 的 Linux Full `64705f85…` 和 CRLF 模擬 `8e602f3b…` 皆與信任根不同。因此搬移 Bundle 不改變其信任身分；改變 Full 嵌入的 AST、語系或 Tag 雜湊屬另一項基準審查。保持原 `.gitattributes`，未修改跨工程輸入版本。Linux 路徑語意以兩種來源格式的合成檔驗證；此機 WSL 回報存取被拒，未計入原生 Linux 執行證據。
+
+### 本機驗證及接受邊界
+
+- 原 24 條 DUET 語意變異 24/24 KILLED，未變異 P4 對照 33/33。重用原增刪內容，以精確命中變異行取代已變動的 hunk 周邊上下文。每項先經語法檢查再驗預期測試。
+- Node 578/578、Python 29/29。合成回歸確認未核准基準、受污染或偽造的譜系、舊批次基準漂移、Bundle 竄改與折半搬移會被拒絕。
+- 1,209 條原 Full SHA 一致；原位置、可攜位置、可攜產物再重播三次皆為 1,213 條且 SHA-256 `2b7be88f5a456950dfd85ee638b7adde731222f8a37f31d062b2f9ebfb10072e` 一致。Structured Diff 為 4 added、17 evidence metadata、1,192 unchanged、0 semantic／removed／duplicate。4 條 GOLD_4K 維持 REVIEW、39 條維持阻擋。
+- 本機證據：`開發資料/logs/p4-track-a-20261219-112258-127/`，含 Structured Diff、原 24 項測試紀錄、重播 SHA、輸入換行對照與離線回歸。可攜包為本機副本。等待 CTO 對後代基準及發布的獨立授權；未做整合後正式驗收。
