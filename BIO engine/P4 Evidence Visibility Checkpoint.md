@@ -85,3 +85,19 @@ P4 鑄造的 GOLD_4K 路線只有 `{ runtimeRegistration, effectiveProcessingTic
 
 ### Obsidian UAT 套件
 `D:\OB-SF-UAT\p4-m1-20261219-142400\`（獨立暫存 Vault，內附 `UAT-README.md` 逐項清單）：真實 GOLD_4K 三條正向、GOLD_DUST 反向、CRUSHED_ORE（有 dispatch）、鐵錠（普通原生）及一筆標示為合成的混合 Tag 項目；Review 靜態筆記、三份單筆 Dataview 表單、五份 Preview。**人工 UAT 尚未執行：視覺驗收 NOT RUN。**
+
+## M-1 Remediation Round 2（Head 6b69733 的獨立複審；M1-01～04 已通過）
+
+證據目錄（本機忽略）：`開發資料/logs/p4-m1-round2-20261219-174500/`。本輪只改下游 `registration-evidence-scope.cjs` 與其測試；P4 核心、Publication Gate、Registry 產生程式均未修改。我沒有取得 dot 本輪的書面報告，以下依任務敘述的四項重現。
+
+| 項目 | 修正 | 回歸／負控 |
+| --- | --- | --- |
+| M1-05 欄位完整性 | 逐欄狀態 present／derived／missing／invalid／conflicting（另有 not-applicable）；dispatch 有效仍列出缺少的 originRecipeId、sourceEnabled、targetMachine。必要欄位依證據家族：固定上游契約的冶煉爐／碎錠機路線為六欄，既有粉碎機／冶煉爐路線（真實資料僅有 dispatch 系欄位）只需 dispatch，避免製造假缺口 | 逐欄狀態、有效 dispatch 不遮蔽缺口、家族判斷；負控 R2-1、R2-8 |
+| Medium 方向來源綁定 | direction／seconds 只在「機器 ID 在固定契約表＋proof.source 為完整 PostSetup 路徑＋行號相符（＋ seconds 相符）」時推導；其餘為 missing／conflicting，不推導。已有 direction／seconds／dispatch 與契約或註冊來源矛盾時標 conflicting，不修正資料。契約常數另有測試與 P4 原始碼逐字比對，防漂移 | 錯行、錯檔、不同路徑、未知機器、秒數矛盾、儲存值矛盾；負控 R2-2、R2-3、R2-4、R2-7 |
+| Low captures 見證形狀 | 依 P4 Producer 契約檢查每筆 capture（sessionId／context／兩個 SHA-256／registryPointer／正整數序號）、恰好兩筆且 session／context 互異；不完整標「見證資料不完整或格式無效（有效 n／2）」，完整也只寫「形狀完整但未於此獨立驗證」 | 15 種壞形狀（null、空物件、重複、三筆、錯型等）；負控 R2-5 |
+| Low 混合群組標題 | 以所有成員的範圍集合決定：多於一種（含 registration-only＋unrecognized）即「混合證據範圍」，逐筆 Recipe ID 與範圍保留 | 兩種排序 × reg+unrecognized、reg+一般、unrecognized+一般、同類；負控 R2-6 |
+
+- Mutation：原 8 項（M1-01～M1-05 與 3 項輔助）全部保留並改寫對應新程式碼，另增 8 項 R2-1～R2-8，共 **16/16** 被攔截（`mutation-summary.txt`），測後檔案已還原。
+- 專項 23 項；完整序列（JDK 25 子程序）**663/663**。預設 JDK 17 的 24 項 Java 失敗屬既有環境問題（前節）。
+- 真實 P4 Full 的 Review 顯示差異（Codex `p4n1` 唯讀 Registry，SHA-256 `2b677d74…8bba`）：相對 main 渲染器 **0 行移除、+25 行**（21 條證據範圍行，21 筆見證形狀皆完整；4 條 GOLD_4K 路線欄位缺口行，內容為「已有 direction、seconds；推導 dispatch；缺少 originRecipeId、sourceEnabled、targetMachine」）。17 條既有路線無缺口行。Recipe ID、ticks、配方語意與 39 條阻擋未動；Registry 層 Structured Diff 未由我重跑（本輪無 Registry 產生程式改動）。
+- Obsidian UAT（獨立暫存 Vault，內含逐項清單）：`D:\OB-SF-UAT\p4-m1-round2-20261219-175637\UAT-README.md`；舊 vault 已過時。**人工 UAT 未執行，視覺驗收 NOT RUN。**

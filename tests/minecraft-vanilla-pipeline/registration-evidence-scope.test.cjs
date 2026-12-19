@@ -14,15 +14,18 @@ const reader = require('../../BIO engine/BIO 相關模組/搜尋介面模塊/bio
 
 const setup = 'io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java';
 const post = setup.replace('SlimefunItemSetup', 'PostSetup');
+const validCaptures = () => ['freezer-false', 'freezer-true'].map((context, index) => ({ sessionId: context + '-session', context,
+    manifestSha256: 'a'.repeat(64), registrySha256: 'b'.repeat(64), registryPointer: '/items/0/processingRecipes/' + index,
+    traceSequence: 1 + index, captureSequence: 42 + index }));
 const proof = (line, seconds, ticks) => ({ phase: 'startup-postsetup', scope: 'registration-only', source: { file: post, line },
-    sourceSeconds: seconds, ticks, captures: [{}, {}] });
+    sourceSeconds: seconds, ticks, captures: validCaptures() });
 
 const goldRecipe = (line = 337, machine = 'ELECTRIC_INGOT_FACTORY', ticks = 16) => ({
     recipeId: 'recipe-gold', sourceType: machine, section: null, machineId: 'slimefun:' + machine, recipeKind: 'machine-inherited',
     layout: 'unknown', output: 1, ingredients: [{ kind: 'item', id: 'slimefun:GOLD_DUST', qty: 1 }], status: 'REVIEW',
     warnings: ['來源與設定綁定為啟動註冊證據，配方執行及交付仍須審查。'],
     source: { file: setup, line: 809 }, additionalSources: [{ file: post, line }],
-    machineEvidence: { runtimeRegistration: proof(line, 8, ticks), effectiveProcessingTicks: ticks } });
+    machineEvidence: { runtimeRegistration: proof(line, line === 338 ? 3 : 8, ticks), effectiveProcessingTicks: ticks } });
 const nativeRecipe = () => ({ ...goldRecipe(), recipeId: 'recipe-native', machineEvidence: {
     dispatch: { file: post, line: 337 }, originRecipeId: 'recipe-origin', sourceEnabled: 'slimefun:SMELTERY',
     targetMachine: { file: setup, line: 1762 }, direction: 'forward', seconds: 8 } });
@@ -61,27 +64,22 @@ test('scope line names the three unverified stages and denies Runtime Verified',
     assert.match(line, /不等於 Runtime Verified/);
 });
 
-test('GOLD_4K routes expose only derivable native fields and list the rest as missing', () => {
+test('GOLD_4K routes report each native field as present, derived or missing', () => {
     const forward = dispatchCompatibility(goldRecipe(337, 'ELECTRIC_INGOT_FACTORY_3', 2));
     assert.deepEqual(forward.derived, { dispatch: { file: post, line: 337 }, seconds: 8, direction: 'forward' });
     assert.deepEqual(forward.present, []);
+    assert.deepEqual(forward.derivedFields, ['dispatch', 'direction', 'seconds']);
     assert.deepEqual(forward.missing, ['originRecipeId', 'sourceEnabled', 'targetMachine']);
     assert.equal(forward.effectiveProcessingTicks, 2);
     const reverse = dispatchCompatibility(goldRecipe(338, 'ELECTRIC_INGOT_PULVERIZER', 6));
     assert.equal(reverse.derived.direction, 'reverse');
+    assert.equal(reverse.derived.seconds, 3);
     assert.equal(reverse.effectiveProcessingTicks, 6);
     assert.match(compatibilityLine(goldRecipe()), /缺少 originRecipeId、sourceEnabled、targetMachine.*SlimefunItemSetup\.java:809 尚未解析，未補造/);
-    assert.equal(dispatchCompatibility(goldRecipe(999)).derived.direction, undefined);
-    assert.ok(dispatchCompatibility(goldRecipe(999)).missing.includes('direction'));
-    const foreign = goldRecipe();
-    foreign.machineEvidence.runtimeRegistration.source = { file: setup, line: 337 };
-    assert.equal(dispatchCompatibility(foreign).derived.dispatch, undefined);
-    assert.ok(dispatchCompatibility(foreign).missing.includes('dispatch'));
     assert.equal(dispatchCompatibility(nativeRecipe()), null);
     assert.equal(compatibilityLine(nativeRecipe()), null);
     assert.equal(compatibilityLine(plainRecipe()), null);
 });
-
 test('helpers never mutate recipes, IDs, quantities or ticks', () => {
     const recipe = goldRecipe();
     const before = structuredClone(recipe);
@@ -101,7 +99,7 @@ test('Review shows registration-only scope for P4 routes and leaves ordinary rou
     const lines = text.split('\n');
     const block = id => lines.slice(lines.findIndex(line => line.includes('`' + id + '`')), lines.findIndex(line => line.includes('`' + id + '`')) + 8);
     assert.ok(block('recipe-gold').some(line => /宣告的證據範圍：僅啟動註冊證據（registration-only）.*不等於 Runtime Verified/.test(line)));
-    assert.ok(block('recipe-gold').some(line => /路線欄位：缺少 originRecipeId/.test(line)));
+    assert.ok(block('recipe-gold').some(line => /路線欄位：.*缺少 originRecipeId/.test(line)));
     for (const id of ['recipe-plain', 'recipe-native']) {
         const nextRecipe = lines.findIndex(line => line.includes('`' + id + '`'));
         assert.ok(!lines.slice(nextRecipe, nextRecipe + 6).some(line => /(宣告的)?證據範圍|路線欄位/.test(line)), id);
@@ -341,7 +339,7 @@ test('mixed Tag groups keep per-route scope, all Recipe IDs and never mislabel o
         if (!limited) { assert.doesNotMatch(text, /\[!warning\]/, where); continue; }
         const listing = text.match(/^> 來源配方：.*$/m)?.[0] || '';
         assert.ok(listing.includes('recipe-tag-0') && listing.includes('recipe-tag-1'), where);
-        if (limited < scopes.length) {
+        if (new Set(scopes.map(scope => scope ? scope.scope : 'none')).size > 1) {
             assert.match(text, /^> \[!warning\] 混合證據範圍的合併路線$/m, where);
             scopes.forEach((scope, index) => {
                 const label = scope ? (scope.scope === 'registration-only' ? '僅啟動註冊證據' : '證據範圍無法辨識（視為未驗證）') : '一般來源';
@@ -353,4 +351,143 @@ test('mixed Tag groups keep per-route scope, all Recipe IDs and never mislabel o
         assert.equal(parsed.recipes.length, 1, where);
         assert.equal(parsed.recipes[0].output, 1, where);
     }
+});
+
+const { PRODUCER_ROUTES, POSTSETUP_FILE, STATUS } = require('../../BIO engine/scripts/lib/registration-evidence-scope.cjs');
+
+test('fixed upstream contract constants match the P4 producer source', () => {
+    const source = fs.readFileSync(path.join(__dirname, '../../BIO engine/scripts/lib/sf5-p4-registration-evidence.cjs'), 'utf8');
+    const table = [...source.matchAll(/\['(slimefun:[A-Z_0-9]+)', \[(\d+), '[A-Z_0-9]+', '[A-Z_0-9]+', (\d+), '(forward|reverse)'\]\]/g)]
+        .map(match => [match[1], { line: Number(match[2]), seconds: Number(match[3]), direction: match[4] }]);
+    assert.equal(table.length, 4);
+    assert.deepEqual(Object.fromEntries(table), JSON.parse(JSON.stringify(PRODUCER_ROUTES)));
+    assert.equal(POSTSETUP_FILE, source.match(/const postSetup = '([^']+)'/)[1]);
+    assert.equal(POSTSETUP_FILE, post);
+});
+
+test('valid dispatch does not hide the remaining source gaps and every field has exactly one status', () => {
+    const recipe = goldRecipe();
+    Object.assign(recipe.machineEvidence, { dispatch: { file: post, line: 337 } });
+    const info = dispatchCompatibility(recipe);
+    assert.deepEqual(info.present, ['dispatch']);
+    assert.deepEqual(info.missing, ['originRecipeId', 'sourceEnabled', 'targetMachine']);
+    assert.match(compatibilityLine(recipe), /已有 dispatch；推導 direction、seconds.*缺少 originRecipeId、sourceEnabled、targetMachine/);
+    for (const field of ['dispatch', 'originRecipeId', 'sourceEnabled', 'targetMachine', 'direction', 'seconds'])
+        assert.ok(Object.values(STATUS).includes(info.fields[field].status), field);
+    const mixed = goldRecipe();
+    Object.assign(mixed.machineEvidence, { dispatch: null, originRecipeId: 'recipe-x', direction: 'reverse', seconds: 9 });
+    const status = dispatchCompatibility(mixed).fields;
+    assert.equal(status.dispatch.status, 'invalid');
+    assert.equal(status.originRecipeId.status, 'present');
+    assert.equal(status.sourceEnabled.status, 'missing');
+    assert.equal(status.direction.status, 'conflicting');
+    assert.equal(status.seconds.status, 'conflicting');
+    assert.match(compatibilityLine(mixed), /互相矛盾或來源不符 direction、seconds/);
+});
+
+test('direction and seconds are derived only when machine, PostSetup file, line and seconds all match the producer contract', () => {
+    const cases = {
+        'factory with the pulverizer line': goldRecipe(338, 'ELECTRIC_INGOT_FACTORY', 16),
+        'pulverizer with the factory line': goldRecipe(337, 'ELECTRIC_INGOT_PULVERIZER', 6),
+        'unknown line': goldRecipe(999)
+    };
+    for (const [name, recipe] of Object.entries(cases)) {
+        const info = dispatchCompatibility(recipe);
+        assert.equal(info.derived.direction, undefined, name);
+        assert.equal(info.fields.direction.status, 'conflicting', name);
+    }
+    const foreignFile = goldRecipe();
+    foreignFile.machineEvidence.runtimeRegistration.source = { file: 'other/PostSetup.java', line: 337 };
+    const wrongSeconds = withProof(goldRecipe(), { sourceSeconds: 9 });
+    const unknownMachine = { ...goldRecipe(), machineId: 'slimefun:SOMETHING_ELSE' };
+    const noMachine = goldRecipe();
+    delete noMachine.machineId;
+    const wrongFileSetup = goldRecipe();
+    wrongFileSetup.machineEvidence.runtimeRegistration.source = { file: setup, line: 337 };
+    for (const [name, recipe, field, status] of [
+        ['foreign file keeps direction unknown', foreignFile, 'direction', 'conflicting'],
+        ['foreign file dispatch', foreignFile, 'dispatch', 'conflicting'],
+        ['setup file dispatch', wrongFileSetup, 'dispatch', 'conflicting'],
+        ['seconds disagree with contract', wrongSeconds, 'seconds', 'conflicting'],
+        ['unknown machine direction', unknownMachine, 'direction', 'not-applicable'],
+        ['unknown machine seconds', unknownMachine, 'seconds', 'not-applicable'],
+        ['missing machine id', noMachine, 'direction', 'not-applicable']]) {
+        const info = dispatchCompatibility(recipe);
+        assert.equal(info.fields[field].status, status, name);
+        assert.equal(info.derived[field], undefined, name);
+    }
+    assert.equal(dispatchCompatibility(wrongSeconds).fields.direction.status, 'derived');
+    const stored = goldRecipe();
+    Object.assign(stored.machineEvidence, { dispatch: { file: post, line: 338 } });
+    assert.equal(dispatchCompatibility(stored).fields.dispatch.status, 'conflicting');
+});
+
+test('downstream helpers report contradictions without changing the stored recipe', () => {
+    const recipe = goldRecipe();
+    Object.assign(recipe.machineEvidence, { direction: 'reverse', seconds: 9, dispatch: { file: post, line: 338 } });
+    const before = structuredClone(recipe);
+    const line = compatibilityLine(recipe);
+    assert.match(line, /互相矛盾或來源不符 dispatch、direction、seconds/);
+    assert.deepEqual(recipe, before);
+    assert.equal(recipe.machineEvidence.direction, 'reverse');
+});
+
+test('capture shape follows the producer contract and never claims independent verification', () => {
+    const [first, second] = validCaptures();
+    const text = captures => scopeLine(withProof(goldRecipe(), { captures }));
+    assert.match(text([first, second]), /見證資料形狀完整但未於此獨立驗證/);
+    assert.doesNotMatch(text([first, second]), /已(獨立)?驗證/);
+    assert.equal(evidenceScope(withProof(goldRecipe(), { captures: [first, second] })).witnessed, true);
+    const broken = {
+        'empty list': [], 'not a list': 'x', 'null entries': [null, null], 'empty objects': [{}, {}], 'one valid': [first],
+        'one valid one empty': [first, {}], 'duplicate sessions': [first, { ...second, sessionId: first.sessionId }],
+        'duplicate contexts': [first, { ...second, context: first.context }], 'three entries': [first, second, { ...second, sessionId: 'z', context: 'z' }],
+        'bad hash': [first, { ...second, registrySha256: 'xyz' }], 'bad manifest hash': [first, { ...second, manifestSha256: 7 }],
+        'bad pointer': [first, { ...second, registryPointer: '/items/x' }], 'bad sequence': [first, { ...second, traceSequence: 0 }],
+        'string sequence': [first, { ...second, captureSequence: '2' }], 'array entries': [[], []]
+    };
+    for (const [name, captures] of Object.entries(broken)) {
+        const recipe = withProof(goldRecipe(), { captures });
+        const line = scopeLine(recipe);
+        assert.equal(evidenceScope(recipe).witnessed, false, name);
+        assert.equal(evidenceScope(recipe).runtimeVerified, false, name);
+        assert.match(line, /缺少見證資料|見證資料不完整或格式無效/, name);
+        assert.doesNotMatch(line, /見證資料形狀完整/, name);
+        assert.equal(evidenceScope(recipe).level, 'registration-only', name);
+    }
+});
+
+const { previewNotice, groupScope } = require('../../BIO engine/scripts/lib/registration-evidence-scope.cjs');
+
+test('group title reflects every member scope regardless of order', () => {
+    const reg = { ...goldRecipe(), recipeId: 'recipe-reg' };
+    const unknown = { ...goldRecipe(), recipeId: 'recipe-unknown', machineEvidence: { runtimeRegistration: proofWith({ scope: 'x' }) } };
+    const plain = { ...plainRecipe(), recipeId: 'recipe-plain' };
+    const title = recipes => previewNotice(recipes)[0];
+    for (const order of [[reg, unknown], [unknown, reg]]) {
+        assert.equal(title(order), '> [!warning] 混合證據範圍的合併路線');
+        const listing = previewNotice(order)[1];
+        assert.ok(listing.includes('recipe-reg＝僅啟動註冊證據') && listing.includes('recipe-unknown＝證據範圍無法辨識（視為未驗證）'));
+        assert.equal(groupScope(order).mixed, true);
+    }
+    for (const order of [[reg, plain], [plain, reg], [unknown, plain], [plain, unknown]]) assert.equal(title(order), '> [!warning] 混合證據範圍的合併路線');
+    assert.equal(title([reg, { ...reg, recipeId: 'recipe-reg-2' }]), '> [!warning] 僅啟動註冊證據（registration-only）');
+    assert.equal(title([unknown, { ...unknown, recipeId: 'recipe-unknown-2' }]), '> [!warning] 證據範圍無法辨識，視為未驗證');
+    assert.deepEqual(previewNotice([plain, { ...plain, recipeId: 'recipe-plain-2' }]), []);
+});
+test('required source fields depend on the evidence family: native grinder routes need only dispatch', () => {
+    const grinder = (extra = {}) => ({ ...goldRecipe(), recipeId: 'recipe-grinder', machineId: 'slimefun:ELECTRIC_ORE_GRINDER_3', sourceType: 'ELECTRIC_ORE_GRINDER',
+        machineEvidence: { ...goldRecipe().machineEvidence, dispatch: { file: post, line: 337 }, registration: { file: post, line: 337 }, ...extra } });
+    const covered = dispatchCompatibility(grinder());
+    assert.deepEqual(covered.present, ['dispatch']);
+    assert.deepEqual(covered.missing, []);
+    assert.equal(covered.fields.originRecipeId.status, 'not-applicable');
+    assert.equal(compatibilityLine(grinder()), null);
+    assert.match(compatibilityLine(grinder({ dispatch: null })), /欄位格式無效 dispatch/);
+    const bare = grinder();
+    delete bare.machineEvidence.dispatch;
+    assert.deepEqual(dispatchCompatibility(bare).derived.dispatch, { file: post, line: bare.machineEvidence.runtimeRegistration.source.line });
+    const stray = grinder({ originRecipeId: 'recipe-x' });
+    assert.match(compatibilityLine(stray), /缺少 sourceEnabled、targetMachine、direction、seconds/);
+    assert.match(compatibilityLine(goldRecipe()), /缺少 originRecipeId/);
 });
