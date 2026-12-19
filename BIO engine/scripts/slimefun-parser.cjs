@@ -132,13 +132,16 @@ function loadExistingAST(relative) {
             throw new Error('SF5 Resource Tags 快照與原批次紀錄不符，請用 --source-root 重新完整 Parse');
     }
     return { provider, profile, bytes, ast, directory, sf5ResourceTags, furnaceRuntimeSource: previous.furnaceRuntimeSource,
-        registryRuntimeSource: previous.registryRuntimeSource };
+        registryRuntimeSource: previous.registryRuntimeSource, p4RegistrationEvidenceSource: previous.p4RegistrationEvidenceSource };
 }
 
 function main() {
     const fromRun = option('from-run');
     const input = fromRun ? loadExistingAST(fromRun) : checkedSource();
     const { provider, profile } = input;
+    const reconciliation = option('p4-reconciliation');
+    if (input.p4RegistrationEvidenceSource && !reconciliation)
+        throw new Error('原批次使用 P4 註冊證據，請重新提供 --p4-reconciliation');
     const registryOption = option('registry-runtime');
     const jarOption = option('registry-sf5-jar');
     if (Boolean(registryOption) !== Boolean(jarOption) || (registryOption && provider !== 'slimefun5')) {
@@ -211,7 +214,7 @@ function main() {
         vanillaItems: minecraftTagsRoot ? loadTagDirectory(path.join(minecraftTagsRoot, 'item'), 'tags/item') : {},
         slimefunTags: sf5ResourceTags
     } : undefined;
-    const registry = normalizeSlimefunAST(ast, profile, { localizedNames, modernMaterialIds, modernMaterialNames,
+    let registry = normalizeSlimefunAST(ast, profile, { localizedNames, modernMaterialIds, modernMaterialNames,
         minecraftVersion: option('minecraft-version'), tagDefinitions, furnaceRuntime, registryRuntime: runtimeRegistry });
     if (registryBytes) registry.registryRuntimeSource = { sha256: sha256(registryBytes), jarSha256: runtimeRegistry.jarSha256 };
     if (furnaceBytes) registry.furnaceRuntimeSource = { file: path.basename(furnaceOption), sha256: sha256(furnaceBytes),
@@ -224,6 +227,10 @@ function main() {
     if (sf5ResourceTags) {
         registry.sf5ResourceTags = sf5ResourceTags;
         registry.sf5ResourceTagsSHA256 = sha256(JSON.stringify(sf5ResourceTags));
+    }
+    if (reconciliation) {
+        const { integrateApprovedP4 } = require('./lib/sf5-p4-registration-evidence.cjs');
+        registry = integrateApprovedP4(registry, path.resolve(root, reconciliation), localizedNames);
     }
     const json = path.join(output,'Normalized Recipes.json'), manifest = path.join(output,'Slimefun Recipe Manifest.md');
     fs.writeFileSync(json, JSON.stringify(registry,null,2) + '\n', { flag: 'wx' });
