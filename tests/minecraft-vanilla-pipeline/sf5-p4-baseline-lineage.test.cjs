@@ -9,10 +9,17 @@ const profile = require('../../BIO engine/scripts/lib/sf5-parser-diff-profile.cj
 
 const protectedMachine = 'slimefun:ELECTRIC_ORE_GRINDER';
 const rows = [{ machine: protectedMachine, inputs: [{ id: 'minecraft:dirt' }], outputs: [{ id: 'slimefun:CLAY' }] }];
-const recipe = (recipeId, machineId) => ({ recipeId, machineId, ingredients: [{ kind: 'item', id: 'minecraft:dirt', qty: 1 }], output: 1 });
+const recipe = (recipeId, machineId) => ({ recipeId, machineId, recipeKind: 'machine-default', status: 'REVIEW', ingredients: [{ kind: 'item', id: 'minecraft:dirt', qty: 1 }], output: 1 });
 const oldItem = { id: 'slimefun:CLAY', recipes: [recipe('old-recipe', protectedMachine)] };
-const baseline = { schema: 'OB-SF Normalized Recipe V1', astSHA256: 'a'.repeat(64),
+const baseline = { schema: 'OB-SF Normalized Recipe V1', schemaVersion: 1, provider_id: 'slimefun5', source: { commit: 'fixture' }, astSHA256: 'a'.repeat(64),
     materialSource: { sha256: 'b'.repeat(64) }, itemDefinitions: [], diagnostics: [], items: [oldItem] };
+function recount(snapshot) {
+    const recipes = snapshot.items.flatMap(item => item.recipes);
+    snapshot.stats = { recipes: recipes.length, items: snapshot.items.length, machineRecipes: recipes.length,
+        REVIEW: recipes.length + snapshot.diagnostics.length, multipleRecipes: 0, missingNames: snapshot.items.length,
+        localizedItems: 0, missingLocalizedNames: snapshot.items.length };
+}
+recount(baseline);
 const clone = () => structuredClone(baseline);
 const addition = (id = 'new-recipe', machine = 'slimefun:ELECTRIC_DUST_WASHER', output = 'slimefun:CLUSTER') =>
     ({ id: output, recipes: [recipe(id, machine)] });
@@ -49,6 +56,8 @@ test('P4 baseline requires trusted approval and verifies each parent and Structu
     a.items.push(addition());
     const b = structuredClone(a);
     b.items.push(addition('later-recipe', 'slimefun:OTHER', 'slimefun:OTHER_OUTPUT'));
+    recount(a);
+    recount(b);
     const first = f.approval(baseline, a);
     const second = f.approval(a, b);
     assert.doesNotThrow(() => f.verify(baseline, []));
@@ -71,10 +80,11 @@ test('P4 baseline rejects semantic changes, P4 target overlap, and locked input 
         [value => { value.items.push(addition('new', protectedMachine)); }, /P4 target route overlap/],
         [value => { value.items.push(addition('new', 'slimefun:SMELTERY', 'slimefun:GOLD_4K')); }, /P4 target route overlap/],
         [value => { value.materialSource.sha256 = 'c'.repeat(64); }, /locked Full inputs/],
-        [value => { value.diagnostics.push({ itemId: 'slimefun:CLAY' }); }, /P4 source diagnostics changed/]
+        [value => { value.diagnostics.push({ itemId: 'slimefun:CLAY', status: 'REVIEW' }); }, /P4 source diagnostics changed/]
     ]) {
         const next = clone();
         change(next);
+        recount(next);
         assert.throws(() => f.verify(next, [f.approval(baseline, next)]), expected);
     }
 });
@@ -83,9 +93,45 @@ test('P4 baseline recomputes the Structured Diff and rejects forged or tampered 
     const f = fixture(t);
     const next = clone();
     next.items.push(addition());
+    recount(next);
     const forged = f.approval(baseline, next, compare(encode(baseline), encode(baseline), profile));
     assert.throws(() => f.verify(next, [forged]), /Structured Diff does not match/);
     const valid = f.approval(baseline, next);
     fs.appendFileSync(path.join(f.dir, 'diffs', valid.structuredDiffSha256 + '.json'), ' ');
     assert.throws(() => f.verify(next, [valid]), /diffs SHA-256/);
+});
+
+
+test('H2-A Full rejects missing, null, string, nonfinite and stale integer statistics', t => {
+    const f = fixture(t);
+    assert.doesNotThrow(() => f.verify(baseline, []));
+    const { validateP4Full } = require('../../BIO engine/scripts/lib/sf5-p4-full-contract.cjs');
+    for (const field of ['items', 'recipes', 'machineRecipes', 'REVIEW', 'multipleRecipes', 'missingNames',
+        'localizedItems', 'missingLocalizedNames']) {
+        for (const value of [undefined, null, '1', Infinity, NaN, -1, 0.5, 9007199254740992]) {
+            const invalid = clone();
+            if (value === undefined) delete invalid.stats[field];
+            else invalid.stats[field] = value;
+            assert.throws(() => validateP4Full(invalid), new RegExp('stats\\.' + field + ' must be'));
+        }
+        const stale = clone();
+        stale.stats[field]++;
+        assert.throws(() => validateP4Full(stale), new RegExp('stats\\.' + field + ' does not match'));
+    }
+    const noDefinitions = clone();
+    delete noDefinitions.itemDefinitions;
+    assert.throws(() => validateP4Full(noDefinitions), /required structure/);
+});
+
+test('H2-A validates every parent even when the requested descendant statistics are valid', t => {
+    const f = fixture(t);
+    const malformed = clone();
+    delete malformed.stats.machineRecipes;
+    const next = clone();
+    next.items.push(addition());
+    recount(next);
+    const edge = f.approval(malformed, next);
+    const brokenParent = f.approval(baseline, malformed);
+    assert.throws(() => f.verify(malformed, [brokenParent]), /stats\.machineRecipes must be a nonnegative safe integer/);
+    assert.throws(() => f.verify(next, [edge, brokenParent]), /stats\.machineRecipes must be a nonnegative safe integer/);
 });

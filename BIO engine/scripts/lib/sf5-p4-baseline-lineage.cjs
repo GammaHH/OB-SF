@@ -4,6 +4,7 @@ const { createHash } = require('node:crypto');
 const { isDeepStrictEqual } = require('node:util');
 const { compare } = require('./structured-data-diff.cjs');
 const profile = require('./sf5-parser-diff-profile.cjs');
+const { validateP4Full } = require('./sf5-p4-full-contract.cjs');
 
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const encode = value => Buffer.from(JSON.stringify(value, null, 2) + '\n');
@@ -85,8 +86,10 @@ function verifyAdditionsOnly(beforeBytes, afterBytes, diffBytes, rows) {
 
 function verifyLineage(currentBytes, chain, directory, rows) {
     let child = currentBytes;
+    validateP4Full(JSON.parse(child));
     for (const entry of chain) {
         const parent = contentFile(directory, 'baselines', entry.parentSha256);
+        validateP4Full(JSON.parse(parent));
         const diff = contentFile(directory, 'diffs', entry.structuredDiffSha256);
         verifyAdditionsOnly(parent, child, diff, rows);
         child = parent;
