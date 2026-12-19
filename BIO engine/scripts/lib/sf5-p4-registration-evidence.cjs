@@ -6,7 +6,7 @@ const { validateBundle } = require('./sf5-runtime-probe.cjs');
 const { approvedChain, verifyLineage, encode } = require('./sf5-p4-baseline-lineage.cjs');
 const approvals = require('./sf5-p4-approved-baselines.json');
 const { locateBundles } = require('./sf5-p4-portable-evidence.cjs');
-const { validateP4Full } = require('./sf5-p4-full-contract.cjs');
+const { validateP4Full, validateP4Projection } = require('./sf5-p4-full-contract.cjs');
 
 const FULL_SHA = '5dc69f47741b2855c295d92792b448a26b7c88ad408126066c4e358172312e12';
 const RECONCILIATION_SHA = '1ce0d2c44bee5bc5da8343e2e07ff2e8c6fe518b2962f41b9a694392ccfe00f6';
@@ -185,7 +185,7 @@ function applyP4Rows(base, rows, sessions, localizedNames = new Map()) {
         registry.stats.localizedItems = registry.items.filter(item => item.localizedName).length;
         registry.stats.missingLocalizedNames = registry.items.length - registry.stats.localizedItems;
     }
-    validateP4Full(registry);
+    validateP4Projection(registry, base);
     registry.registryFingerprint = 'sha256:' + hash(json({ source: registry.source, items: registry.items }));
     return registry;
 }

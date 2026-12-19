@@ -61,6 +61,12 @@ function verifyAdditionsOnly(beforeBytes, afterBytes, diffBytes, rows) {
     const before = JSON.parse(beforeBytes);
     const after = JSON.parse(afterBytes);
     requireLineage(lockedInputs.every(key => isDeepStrictEqual(before[key], after[key])), 'locked Full inputs changed');
+    if (before.astSHA256 !== undefined) {
+        const machineCalls = ({ stats }) => BigInt(stats.resolvedMachineCalls) + BigInt(stats.pendingMachineCalls);
+        requireLineage(before.stats.parsedJavaFiles === after.stats.parsedJavaFiles &&
+            before.stats.registrations === after.stats.registrations && before.stats.syntaxErrors === after.stats.syntaxErrors &&
+            machineCalls(before) === machineCalls(after), 'locked AST statistics changed');
+    }
     const items = new Map(after.items.map(item => [item.id, item]));
     requireLineage(items.size === after.items.length && new Set(before.items.map(item => item.id)).size === before.items.length,
         'duplicate item definitions');
