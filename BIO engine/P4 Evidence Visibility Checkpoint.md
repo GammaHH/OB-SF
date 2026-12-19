@@ -101,3 +101,20 @@ P4 鑄造的 GOLD_4K 路線只有 `{ runtimeRegistration, effectiveProcessingTic
 - 專項 23 項；完整序列（JDK 25 子程序）**663/663**。預設 JDK 17 的 24 項 Java 失敗屬既有環境問題（前節）。
 - 真實 P4 Full 的 Review 顯示差異（Codex `p4n1` 唯讀 Registry，SHA-256 `2b677d74…8bba`）：相對 main 渲染器 **0 行移除、+25 行**（21 條證據範圍行，21 筆見證形狀皆完整；4 條 GOLD_4K 路線欄位缺口行，內容為「已有 direction、seconds；推導 dispatch；缺少 originRecipeId、sourceEnabled、targetMachine」）。17 條既有路線無缺口行。Recipe ID、ticks、配方語意與 39 條阻擋未動；Registry 層 Structured Diff 未由我重跑（本輪無 Registry 產生程式改動）。
 - Obsidian UAT（獨立暫存 Vault，內含逐項清單）：`D:\OB-SF-UAT\p4-m1-round2-20261219-175637\UAT-README.md`；舊 vault 已過時。**人工 UAT 未執行，視覺驗收 NOT RUN。**
+
+## M-1 Remediation Round 3（Head 65ffaad 的獨立複審）
+
+證據目錄（本機忽略）：`開發資料/logs/p4-m1-round3-20261219-182033/`。僅改下游 `registration-evidence-scope.cjs` 與其測試；P4 核心、Registry Producer、Publication Gate、正式 BIO 均未修改，無架構重構。
+
+| 項目 | 修正 | 回歸／負控 |
+| --- | --- | --- |
+| 1 來源綁定推導 | direction／seconds／dispatch 只在「固定 Machine ID＋完整 PostSetup 路徑＋該機器的固定行號＋sourceSeconds 為相同數值與型別」全部成立時才推導。seconds 矛盾時 direction 不再推導，標 conflicting；缺少（missing）、型別錯誤（invalid）、矛盾（conflicting）分別呈現；不修改儲存資料。已修正原本要求 direction=derived 的錯誤測試 | 型別／數值／缺漏 9 種；負控 R3-1、R3-6 |
+| 2 Dispatch 契約 | 格式有效、儲存值彼此一致、符合 Producer 契約三者分開判斷。兩份相同的錯誤來源（錯行、錯檔、setup 檔）判 conflicting，不判 present，也不 derived。既有 Grinder／Smeltery 沿用 Producer 實際契約：proof.source 須為 PostSetup 且 dispatch 與其相同 | 三種相同錯誤來源、不一致、符合契約、格式錯誤；負控 R3-2、R3-7 |
+| 3 路線家族 | 以 Producer 機器 ID 辨識（固定表＝dust-dispatch；既有 Grinder／Smeltery＝existing-registration）；不再依欄位存在與否判定。Grinder 注入 originRecipeId／sourceEnabled／targetMachine／direction／seconds＝null 時仍屬原家族，只報「欄位格式無效 X」，無「缺少」、無 809。未知家族不套用任何已知家族，只標示「路線家族未辨識」 | 5 欄位注入、未知機器／畸形 machineId；負控 R3-3、R3-4 |
+| 4 見證 Context | capture.context 必須恰為 freezer-false 與 freezer-true 各一，拒絕空白、未知、重複、缺少、大小寫變體、非字串；仍標示「形狀完整但未於此獨立驗證」 | 7 種壞 Context；負控 R3-5 |
+| 5 行為層漂移守衛 | 保留常數表與 P4 原始碼的比對測試；新增直接呼叫真實 `applyP4Rows` 的測試：4 條 GOLD_4K 路線（3 台 Factory、Pulverizer）Producer 實際輸出的 direction／seconds／來源行／capture Context 必須與下游契約一致，且 Producer 對錯誤 seconds／行號會拒絕；既有 Grinder 路線經 Producer 輸出後無缺口。未修改 P4 Core | 負控 R2-3 |
+
+- Mutation：保留原 16 項（改寫對應新程式碼），新增 R3-1～R3-7，共 **23/23** 被攔截（`mutation-summary.txt`），測後檔案已還原。
+- 專項 29 項；完整序列（JDK 25 子程序）**669/669**，含 #34 Full V1 契約、Publication Gate 與 P4 全部測試（包含 39 條條件路線持續阻擋的既有測試）。預設 JDK 17 的 24 項 Java 失敗為既有環境問題。
+- 真實 P4 Full（Codex `p4n1` 唯讀 Registry，SHA-256 `2b677d74…8bba`）Review 顯示差異：相對 main 渲染器 **0 行移除、+25 行**＝21 條證據範圍行（21/21 見證形狀完整，未獨立驗證）＋4 條 GOLD_4K 缺口行；**17/17 既有路線無缺口行**、**4/4 GOLD_4K 保留 SlimefunItemSetup.java:809 缺口**；GOLD_4K 欄位狀態：dispatch=derived、seconds／direction=present、originRecipeId／sourceEnabled／targetMachine=missing。Recipe ID、ticks、REVIEW 狀態、配方語意未動；Registry 層 Structured Diff 未由我重跑（本輪沒有 Registry 產生程式改動）。
+- Obsidian UAT：`D:\OB-SF-UAT\p4-m1-round3-20261219-182558\UAT-README.md`（14 項）；前兩版已過時。**人工 UAT 未執行，視覺驗收 NOT RUN。**

@@ -416,7 +416,8 @@ test('direction and seconds are derived only when machine, PostSetup file, line 
         assert.equal(info.fields[field].status, status, name);
         assert.equal(info.derived[field], undefined, name);
     }
-    assert.equal(dispatchCompatibility(wrongSeconds).fields.direction.status, 'derived');
+    assert.equal(dispatchCompatibility(wrongSeconds).fields.direction.status, 'conflicting');
+    assert.equal(dispatchCompatibility(wrongSeconds).derived.direction, undefined);
     const stored = goldRecipe();
     Object.assign(stored.machineEvidence, { dispatch: { file: post, line: 338 } });
     assert.equal(dispatchCompatibility(stored).fields.dispatch.status, 'conflicting');
@@ -488,6 +489,201 @@ test('required source fields depend on the evidence family: native grinder route
     delete bare.machineEvidence.dispatch;
     assert.deepEqual(dispatchCompatibility(bare).derived.dispatch, { file: post, line: bare.machineEvidence.runtimeRegistration.source.line });
     const stray = grinder({ originRecipeId: 'recipe-x' });
-    assert.match(compatibilityLine(stray), /缺少 sourceEnabled、targetMachine、direction、seconds/);
+    assert.equal(dispatchCompatibility(stray).family, 'existing-registration');
+    assert.equal(compatibilityLine(stray), null);
     assert.match(compatibilityLine(goldRecipe()), /缺少 originRecipeId/);
+});
+const emptyFullEvidence = require('../fixtures/sf5-p4-full.cjs');
+const { applyP4Rows } = require('../../BIO engine/scripts/lib/sf5-p4-registration-evidence.cjs');
+const { routeFamily, EXPECTED_CONTEXTS } = require('../../BIO engine/scripts/lib/registration-evidence-scope.cjs');
+const sha = value => require('node:crypto').createHash('sha256').update(value).digest('hex');
+
+function producerFixture(machineKey, { gold = true, line, seconds = 8 } = {}) {
+    const machine = 'slimefun:' + machineKey, reverse = machineKey === 'ELECTRIC_INGOT_PULVERIZER';
+    const stack = (slimefunId, material, data) => ({ slimefunId, material, plain: false, amount: 1, bytes: Buffer.from(data).toString('base64') });
+    const dust = stack('GOLD_DUST', 'minecraft:glowstone_dust', 'registered dust'), ingot = stack('GOLD_4K', 'minecraft:gold_ingot', 'registered ingot');
+    const grinderIn = { slimefunId: null, material: 'minecraft:wheat', plain: true, amount: 1, bytes: Buffer.from('plain wheat').toString('base64') };
+    const grinderOut = stack('WHEAT_FLOUR', 'minecraft:sugar', 'registered flour');
+    const input = gold ? (reverse ? ingot : dust) : grinderIn, output = gold ? (reverse ? dust : ingot) : grinderOut;
+    const describe = value => ({ id: value.slimefunId ? 'slimefun:' + value.slimefunId : value.material, qty: 1, material: value.material,
+        plain: value.plain, serializedBytesSHA256: sha(Buffer.from(value.bytes, 'base64')) });
+    const sourceLine = line ?? (gold ? (reverse ? 338 : 337) : 290);
+    const source = { file: post, line: sourceLine, method: 'producer-fixture' };
+    const config = { getSpeed: gold ? 1 : 10, getCapacity: 128, getEnergyConsumption: 2 };
+    const ticks = gold ? Math.trunc(seconds * 2) : 0;
+    const definition = { id: describe(output).id, name: null, constant: output.slimefunId };
+    const staticRecipe = { recipeId: 'recipe-existing', machineId: machine, ingredients: [{ kind: 'item', id: describe(input).id, qty: 1 }],
+        output: 1, status: 'REVIEW', recipeKind: 'machine-inherited', machineEvidence: { dispatch: { file: post, line: sourceLine } } };
+    const base = { ...emptyFullEvidence(), schema: 'OB-SF Normalized Recipe V1', schemaVersion: 1, provider_id: 'slimefun5',
+        source: { commit: '3d284a62778991708f69274e4830c464e4aa8589' }, items: gold ? [] : [{ id: definition.id, recipes: [staticRecipe] }],
+        itemDefinitions: [definition, { id: machine }, { id: describe(input).id }],
+        diagnostics: [{ status: 'REVIEW', kind: 'FLUENT_RECEIVER', source: { file: setup, line: 809 } }],
+        stats: { ...emptyFullEvidence().stats, unresolved: 1, recipes: gold ? 0 : 1, items: gold ? 0 : 1, machineRecipes: gold ? 0 : 1,
+            REVIEW: gold ? 1 : 2, multipleRecipes: 0, missingNames: gold ? 0 : 1 } };
+    const pointer = '/items/0/processingRecipes/0';
+    const row = { classification: gold ? 'NEW_CANDIDATE' : 'ALREADY_COVERED', family: gold ? 'gold' : 'grinder', machine,
+        inputs: [describe(input)], outputs: [describe(output)], ticks, sourceSeconds: gold ? seconds : 4, source,
+        effectiveConfiguration: config, effectiveItemSettings: {}, runtimeMachineClass: gold ? 'ElectricIngotFactory' : 'ElectricOreGrinder',
+        static: gold ? {} : { recipeId: 'recipe-existing' },
+        runtime: ['freezer-false', 'freezer-true'].map(context => ({ context, session: context + '-test', traceSequence: 1, captureSequence: 42, registryPointer: pointer })) };
+    const sessions = new Map(row.runtime.map(capture => {
+        const device = { id: machineKey, addon: 'Slimefun', enabled: true, className: row.runtimeMachineClass, settings: {}, runtimeConfiguration: { ...config } };
+        const upstream = gold ? [{ id: 'GOLD_4K', addon: 'Slimefun', enabled: true, recipeType: 'slimefun:smeltery', ingredients: [dust], item: ingot, recipeOutput: ingot },
+            { id: 'GOLD_DUST', addon: 'Slimefun', enabled: true, item: dust }] : [];
+        return [capture.context, { manifestSha256: 'a'.repeat(64), report: { context: capture.context, sessionId: capture.session,
+            trace: { registrySha256: 'b'.repeat(64), events: [{ captureSequence: 42 }] } }, snapshot: { items: [device, ...upstream] },
+            matches: new Map([[pointer, { sequence: 1, machineId: machineKey, phase: 'startup-postsetup', ticks, source,
+                inputs: [structuredClone(input)], outputs: [structuredClone(output)] }]]) }];
+    }));
+    return { base, row, sessions };
+}
+
+const producedRecipe = (machineKey, options) => {
+    const { base, row, sessions } = producerFixture(machineKey, options);
+    const result = applyP4Rows(base, [row], sessions);
+    return result.items.flatMap(item => item.recipes).find(recipe => recipe.machineId === 'slimefun:' + machineKey);
+};
+
+test('behavioural drift guard: real producer output agrees with the downstream contract for all four GOLD_4K routes', () => {
+    for (const [machine, contract] of Object.entries(PRODUCER_ROUTES)) {
+        const key = machine.replace('slimefun:', '');
+        const recipe = producedRecipe(key, { seconds: contract.seconds });
+        const proofSource = recipe.machineEvidence.runtimeRegistration.source;
+        assert.equal(proofSource.file, POSTSETUP_FILE, key);
+        assert.equal(proofSource.line, contract.line, key);
+        assert.equal(recipe.machineEvidence.seconds, contract.seconds, key);
+        assert.equal(recipe.machineEvidence.direction, contract.direction, key);
+        const info = dispatchCompatibility(recipe);
+        assert.equal(info.family, 'dust-dispatch', key);
+        assert.deepEqual(info.present, ['direction', 'seconds'], key);
+        assert.deepEqual(info.derivedFields, ['dispatch'], key);
+        assert.deepEqual(info.missing, ['originRecipeId', 'sourceEnabled', 'targetMachine'], key);
+        assert.deepEqual(info.invalid.concat(info.conflicting), [], key);
+        assert.deepEqual(recipe.machineEvidence.runtimeRegistration.captures.map(capture => capture.context).sort(), [...EXPECTED_CONTEXTS], key);
+        assert.equal(evidenceScope(recipe).witnessed, true, key);
+        assert.match(compatibilityLine(recipe), /缺少 originRecipeId、sourceEnabled、targetMachine.*SlimefunItemSetup\.java:809/, key);
+    }
+    for (const [key, options] of [['ELECTRIC_INGOT_FACTORY', { seconds: 9 }], ['ELECTRIC_INGOT_PULVERIZER', { seconds: 8 }],
+        ['ELECTRIC_INGOT_FACTORY', { line: 338 }], ['ELECTRIC_INGOT_PULVERIZER', { line: 337, seconds: 3 }]])
+        assert.throws(() => producedRecipe(key, options), /GOLD_4K|source seconds|approved/, key + JSON.stringify(options));
+});
+
+test('behavioural drift guard: an existing producer route keeps only dispatch bound to proof.source', () => {
+    const recipe = producedRecipe('ELECTRIC_ORE_GRINDER_3', { gold: false });
+    const info = dispatchCompatibility(recipe);
+    assert.equal(info.family, 'existing-registration');
+    assert.deepEqual(info.present, ['dispatch']);
+    assert.deepEqual(info.missing.concat(info.invalid, info.conflicting), []);
+    assert.equal(compatibilityLine(recipe), null);
+    assert.equal(recipe.machineEvidence.dispatch.line, recipe.machineEvidence.runtimeRegistration.source.line);
+    assert.equal(evidenceScope(recipe).witnessed, true);
+});
+
+test('contract-conforming, consistent and well-formed are separate judgements for dispatch', () => {
+    const base = () => goldRecipe();
+    const mismatchedPair = base();
+    Object.assign(mismatchedPair.machineEvidence, { dispatch: { file: post, line: 999 } });
+    mismatchedPair.machineEvidence.runtimeRegistration.source = { file: post, line: 999 };
+    const foreignPair = base();
+    const foreign = { file: 'other/PostSetup.java', line: 337 };
+    foreignPair.machineEvidence.dispatch = foreign;
+    foreignPair.machineEvidence.runtimeRegistration.source = foreign;
+    const setupPair = base();
+    setupPair.machineEvidence.dispatch = { file: setup, line: 337 };
+    setupPair.machineEvidence.runtimeRegistration.source = { file: setup, line: 337 };
+    for (const [name, recipe] of Object.entries({ mismatchedPair, foreignPair, setupPair })) {
+        const info = dispatchCompatibility(recipe);
+        assert.equal(info.fields.dispatch.status, 'conflicting', name);
+        assert.equal(info.derived.dispatch, undefined, name);
+        assert.equal(info.fields.direction.status, 'conflicting', name);
+        assert.equal(info.derived.direction, undefined, name);
+        assert.equal(info.fields.seconds.status, 'conflicting', name);
+        assert.ok(!info.present.includes('dispatch'), name);
+    }
+    const inconsistent = base();
+    inconsistent.machineEvidence.dispatch = { file: post, line: 338 };
+    assert.equal(dispatchCompatibility(inconsistent).fields.dispatch.status, 'conflicting');
+    const conforming = base();
+    conforming.machineEvidence.dispatch = { file: post, line: 337 };
+    assert.equal(dispatchCompatibility(conforming).fields.dispatch.status, 'present');
+    const malformed = base();
+    malformed.machineEvidence.dispatch = { file: post, line: '337' };
+    assert.equal(dispatchCompatibility(malformed).fields.dispatch.status, 'invalid');
+});
+
+test('source seconds must have the producer type and value; missing and contradictory are reported apart', () => {
+    for (const bad of ['8', 8.5, -8, 0, NaN, null, [], {}, true]) {
+        const recipe = withProof(goldRecipe(), { sourceSeconds: bad });
+        const info = dispatchCompatibility(recipe);
+        assert.equal(info.derived.direction, undefined, String(bad));
+        assert.equal(info.derived.seconds, undefined, String(bad));
+        assert.notEqual(info.fields.direction.status, 'derived', String(bad));
+        assert.notEqual(info.fields.seconds.status, 'derived', String(bad));
+    }
+    const absent = withProof(goldRecipe(), {});
+    delete absent.machineEvidence.runtimeRegistration.sourceSeconds;
+    assert.equal(dispatchCompatibility(absent).fields.seconds.status, 'missing');
+    assert.equal(dispatchCompatibility(absent).fields.direction.status, 'missing');
+    assert.equal(dispatchCompatibility(withProof(goldRecipe(), { sourceSeconds: '8' })).fields.seconds.status, 'invalid');
+    assert.equal(dispatchCompatibility(withProof(goldRecipe(), { sourceSeconds: 9 })).fields.seconds.status, 'conflicting');
+    assert.equal(dispatchCompatibility(withProof(goldRecipe(), { sourceSeconds: 9 })).fields.direction.status, 'conflicting');
+    const noSource = goldRecipe();
+    noSource.machineEvidence.runtimeRegistration.source = null;
+    assert.equal(dispatchCompatibility(noSource).fields.direction.status, 'missing');
+    assert.equal(dispatchCompatibility(noSource).fields.dispatch.status, 'missing');
+    const stored = goldRecipe();
+    Object.assign(stored.machineEvidence, { direction: 'forward', seconds: 8 });
+    stored.machineEvidence.runtimeRegistration.sourceSeconds = 9;
+    const before = structuredClone(stored);
+    assert.equal(dispatchCompatibility(stored).fields.direction.status, 'conflicting');
+    assert.equal(dispatchCompatibility(stored).fields.seconds.status, 'conflicting');
+    assert.deepEqual(stored, before);
+});
+
+test('family comes from the producer machine, not from which fields happen to exist', () => {
+    const grinder = (extra = {}) => {
+        const recipe = producedRecipe('ELECTRIC_ORE_GRINDER_3', { gold: false });
+        Object.assign(recipe.machineEvidence, extra);
+        return recipe;
+    };
+    for (const field of ['originRecipeId', 'sourceEnabled', 'targetMachine', 'direction', 'seconds']) {
+        const info = dispatchCompatibility(grinder({ [field]: null }));
+        assert.equal(info.family, 'existing-registration', field);
+        assert.deepEqual(info.invalid, [field], field);
+        assert.deepEqual(info.missing, [], field);
+        const line = compatibilityLine(grinder({ [field]: null }));
+        assert.match(line, new RegExp('欄位格式無效 ' + field));
+        assert.doesNotMatch(line, /809|缺少/, field);
+    }
+    assert.deepEqual(dispatchCompatibility(grinder({ originRecipeId: 'recipe-x', seconds: 3 })).missing, []);
+    assert.equal(compatibilityLine(grinder({ originRecipeId: 'recipe-x' })), null);
+    const other = { ...goldRecipe(), machineId: 'slimefun:UNKNOWN_MACHINE' };
+    Object.assign(other.machineEvidence, { originRecipeId: 'recipe-x', direction: 'forward', seconds: 8 });
+    assert.equal(routeFamily(other), 'unknown');
+    const line = compatibilityLine(other);
+    assert.match(line, /路線家族未辨識/);
+    assert.doesNotMatch(line, /809|缺少/);
+    assert.equal(dispatchCompatibility(other).derivedFields.length, 0);
+    for (const machineId of [undefined, null, 5, {}, 'slimefun:ELECTRIC_ORE_GRINDER_9', 'slimefun:ELECTRIC_INGOT_FACTORY_4'])
+        assert.equal(routeFamily({ machineId }), 'unknown', String(machineId));
+    assert.equal(routeFamily({ machineId: 'slimefun:ELECTRIC_SMELTERY_2' }), 'existing-registration');
+});
+
+test('witness contexts must be exactly freezer-false and freezer-true', () => {
+    const [first, second] = validCaptures();
+    const text = captures => withProof(goldRecipe(), { captures });
+    assert.equal(evidenceScope(text([second, first])).witnessed, true);
+    const cases = {
+        'blank context': [{ ...first, context: '' }, second], 'unknown context': [{ ...first, context: 'freezer-maybe' }, second],
+        'duplicate context': [first, { ...second, context: first.context }], 'both true': [{ ...first, context: 'freezer-true' }, second],
+        'missing context': [first, { ...second, context: undefined }], 'case variant': [{ ...first, context: 'Freezer-False' }, second],
+        'numeric context': [first, { ...second, context: 1 }]
+    };
+    for (const [name, captures] of Object.entries(cases)) {
+        const recipe = text(captures);
+        assert.equal(evidenceScope(recipe).witnessed, false, name);
+        assert.match(scopeLine(recipe), /見證資料不完整或格式無效/, name);
+        assert.doesNotMatch(scopeLine(recipe), /見證資料形狀完整/, name);
+    }
+    assert.match(scopeLine(text([first, second])), /形狀完整但未於此獨立驗證/);
 });

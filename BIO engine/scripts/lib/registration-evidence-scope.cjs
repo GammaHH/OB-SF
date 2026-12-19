@@ -8,8 +8,9 @@ const PRODUCER_ROUTES = Object.freeze({
     'slimefun:ELECTRIC_INGOT_PULVERIZER': Object.freeze({ line: 338, seconds: 3, direction: 'reverse' })
 });
 const EXPECTED_CAPTURES = 2;
+const EXPECTED_CONTEXTS = Object.freeze(['freezer-false', 'freezer-true']);
+const EXISTING_ROUTE_MACHINES = Object.freeze([/^slimefun:ELECTRIC_ORE_GRINDER(_[23])?$/, /^slimefun:ELECTRIC_SMELTERY(_2)?$/]);
 const LEVELS = Object.freeze({ none: 'none', registrationOnly: 'registration-only', unrecognized: 'unrecognized' });
-const DUST_DISPATCH_ONLY_FIELDS = Object.freeze(['originRecipeId', 'sourceEnabled', 'targetMachine', 'direction', 'seconds']);
 const STATUS = Object.freeze({ notApplicable: 'not-applicable', present: 'present', derived: 'derived', missing: 'missing', invalid: 'invalid', conflicting: 'conflicting' });
 
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -29,7 +30,7 @@ const fieldValidators = Object.freeze({
 });
 
 function validCapture(capture) {
-    return isObject(capture) && isText(capture.sessionId) && isText(capture.context) &&
+    return isObject(capture) && isText(capture.sessionId) && EXPECTED_CONTEXTS.includes(capture.context) &&
         isSha256(capture.manifestSha256) && isSha256(capture.registrySha256) &&
         isText(capture.registryPointer) && /^\/items\/\d+\/processingRecipes\/\d+$/.test(capture.registryPointer) &&
         isPositiveInteger(capture.traceSequence) && isPositiveInteger(capture.captureSequence);
@@ -41,7 +42,8 @@ function witnessShape(proof) {
     const valid = captures.filter(validCapture);
     const distinct = key => new Set(valid.map(capture => capture[key])).size === valid.length;
     return { total: captures.length, valid: valid.length, absent: false,
-        complete: captures.length === EXPECTED_CAPTURES && valid.length === EXPECTED_CAPTURES && distinct('sessionId') && distinct('context') };
+        complete: captures.length === EXPECTED_CAPTURES && valid.length === EXPECTED_CAPTURES && distinct('sessionId') && distinct('context') &&
+            EXPECTED_CONTEXTS.every(context => valid.some(capture => capture.context === context)) };
 }
 
 function evidenceScope(recipe) {
@@ -77,52 +79,78 @@ function scopeLevelOf(line) {
     return match ? match[1] : null;
 }
 
+function routeFamily(recipe) {
+    const id = isObject(recipe) ? recipe.machineId : undefined;
+    if (typeof id !== 'string') return 'unknown';
+    if (Object.hasOwn(PRODUCER_ROUTES, id)) return 'dust-dispatch';
+    if (EXISTING_ROUTE_MACHINES.some(pattern => pattern.test(id))) return 'existing-registration';
+    return 'unknown';
+}
+
 function dispatchCompatibility(recipe) {
     const scope = evidenceScope(recipe);
     if (scope.level !== LEVELS.registrationOnly) return null;
     const native = recipe.machineEvidence;
     const { proof } = scope;
-    const contract = Object.hasOwn(PRODUCER_ROUTES, recipe.machineId) ? PRODUCER_ROUTES[recipe.machineId] : null;
+    const family = routeFamily(recipe);
     const proofSource = isLocation(proof.source) ? proof.source : null;
-    const sourceBound = Boolean(contract && proofSource && proofSource.file === POSTSETUP_FILE && proofSource.line === contract.line);
-    const secondsBound = sourceBound && proof.sourceSeconds === contract.seconds;
-    const dustFamily = Boolean(contract) || DUST_DISPATCH_ONLY_FIELDS.some(field => Object.hasOwn(native, field));
     const fields = {}, derived = {};
-    const set = (field, status, reason) => { fields[field] = { status, ...(reason ? { reason } : {}) }; };
-    for (const field of NATIVE_DISPATCH_FIELDS) {
-        if (!dustFamily && field !== 'dispatch') { set(field, STATUS.notApplicable); continue; }
+    const set = (field, status) => { fields[field] = { status }; };
+    if (family === 'unknown') {
+        for (const field of NATIVE_DISPATCH_FIELDS) set(field, STATUS.notApplicable);
+        return { family, fields, derived, present: [], missing: [], invalid: [], conflicting: [], derivedFields: [],
+            effectiveProcessingTicks: Number.isSafeInteger(native.effectiveProcessingTicks) && native.effectiveProcessingTicks >= 0 ? native.effectiveProcessingTicks : null };
+    }
+    const contract = family === 'dust-dispatch' ? PRODUCER_ROUTES[recipe.machineId] : null;
+    const sourceInPostSetup = Boolean(proofSource && proofSource.file === POSTSETUP_FILE);
+    const sourceMatches = family === 'dust-dispatch' ? sourceInPostSetup && proofSource.line === contract.line : sourceInPostSetup;
+    const secondsMatch = Boolean(contract) && proof.sourceSeconds === contract.seconds;
+    const sourceState = proofSource ? STATUS.conflicting : STATUS.missing;
+    const classify = (field, check) => {
         const stored = Object.hasOwn(native, field);
-        if (stored && !fieldValidators[field](native[field])) { set(field, STATUS.invalid); continue; }
-        if (stored) {
-            let conflict = false;
-            if (field === 'dispatch' && proofSource) conflict = !sameLocation(native.dispatch, proofSource);
-            if (field === 'seconds') conflict = (contract && native.seconds !== contract.seconds) ||
-                (isPositiveInteger(proof.sourceSeconds) && native.seconds !== proof.sourceSeconds);
-            if (field === 'direction') conflict = Boolean(contract && native.direction !== contract.direction);
-            set(field, conflict ? STATUS.conflicting : STATUS.present);
-            continue;
+        if (stored && !fieldValidators[field](native[field])) return set(field, STATUS.invalid);
+        if (stored) return set(field, check.stored(native[field]) ? STATUS.present : STATUS.conflicting);
+        const outcome = check.absent();
+        if (outcome.derived !== undefined) derived[field] = outcome.derived;
+        return set(field, outcome.status);
+    };
+    classify('dispatch', {
+        stored: value => sourceMatches && sameLocation(value, proofSource),
+        absent: () => sourceMatches ? { status: STATUS.derived, derived: { file: proofSource.file, line: proofSource.line } } : { status: sourceState }
+    });
+    if (family === 'dust-dispatch') {
+        const bound = sourceMatches && secondsMatch;
+        const unboundState = () => !sourceMatches ? sourceState :
+            isPositiveInteger(proof.sourceSeconds) ? STATUS.conflicting :
+                proof.sourceSeconds === undefined ? STATUS.missing : STATUS.invalid;
+        classify('seconds', {
+            stored: value => bound && value === contract.seconds,
+            absent: () => bound ? { status: STATUS.derived, derived: contract.seconds } : { status: unboundState() }
+        });
+        classify('direction', {
+            stored: value => bound && value === contract.direction,
+            absent: () => bound ? { status: STATUS.derived, derived: contract.direction } : { status: unboundState() === STATUS.invalid ? STATUS.missing : unboundState() }
+        });
+        for (const field of ['originRecipeId', 'sourceEnabled', 'targetMachine'])
+            classify(field, { stored: () => true, absent: () => ({ status: STATUS.missing }) });
+    } else {
+        for (const field of NATIVE_DISPATCH_FIELDS.filter(name => name !== 'dispatch')) {
+            if (Object.hasOwn(native, field) && !fieldValidators[field](native[field])) set(field, STATUS.invalid);
+            else set(field, STATUS.notApplicable);
         }
-        if (field === 'dispatch') {
-            if (proofSource && proofSource.file === POSTSETUP_FILE) { derived.dispatch = { file: proofSource.file, line: proofSource.line }; set(field, STATUS.derived); }
-            else set(field, proofSource ? STATUS.conflicting : STATUS.missing);
-        } else if (field === 'seconds' || field === 'direction') {
-            const bound = field === 'seconds' ? secondsBound : sourceBound;
-            if (bound) { derived[field] = contract[field]; set(field, STATUS.derived); }
-            else if (contract && proofSource && (proofSource.file !== POSTSETUP_FILE || proofSource.line !== contract.line ||
-                (field === 'seconds' && isPositiveInteger(proof.sourceSeconds) && proof.sourceSeconds !== contract.seconds))) set(field, STATUS.conflicting);
-            else set(field, STATUS.missing);
-        } else set(field, STATUS.missing);
     }
     const names = status => NATIVE_DISPATCH_FIELDS.filter(field => fields[field].status === status);
     const ticks = native.effectiveProcessingTicks;
-    return { fields, derived, present: names(STATUS.present), missing: names(STATUS.missing), invalid: names(STATUS.invalid),
+    return { family, fields, derived, present: names(STATUS.present), missing: names(STATUS.missing), invalid: names(STATUS.invalid),
         conflicting: names(STATUS.conflicting), derivedFields: names(STATUS.derived),
         effectiveProcessingTicks: Number.isSafeInteger(ticks) && ticks >= 0 ? ticks : null };
 }
 
 function compatibilityLine(recipe) {
     const info = dispatchCompatibility(recipe);
-    if (!info || (!info.missing.length && !info.invalid.length && !info.conflicting.length)) return null;
+    if (!info) return null;
+    if (info.family === 'unknown') return '路線欄位：路線家族未辨識，無法判定必要來源欄位（不推導、不補造）。';
+    if (!info.missing.length && !info.invalid.length && !info.conflicting.length) return null;
     const parts = [];
     if (info.present.length) parts.push('已有 ' + info.present.join('、'));
     if (info.derivedFields.length) parts.push('推導 ' + info.derivedFields.join('、') + '（限固定上游來源與啟動註冊證據）');
@@ -133,7 +161,6 @@ function compatibilityLine(recipe) {
     if (info.conflicting.length) parts.push('互相矛盾或來源不符 ' + info.conflicting.join('、') + '（不推導、不修正）');
     return '路線欄位：' + parts.join('；') + '。';
 }
-
 function groupScope(recipes) {
     const entries = recipes.map(recipe => ({ recipeId: recipe.recipeId, level: evidenceScope(recipe).level }));
     const limited = entries.filter(entry => entry.level !== LEVELS.none);
@@ -161,4 +188,4 @@ function previewNotice(recipes) {
 }
 
 module.exports = { evidenceScope, scopeLine, scopeLevelOf, dispatchCompatibility, compatibilityLine, groupScope,
-    markerLines, previewNotice, NATIVE_DISPATCH_FIELDS, UNVERIFIED, LEVELS, STATUS, PRODUCER_ROUTES, POSTSETUP_FILE };
+    markerLines, previewNotice, routeFamily, NATIVE_DISPATCH_FIELDS, EXPECTED_CONTEXTS, UNVERIFIED, LEVELS, STATUS, PRODUCER_ROUTES, POSTSETUP_FILE };
