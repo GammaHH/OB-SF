@@ -114,7 +114,58 @@ function firstMatch(f) {
     return f.sessions.get('freezer-false').matches.values().next().value;
 }
 
+function upstream(f, id = 'GOLD_4K') {
+    return f.sessions.get('freezer-false').snapshot.items.find(item => item.id === id);
+}
+
+for (const [id, label] of [['S02', 'startup-auto'], ['S04', 'extra unmatched registration']]) {
+    test(id + ' rejects ' + label + ' in a hash-consistent bundle', t => {
+        const f = integrationFixture(t);
+        assert.equal(f.approve()(f.base, f.recon).stats.recipes, 21);
+        const file = f.manifests[0];
+        const manifest = JSON.parse(fs.readFileSync(file));
+        if (id === 'S02') {
+            manifest.captureTrigger = 'startup-auto';
+        } else {
+            const entry = manifest.files.find(record => record.path === 'instrumentation.json');
+            const traceFile = path.join(path.dirname(file), entry.path);
+            const trace = JSON.parse(fs.readFileSync(traceFile));
+            trace.events.push({ ...trace.events.at(-1), sequence: trace.events.length + 1 });
+            const bytes = Buffer.from(encode(trace));
+            fs.writeFileSync(traceFile, bytes);
+            entry.bytes = bytes.length;
+            entry.sha256 = sha(bytes);
+        }
+        fs.writeFileSync(file, encode(manifest));
+        f.reconciliation.verifiedInputsSHA256[file] = sha(fs.readFileSync(file));
+        const integrate = f.approve();
+        assert.throws(() => integrate(f.base, f.recon), /^Error: Invalid P4 registration evidence: session or registration$/);
+    });
+}
+
 const negativeCases = [
+    ['S08', 'pointer bound to another trace sequence', f => { firstMatch(f).sequence++; }, /registration route\/source\/ticks\/stacks/],
+    ['S09', 'runtime machine inconsistent with static route', f => {
+        firstMatch(f).machineId = f.sessions.get('freezer-false').snapshot.items[0].id = 'OTHER_MACHINE';
+    }, /registration route\/source\/ticks\/stacks/],
+    ['S11', 'changed existing input bytes', f => { firstMatch(f).inputs[0].bytes = 'AQID'; }, /registration route\/source\/ticks\/stacks/],
+    ['S14', 'machine class drift', f => { f.row.runtimeMachineClass = 'OtherClass'; }, /effective device settings\/ticks/],
+    ['S17', 'wrong upstream recipe type', f => { upstream(f).recipeType = 'slimefun:other'; }, /GOLD_4K upstream registration/, true],
+    ['S18', 'foreign dust', f => { upstream(f, 'GOLD_DUST').addon = 'Other'; }, /GOLD_4K upstream registration/, true],
+    ['S18', 'disabled dust', f => { upstream(f, 'GOLD_DUST').enabled = false; }, /GOLD_4K upstream registration/, true],
+    ['S20', 'different upstream output', f => { upstream(f).recipeOutput = upstream(f, 'GOLD_DUST').item; }, /GOLD_4K upstream registration/, true],
+    ['S26', 'wrong static output item', f => { f.base.items[0].id = 'slimefun:OTHER'; }, /existing route identity/],
+    ['S27', 'changed static ingredient amount', f => { f.base.items[0].recipes[0].ingredients[0].qty++; }, /existing route identity/],
+    ['S28', 'wrong dispatch file at same line', f => { f.base.items[0].recipes[0].machineEvidence.dispatch.file = setup; }, /existing route identity/],
+    ...['machine', 'input', 'output'].map(role => ['S32', 'missing definition for ' + role, f => {
+        const id = { machine: f.row.machine, input: f.row.inputs[0].id, output: f.row.outputs[0].id }[role];
+        f.base.itemDefinitions = f.base.itemDefinitions.filter(def => def.id !== id);
+    }, /approved GOLD_4K route or input conflict/, true]),
+    ['S37', 'ambiguous existing route', f => {
+        const recipes = f.base.items[0].recipes;
+        recipes.push({ ...recipes[0], recipeId: 'recipe-second' });
+    }, /existing route cardinality/],
+    ['S38', 'wrong diagnostic file at line 809', f => { f.base.diagnostics[0].source.file = post; }, /approved GOLD_4K route or input conflict/, true],
     ['m01', 'registration ticks', f => { firstMatch(f).ticks++; }, /registration route\/source\/ticks\/stacks/],
     ['m02', 'capture sequence', f => { f.row.runtime[0].captureSequence++; }, /registration route\/source\/ticks\/stacks/],
     ['m03', 'registration phase', f => { firstMatch(f).phase = 'other-registration'; }, /registration route\/source\/ticks\/stacks/],
@@ -315,7 +366,7 @@ function integrationFixture(t) {
 
 test('integrateApprovedP4 and readSession validate both real-format fixture bundles and keep the conditional row excluded', t => {
     const f = integrationFixture(t);
-    f.reconciliation.rows.push({ classification: 'NEW_CANDIDATE', family: 'grinder' });
+    for (let i = 0; i < 39; i++) f.reconciliation.rows.push({ classification: 'NEW_CANDIDATE', family: 'grinder' });
     const result = f.approve()(f.base, f.recon);
     assert.equal(result.stats.recipes, 21);
     assert.equal(result.stats.REVIEW, 22);
@@ -560,6 +611,7 @@ test('M-3 persists only witnessed GOLD_4K dispatch duration and direction for al
     const evidence = minted.map(route => {
         const e = route.machineEvidence;
         assert.equal(route.status, 'REVIEW');
+        assert.deepEqual(route.warnings, ['來源與設定綁定為啟動註冊證據，配方執行及交付仍須審查。'], 'S36');
         assert.equal(e.runtimeRegistration.scope, 'registration-only');
         for (const field of ['dispatch', 'originRecipeId', 'sourceEnabled', 'targetMachine']) {
             assert.equal(Object.hasOwn(e, field), false, field);
