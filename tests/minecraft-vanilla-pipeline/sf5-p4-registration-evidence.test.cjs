@@ -115,7 +115,142 @@ function firstMatch(f) {
     return f.sessions.get('freezer-false').matches.values().next().value;
 }
 
+function upstream(f, id = 'GOLD_4K') {
+    return f.sessions.get('freezer-false').snapshot.items.find(item => item.id === id);
+}
+
+for (const [id, label] of [['S02', 'startup-auto'], ['S04', 'extra unmatched registration']]) {
+    test(id + ' rejects ' + label + ' in a hash-consistent bundle', t => {
+        const f = integrationFixture(t);
+        assert.equal(f.approve()(f.base, f.recon).stats.recipes, 21);
+        const file = f.manifests[0];
+        const manifest = JSON.parse(fs.readFileSync(file));
+        if (id === 'S02') {
+            manifest.captureTrigger = 'startup-auto';
+        } else {
+            const entry = manifest.files.find(record => record.path === 'instrumentation.json');
+            const traceFile = path.join(path.dirname(file), entry.path);
+            const trace = JSON.parse(fs.readFileSync(traceFile));
+            trace.events.push({ ...trace.events.at(-1), sequence: trace.events.length + 1 });
+            const bytes = Buffer.from(encode(trace));
+            fs.writeFileSync(traceFile, bytes);
+            entry.bytes = bytes.length;
+            entry.sha256 = sha(bytes);
+        }
+        fs.writeFileSync(file, encode(manifest));
+        f.reconciliation.verifiedInputsSHA256[file] = sha(fs.readFileSync(file));
+        const integrate = f.approve();
+        assert.throws(() => integrate(f.base, f.recon), /^Error: Invalid P4 registration evidence: session or registration$/);
+    });
+}
+
+test('S06 rejects a stale independent registry digest despite a valid updated manifest', t => {
+    const f = integrationFixture(t);
+    const file = f.manifests[0];
+    const manifest = JSON.parse(fs.readFileSync(file));
+    const entry = manifest.files.find(record => record.path === 'registry.json');
+    const registryFile = path.join(path.dirname(file), entry.path);
+    const registry = JSON.parse(fs.readFileSync(registryFile));
+    const hashes = f.reconciliation.verifiedInputsSHA256;
+    assert.equal(hashes[registryFile], entry.sha256);
+    registry.paperBuild = 'fixture-updated';
+    const bytes = Buffer.from(encode(registry));
+    fs.writeFileSync(registryFile, bytes);
+    entry.bytes = bytes.length;
+    entry.sha256 = sha(bytes);
+    fs.writeFileSync(file, encode(manifest));
+    hashes[file] = sha(fs.readFileSync(file));
+    assert.notEqual(hashes[registryFile], entry.sha256);
+    const integrate = f.approve();
+    assert.throws(() => integrate(f.base, f.recon), /^Error: Invalid P4 registration evidence: registry SHA-256$/);
+    hashes[registryFile] = entry.sha256;
+    assert.equal(f.approve()(f.base, f.recon).stats.recipes, 21);
+});
+
+function changeGoldStack(f, side, changes) {
+    for (const capture of f.row.runtime) {
+        const session = f.sessions.get(capture.context);
+        const gold = session.snapshot.items.find(item => item.id === 'GOLD_4K');
+        const dust = session.snapshot.items.find(item => item.id === 'GOLD_DUST');
+        const item = side === 'inputs' ? dust : gold;
+        item.item = { ...item.item, ...changes };
+        gold.ingredients = [dust.item];
+        gold.recipeOutput = gold.item;
+        session.matches.get(capture.registryPointer)[side] = [structuredClone(item.item)];
+    }
+}
+
 const negativeCases = [
+    ...[10.5, -10].map(speed => ['S16', 'speed ' + speed + ' despite matching zero ticks', f => {
+        f.row.effectiveConfiguration.getSpeed = speed;
+        for (const { snapshot } of f.sessions.values()) snapshot.items[0].runtimeConfiguration.getSpeed = speed;
+        assert.ok(Math.trunc(f.row.sourceSeconds * 2 / speed) === f.row.ticks);
+    }, /effective device settings\/ticks/]),
+    ['S21', 'registered dust bytes differing from witnessed input', f => {
+        for (const { snapshot } of f.sessions.values()) {
+            const dust = snapshot.items.find(item => item.id === 'GOLD_DUST');
+            dust.item = { ...dust.item, bytes: Buffer.from('different dust').toString('base64') };
+            snapshot.items.find(item => item.id === 'GOLD_4K').ingredients = [dust.item];
+        }
+    }, /GOLD_4K upstream registration/, true],
+    ['S22', 'a second witnessed output on an existing route', f => {
+        const material = 'minecraft:bone_meal';
+        const bytes = Buffer.from('second output');
+        f.row.outputs.push({ id: material, material, qty: 1, plain: true, serializedBytesSHA256: sha(bytes) });
+        for (const capture of f.row.runtime) {
+            const match = f.sessions.get(capture.context).matches.get(capture.registryPointer);
+            match.outputs.push({ material, slimefunId: null, amount: 1, plain: true, bytes: bytes.toString('base64') });
+        }
+    }, /row multiplicity or session coverage/],
+    ['S24', 'one session shared by distinct contexts', f => {
+        for (const capture of f.row.runtime) {
+            capture.session = 'shared-session';
+            f.sessions.get(capture.context).report.sessionId = capture.session;
+        }
+    }, /row multiplicity or session coverage/],
+    ['S24', 'a third capture across two contexts', f => {
+        f.row.runtime.push(structuredClone(f.row.runtime[0]));
+    }, /row multiplicity or session coverage/],
+    ['S31', 'two registered and witnessed dust units', f => {
+        changeGoldStack(f, 'inputs', { amount: 2 });
+        f.row.inputs[0].qty = 2;
+    }, /approved GOLD_4K route or input conflict/, true],
+    ...[['S39', 'inputs', 'OTHER_DUST'], ['S40', 'outputs', 'OTHER_INGOT']].map(([id, side, slimefunId]) =>
+        [id, 'registered inner ID ' + slimefunId + ' despite consistent ' + side, f => {
+            changeGoldStack(f, side, { slimefunId });
+            const stack = f.row[side][0];
+            stack.id = 'slimefun:' + slimefunId;
+            f.base.itemDefinitions.push({ id: stack.id, constant: slimefunId });
+        }, /approved GOLD_4K route or input conflict/, true]),
+    ['S08', 'pointer bound to another trace sequence', f => { firstMatch(f).sequence++; }, /registration route\/source\/ticks\/stacks/],
+    ['S09', 'runtime machine inconsistent with static route', f => {
+        firstMatch(f).machineId = f.sessions.get('freezer-false').snapshot.items[0].id = 'OTHER_MACHINE';
+    }, /registration route\/source\/ticks\/stacks/],
+    ['S11', 'changed existing input bytes', f => { firstMatch(f).inputs[0].bytes = 'AQID'; }, /registration route\/source\/ticks\/stacks/],
+    ['S14', 'machine class drift', f => { f.row.runtimeMachineClass = 'OtherClass'; }, /effective device settings\/ticks/],
+    ['S17', 'wrong upstream recipe type', f => { upstream(f).recipeType = 'slimefun:other'; }, /GOLD_4K upstream registration/, true],
+    ['S18', 'foreign dust', f => { upstream(f, 'GOLD_DUST').addon = 'Other'; }, /GOLD_4K upstream registration/, true],
+    ['S18', 'disabled dust', f => { upstream(f, 'GOLD_DUST').enabled = false; }, /GOLD_4K upstream registration/, true],
+    ['S20', 'different upstream output', f => { upstream(f).recipeOutput = upstream(f, 'GOLD_DUST').item; }, /GOLD_4K upstream registration/, true],
+    ['S26', 'wrong static output item', f => { f.base.items[0].id = 'slimefun:OTHER'; }, /existing route identity/],
+    ['S27', 'changed static ingredient amount', f => { f.base.items[0].recipes[0].ingredients[0].qty++; }, /existing route identity/],
+    ['S28', 'wrong dispatch file at same line', f => { f.base.items[0].recipes[0].machineEvidence.dispatch.file = setup; }, /existing route identity/],
+    ...['machine', 'input', 'output'].map(role => ['S32', 'missing definition for ' + role, f => {
+        const id = { machine: f.row.machine, input: f.row.inputs[0].id, output: f.row.outputs[0].id }[role];
+        f.base.itemDefinitions = f.base.itemDefinitions.filter(def => def.id !== id);
+    }, /approved GOLD_4K route or input conflict/, true]),
+    ['S37', 'ambiguous existing route', f => {
+        const recipes = f.base.items[0].recipes;
+        recipes.push({ ...recipes[0], recipeId: 'recipe-second' });
+        const { stats } = f.base;
+        stats.recipes++;
+        stats.machineRecipes++;
+        stats.REVIEW++;
+        stats.multipleRecipes++;
+        const { validateP4Full } = require('../../BIO engine/scripts/lib/sf5-p4-full-contract.cjs');
+        assert.doesNotThrow(() => validateP4Full(f.base));
+    }, /existing route cardinality/],
+    ['S38', 'wrong diagnostic file at line 809', f => { f.base.diagnostics[0].source.file = post; }, /approved GOLD_4K route or input conflict/, true],
     ['m01', 'registration ticks', f => { firstMatch(f).ticks++; }, /registration route\/source\/ticks\/stacks/],
     ['m02', 'capture sequence', f => { f.row.runtime[0].captureSequence++; }, /registration route\/source\/ticks\/stacks/],
     ['m03', 'registration phase', f => { firstMatch(f).phase = 'other-registration'; }, /registration route\/source\/ticks\/stacks/],
@@ -319,7 +454,7 @@ function integrationFixture(t) {
 
 test('integrateApprovedP4 and readSession validate both real-format fixture bundles and keep the conditional row excluded', t => {
     const f = integrationFixture(t);
-    f.reconciliation.rows.push({ classification: 'NEW_CANDIDATE', family: 'grinder' });
+    for (let i = 0; i < 39; i++) f.reconciliation.rows.push({ classification: 'NEW_CANDIDATE', family: 'grinder' });
     const result = f.approve()(f.base, f.recon);
     assert.equal(result.stats.recipes, 21);
     assert.equal(result.stats.REVIEW, 22);
@@ -333,6 +468,15 @@ test('integrateApprovedP4 and readSession validate both real-format fixture bund
         assert.ok(proof.captures.every(c => c.captureSequence === c.traceSequence + 1));
         assert.equal(recipe.status, 'REVIEW');
     }
+});
+
+test('S33 rejects an unapproved Full before integrating a valid reconciliation', t => {
+    const f = integrationFixture(t);
+    const integrate = f.approve();
+    assert.equal(integrate(f.base, f.recon).stats.recipes, 21);
+    const unapproved = structuredClone(f.base);
+    unapproved.stats.extension = { revision: 1 };
+    assert.throws(() => integrate(unapproved, f.recon), /PR #32 Full baseline SHA-256/);
 });
 
 test('m11 rejects an otherwise approved reconciliation with 20 eligible rows', t => {
@@ -567,6 +711,7 @@ test('M-3 persists only witnessed GOLD_4K dispatch duration and direction for al
     const evidence = minted.map(route => {
         const e = route.machineEvidence;
         assert.equal(route.status, 'REVIEW');
+        assert.deepEqual(route.warnings, ['來源與設定綁定為啟動註冊證據，配方執行及交付仍須審查。'], 'S36');
         assert.equal(e.runtimeRegistration.scope, 'registration-only');
         for (const field of ['dispatch', 'originRecipeId', 'sourceEnabled', 'targetMachine']) {
             assert.equal(Object.hasOwn(e, field), false, field);
