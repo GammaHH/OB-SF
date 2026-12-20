@@ -131,3 +131,15 @@ P4 鑄造的 GOLD_4K 路線只有 `{ runtimeRegistration, effectiveProcessingTic
 - **回歸**：完整序列（JDK 25 子程序）669/669；未改 P4 Core、Registry Producer、Parser、Publication Gate、正式 BIO。Review 輸出路徑未改，先前真實 Registry Review diff 結果（0 移除、+25）不受影響。
 - **補充驗收**：`D:\OB-SF-UAT\p4-m1-final-ux-20261219-202006\SUPPLEMENTAL-UAT.md`（7 項，NOT RUN）。
 - **未處理**：指示中「回溯時所有相關配方重新 REVIEW」一句語意不完整，且不在修正範圍／驗收清單內，本輪未實作；現行行為仍是 Update Preview 後由 Publication Gate 對更新項目要求 REVIEW。
+
+## Final UX Requirement Adjustment：Preview 不再嵌入 evidence-scope 註解
+
+證據目錄（本機忽略）：`開發資料/logs/p4-m1-no-preview-meta-20261220-174452/`。HH 最終決策：BIO Preview 與正式 BIO 為下游打包產物，不嵌入 P4 evidence-scope Metadata。此決策取代前一輪「保留機器可讀註解」的做法。
+
+- **移除**：Preview 生成器輸出的 `obsf:evidence-scope` HTML 註解（registration-only、unrecognized、none、混合 Tag 逐筆標記）。`normalized-bio-generator.cjs` 與基準 023aa7b 逐字相同（零差異）；`registration-evidence-scope.cjs` 移除已無用途的 `markerLines` 與 `groupScope`。
+- **保留**：Registry 內 `machineEvidence.runtimeRegistration`、Evidence Bundle、Review Note 的證據範圍行與 `obsf:evidence-scope-level` 權杖（Dataview 表單依此判讀，與 Preview 無關）、路線欄位缺口診斷、Manifest 的 Recipe ID／來源追溯。既有 `preferred`、`source-recipe` 等標記未動（生成器等同基準）。
+- **依賴檢查**：全倉庫（引擎、測試、Python、文件）遞迴搜尋，`obsf:evidence-scope`（不含 `-level`）只出現在被移除的生成器路徑與本專項測試；Parser、Publication Gate、`bio-review.cjs` 無任何引用。
+- **測試替換原因**：Preview 標記／混合 Tag 標記／偽造標記三項改為「Preview 無 evidence-scope 與警示框、與一般路線除 Recipe ID 外逐字相同、Manifest 仍含所有 Recipe ID、仍被 #未人工檢查 擋住並可解析」；已無對象的 `markerLines`／`groupScope` 測試刪除。其餘專項測試不變。
+- **Mutation**：24 項全數被攔截。移除目標程式碼的 M1-01r、M1-02r、UX-1～3、R2-6r 已由 NM-1～NM-4（生成器重新輸出註解／警示框／僅註冊路線註解／經 source-recipe 行夾帶）取代；「Mislabel ordinary routes」改鎖 `evidenceScope` 的 none 判定；其餘有效負控未動。
+- **回歸**：完整序列（JDK 25 子程序）667/667。Recipe ID、ticks、配方語意、REVIEW、Publication Gate、P4 Core、Registry Producer、Parser 均未改。
+- **重新產生 Final UX UAT Vault**：見 PR 說明與 Vault 內 `UAT-README.md`；人工驗收仍為 NOT RUN。

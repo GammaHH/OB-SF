@@ -147,30 +147,33 @@ function generate(t, recipes, extra = {}) {
     return { root, value, result: generateNormalizedBatch(root, value, decisions, { write: true, stamp: 'scope' }) };
 }
 
-test('generated Preview marks registration-only routes and still parses cleanly with identical route content', t => {
+test('generated Preview carries no evidence-scope metadata and is identical to an ordinary route apart from Recipe IDs', t => {
     const marked = generate(t, [goldRecipe()]);
     const plain = generate(t, [plainRecipe()]);
     const read = f => fs.readFileSync(path.join(f.root, f.result.previews[0]), 'utf8');
     const markedText = read(marked), plainText = read(plain);
-    assert.match(markedText, /<!-- obsf:evidence-scope registration-only; unverified=配方選擇,材料消耗,輸出交付; recipe=recipe-gold -->/);
+    assert.doesNotMatch(markedText, /obsf:evidence-scope|\[!warning\]|^> |registration-only|Runtime Verified/m);
     assert.doesNotMatch(plainText, /obsf:evidence-scope/);
-    const stripped = markedText.replace(/^<!-- obsf:evidence-scope [^>]*-->\r?\n/gm, '').replace(/recipe-(gold|plain)/g, 'recipe-x');
-    assert.equal(stripped.replace(/preview_registry_sha256: .*\n/, ''), plainText.replace(/recipe-(gold|plain)/g, 'recipe-x').replace(/preview_registry_sha256: .*\n/, ''));
+    const normalise = text => text.replace(/recipe-(gold|plain)/g, 'recipe-x').replace(/preview_registry_sha256: .*\n/, '');
+    assert.equal(normalise(markedText), normalise(plainText));
     const parsed = reader.parseBIO(markedText, { ...require('../../BIO engine/BIO 相關模組/MC解析器模塊/bio/bio_scanner').parseFrontmatter(markedText) });
     assert.deepEqual(parsed.diagnostics, []);
     assert.equal(parsed.recipes.length, 1);
     assert.equal(parsed.recipes[0].output, 1);
     assert.equal(parsed.recipes[0].ingredients[0].qty, 1);
     assert.match(markedText, /#未人工檢查/);
+    const manifest = fs.readFileSync(path.join(marked.root, marked.result.manifest), 'utf8');
+    assert.ok(manifest.includes('recipe-gold'));
 });
 
-test('forged scope markers are recorded as unrecognized, never as verified', t => {
+test('a forged scope never reaches the Preview and stays unrecognized in Review', t => {
     const recipe = goldRecipe();
     recipe.machineEvidence.runtimeRegistration.scope = 'runtime-verified';
     const { root, result } = generate(t, [recipe]);
     const text = fs.readFileSync(path.join(root, result.previews[0]), 'utf8');
-    assert.match(text, /obsf:evidence-scope unrecognized;/);
-    assert.doesNotMatch(text, /evidence-scope runtime/);
+    assert.doesNotMatch(text, /evidence-scope/);
+    assert.equal(evidenceScope(recipe).level, 'unrecognized');
+    assert.match(scopeLine(recipe), /evidence-scope-level unrecognized/);
 });
 
 test('review form lists registration-only routes with their scope and leaves ordinary options unchanged', () => {
@@ -286,20 +289,6 @@ test('review form derives scope from the exact machine token, not from editable 
 
 const readPreview = f => fs.readFileSync(path.join(f.root, f.result.previews[0]), 'utf8');
 
-test('Preview carries machine-readable scope metadata only and no visible registration-only callout', t => {
-    const text = readPreview(generate(t, [goldRecipe()]));
-    assert.doesNotMatch(text, /\[!warning\]|僅啟動註冊證據|尚未驗證|Runtime Verified/);
-    assert.doesNotMatch(text, /^> /m);
-    assert.match(text, /<!-- obsf:evidence-scope registration-only; unverified=配方選擇,材料消耗,輸出交付; recipe=recipe-gold -->/);
-    assert.match(text, /#未人工檢查/);
-    const parsed = reader.parseBIO(text, require('../../BIO engine/BIO 相關模組/MC解析器模塊/bio/bio_scanner').parseFrontmatter(text));
-    assert.deepEqual(parsed.diagnostics, []);
-    assert.equal(parsed.recipes.length, 1);
-    assert.match(parsed.recipes[0].machine, /電動鑄錠機/);
-    const plainText = readPreview(generate(t, [plainRecipe()]));
-    assert.doesNotMatch(plainText, /\[!warning\]|obsf:evidence-scope/);
-});
-
 const tagFile = 'tags/item/test_logs.json';
 const tagBytes = JSON.stringify({ values: ['minecraft:oak_log', 'minecraft:birch_log'] });
 const tagFixture = {
@@ -317,7 +306,7 @@ const tagRoute = (id, member, runtimeRegistration) => ({ ...plainRecipe(), recip
     machineEvidence: { ...tagEvidence, ...(runtimeRegistration ? { runtimeRegistration } : {}) } });
 const members = ['minecraft:oak_log', 'minecraft:birch_log'];
 
-test('mixed Tag groups keep per-route scope, all Recipe IDs and never mislabel ordinary routes, in either order', t => {
+test('mixed Tag groups carry no evidence-scope metadata and keep every Recipe ID in the manifest, in either order', t => {
     const cases = [
         ['plain+registration', [undefined, proof(337, 8, 16)]],
         ['registration+plain', [proof(337, 8, 16), undefined]],
@@ -333,19 +322,7 @@ test('mixed Tag groups keep per-route scope, all Recipe IDs and never mislabel o
         const where = name + (reverse ? ' reversed' : '');
         const manifest = fs.readFileSync(path.join(batch.root, batch.result.manifest), 'utf8');
         for (const id of ['recipe-tag-0', 'recipe-tag-1']) assert.ok(manifest.includes(id), where + ' manifest ' + id);
-        const markers = [...text.matchAll(/<!-- obsf:evidence-scope ([a-z-]+); [^>]*recipe=(recipe-tag-\d) -->/g)].map(match => match.slice(1, 3).join(':')).sort();
-        const mixedNow = new Set(scopes.map(scope => scope ? scope.scope : 'none')).size > 1;
-        const expected = scopes.map((scope, index) => { const level = scope ? (scope.scope === 'registration-only' ? 'registration-only' : 'unrecognized') : (mixedNow ? 'none' : null); return level ? level + ':recipe-tag-' + index : null; }).filter(Boolean).sort();
-        assert.deepEqual(markers, expected, where);
-        const limited = scopes.filter(Boolean).length;
-        assert.doesNotMatch(text, /\[!warning\]|^> /m, where);
-        if (!limited) { assert.doesNotMatch(text, /obsf:evidence-scope/, where); continue; }
-        if (new Set(scopes.map(scope => scope ? scope.scope : 'none')).size > 1) {
-            scopes.forEach((scope, index) => {
-                const level = scope ? (scope.scope === 'registration-only' ? 'registration-only' : 'unrecognized') : 'none';
-                assert.ok(text.includes('<!-- obsf:evidence-scope ' + level + '; ') && text.includes('recipe=recipe-tag-' + index + ' -->'), where + index);
-            });
-        }
+        assert.doesNotMatch(text, /obsf:evidence-scope|\[!warning\]|^> /m, where);
         const parsed = reader.parseBIO(text, require('../../BIO engine/BIO 相關模組/MC解析器模塊/bio/bio_scanner').parseFrontmatter(text));
         assert.deepEqual(parsed.diagnostics, [], where);
         assert.equal(parsed.recipes.length, 1, where);
@@ -458,26 +435,6 @@ test('capture shape follows the producer contract and never claims independent v
     }
 });
 
-const { markerLines, groupScope } = require('../../BIO engine/scripts/lib/registration-evidence-scope.cjs');
-
-test('group scope reflects every member regardless of order and markers stay per recipe', () => {
-    const reg = { ...goldRecipe(), recipeId: 'recipe-reg' };
-    const unknown = { ...goldRecipe(), recipeId: 'recipe-unknown', machineEvidence: { runtimeRegistration: proofWith({ scope: 'x' }) } };
-    const plain = { ...plainRecipe(), recipeId: 'recipe-plain' };
-    const levels = recipes => markerLines(recipes).map(line => line.match(/evidence-scope ([a-z-]+);.*recipe=(\S+) -->/).slice(1, 3).join(':')).sort();
-    for (const order of [[reg, unknown], [unknown, reg]]) {
-        assert.equal(groupScope(order).mixed, true);
-        assert.deepEqual(levels(order), ['registration-only:recipe-reg', 'unrecognized:recipe-unknown']);
-    }
-    for (const order of [[reg, plain], [plain, reg]]) {
-        assert.equal(groupScope(order).mixed, true);
-        assert.deepEqual(levels(order), ['none:recipe-plain', 'registration-only:recipe-reg']);
-    }
-    for (const order of [[unknown, plain], [plain, unknown]]) assert.deepEqual(levels(order), ['none:recipe-plain', 'unrecognized:recipe-unknown']);
-    assert.deepEqual(levels([reg, { ...reg, recipeId: 'recipe-reg-2' }]), ['registration-only:recipe-reg', 'registration-only:recipe-reg-2']);
-    assert.deepEqual(markerLines([plain, { ...plain, recipeId: 'recipe-plain-2' }]), []);
-    assert.ok(markerLines([reg, plain]).every(line => !/\[!warning\]|^>/.test(line)));
-});
 test('required source fields depend on the evidence family: native grinder routes need only dispatch', () => {
     const grinder = (extra = {}) => ({ ...goldRecipe(), recipeId: 'recipe-grinder', machineId: 'slimefun:ELECTRIC_ORE_GRINDER_3', sourceType: 'ELECTRIC_ORE_GRINDER',
         machineEvidence: { ...goldRecipe().machineEvidence, dispatch: { file: post, line: 337 }, registration: { file: post, line: 337 }, ...extra } });

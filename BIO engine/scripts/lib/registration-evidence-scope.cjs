@@ -161,21 +161,5 @@ function compatibilityLine(recipe) {
     if (info.conflicting.length) parts.push('互相矛盾或來源不符 ' + info.conflicting.join('、') + '（不推導、不修正）');
     return '路線欄位：' + parts.join('；') + '。';
 }
-function groupScope(recipes) {
-    const entries = recipes.map(recipe => ({ recipeId: recipe.recipeId, level: evidenceScope(recipe).level }));
-    const limited = entries.filter(entry => entry.level !== LEVELS.none);
-    const levels = new Set(entries.map(entry => entry.level));
-    return { entries, limited, levels: [...levels], mixed: levels.size > 1 };
-}
-
-function markerLines(recipes) {
-    const group = groupScope(recipes);
-    if (!group.limited.length) return [];
-    const shown = group.mixed ? group.entries : group.limited;
-    return shown.map(entry => entry.level === LEVELS.none
-        ? '<!-- obsf:evidence-scope none; recipe=' + entry.recipeId + ' -->'
-        : '<!-- obsf:evidence-scope ' + entry.level + '; unverified=' + UNVERIFIED.join(',') + '; recipe=' + entry.recipeId + ' -->');
-}
-
-module.exports = { evidenceScope, scopeLine, scopeLevelOf, dispatchCompatibility, compatibilityLine, groupScope,
-    markerLines, routeFamily, NATIVE_DISPATCH_FIELDS, EXPECTED_CONTEXTS, UNVERIFIED, LEVELS, STATUS, PRODUCER_ROUTES, POSTSETUP_FILE };
+module.exports = { evidenceScope, scopeLine, scopeLevelOf, dispatchCompatibility, compatibilityLine,
+    routeFamily, NATIVE_DISPATCH_FIELDS, EXPECTED_CONTEXTS, UNVERIFIED, LEVELS, STATUS, PRODUCER_ROUTES, POSTSETUP_FILE };
