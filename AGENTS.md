@@ -92,6 +92,43 @@ scripts. Let them run under their normal trust and security rules; never use
 `--no-verify`, disable hooks, alter trust records, or invoke another operation
 as a pretext to bypass execution restrictions or a failed hook.
 
+## Workspace Governance
+
+- **HH production use and validation:** `D:\OB-SF` is HH's dedicated live-use
+  and complete UAT workspace, permanently on the existing `validation` branch.
+  Never switch it to `main`. Do not overwrite HH's BIO, Obsidian settings, or
+  manual edits without explicit authorization. Do not create a separate
+  `OB-SF-Validation` directory.
+- **Formal development:** Manage `main`, Codex development workspaces, and Git
+  worktrees under `D:\OB-SF-Codex`. Prefer its `worktrees\` directory for
+  additional registered worktrees. Do not create scattered repository copies
+  without authorization. Preserve existing worktrees for incomplete phases.
+- **Acceptance handoff:** Prepare runnable candidates and complete engineering
+  testing and independent review in the development workspace. Integrate the
+  candidate into `validation` only with HH's explicit authorization. HH runs
+  full UAT in `D:\OB-SF`; the `validation` branch also owns integration testing,
+  human acceptance, and path optimization commits. Do not create temporary UAT
+  vaults at the root of drive D without authorization.
+- **Archive:** `D:\OB-SF-Archive` holds concise long-term evidence, independent
+  review reports, acceptance receipts, and necessary irreproducible original
+  evidence. Avoid duplicate evidence, complete engineering copies, and
+  rebuildable intermediate artifacts. Historical UAT vaults are evidence
+  sources; preserve the necessary records and isolate obsolete vaults. Never
+  copy a complete historical UAT vault over `D:\OB-SF`.
+- **Phase closure:** After each formally closed development phase, update the
+  checkpoint, archive evidence, inventory and clean up worktrees and obsolete
+  UAT packages, and check for unmerged work and unique local data. Follow the
+  existing Single Writer, acceptance, and permission rules during cleanup.
+- **Recoverable cleanup:** Isolate deletion candidates in
+  `D:\OB-SF-PENDING-DELETE\<timestamp>`. Before moving, preserve necessary
+  evidence and verify source/destination paths, file counts, and SHA-256.
+  Permanent deletion requires HH's explicit approval.
+- **Compatibility and permissions:** Use Git-supported worktree operations or a
+  verified recoverable backup before unregistering a worktree. Preserve active
+  workspaces, unresolved changes and unknown dependencies until their ownership
+  and recovery conditions are resolved. Report tooling constraints without
+  changing global Codex settings or bypassing security or trust rules.
+
 ## Windows reverse-engineering execution policy
 
 The user's primary shell is PowerShell 7 (`pwsh`).

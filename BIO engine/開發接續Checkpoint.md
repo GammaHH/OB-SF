@@ -2,6 +2,45 @@
 
 ## 本輪有效入口
 
+### 2026-12-20 P4 工作區整合與結案
+
+- HH 確認 P4 結案，PR #33～#36 已合併；本機 `main` 已快轉同步至 `df6151345d6fe980f60643af9d0bb5cb7455f03a`。工作區整合仍為 `PARTIALLY_CONSOLIDATED / BLOCKED`。
+- 詳細盤點、證據清單、隔離紀錄、復原方法與待解除阻塞條件集中於 `D:/OB-SF-Archive/P4/P4-CLOSURE.md`。HH 最終確認 `D:/OB-SF` 固定使用既有 `validation`，為 HH 專用實際使用及完整 UAT 環境；正式開發（main 與各開發 Worktree）集中 `D:/OB-SF-Codex`。候選功能通過工程測試與獨立審查後須經 HH 授權才整合至 validation。舊 P4 驗收 Vault 僅供歷史證據，封存必要資料後隔離，不覆蓋 HH Vault。未完成階段或獨有資料尚未確認的 Worktree 維持保護。
+- 本工作樹的 `AGENTS.md` 已補 Workspace Governance，與此 Checkpoint 一併保留未提交，等待 HH 後續整合。正式 BIO、Runtime Verified、39 條條件路線及後代 Baseline 核准仍維持各自原先的限制。
+- 後續目錄清整已使 D 槽 OB-SF 頂層只剩 HH validation、Codex、Archive、PENDING-DELETE 四個目錄。共用原始證據新入口為 `D:/OB-SF-Archive/shared-evidence/recipe-decision-20261219-011445-735`，PR31/32 日誌與 Checkpoint 入口為 `D:/OB-SF-Archive/PR31-32`；舊 AuditFix、StaticFix 已以 Git 原生 move 隔離且仍登記，保留各自未提交 Checkpoint，不作永久刪除。詳見 P4 Closure 的後續盤點及路徑映射。
+
+### 2026-12-20 PR #31／#32 歷史 Checkpoint 收尾（CTO Workspace Closure）
+
+原 AuditFix 與 StaticFix 未提交的 Checkpoint 已完成內容審查。以下沿用可追溯的歷史證據，以最新合併資訊更新工程狀態；發布及實機驗收門檻維持原判定。完整原文及原差異均保存在 `D:/OB-SF-Archive/PR31-32/`。
+
+#### Addon Parser／Publication（PR #31）
+
+- PR HEAD `25e74a08d10452f83eda99bd25c79bf5d20477ef`、當時 BASE `c3e2a9026dfe771686644ddb955cd5042fc61882`；CI Run `50253039964` 兩個 job checkout `929f926435b12d636ddced7573643b923755f10b`，Node 525/525、Python 29/29。PR #31 已合併至 `543ec72a5ca772486e80dd7fda1ad0b1bb009a04`，工程合併狀態不代表 Addon Publication 驗收。未提交的文件修訂屬歷史回報，沒有自己的 CI HEAD。
+- Finding 共 4 Fixed（A28-H5、H6、M1、X-H1）、8 Partial（A28-H1、H2、H3、H4、H7、M2、M3、X-H2）。四個殘餘反例 H1 未知父類多載、H2-1 `Arrays.asList` 跨敘述別名、H2-2 條件式陣列寫入、H3 未展開方法的 throw，原始後續報告／輸出與固定來源追蹤未取得；反例與實際解譯路徑 0 次觸發皆維持 REPORTED，不提升驗證等級。
+- 鎖定研究版本（26.1.2）回報 ExoticGarden 263→263；Supreme 284→185（117 保留相同、68 更正、99 withheld）。68 筆卡片配方修正中央第 5 格（zero-based index 4）階級卡；99 筆撤回中的裝備迴圈與 RegisterItem 註冊缺口合計 88 筆。資料均為歷史解析結果，P5 不承接為新的正式 Registry 數量。
+- Addon Review 限定可佐證候選的人工 Review，ExoticGarden 可進此範圍，Supreme 維持有限靜態研究；兩者 `completeness.complete=false`，版本比較沿用決策為 `UNDETERMINED`。Addon Publication 維持 BLOCK，JAR／Source Parity、Runtime Verification、Independent Oracle 仍是必要驗收門檻。13 個原版跨來源更新已有測試但未在實際 Vault 演練，6 個核心額外產物須經核心擁有者 Review（`slimefun:`／`slimefun5`，只能 `--from-formal`），11 個核心材料候選僅 SALT 有正式 BIO。舊 Synthetic Review 仍可能缺隔離標記。
+
+| 優先序 | 未完成工程工作 |
+| --- | --- |
+| P0 | Publication 強制驗證 `completeness.complete`。 |
+| P1 | 補 H1、H2-1、H2-2、H3 四個靜默錯值，為 88 筆撤回品項補 `itemId` 診斷。 |
+| P2 | 不完整解析 Impact Analysis 比較限制、跨 Addon ID 衝突、Synthetic Review Guard。 |
+| P3 | 完整抽取 Supreme 機器配方。 |
+
+其餘限制：Parser CLI 有 ERROR 時仍可能回傳 0；Publication 未逐條路線重驗 `proof.fingerprint`，目前仰賴 Registry 與輸入指紋；`sourceType` 規則診斷與彙總仍有缺口。既有發布與正式 BIO 閘門不得解除。
+
+#### SF5 Static Dispatch（PR #32）
+
+- 歷史 HEAD `078b78f42082fc8a7adab78c60d962f1a009319b` 的 CI Run `50315798919`（Node 542/542、Python 29/29，新增 B1 Negative Control 實際通過），兩個 job checkout `1c6c09b995ef6dd98ebbc242c8fd284261621752`、當時 main `543ec72a5ca772486e80dd7fda1ad0b1bb009a04`。本機該階段 Node 526/526、Python 29/29；16 項差異源於 base 的 Addon audit 測試。此前歷史 CI 不代替最終 PR HEAD。
+- 最終 #32 HEAD `6fd8b8c31650e8ba070984f1d6031531478cbae6`、CI Run `50320074891` Node／Python 均 SUCCESS，已合併至 `c634c02656666c4638517e22a0183d0e8688a46f`。舊工作樹 078b78f 落後原上游 11 commits，仍為 main 祖先。歷史 B1/B2 證據保留，沒有重跑 CI 或新增驗收宣告。
+- 鎖定 DUET Java AST `5b2e74dbefc8a3d883c2c2607ae98c7e8d9baf1c8aaea09ce784ba422ca13fac`：Full 1,184→1,209（+25，0 移除／既有變更）、473 物品、164 診斷，Full SHA-256 `5dc69f47741b2855c295d92792b448a26b7c88ad408126066c4e358172312e12`；Minimal 783→802（+19）、332 物品、359 診斷，SHA-256 `b532b2dca504b9d18d84ab161633255fbeb9818f99343565f037f1e569f182c5`。此 PR #32 Full 為後續 P4/P5 歷史基準，新增六條 LUMP（兩種各三階）包含於 Full。
+- Backlog：`MaterialCompat.stack` 無語言檔註冊缺口、IRON_DUST／GOLD_DUST 的 `isOreDoublingEnabled()` 產量分支、多材料冶煉爐 `input[0] != null` 與來源繼承、去重來源證據合併、設備選方順序／啟用狀態未驗證、PostSetup:290 Minimal pending，以及 Phase J 相容性退化、OreCrusher.postRegister、TableSaw、Subclass Getter、Receiver 資料流、Constructor Overload、Freezer Runtime、Performance Contract。正式 BIO 發布仍需獨立驗收。
+
+#### Workspace 收尾與 P5 交接
+
+- AuditFix 原 Checkpoint SHA-256 `405337e344f31b4e523bf791b71bff8a2f4b7f9dc55317791f105f5628ebe1e9`、StaticFix `e14d2e25806b7387dbe314ee002db45806b9cb391c8c92961e4e71be0328abe1`，兩者與 Archive 完整原文相同。隔離前後檔案全數驗證（5,487／5,722 檔），各只有上述一筆 tracked 修改、無 staged／untracked（非 ignored）資料，兩個 HEAD 對 main 外 commits 為 0。StaticFix logs／replay 輸入已封存，Phase J 解包 166/166 與原 ZIP 相符。未發現尚未保存的有效資料，完整隔離副本與 Git metadata 備份仍保留。
+- 安全解除登記尚未執行。先前被拒絕的移開登記路徑再 remove 方案維持禁止；不使用 force/remove/prune 作為繞道。HH 可依 Archive 的 `PR31-32/WORKTREE-UNREGISTER-HH.md` 手動採完整獨立復原副本、核對後清理已保存的單一 Checkpoint，對仍存在的原 registered 路徑使用正常 `git worktree remove`。任何檔案均須有經逐檔驗證的復原副本，阻塞即停止並保留登記。僅工作區後勤收尾 pending，不阻擋 P5 Recipe Verification Sprint。既有 P4/P5 核准範圍、39 條條件路線、三階粉碎礦 REVIEW／8-4-0 ticks、砂轉鹽待驗證及正式 BIO 閘門皆不變。
+
 ### 2026-12-19 A4-G02 電動粉末清洗機
 
 - 本輪以 `4a55bb2d481e36389f08bc558be6b9fec276f982` 開始，工作樹 `D:/OB-SF-Codex`，分支 `feat/sf5-runtime-semantics-v2`。另一 Session 的 60 筆 Promotion 對帳完成後才開始本輪修改。兩批成果各有獨立證據與輸出。
