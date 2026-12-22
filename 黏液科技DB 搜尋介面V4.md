@@ -33,6 +33,7 @@ const readerModule = { exports: {} };
 const readerSource = await app.vault.adapter.read("BIO engine/BIO 相關模組/搜尋介面模塊/bio_reader_v4.js");
 new Function("module", readerSource)(readerModule);
 const bioReaderV4 = readerModule.exports;
+const canonicalCatalog=JSON.parse(await app.vault.adapter.read("BIO engine/p5-identity.json"));
 const reportModule = { exports: {} };
 const reportSource = await app.vault.adapter.read("BIO engine/BIO 相關模組/搜尋介面模塊/bio_report_v4.js");
 new Function("module", reportSource)(reportModule);
@@ -903,7 +904,7 @@ for (let section of recipeSections) {
 
             updateRecipeSummary();
 
-            parseCache.clear(); resolvedParseCache.clear();
+            refsCache=null; parseCache.clear(); resolvedParseCache.clear();
 
             if (currentAnalysisPage) {
                 recalculateCurrentAnalysis();
@@ -977,7 +978,7 @@ regularOnlyButton.addEventListener(
         saveRecipeSelection();
         updateRecipeSummary();
 
-        parseCache.clear(); resolvedParseCache.clear();
+        refsCache=null; parseCache.clear(); resolvedParseCache.clear();
 
         if (currentAnalysisPage) {
             recalculateCurrentAnalysis();
@@ -1007,7 +1008,7 @@ recipeAllButton.addEventListener(
         saveRecipeSelection();
         updateRecipeSummary();
 
-        parseCache.clear(); resolvedParseCache.clear();
+        refsCache=null; parseCache.clear(); resolvedParseCache.clear();
 
         if (currentAnalysisPage) {
             recalculateCurrentAnalysis();
@@ -1033,7 +1034,7 @@ recipeClearButton.addEventListener(
         saveRecipeSelection();
         updateRecipeSummary();
 
-        parseCache.clear(); resolvedParseCache.clear();
+        refsCache=null; parseCache.clear(); resolvedParseCache.clear();
 
         if (currentAnalysisPage) {
             recalculateCurrentAnalysis();
@@ -1146,13 +1147,16 @@ function getScopedPages() {
 // 14. 搜尋 BIO
 // ============================================================
 
+function canonicalDisplay(page) {
+    return bioReaderV4.canonicalEntry(canonicalCatalog,bioReaderV4.pageIdentity(page))?.display || page?.file?.name;
+}
 function pageMatches(
     page,
     query
 ) {
 
     let fields = [
-        page.file.name,
+        page.file.name,canonicalDisplay(page),bioReaderV4.pageIdentity(page),
         page.id,
         ...toArray(page.aliases)
     ];
@@ -1241,8 +1245,8 @@ function performSearch() {
         title.style.fontWeight =
             "600";
 
-        title.textContent =
-            page.file.name;
+        title.textContent = canonicalDisplay(page);
+        title.title = page.file.path+" ｜ "+(bioReaderV4.pageIdentity(page)||"身分待確認");
 
         info.appendChild(
             title
@@ -1365,9 +1369,9 @@ function buildBioIndex(
     const byPath =
         new Map();
     const collections = new Map();
-
-
+    const byCanonical = new Map();
     for (let page of scopedPages) {
+        bioReaderV4.uniqueIndex(byCanonical,bioReaderV4.pageIdentity(page),page);
         if (page.tag_identity === "obsf:derived_ingredient_group" && page.derived_group) {
             const members = collections.get(page.derived_group) || [];
             members.push(page); collections.set(page.derived_group, members);
@@ -1380,7 +1384,7 @@ function buildBioIndex(
 
         if (fileName) {
 
-            byName.set(
+            bioReaderV4.uniqueIndex(byName,
                 fileName,
                 page
             );
@@ -1398,7 +1402,7 @@ function buildBioIndex(
 
         if (path) {
 
-            byPath.set(
+            bioReaderV4.uniqueIndex(byPath,
                 path,
                 page
             );
@@ -1412,7 +1416,7 @@ function buildBioIndex(
 
         if (id) {
 
-            byId.set(
+            bioReaderV4.uniqueIndex(byId,
                 id,
                 page
             );
@@ -1429,7 +1433,7 @@ function buildBioIndex(
 
             if (key) {
 
-                byAlias.set(
+                bioReaderV4.uniqueIndex(byAlias,
                     key,
                     page
                 );
@@ -1441,7 +1445,7 @@ function buildBioIndex(
     return {
         byName,
         byId,
-        byAlias,
+        byAlias, byCanonical,
         byPath,
         collections
     };
@@ -1467,6 +1471,8 @@ function resolveBio(
     index
 ) {
 
+    if(typeof rawName==="string" && rawName.includes(":"))return bioReaderV4.pageFor(index,rawName);
+    if(canonicalCatalog.ambiguous.includes(String(rawName).normalize("NFC").toLowerCase()))return null;
     let name =
         String(rawName ?? "")
             .trim()
@@ -1493,6 +1499,14 @@ function resolveBio(
     }
 
 
+    // Legacy names can only be search hints. A canonical lookup cannot fall back to another page.
+    const exactId=canonicalCatalog.lookup[rawName?.normalize?.("NFC").toLowerCase()];
+    if(typeof exactId==="string"){
+        const found=bioReaderV4.pageFor(index,exactId);
+        if(found || index.byCanonical?.has(exactId))return found;
+        const legacy=index.byName.get(normalize(name));
+        return legacy && !bioReaderV4.pageIdentity(legacy) && legacy.file.name===name ? legacy : null;
+    }
     // 2. 檔名
     // 明確指定其他預覽批次的 path 若不在目前範圍，回報缺少 BIO。
     if (name.includes("/")) return null;
@@ -1574,9 +1588,41 @@ function resolveBio(
 // 17. BIO 配方解析器 + 配方路線選擇
 // ============================================================
 
+let refsCache=null;
+async function readCanonicalRefs(page, adapter) {
+    const manifest=page.preview_manifest, path=page.file.path, target=page.publish_target;
+    if(manifest && page.preview_source==="plugin"){
+        if(typeof manifest!=="string" || !/^@自動化BIO Preview\/batch\/normalized-[A-Za-z0-9_-]+\/BIO Publication\.json$/.test(manifest) ||
+            !path.startsWith("@自動化BIO Preview/plugin/") || typeof target!=="string")return [];
+        const batch=JSON.parse(await adapter.read(manifest));
+        if(batch.kind!=="obsf-bio-publication" || batch.batchDirectory+"/BIO Publication.json"!==manifest ||
+           batch.normalizedSourceSHA256!==page.preview_registry_sha256) return [];
+        return batch.normalizedRecipeRefs?.[target] ?? [];
+    }
+    if(page.sourceRecipeRefs!==undefined)return page.sourceRecipeRefs;
+    const dir="開發資料/review/bio-publications";
+    if(!refsCache){
+        refsCache=(async()=>{
+            const result=new Map();
+            if(typeof adapter.exists!=="function" || typeof adapter.list!=="function" || !await adapter.exists(dir))return result;
+            const {files}=await adapter.list(dir);
+            for(const file of files.filter(x=>x.endsWith(".json")).sort()){
+                if(!file.startsWith(dir+"/")||file.includes(".."))continue;
+                const receipt=JSON.parse(await adapter.read(file));
+                if(receipt.status!=="COMPLETE")continue;
+                for(const row of receipt.files||[])if(row.sourceRecipeRefs)result.set(row.path,row.sourceRecipeRefs);
+            }
+            return result;
+        })();
+    }
+    return (await refsCache).get(path);
+}
+
+
 const parseCache = new Map();
 const resolvedParseCache = new Map();
-const recipeChoices = new Map();
+const recipeChoices = bioReaderV4.choiceStore(localStorage, "obsf:p5:route:v1:"+(app.vault.adapter.getBasePath?.() || app.vault.getName()));
+const routeOwner=page=>JSON.stringify([page.preview_manifest || (page.file.path.startsWith("@自動化BIO Preview/") ? page.file.path : "formal"),bioReaderV4.pageIdentity(page)||page.file.path]);
 const ingredientChoices = new Map();
 
 function getAllowedRecipes(parsed) {
@@ -1595,7 +1641,7 @@ function dependencyWouldCycle(target, stack, index) {
 
 function stageRouteWouldCycle(recipe, { index, trail }) {
     if (recipe.external || recipe.tagRepresentative) return false;
-    const machine = recipe.machine && !bioReaderV4.isManualMachine(recipe.machine) ? resolveBio(recipe.machine, index) : null;
+    const machine = recipe.machine && !bioReaderV4.isManualMachine(recipe.machine) ? resolveBio(recipe.canonicalMachineId || recipe.machine, index) : null;
     if (machine && (processingMachines.has(machine.file.path) || trail.includes(machine.file.path))) return true;
     return recipe.ingredients.some(ingredient => (ingredient.choices?.length ? ingredient.choices : [ingredient]).every(choice => {
         const target = resolveBio(choice.name, index);
@@ -1605,14 +1651,18 @@ function stageRouteWouldCycle(recipe, { index, trail }) {
 
 function chooseRecipe(page, parsed, index = null, stack = [], routeContext = index && { index, trail: [...stack, page.file.path] }) {
     const path = [...stack, page.file.path];
+    if(index && index.byCanonical.has(bioReaderV4.pageIdentity(page)) && !index.byCanonical.get(bioReaderV4.pageIdentity(page))){
+        analysisWarnings.set("duplicate:"+page.file.path,"同 ID 多份 BIO，停止選方");return null;
+    }
     const selected = bioReaderV4.chooseRecipe(
-        page.file.path, getAllowedRecipes(parsed), recipeChoices, ingredientChoices,
+        routeOwner(page), getAllowedRecipes(parsed), recipeChoices, ingredientChoices,
         { stage: preferredStage, isChoiceAllowed: choice => {
             if (!index) return true;
             const target = resolveBio(choice.name, index);
             return !target || !dependencyWouldCycle(target, path, index);
         }, stageRouteWouldCycle: recipe => Boolean(routeContext) && stageRouteWouldCycle(recipe, routeContext) }
     );
+    if(!selected && recipeChoices.has(routeOwner(page))) analysisWarnings.set("selection:"+page.file.path,"原選擇未能唯一驗證，請人工確認："+page.file.path);
     if (bioReaderV4.isPendingAcquisition(selected)) analysisWarnings.set('pending-acquisition:' + page.file.path,
         '取得方式待人工確認，不是已確認的取得終點：' + page.file.name);
     if (selected?.stageFallback) analysisWarnings.set('stage-fallback:' + page.file.path,
@@ -1636,7 +1686,9 @@ async function parseBio(page) {
         parseCache.set(page.file.path, blocked);
         return blocked;
     }
-    const parsed = bioReaderV4.parseBIO(text, page);
+    const refs=await readCanonicalRefs(page,app.vault.adapter); const parsed = bioReaderV4.parseBIO(text,{...page,sourceRecipeRefs:refs});
+    parsed.recipes=parsed.recipes.map(route=>bioReaderV4.canonicalView(route,canonicalCatalog,bioReaderV4.pageIdentity(page)));
+    for(const route of parsed.recipes)if(route.identityError)parsed.diagnostics.push({code:route.identityError,message:"身分或連結待確認 "+(route.sourceRecipeId||"")});
     parseCache.set(page.file.path, parsed);
     for (const diagnostic of parsed.diagnostics) {
         analysisWarnings.set(
@@ -1784,7 +1836,7 @@ function addLeaf(
 
 function treeNode(page, required, properties = {}) {
     return {
-        name: page?.file?.name || properties.name || "未展開材料",
+        name: canonicalDisplay(page) || properties.name || "未展開材料",
         page: page || null, type: page ? getBioType(page.type) : "",
         required, output: 1, batches: 0, machine: "", section: "",
         recipeCount: 0, recipeOptions: [], selectedRecipeKey: "",
@@ -1815,7 +1867,7 @@ async function admitExpansion(depth, quantity) {
 
 function equipmentMaterials(recipe, batches, index) {
     return recipe.ingredients.map(ingredient => {
-        let page = resolveBio(ingredient.name, index);
+        let page = ingredient.canonicalId ? bioReaderV4.pageFor(index,ingredient.canonicalId) : resolveBio(ingredient.name, index);
         const seen = new Set();
         while (page && !seen.has(page.file.path)) {
             seen.add(page.file.path);
@@ -1825,7 +1877,7 @@ function equipmentMaterials(recipe, batches, index) {
             page = resolveBio(representative.ingredients[0].name, index);
         }
         return {
-            name: page?.file?.name || ingredient.label || ingredient.name,
+            name: ingredient.displayLabel || page?.file?.name || ingredient.label || ingredient.name,
             type: page ? getBioType(page.type) : ingredient.type,
             qty: ingredient.qty * batches
         };
@@ -1835,8 +1887,8 @@ function equipmentMaterials(recipe, batches, index) {
 function recordEquipmentStep(page, recipe, required, batches, index, complete, depth = 0, parent = "", expectedDemand = false) {
     if (recipe.tagRepresentative) return;
     equipmentSteps.push({
-        name: page.file.name, path: page.file.path, routeKey: recipe.key,
-        machine: recipe.machine || "無/從背包合成", output: recipe.output,
+        name: canonicalDisplay(page), path: page.file.path, routeKey: recipe.key,
+        machine: recipe.machineLabel || recipe.machine || "無/從背包合成", output: recipe.output,
         notes: recipe.notes || [],
         ...(bioReportsV4.isProbabilistic(recipe.chance) ? { chance: recipe.chance } : {}),
         ...(recipe.byproducts?.length ? { byproducts: recipe.byproducts } : {}),
@@ -1935,10 +1987,10 @@ async function expandBio(page, requiredQty, index, stack = [], expectedDemand = 
             selected?.sourceText || (node.unavailable ? "未允許取得方式：目前範圍沒有可用配方" : "無配方 / 未允許取得方式"), expectedDemand);
         return node;
     }
-    node.machine = selected.machine;
+    node.machine = selected.machineLabel || selected.machine;
     node.section = selected.section;
     node.output = selected.output;
-    if (selected.machine) await registerMachine(selected.machine, index, stack.length + 1);
+    if (selected.machine) await registerMachine(selected.canonicalMachineId || selected.machine, index, stack.length + 1);
     node.batches = bioReportsV4.recipeBatches(requiredQty, selected);
     const expectedInputs = expectedDemand || bioReportsV4.isProbabilistic(node.chance);
     if (!Number.isFinite(node.batches)) {
@@ -1953,7 +2005,7 @@ async function expandBio(page, requiredQty, index, stack = [], expectedDemand = 
             break;
         }
         const quantity = ingredient.qty * node.batches;
-        const target = resolveBio(ingredient.name, index);
+        const target = ingredient.canonicalId ? bioReaderV4.pageFor(index,ingredient.canonicalId) : resolveBio(ingredient.name, index);
         if (!target || dependencyWouldCycle(target, nextStack, index)) {
             const childPermit = await admitExpansion(nextStack.length, quantity);
             if (!childPermit.allowed) {
@@ -1962,10 +2014,10 @@ async function expandBio(page, requiredQty, index, stack = [], expectedDemand = 
             }
             if (!target) {
                 addLeaf("unresolved:" + normalize(ingredient.name),
-                    ingredient.name, ingredient.type, quantity, null, "未建立 / 範圍外", expectedInputs);
+                    ingredient.displayLabel || ingredient.name, ingredient.type, quantity, null, "未建立 / 範圍外", expectedInputs);
             }
             node.children.push(treeNode(target, quantity, {
-                name: target?.file?.name || ingredient.name,
+                name: ingredient.displayLabel || target?.file?.name || ingredient.name,
                 type: target ? getBioType(target.type) : ingredient.type,
                 leaf: true, unresolved: !target, cycle: Boolean(target),
                 ...(expectedInputs ? { expectedDemand: true } : {})
@@ -2028,31 +2080,40 @@ function renderRecipeControls(node, parent) {
         row.append(caption, select);
         parent.appendChild(row);
     }
-    if (node.recipeOptions?.length > 1) {
-        const path = node.page.file.path;
-        const groups = bioReaderV4.recipeRouteGroups(node.recipeOptions);
+    if (node.recipeOptions?.length > 1 || (node.page && recipeChoices.has(routeOwner(node.page)) && !node.selectedRecipeKey)) {
+        const path = routeOwner(node.page);
+        const groups = bioReaderV4.recipeRouteGroups(node.recipeOptions||[]);
         const currentGroup = groups.find(group => group.recipes.some(recipe => recipe.key === node.selectedRecipeKey));
-        if (currentGroup && groups.some(group => group.recipes.length > 1 &&
+        const activeRoute=currentGroup?.recipes.find(r=>r.key===node.selectedRecipeKey);
+        const sameDevice=r=>activeRoute && (activeRoute.canonicalMachineId ? activeRoute.canonicalMachineId===r.canonicalMachineId :
+            !r.canonicalMachineId && r.provider===activeRoute.provider && r.machine===activeRoute.machine && r.sourceRecipeId && activeRoute.sourceRecipeId);
+        if (currentGroup && groups.every(g=>g.recipes.length===1 || g.recipes.filter(r=>r.preferred).length===1 || g.recipes.filter(sameDevice).length===1) && groups.some(group => group.recipes.length > 1 &&
             ((group.provider && group.provider !== "Minecraft 原版") || group.recipes.every(recipe => recipe.sourceRecipeId)))) {
             if (groups.length > 1) {
                 addSelect("材料路線", groups.map(group => ({
-                    value: group.key, group: group.provider, label: group.label
+                    value: group.key, group: group.provider, label: group.label, title: group.recipes.map(r=>r.sourceRecipeId).join(", ")
                 })), currentGroup.key, value => {
                     const group = groups.find(candidate => candidate.key === value);
-                    recipeChoices.set(path, bioReaderV4.preferredRecipe(group.recipes, preferredStage).key);
+                    const explicit=group.recipes.filter(r=>r.preferredStages?.includes(preferredStage));
+                    const preferred=group.recipes.filter(r=>r.preferred);
+                    const choices=explicit.length?explicit:preferred.length?preferred:group.recipes.filter(sameDevice);
+                    if(group.recipes.length>1 && choices.length!==1){
+                        analysisWarnings.set("ambiguous:"+path,"多個設備未指定唯一 Preferred，請直接選擇完整路線");return;
+                    }
+                    recipeChoices.set(path,(choices[0]||group.recipes[0]).key);
                 });
             }
             if (currentGroup.recipes.length > 1) {
-                const machineName = recipe => recipe.machine?.split("/").at(-1) || "無/手動";
+                const machineName = recipe => recipe.machineLabel || recipe.machine?.split("/").at(-1) || "無/手動";
                 addSelect("設備", currentGroup.recipes.map((recipe, index) => {
                     const name = machineName(recipe);
                     const duplicate = currentGroup.recipes.some(other => other !== recipe && machineName(other) === name);
-                    return { value: recipe.key, label: duplicate ? name + " ｜ " + (recipe.sourceRecipeId || (index + 1)) : name,
-                        title: bioReaderV4.recipeLabel(recipe) };
+                    return { value: recipe.key, label: duplicate ? name + " ｜ " + (recipe.sourceRecipeId || "待辨識") : name,
+                        title: bioReaderV4.recipeLabel(recipe)+" ｜ "+(recipe.canonicalMachineId||recipe.sourceMachineId||"待確認")+" ｜ "+(recipe.sourceRecipeId||"待確認") };
                 }), node.selectedRecipeKey, value => recipeChoices.set(path, value));
             }
         } else {
-            addSelect("取得路線", bioReaderV4.recipeMenuOptions(node.recipeOptions), node.selectedRecipeKey,
+            addSelect("取得路線", bioReaderV4.recipeMenuOptions(node.recipeOptions||[]), node.selectedRecipeKey,
                 value => recipeChoices.set(path, value));
         }
         if (recipeChoices.has(path)) {
@@ -2791,7 +2852,7 @@ async function rebuildAnalysis(
 
         // 每次都完整重算。
         // 配方切換時先在記憶體中算完，再一次替換畫面，避免結果暫時消失。
-        parseCache.clear(); resolvedParseCache.clear();
+        refsCache=null; parseCache.clear(); resolvedParseCache.clear();
         analysisWarnings.clear();
         analysisBudget = bioReportsV4.createBudget(currentLimits());
         equipmentSteps = [];
@@ -2898,7 +2959,7 @@ async function analyzePage(page) {
 
 
     // 新目標 → 清空上一個目標的局部配方選擇。
-    recipeChoices.clear();
+    // Canonical selections survive navigation; reset only by explicit action.
     ingredientChoices.clear();
 
     currentAnalysisPage =
@@ -3214,7 +3275,7 @@ async function registerMachine(machineName, index, depth = 0, tutorialDepth = 0,
     }
     processingMachines.add(key);
     const nextTrail = [...dependencyTrail, page.file.path];
-    const entry = { name: page.file.name, page, status: "需建造" };
+    const entry = { name: canonicalDisplay(page), page, status: "需建造" };
     machineList.set(key, entry);
     try {
         const parsed = await parseResolvedBio(page, index);
@@ -3226,7 +3287,7 @@ async function registerMachine(machineName, index, depth = 0, tutorialDepth = 0,
         const batches = bioReportsV4.recipeBatches(1, recipe);
         const expectedInputs = bioReportsV4.isProbabilistic(recipe.chance);
         if (!Number.isFinite(batches)) { entry.status = "未分析：材料需求數量超出可計算範圍"; return false; }
-        if (recipe.machine) complete = await registerMachine(recipe.machine, index, depth + 1, tutorialDepth + 1, page.file.name, nextTrail);
+        if (recipe.machine) complete = await registerMachine(recipe.canonicalMachineId || recipe.machine, index, depth + 1, tutorialDepth + 1, page.file.name, nextTrail);
         for (const ingredient of recipe.ingredients) {
             const next = analysisBudget.check(depth + 1);
             if (!next.allowed) {
@@ -3235,12 +3296,12 @@ async function registerMachine(machineName, index, depth = 0, tutorialDepth = 0,
                 break;
             }
             const required = ingredient.qty * batches;
-            const material = resolveBio(ingredient.name, index);
+            const material = ingredient.canonicalId ? bioReaderV4.pageFor(index,ingredient.canonicalId) : resolveBio(ingredient.name, index);
             if (!material) {
                 const leafPermit = await admitExpansion(depth + 1, required);
                 if (!leafPermit.allowed) { complete = false; break; }
                 addLeafTo(machineLeafTotals, "unresolved:" + normalize(ingredient.name),
-                    ingredient.name, ingredient.type, required, null, "未建立 / 範圍外", expectedInputs);
+                    ingredient.displayLabel || ingredient.name, ingredient.type, required, null, "未建立 / 範圍外", expectedInputs);
                 complete = false;
             } else if (!await expandMachineMaterial(material, required, index, [], depth + 1, tutorialDepth + 1, page.file.name, nextTrail, expectedInputs)) complete = false;
         }
@@ -3269,7 +3330,7 @@ async function expandMachineMaterial(page, requiredQty, index, stack = [], depth
     }
     let complete = true;
     const nextTrail = [...dependencyTrail, page.file.path];
-    if (recipe.machine) complete = await registerMachine(recipe.machine, index, depth + 1, tutorialDepth + 1, page.file.name, nextTrail);
+    if (recipe.machine) complete = await registerMachine(recipe.canonicalMachineId || recipe.machine, index, depth + 1, tutorialDepth + 1, page.file.name, nextTrail);
     const batches = bioReportsV4.recipeBatches(requiredQty, recipe);
     const expectedInputs = expectedDemand || bioReportsV4.isProbabilistic(recipe.chance);
     if (!Number.isFinite(batches)) {
@@ -3285,12 +3346,12 @@ async function expandMachineMaterial(page, requiredQty, index, stack = [], depth
             break;
         }
         const required = ingredient.qty * batches;
-        const target = resolveBio(ingredient.name, index);
+        const target = ingredient.canonicalId ? bioReaderV4.pageFor(index,ingredient.canonicalId) : resolveBio(ingredient.name, index);
         if (!target) {
             const leafPermit = await admitExpansion(depth + 1, required);
             if (!leafPermit.allowed) { complete = false; break; }
             addLeafTo(machineLeafTotals, "unresolved:" + normalize(ingredient.name),
-                ingredient.name, ingredient.type, required, null, "未建立 / 範圍外", expectedInputs);
+                ingredient.displayLabel || ingredient.name, ingredient.type, required, null, "未建立 / 範圍外", expectedInputs);
             complete = false;
         } else if (dependencyWouldCycle(target, nextStack, index)) {
             analysisWarnings.set("machine-material-cycle:" + target.file.path,

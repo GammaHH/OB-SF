@@ -49,7 +49,11 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
             aliases.set(key, identities);
         }
     }
+    const catalogPath=path.join(root,"BIO engine/p5-identity.json");
+    const catalog=fs.existsSync(catalogPath)?JSON.parse(fs.readFileSync(catalogPath,"utf8")):null;
     const resolveName = value => {
+        if(typeof value==="string" && value.includes(":"))return "item:"+value;
+        if(catalog?.ambiguous.includes(normalize(value)))throw Error("AMBIGUOUS_IDENTITY "+value);
         if (value && reader.isManualMachine(value)) return 'manual';
         const matches = aliases.get(normalize(value));
         return matches?.size === 1 ? [...matches][0] : value;
@@ -57,6 +61,8 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
     const routeKey = route => route.external ? JSON.stringify([route.provider, 'external', route.sourceText]) :
         JSON.stringify([route.provider, routeKeys(route, resolveName).exact]);
     function reference(id) {
+        if(registry.provider_id==='slimefun5' && !reader.canonicalEntry(catalog,id))throw Error('UNKNOWN_IDENTITY '+id);
+        if(!/^(minecraft:[a-z0-9_./-]+|slimefun:[A-Z0-9_.-]+)$/.test(id))throw Error("UNKNOWN_IDENTITY "+id);
         const match = inventory.get('item', id);
         if (match.presence === 'CONFLICT') throw new Error('材料 BIO 身分有歧義：' + id);
         if (match.presence === 'PRESENT') return { text: '[[' + match.matches[0].path.replace(/\.md$/i,'') + '|' + match.matches[0].name + ']]',
@@ -82,6 +88,7 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
     }
     for (const item of eligible) {
         if (!item.id.startsWith('slimefun:') && !item.id.startsWith('minecraft:')) throw new Error('此 namespace 尚未定義 BIO 身分 adapter：'+item.id);
+        if(registry.provider_id==="slimefun5"&&!reader.canonicalEntry(catalog,item.id))throw Error("UNKNOWN_OUTPUT "+item.id);
         const existing = inventory.get('item', item.id);
         if (fromFormal && existing.presence !== 'PRESENT') throw new Error('--from-formal 需要唯一正式 BIO：' + item.id);
         const queued = !fromFormal || Boolean(registry.completeness);
@@ -97,6 +104,7 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
         const target = decision.folder + '/' + decision.name + '.md';
         const providerFolder = providers.find(([folder]) => folder === decision.folder || decision.folder.startsWith(folder + '/'))?.[0];
         if (!providerFolder && existing.presence !== 'PRESENT') throw new Error('正式目的地的 Provider 與來源不符');
+        if ([...currentDocs.keys()].some(p=>p!==target && p.normalize("NFC").toLowerCase()===target.normalize("NFC").toLowerCase()))throw Error("PATH_CONFLICT");
         if (destinationPaths.has(target.toLowerCase())) throw new Error('同批正式目的地重複');
         destinationPaths.add(target.toLowerCase());
         if (existing.presence === 'PRESENT' && existing.matches[0].path !== target) throw new Error('既有 BIO 不可在生成時改名或搬移：' + item.id);
@@ -131,6 +139,10 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
             const parsed = reader.parseBIO([...headings(section), ...block].join('\n'));
             if (parsed.diagnostics.length || parsed.recipes.length !== 1) throw new Error('候選取得路線無法唯一解析：' + item.id);
             const route = parsed.recipes[0];
+            if(registry.provider_id==="slimefun5" && route.sourceRecipeId){
+                const bound=reader.canonicalView(route,catalog,item.id);
+                if(bound.identityError)throw Error(bound.identityError+" "+route.sourceRecipeId);
+            }
             if (expectedOutputs && JSON.stringify(reader.routeOutputSemantics(route)) !== JSON.stringify(expectedOutputs))
                 throw new Error('候選配方機率或副產物無法完整讀回：' + item.id);
             const ids = Array.isArray(recipeIdOrIds) ? recipeIdOrIds : recipeIdOrIds ? [recipeIdOrIds] : [];
@@ -212,11 +224,14 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
                 if (entry === 'SKIP') continue;
                 const recipe = entry || rawRecipe;
                 const ids = entry?.sourceRecipeIds || [rawRecipe.recipeId];
-                const machineId = recipe.machineId?.split(':').at(-1) || recipe.sourceType?.replace(/^RecipeType\./,'');
+                const machineId = recipe.machineId;
+                if(registry.provider_id==="slimefun5" && machineId && !/^slimefun:[A-Z0-9_.-]+$/.test(machineId))throw Error("UNKNOWN_MACHINE "+machineId);
+                const entryById=reader.canonicalEntry(catalog,machineId);
+                if(registry.provider_id==="slimefun5" && machineId && (!entryById?.machine?.mapped || !entryById.machine.classified || (entryById.machine.sourceTypes && !entryById.machine.sourceTypes.includes(recipe.sourceType))))throw Error("UNKNOWN_MACHINE "+machineId);
                 const machineLink = recipe.machineId ? reference(recipe.machineId).text : null;
                 const machine = reader.isManualMachine(recipe.machine) && recipe.machine ? recipe.machine :
                     machineLink?.startsWith('[[') ? machineLink :
-                    machineDictionary.machines.get(machineId) || recipe.machine || machineLink;
+                    entryById?.machine?.original || (registry.provider_id!=="slimefun5" && (machineDictionary.machines.get(machineId?.split(":").at(-1)) || recipe.machine)) || machineLink;
                 if (!machine || machine===recipe.machineId || /^[a-z]+:/.test(machine)) throw new Error('生產設備無法從共用 Mapping 確認：' + (recipe.machineId || recipe.sourceType));
                 const classified = classifyMachineRecipe({ machine, sourceType: recipe.sourceType, provider: provider.heading,
                     section: recipe.section || '常規' }, machineRules.rules);

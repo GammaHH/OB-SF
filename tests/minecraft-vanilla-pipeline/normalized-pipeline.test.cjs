@@ -596,6 +596,13 @@ test('SF5 pilot keeps registered and inherited production routes through Preview
         .map(recipe => recipe.machineId.split(':').at(-1)))];
     f.write('Recipe Mapping Draft.md', mapping.replaceAll('slimefun4', 'slimefun5').replaceAll('Slimefun4', 'Slimefun5') +
         allMachines.map(id => '| Slimefun5 | ' + id + ' | 常規 | true |\n').join(''));
+    require('../fixtures/p5-catalog.cjs')(f.write, {
+        'slimefun:BATTERY':'電池', 'slimefun:STEEL_INGOT':'鋼錠',
+        'slimefun:IRON_DUST':'鐵粉', 'slimefun:COPPER_INGOT':'銅錠', 'slimefun:SULFATE':'硫酸鹽',
+        'slimefun:ZINC_INGOT':'鋅錠', 'minecraft:redstone':'紅石', 'minecraft:iron_ingot':'鐵錠',
+        'slimefun:CARBON':'碳', 'slimefun:COMPRESSED_CARBON':'壓縮碳',
+        'minecraft:coal':'煤炭', 'minecraft:coal_block':'煤炭方塊', 'minecraft:diamond':'鑽石'
+    }, allMachines);
     for (const id of allMachines)
         f.write('SF-Test/' + id + '.md', '---\ntype: sf-item\nid: ' + id +
             '\n---\n# 合成/取得\n### 外部取得\n- 採集：測試。\n');
@@ -696,6 +703,9 @@ test('SF5 routes for a native item reuse its Minecraft BIO and link the same ite
     const f = fixture(t);
     const sf5Mapping = mapping.replaceAll('slimefun4', 'slimefun5').replaceAll('Slimefun4', 'Slimefun5');
     f.write('Recipe Mapping Draft.md', sf5Mapping);
+    require('../fixtures/p5-catalog.cjs')(f.write, {
+        'slimefun:CAN':'罐頭', 'minecraft:iron_ingot':'鐵錠', 'minecraft:raw_iron':'粗鐵'
+    });
     const data = input();
     data.provider_id = 'slimefun5';
     const nativeId = 'minecraft:iron_ingot';

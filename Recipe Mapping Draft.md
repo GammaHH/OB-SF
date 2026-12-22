@@ -24,6 +24,31 @@ active_preview_manifest:
 | Minecraft 原版 | 切石機     |            | 切石加工    | true    |
 | Minecraft 原版 | 鍛造台     |            | 鍛造配方    | true    |
 | SF-基礎機器(原版)  | 冶煉爐     |            | 熔煉配方    | true    |
+| SF5-原版 | 電動壓縮機 | ELECTRIC_PRESS | 常規 | true |
+| SF5-原版 | 電動壓縮機 - II | ELECTRIC_PRESS | 常規 | true |
+| SF5-原版 | 自動乾燥機 | AUTO_DRIER | 常規 | true |
+| SF5-原版 | 遠古祭壇 | ANCIENT_ALTAR | 常規 | true |
+| SF5-原版 | 冷卻機 | FREEZER | 常規 | true |
+| SF5-原版 | 冷卻機 (II) | FREEZER | 常規 | true |
+| SF5-原版 | 冷卻機 (III) | FREEZER | 常規 | true |
+| SF5-原版 | 簡易冶煉爐 | MAKESHIFT_SMELTERY | 常規 | true |
+| SF5-原版 | 電動製錠機 | ELECTRIC_INGOT_FACTORY | 常規 | true |
+| SF5-原版 | 電動製錠機 (II) | ELECTRIC_INGOT_FACTORY | 常規 | true |
+| SF5-原版 | 電動製錠機 (II) | ELECTRIC_INGOT_FACTORY_2 | 常規 | true |
+| SF5-原版 | 電動製錠機 (III) | ELECTRIC_INGOT_FACTORY | 常規 | true |
+| SF5-原版 | 電動製錠機 (III) | ELECTRIC_INGOT_FACTORY_3 | 常規 | true |
+| SF5-原版 | 電動碎錠機 | ELECTRIC_INGOT_PULVERIZER | 常規 | true |
+| SF5-原版 | 魔法工作台 | MAGIC_WORKBENCH | 常規 | true |
+| SF5-原版 | 榨汁機 | JUICER | 常規 | true |
+| SF5-原版 | 食品製造機 | FOOD_FABRICATOR | 常規 | true |
+| SF5-原版 | 盔甲鍛造台 | ARMOR_FORGE | 常規 | true |
+| SF5-原版 | 加熱壓力艙 | HEATED_PRESSURE_CHAMBER | 常規 | true |
+| SF5-原版 | 加熱壓力艙 - II | HEATED_PRESSURE_CHAMBER | 常規 | true |
+| SF5-原版 | 煉油廠 | REFINERY | 常規 | true |
+| SF5-原版 | 壓力艙 | PRESSURE_CHAMBER | 常規 | true |
+| SF5-原版 | 食品堆肥機 | FOOD_COMPOSTER | 常規 | true |
+| SF5-原版 | 食品堆肥機 (II) | FOOD_COMPOSTER | 常規 | true |
+| SF5-原版 | 食品製造機 (II) | FOOD_FABRICATOR | 常規 | true |
 | SF5-原版 | 壓縮機 | COMPRESSOR | 常規 | true |
 | SF5-原版 | 碳壓縮機 | CARBON_PRESS | 常規 | true |
 | SF5-原版 | 碳壓縮機 - II | CARBON_PRESS | 常規 | true |
@@ -166,6 +191,23 @@ Java 的 `RecipeType.ENHANCED_CRAFTING_TABLE`、YAML 的 `recipe_type: ENHANCED_
 | GRIND_STONE             | 磨石      | true    |
 | GOLD_PAN                | 淘金盤     | true    |
 | HEATED_PRESSURE_CHAMBER | 加熱壓力艙   | true    |
+| ELECTRIC_PRESS | 電動壓縮機 | true |
+| ELECTRIC_PRESS_2 | 電動壓縮機 - II | true |
+| AUTO_DRIER | 自動乾燥機 | true |
+| FREEZER | 冷卻機 | true |
+| FREEZER_2 | 冷卻機 (II) | true |
+| FREEZER_3 | 冷卻機 (III) | true |
+| ELECTRIC_INGOT_FACTORY | 電動製錠機 | true |
+| ELECTRIC_INGOT_FACTORY_2 | 電動製錠機 (II) | true |
+| ELECTRIC_INGOT_FACTORY_3 | 電動製錠機 (III) | true |
+| ELECTRIC_INGOT_PULVERIZER | 電動碎錠機 | true |
+| FOOD_FABRICATOR | 食品製造機 | true |
+| HEATED_PRESSURE_CHAMBER_2 | 加熱壓力艙 - II | true |
+| REFINERY | 煉油廠 | true |
+| FOOD_COMPOSTER | 食品堆肥機 | true |
+| FOOD_COMPOSTER_2 | 食品堆肥機 (II) | true |
+| FOOD_FABRICATOR_2 | 食品製造機 (II) | true |
+| MAKESHIFT_SMELTERY | 簡易冶煉爐 | true |
 <!-- obsf:machine-dictionary:end -->
 
 > 增加設備時範例：`| CUSTOM_CRAFTING_TABLE | 自訂合成台 | true |`。手動模式的設備選單也會自動加入啟用的名稱；Java / YAML 則使用原始 ID 查表。每次執行 Mini Parser 都會重新讀取本檔，無須重啟 Obsidian。

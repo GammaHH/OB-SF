@@ -465,7 +465,12 @@ function parseBIO(text, metadata = {}, { onRecipe, onPreferred } = {}) {
         }));
         const ordinal = duplicates.get(identity) || 0;
         duplicates.set(identity, ordinal + 1);
-        recipe.key = identity + "-" + ordinal;
+        recipe.legacyKey = identity + "-" + ordinal;
+        recipe.key = selectionId(recipe) || recipe.legacyKey;
+    }
+    for(const recipe of valid) {
+        recipe.legacyUnique = duplicates.get(recipe.legacyKey.split("-")[0])===1;
+        if(valid.filter(x=>x.key===recipe.key).length!==1 || diagnostics.some(d=>["INVALID_SOURCE_RECIPE_REFS","DUPLICATE_SOURCE_RECIPE"].includes(d.code))) recipe.identityError="AMBIGUOUS_SOURCE";
     }
     return { defaultOutput, recipes: valid, diagnostics, preferredMarkers, explicitPreferred, stageMarkers, stagePreferred };
 }
@@ -595,12 +600,15 @@ function preferredRecipe(recipes, stage) {
 
 function chooseRecipe(pagePath, recipes, routeChoices, ingredientChoices,
     { isChoiceAllowed = () => true, stage, stageRouteWouldCycle = () => false } = {}) {
-    const manual = recipes.find(value => value.key === routeChoices.get(pagePath));
+    const saved=routeChoices.has(pagePath)?restoreChoice(recipes,routeChoices.get(pagePath)):null;
+    if(saved && !saved.route)return null;
+    const manual=saved?.route;
+    if(!manual && recipes.some(r=>r.identityError))return null;
     const staged = manual ? null : preferredRecipe(recipes, stage);
     const universal = staged && preferredRecipe(recipes);
     const stageFallback = Boolean(staged && universal !== staged && stageRouteWouldCycle(staged));
     const recipe = manual || (stageFallback ? universal : staged);
-    if (!recipe) return null;
+    if (!recipe || recipe.identityError) return null;
     let blocked = false;
     const ingredients = recipe.ingredients.map((ingredient, index) => {
         if (!ingredient.choices?.length) return ingredient;
@@ -640,8 +648,8 @@ function recipeLabel(recipe, options = {}) {
         (ingredient.label || ingredient.name.split("/").pop()) + " ×" + ingredient.qty
     ).join(" + ");
     const outcomes = outputLabel(recipe);
-    if (options.compact) return (recipe.machine || "無/手動") + " ｜ " + materials + effectLabel + outcomes;
-    return (recipe.provider ? recipe.provider + " ｜ " : "") + (recipe.section || "未分類") + " ｜ " + (recipe.machine || "無/手動") +
+    if (options.compact) return (recipe.machineLabel || recipe.machine || "無/手動") + " ｜ " + materials + effectLabel + outcomes;
+    return (recipe.provider ? recipe.provider + " ｜ " : "") + (recipe.section || "未分類") + " ｜ " + (recipe.machineLabel || recipe.machine || "無/手動") +
         " ｜ " + materials + " ｜ output " + recipe.output + "/批" + effectLabel + outcomes;
 }
 
@@ -656,7 +664,7 @@ function outputLabel(recipe) {
 function recipeRouteGroups(recipes) {
     const groups = new Map();
     for (const recipe of recipes) {
-        const materials = recipe.ingredients.map(({ label, ...ingredient }) => JSON.stringify({
+        const materials = recipe.ingredients.map(({ label, displayLabel, ...ingredient }) => JSON.stringify({
             ...ingredient,
             choices: ingredient.choices?.map(({ label, ...choice }) => choice)
         })).sort();
@@ -675,7 +683,12 @@ function recipeRouteGroups(recipes) {
         }
         groups.get(key).recipes.push(recipe);
     }
-    return [...groups.values()];
+    const result=[...groups.values()];
+    const counts=new Map();
+    for(const group of result)counts.set(group.label,(counts.get(group.label)||0)+1);
+    for(const group of result)if(counts.get(group.label)>1)
+        group.label+=" ｜ "+group.recipes.map(r=>r.sourceRecipeId||"待辨識").sort().join(",");
+    return result;
 }
 
 function recipeMenuOptions(recipes) {
@@ -687,14 +700,11 @@ function recipeMenuOptions(recipes) {
         const key = JSON.stringify([option.group, option.label]);
         counts.set(key, (counts.get(key) || 0) + 1);
     }
-    const seen = new Map();
     for (const option of options) {
         const key = JSON.stringify([option.group, option.label]);
-        if (counts.get(key) > 1 && !option.recipe.external) option.label += " ｜ 產量 " + option.recipe.output + "/批";
-        const unique = JSON.stringify([option.group, option.label]);
-        const ordinal = (seen.get(unique) || 0) + 1;
-        seen.set(unique, ordinal);
-        if (ordinal > 1) option.label += "（路線 " + ordinal + "）";
+        if (counts.get(key)>1) option.label += " ｜ 產量 " + option.recipe.output + "/批 ｜ " + (option.recipe.sourceRecipeId || "待辨識");
+        if (option.recipe.canonicalId) option.title += " ｜ "+[option.recipe.canonicalId,option.recipe.canonicalMachineId,...option.recipe.ingredients.map(i=>i.canonicalId),option.recipe.sourceRecipeId].join(" / ");
+        if(option.recipe.identityError) option.label="〔待確認〕"+option.label;
     }
     return options.map(({ recipe, ...option }) => option);
 }
@@ -704,3 +714,93 @@ function isManualMachine(value) {
 }
 
 module.exports = { parseBIO, parseChance, routeOutputSemantics, sourceRouteKey, isTagBIO, isManualMachine, inferExceptSelfGroupId, resolveRecipeExclusions, allowedRecipes, providerAllowed, chooseRecipe, preferredRecipe, isPendingAcquisition, dependencyWouldCycle, ingredientKey, recipeLabel, recipeRouteGroups, recipeMenuOptions, formatRecipeNote, recipeNoteKey, readLink };
+
+function selectionId(route) {
+    const ids = route.sourceRecipeIds || (route.sourceRecipeId ? [route.sourceRecipeId] : []);
+    if (!ids.length || !ids.every(id=>typeof id==="string" && /^[A-Za-z0-9_-]+$/.test(id)) ||
+        new Set(ids).size !== ids.length) return null;
+    return "obsf-route-v1:"+JSON.stringify([route.provider || "", [...ids].sort()]);
+}
+function restoreChoice(routes, saved) {
+    const matches=routes.filter(r=>r.key===saved || (r.legacyKey===saved && r.legacyUnique));
+    if(matches.length!==1 || matches[0].identityError || routes.filter(r=>r.key===matches[0].key).length!==1)
+        return {status:"AMBIGUOUS_OR_UNKNOWN",previous:saved};
+    return {status:matches[0].key===saved?"EXACT":"UNIQUE_LEGACY",previous:saved,key:matches[0].key,route:matches[0]};
+}
+function canonicalEntry(catalog,id) {
+    if(typeof id!=="string" || !/^(?:minecraft:[a-z0-9_./-]+|slimefun:[A-Z0-9_.-]+)$/.test(id) ||
+       !catalog || !Object.hasOwn(catalog.items,id)) return null;
+    const x=catalog.items[id];
+    return x.id===id && x.localization && !x.conflict ? x : null;
+}
+function pageIdentity(page) {
+    const raw=page?.minecraft_id || page?.id;
+    if(typeof raw!=="string")return null;
+    if(raw.includes(":"))return raw;
+    if(String(page.type).startsWith("sf-"))return "slimefun:"+raw;
+    return null;
+}
+function canonicalView(route,catalog,owner) {
+    const id=route.sourceRecipeId;
+    if(!id)return route;
+    const src=Object.hasOwn(catalog.routes,id)?catalog.routes[id]:null;
+    if(!src) return route.provider==="SF5-原版" ? {...route,identityError:"UNKNOWN_SOURCE"} : route;
+    const fail=identityError=>({...route,identityError});
+    if(route.sourceRecipeIds?.length>1 || owner!==src.output || route.sourceMachineId!==src.machine ||
+       route.output!==src.qty || route.ingredients.length!==src.inputs.length || route.provider!==src.provider)
+        return fail("SOURCE_IDENTITY");
+    const machine=canonicalEntry(catalog,src.machine),output=canonicalEntry(catalog,owner);
+    if(!machine||!output||!machine.machine || ![machine.target,machine.id,machine.machine.original].filter(Boolean).includes(route.machine))
+        return fail("MACHINE_LINK_IDENTITY");
+    const ingredients=[];
+    for(const [i,a] of route.ingredients.entries()){
+        const want=src.inputs[i], item=canonicalEntry(catalog,want.id);
+        if(!item || a.qty!==want.qty || ![item.target,item.id].filter(Boolean).includes(a.name))
+            return fail("INPUT_LINK_IDENTITY");
+        ingredients.push({...a,canonicalId:item.id,linkTarget:item.target,displayLabel:item.display,label:item.display});
+    }
+    return {...route,ingredients,canonicalId:owner,displayLabel:output.display,canonicalMachineId:machine.id,
+        machineTarget:machine.target,machineLabel:machine.display+(machine.machine.mapped&&machine.machine.classified?"":"〔待映射 "+machine.id+"〕")};
+}
+function decisionState(x){
+    const blockers=["recipe_review","identity_review","localization_review","display_review"].filter(k=>x[k]!=="APPROVED");
+    if(!["PRESENT","MISSING"].includes(x.bio_existence))blockers.push("PATH_CONFLICT_OR_UNKNOWN");
+    const ready=!blockers.length;
+    const publish=ready && x.bio_existence==="PRESENT" && x.publication_scan==="APPROVED" && x.preferred_confirmed===true;
+    return {preferred_decision:ready?"ELIGIBLE":"HOLD",publish_readiness:publish?"SCAN_APPROVED":"BLOCKED",
+        blocker_reasons:[...blockers,...(x.bio_existence==="MISSING"?["PUBLISH_ONLY_MISSING_BIO"]:[]),
+            ...(!publish?["PUBLICATION_GATE"]:[])].join("|")};
+}
+function recordDecision(store,catalog,id,rid,review){
+    if(!canonicalEntry(catalog,id)||catalog.routes[rid]?.output!==id || review.recipe_id!==rid ||
+        review.item!==id || decisionState(review).preferred_decision!=="ELIGIBLE" || store.has(id))
+        throw Error("REVIEW_REQUIRED");
+    store.set(id,{canonicalId:id,sourceRecipeId:rid});
+}
+function pageFor(index,id){
+    if(typeof id!=="string"||!/^(?:minecraft:[a-z0-9_./-]+|slimefun:[A-Z0-9_.-]+)$/.test(id))return null;
+    return index.byCanonical?.get(id)||null;
+}
+function uniqueIndex(map,key,value){
+    if(!key)return;
+    if(!map.has(key))map.set(key,value);
+    else if(map.get(key)!==value)map.set(key,null);
+}
+function choiceStore(storage,prefix){
+    const cache=new Map();
+    function persist(){storage.setItem(prefix,JSON.stringify([...cache]));}
+    const saved=storage.getItem(prefix);
+    if(saved)for(const [page,key] of JSON.parse(saved)){
+        if(cache.has(page)||typeof page!=="string"||typeof key!=="string")throw Error("AMBIGUOUS_SELECTION");
+        cache.set(page,key);
+    }
+    const transient=new Map();
+    return {get:p=>transient.get(p)??cache.get(p),has:p=>transient.has(p)||cache.has(p),
+        set(p,k){if(!k.startsWith("obsf-route-v1:")){
+            if(cache.has(p)) throw Error("RESET_REQUIRED");
+            transient.set(p,k);return;
+        }
+        transient.delete(p);cache.set(p,k);persist();},
+        delete(p){transient.delete(p);cache.delete(p);persist();}};
+}
+Object.assign(module.exports,{selectionId,restoreChoice,canonicalEntry,canonicalView,decisionState,recordDecision,pageIdentity,pageFor,uniqueIndex,choiceStore});

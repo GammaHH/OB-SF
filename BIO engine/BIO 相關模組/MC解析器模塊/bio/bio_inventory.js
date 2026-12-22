@@ -59,7 +59,11 @@ function buildBIOInventory(documents, options = {}) {
     }
     const conflicts = [...byIdentity.entries()].filter(([, values]) => values.length > 1)
         .map(([key, values]) => ({ key, paths: values.map(value => value.path) }));
+    const vanillaOnly = entries.every(e=>e.kind!=="item" || e.id.startsWith("minecraft:"));
     const get = (kind, rawId) => {
+        if(kind==="item" && vanillaOnly && typeof rawId==="string" && /^[A-Z0-9_]+$/.test(rawId)) rawId=canonicalId(rawId);
+        if (kind==="item" && (typeof rawId!=="string" || !/^(minecraft:[a-z0-9_./-]+|slimefun:[A-Z0-9_.-]+)$/.test(rawId)))
+            return {kind,id:rawId,presence:"INVALID",matches:[]};
         const id = kind === "group" ? rawId
             : kind === "tag" && /^custom:[A-Za-z0-9_.:-]+$/.test(rawId || "") ? rawId.toLowerCase()
             : canonicalId(rawId);
