@@ -11221,6 +11221,20 @@
       "existingAliases": [],
       "approvedAlias": [],
       "aliasFlags": []
+    },
+    "minecraft:iron_chain": {
+      "id": "minecraft:iron_chain",
+      "localization": "鐵鏈",
+      "display": "鐵鏈",
+      "title": "鐵鏈",
+      "target": "MC-物品資料庫/鐵鏈",
+      "conflict": false,
+      "existingAliases": [
+        "IRON_CHAIN",
+        "minecraft:iron_chain"
+      ],
+      "approvedAlias": [],
+      "aliasFlags": []
     }
   },
   "routes": {
@@ -32940,6 +32954,7 @@
     "抗凋零黑曜石": "slimefun:WITHER_PROOF_OBSIDIAN",
     "抗凋零玻璃": "slimefun:WITHER_PROOF_GLASS",
     "堆肥箱": "minecraft:composter",
-    "鎖鏈": "minecraft:chain"
+    "鎖鏈": "minecraft:chain",
+    "鐵鏈": "minecraft:iron_chain"
   }
 }

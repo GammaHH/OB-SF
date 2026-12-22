@@ -598,14 +598,24 @@ function preferredRecipe(recipes, stage) {
     return (matches.length === 1 ? matches[0] : null) || recipes.find(recipe => recipe.preferred) || recipes[0];
 }
 
+function ambiguousPreferred(recipes,stage) {
+    const designated=recipes.filter(r=>stage && r.preferredStages?.includes(stage));
+    return designated.length>1;
+}
+
 function chooseRecipe(pagePath, recipes, routeChoices, ingredientChoices,
     { isChoiceAllowed = () => true, stage, stageRouteWouldCycle = () => false } = {}) {
     const saved=routeChoices.has(pagePath)?restoreChoice(recipes,routeChoices.get(pagePath)):null;
     if(saved && !saved.route)return null;
     const manual=saved?.route;
-    if(!manual && recipes.some(r=>r.identityError))return null;
-    const staged = manual ? null : preferredRecipe(recipes, stage);
-    const universal = staged && preferredRecipe(recipes);
+
+    if (!manual && ambiguousPreferred(recipes,stage)) return null;
+    const eligible = recipes.filter(r=>!r.identityError);
+    const designated = recipes.filter(r=>stage && r.preferredStages?.includes(stage));
+    const defaults = recipes.filter(r=>r.preferred);
+    if (!manual && (designated.length ? designated : defaults).some(r=>r.identityError)) return null;
+    const staged = manual ? null : preferredRecipe(eligible, stage);
+    const universal = staged && (defaults[0] || eligible[0]);
     const stageFallback = Boolean(staged && universal !== staged && stageRouteWouldCycle(staged));
     const recipe = manual || (stageFallback ? universal : staged);
     if (!recipe || recipe.identityError) return null;
@@ -787,20 +797,330 @@ function uniqueIndex(map,key,value){
     else if(map.get(key)!==value)map.set(key,null);
 }
 function choiceStore(storage,prefix){
-    const cache=new Map();
-    function persist(){storage.setItem(prefix,JSON.stringify([...cache]));}
-    const saved=storage.getItem(prefix);
-    if(saved)for(const [page,key] of JSON.parse(saved)){
+    let cache=new Map();
+    function persist(next){
+        if(storage.getItem(prefix)!==saved)throw Error('STALE_SELECTION');
+        const encoded=JSON.stringify([...next]);
+        storage.setItem(prefix,encoded);
+        if(storage.getItem(prefix)!==encoded)throw Error('PERSISTENCE_FAILED');
+        saved=encoded;cache=next;
+    }
+    let saved=storage.getItem(prefix);
+    const entries=saved==null?[]:JSON.parse(saved);
+    if(!Array.isArray(entries)||entries.some(row=>!Array.isArray(row)||row.length!==2))throw Error("AMBIGUOUS_SELECTION");
+    for(const [page,key] of entries){
         if(cache.has(page)||typeof page!=="string"||typeof key!=="string")throw Error("AMBIGUOUS_SELECTION");
         cache.set(page,key);
     }
-    const transient=new Map();
+    const previous=new Map();
+    for(const [raw,value] of cache){
+        if(!raw.startsWith("["))continue;
+        const [scope,id]=JSON.parse(raw);
+        if(typeof scope!=="string"||["formal","preview"].includes(scope))continue;
+        const owner=JSON.stringify(["preview",id]);
+        if(!cache.has(owner))previous.set(owner,previous.has(owner)?"AMBIGUOUS_PREVIEW":value);
+    }
+    const transient=new Map(previous);
     return {get:p=>transient.get(p)??cache.get(p),has:p=>transient.has(p)||cache.has(p),
-        set(p,k){if(!k.startsWith("obsf-route-v1:")){
+        set(p,k){if(!k.startsWith("obsf-legacy-v1:")){
+            if(!k.startsWith("obsf-route-v1:")){
             if(cache.has(p)) throw Error("RESET_REQUIRED");
             transient.set(p,k);return;
         }
-        transient.delete(p);cache.set(p,k);persist();},
-        delete(p){transient.delete(p);cache.delete(p);persist();}};
+        }
+        persist(new Map(cache).set(p,k));transient.delete(p);},
+        delete(p){
+            const next=new Map(cache);next.delete(p);
+            for(const raw of [...cache.keys()]){
+                if(!raw.startsWith("["))continue;
+                const [scope,id]=JSON.parse(raw);
+                if(scope!=="formal"&&scope!=="preview"&&JSON.stringify(["preview",id])===p)next.delete(raw);
+            }
+            persist(next);transient.delete(p);
+        }};
 }
 Object.assign(module.exports,{selectionId,restoreChoice,canonicalEntry,canonicalView,decisionState,recordDecision,pageIdentity,pageFor,uniqueIndex,choiceStore});
+
+const baselineParent='sha256:2f65bd5ac55334b8c01442c149eabc80d4ba1a57276719df973ec8f0610170d5';
+const candidateParent='sha256:d559a3bd3dbbe0b50586cb2b7d6976b723baaef5e9ee7cb8faa45ddc4e9d7d71';
+function validateCatalog(catalog, actual, expected, parent) {
+    if (catalog?.version!==1 || catalog.parent!==(parent ?? baselineParent) ||
+        !/^[a-f0-9]{64}$/.test(expected) || actual!==expected) throw Error('CATALOG_DRIFT');
+    if (parent===undefined) return catalog;
+    const candidate=parent===candidateParent;
+    const digest=candidate?'47632b34fcd723cd497357ca5ce82beb144bae14220f4d20885cd95a5909cda0':'1018d0b6d972d2d997d1c681fad9ca0d8760b0994be1aada30dd3e11ea5492ce';
+    if ((!candidate && parent!==baselineParent) || expected!==digest ||
+        Object.keys(catalog.routes).length!==(candidate?1237:1213) ||
+        Object.keys(catalog.items).length!==(candidate?729:704)) throw Error('CATALOG_DRIFT');
+    for(const route of Object.values(catalog.routes)){
+        if(!canonicalEntry(catalog,route.output) || !canonicalEntry(catalog,route.machine)?.machine ||
+            !route.inputs.every(x=>canonicalEntry(catalog,x.id))) throw Error('CATALOG_DRIFT');
+    }
+    return catalog;
+}
+
+async function loadCatalog(adapter,parent=baselineParent) {
+    const file='BIO engine/p5-identity'+(parent===candidateParent?'-1237':'');
+    const raw=(await adapter.read(file+'.json')).replace(/\r\n/g,'\n');
+    const expected=(await adapter.read(file+'.sha256')).trim();
+    const hash=await globalThis.crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));
+    const actual=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
+    return validateCatalog(JSON.parse(raw),actual,expected,parent);
+}
+
+function analysisStore(storage,vault,parent) {
+    if(!vault || !parent)throw Error('MISSING_SCOPE');
+    const stores=new Map();
+    function store(owner){
+        const [scope]=JSON.parse(owner);
+        if(!['formal','preview'].includes(scope))throw Error('MISSING_SCOPE');
+        if(!stores.has(scope)){
+            const key=scope==='formal' && parent===baselineParent ? 'obsf:p5:route:v1:'+vault :
+                'obsf:p5:route:v2:'+JSON.stringify([vault,parent,scope]);
+            const scoped=choiceStore(storage,key);
+            if(scope==='preview' && parent===baselineParent && storage.getItem(key)===null){
+                const previous=stores.get('formal');
+                const initial=new Map();
+                const raw=storage.getItem('obsf:p5:route:v1:'+vault);
+                for(const [owner] of JSON.parse(raw??'[]')){
+                    if(!owner.startsWith('['))continue;
+                    const [kind,id]=JSON.parse(owner);
+                    const target=JSON.stringify(['preview',id]);
+                    if(kind!=='formal' && previous.has(target))initial.set(target,previous.get(target));
+                }
+                if(initial.size){
+                    storage.setItem(key,JSON.stringify([...initial]));
+                    if(storage.getItem(key)!==JSON.stringify([...initial]))throw Error('PERSISTENCE_FAILED');
+                    stores.set(scope,choiceStore(storage,key));
+                    return stores.get(scope);
+                }
+            }
+            stores.set(scope,scoped);
+        }
+        return stores.get(scope);
+    }
+    for(const scope of ['formal','preview'])store(JSON.stringify([scope]));
+    return {get:p=>store(p).get(p),has:p=>store(p).has(p),
+        set:(p,k)=>store(p).set(p,k),delete:p=>store(p).delete(p)};
+}
+
+function analysisOwner(page) {
+    const preview = page.preview_manifest || page.file.path.startsWith('@自動化BIO Preview/') ||
+        /(?:^|\/)preview\//i.test(page.file.path);
+    const id = pageIdentity(page);
+    return JSON.stringify([preview ? 'preview' : 'formal', id || page.file.path]);
+}
+
+function analysisRoutes(routes, catalog) {
+    function identity(name) {
+        if (!name) return name;
+        const key = name.normalize('NFC').replace(/\.md$/i,'').toLowerCase();
+        if (catalog.ambiguous.includes(key)) throw Error('AMBIGUOUS_IDENTITY');
+        return catalog.lookup[key] || name;
+    }
+    const mapped=routes.map(route=>{
+        if (route.identityError || selectionId(route)) return route;
+        if (route.sourceRecipeId || route.sourceRecipeIds?.length) return {...route,identityError:'INVALID_SOURCE'};
+        try {
+            const material = x=>({...x,name:identity(x.name),label:undefined,displayLabel:undefined,
+                choices:x.choices?.map(material)});
+            const key='obsf-legacy-v1:'+JSON.stringify([route.provider,route.section,identity(route.machine),
+                route.output,route.ingredients.map(material),route.sourceText,route.components,route.notes,
+                routeOutputSemantics(route),route.external]);
+            return {...route,key};
+        } catch {
+            return {...route,identityError:'AMBIGUOUS_IDENTITY'};
+        }
+    });
+    return mapped.map(r=>mapped.filter(x=>x.key===r.key).length===1?r:{...r,identityError:'AMBIGUOUS_SOURCE'});
+}
+
+function decisionLog(storage,prefix,catalog,prior,presence) {
+    const key=(parent,id)=>prefix+JSON.stringify([parent,id]);
+    const name=id=>key(catalog.parent,id);
+    const valid=(row,id,parent)=>row?.canonicalId===id && row.parent===parent &&
+        Number.isSafeInteger(row.revision) && row.revision>0 &&
+        (row.recipe===null || typeof row.recipe==='string');
+    function inherited(id) {
+        if(catalog.parent===baselineParent && !prior)return {revision:0,recipe:null};
+        const previous=key(baselineParent,id);
+        const raw=storage.getItem(previous);
+        const hold={status:'HOLD',revision:null,recipe:null};
+        if(catalog.parent!==candidateParent || prior?.parent!==baselineParent)return hold;
+        if(raw===null)return {revision:0,recipe:null};
+        let row;
+        try{row=JSON.parse(raw)}catch{return hold}
+        if(!valid(row,id,baselineParent))return hold;
+        if(row.recipe===null)return {revision:0,recipe:null};
+        const before=prior.routes[row.recipe],after=catalog.routes[row.recipe];
+        const blocked={...hold,recipe:row.recipe};
+        if(!before || before.output!==id || JSON.stringify(before)!==JSON.stringify(after))return blocked;
+        for(const ref of [id,before.machine,...before.inputs.map(x=>x.id)]){
+            const old=canonicalEntry(prior,ref),next=canonicalEntry(catalog,ref);
+            if(!old || !next || old.target!==next.target || (next.target &&
+                Object.values(catalog.items).some(x=>x.id!==ref && x.target===next.target)))return blocked;
+        }
+        return {status:'MIGRATION_REQUIRED',recipe:row.recipe,revision:row.revision,source:raw};
+    }
+    function read(id) {
+        if(prior && (catalog.parent!==candidateParent || prior.parent!==baselineParent))
+            return {status:'HOLD',revision:null,recipe:null};
+        const raw=storage.getItem(name(id));
+        if(raw===null){
+            const pending=inherited(id);
+            if(pending.status==='MIGRATION_REQUIRED' && !['MISSING','PRESENT'].includes(presence?.(id)))
+                return {...pending,status:'HOLD'};
+            return pending;
+        }
+        const row=JSON.parse(raw);
+        if(!valid(row,id,catalog.parent) || (row.recipe!==null && catalog.routes[row.recipe]?.output!==id))
+            throw Error('STALE_DECISION');
+        if(row.source!==undefined && storage.getItem(key(baselineParent,id))!==row.source)
+            return {...row,status:'HOLD'};
+        return row;
+    }
+    function snapshot(id){
+        return JSON.stringify([storage.getItem(key(baselineParent,id)),storage.getItem(name(id))]);
+    }
+    function checkedPresence(id){
+        const state=presence?.(id);
+        if(!['MISSING','PRESENT'].includes(state))throw Error('BIO_CONFLICT');
+        return state;
+    }
+    function resolveHold(id,rid,token,review){
+        if(catalog.parent!==candidateParent || prior?.parent!==baselineParent ||
+            read(id).status!=='HOLD' || token!==snapshot(id))throw Error('STALE_DECISION');
+        const [source,current]=JSON.parse(token);
+        const old=JSON.parse(source),active=JSON.parse(current);
+        if((source!==null && !valid(old,id,baselineParent)) ||
+            (current!==null && !valid(active,id,candidateParent)))throw Error('STALE_DECISION');
+        const route=catalog.routes[rid];
+        if(!route || !canonicalEntry(catalog,route.machine)?.machine)throw Error('REVIEW_REQUIRED');
+        for(const ref of [id,route.machine,...route.inputs.map(x=>x.id)]){
+            const entry=canonicalEntry(catalog,ref);
+            if(!entry || (entry.target && Object.values(catalog.items).some(x=>x.id!==ref &&
+                x.target===entry.target)))throw Error('REVIEW_REQUIRED');
+        }
+        recordDecision(new Map(),catalog,id,rid,{...review,bio_existence:checkedPresence(id)});
+        const revision=(active?.revision ?? old?.revision ?? 0)+1;
+        if(!Number.isSafeInteger(revision) || snapshot(id)!==token)throw Error('STALE_DECISION');
+        const row={canonicalId:id,parent:catalog.parent,recipe:rid,revision,source,
+            previous:active ? active.recipe : old?.recipe,holdHistory:current};
+        storage.setItem(name(id),JSON.stringify(row));
+        if(storage.getItem(name(id))!==JSON.stringify(row))throw Error('PERSISTENCE_FAILED');
+        return read(id);
+    }
+    function migrate(id,source) {
+        const row=read(id);
+        if(row.status!=='MIGRATION_REQUIRED' || row.source!==source)throw Error('STALE_DECISION');
+        checkedPresence(id);
+        const fresh=read(id);
+        if(fresh.status!=='MIGRATION_REQUIRED' || fresh.source!==source)throw Error('STALE_DECISION');
+        const value={canonicalId:id,parent:catalog.parent,recipe:row.recipe,revision:row.revision+1,source};
+        storage.setItem(name(id),JSON.stringify(value));
+        if(storage.getItem(name(id))!==JSON.stringify(value))throw Error('PERSISTENCE_FAILED');
+        return read(id);
+    }
+    function change(id,rid,revision,review) {
+        const prev=read(id);
+        if (prev.status || prev.revision!==revision)throw Error('STALE_DECISION');
+        if (rid===null) {
+            if(!prev.recipe)throw Error('NO_DECISION');
+        } else {
+            const next=new Map();
+            recordDecision(next,catalog,id,rid,review);
+            if(next.get(id)?.sourceRecipeId!==rid)throw Error('REVIEW_REQUIRED');
+        }
+        const row={canonicalId:id,parent:catalog.parent,recipe:rid,revision:revision+1,previous:prev.recipe,source:prev.source,holdHistory:prev.holdHistory};
+        storage.setItem(name(id),JSON.stringify(row));
+        const verified=read(id);
+        if(verified.revision!==row.revision || verified.recipe!==rid)throw Error('PERSISTENCE_FAILED');
+        return verified;
+    }
+    return {read,change,migrate,prior,snapshot,resolveHold};
+}
+
+function mountDecisions(root,doc,log,catalog,presence) {
+    const panel=doc.createElement('details');
+    root.appendChild(panel);
+    function el(tag,text='') {
+        const x=doc.createElement(tag);x.textContent=text;panel.appendChild(x);return x;
+    }
+    el('summary','HH 候選選方（本機草稿，與正式 Preferred 分開）');
+    const item=el('select'),recipe=el('select'),status=el('p');
+    const option=(select,text,value)=>{
+        const x=doc.createElement('option');x.textContent=text;x.value=value;select.appendChild(x);
+    };
+    option(item,'選擇物品','');
+    const routes=Object.entries(catalog.routes);
+    const title=id=>canonicalEntry(catalog,id)?.display || '待確認';
+    for(const id of new Set([...routes,...Object.entries(log.prior?.routes||{})].map(([,v])=>v.output)))option(item,title(id)+' · '+id,id);
+    const checks={};
+    for(const [field,label] of Object.entries({recipe_review:'配方',identity_review:'物品身分',localization_review:'繁中名稱',display_review:'顯示'})){
+        const box=el('input');box.type='checkbox';checks[field]=box;el('span',label+'已核對');
+    }
+    const ack=el('input');ack.type='checkbox';el('span','確認這次操作（不改正式 BIO）');
+    const save=el('button','儲存或修改候選'),revoke=el('button','撤銷候選');
+    const migrate=el('button','確認沿用原決策至此候選');
+    const resolve=el('button','確認解除 HOLD 並保存重選');
+    let revision,source,token;
+    function refresh() {
+        for(const box of Object.values(checks))box.checked=false;
+        ack.checked=false;revision=null;source=null;token=null;resolve.disabled=true;migrate.disabled=true;recipe.replaceChildren();option(recipe,'請明確選方','');
+        const id=item.value;
+        if(!id){status.textContent='尚未選擇物品';return}
+        try{
+            const saved=log.read(id);
+            for(const [rid,r] of routes.filter(([,v])=>v.output===id)){
+                const inputs=r.inputs.map(x=>title(x.id)+' × '+x.qty).join('、');
+                option(recipe,title(r.machine)+' · '+r.machine+' · '+inputs+' → '+r.qty+' · '+rid,rid);
+            }
+            if(saved.status){
+                const bio=presence(id);
+                if(!['MISSING','PRESENT'].includes(bio)){
+                    status.textContent='HOLD · BIO '+bio+' · 保留原決策，請先處理身分衝突';
+                    return;
+                }
+                if(saved.status==='MIGRATION_REQUIRED'){
+                    source=saved.source;migrate.disabled=false;
+                    status.textContent='原決策 '+saved.recipe+' 已核對，請確認沿用 · BIO '+bio;
+                }else{
+                    token=log.snapshot(id);resolve.disabled=false;
+                    status.textContent='HOLD 原決策 '+(saved.recipe||'')+' 保留，請重新選方、核對四項並確認 · BIO '+bio;
+                }
+                return;
+            }
+            revision=saved.revision;
+            status.textContent=(saved.recipe?'已保存 '+saved.recipe:'未保存')+' · BIO '+presence(id);
+        }catch{status.textContent='紀錄無法驗證，保留原資料，請人工確認'}
+    }
+    function apply(remove) {
+        try{
+            const id=item.value,rid=remove?null:recipe.value;
+            if(!id||!ack.checked||revision===null||(!remove&&!rid))throw Error('請先選擇並勾選確認');
+            const row=catalog.routes[rid];
+            if(!remove && (!canonicalEntry(catalog,row?.machine)||!row.inputs.every(x=>canonicalEntry(catalog,x.id))))throw Error('身分待確認');
+            log.change(id,rid,revision,{item:id,recipe_id:rid,bio_existence:presence(id),
+                ...Object.fromEntries(Object.entries(checks).map(([k,x])=>[k,x.checked?'APPROVED':'PENDING']))});
+            refresh();
+        }catch(e){status.textContent='未儲存，請重新核對 '+e.message}
+    }
+    item.onchange=refresh;recipe.onchange=()=>{ack.checked=false;for(const box of Object.values(checks))box.checked=false};
+    resolve.onclick=()=>{
+        if(!ack.checked || !token || !recipe.value)return;
+        try{
+            const id=item.value,rid=recipe.value;
+            log.resolveHold(id,rid,token,{item:id,recipe_id:rid,
+                ...Object.fromEntries(Object.entries(checks).map(([k,x])=>[k,x.checked?'APPROVED':'PENDING']))});
+            refresh();
+        }catch(e){status.textContent='HOLD 未解除，請重新核對 '+e.message}
+    };
+    migrate.onclick=()=>{
+        if(!ack.checked || !source)return;
+        try{log.migrate(item.value,source);refresh()}
+        catch{status.textContent='HOLD 遷移未確認，請重新讀取並人工核對 BIO 衝突'}
+    };
+    save.onclick=()=>apply(false);revoke.onclick=()=>apply(true);refresh();
+    return {item,recipe,status,ack,checks,save,revoke,migrate,resolve};
+}
+Object.assign(module.exports,{ambiguousPreferred,analysisStore,loadCatalog,validateCatalog,analysisOwner,analysisRoutes,decisionLog,mountDecisions});

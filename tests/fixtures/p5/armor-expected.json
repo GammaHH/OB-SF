@@ -1,0 +1,938 @@
+[
+  {
+    "source_call": 468,
+    "piece": 0,
+    "output": "slimefun:DAMASCUS_STEEL_HELMET",
+    "registered_slimefun_id": "DAMASCUS_STEEL_HELMET",
+    "quantity": 1,
+    "machine": "slimefun:ARMOR_FORGE",
+    "constructor_line": 2772,
+    "layout_line": 2761,
+    "slots": [
+      [
+        "slimefun:DAMASCUS_STEEL_INGOT",
+        1
+      ],
+      [
+        "slimefun:DAMASCUS_STEEL_INGOT",
+        1
+      ],
+      [
+        "slimefun:DAMASCUS_STEEL_INGOT",
+        1
+      ],
+      [
+        "slimefun:DAMASCUS_STEEL_INGOT",
+        1
+      ],
+      null,
+      [
+        "slimefun:DAMASCUS_STEEL_INGOT",
+        1
+      ],
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "source_call": 468,
+    "piece": 1,
+    "output": "slimefun:DAMASCUS_STEEL_CHESTPLATE",
+    "registered_slimefun_id": "DAMASCUS_STEEL_CHESTPLATE",
+    "quantity": 1,
+    "machine": "slimefun:ARMOR_FORGE",
+    "constructor_line": 2772,
+    "layout_line": 2762,
+    "slots": [
+      [
+        "slimefun:DAMASCUS_STEEL_INGOT",
+        1
+      ],
+      null,
+      [
+        "slimefun:DAMASCUS_STEEL_INGOT",
+        1
+      ],
+      [
+        "slimefun:DAMASCUS_STEEL_INGOT",
+        1
+      ],
+      [
+        "slimefun:DAMASCUS_STEEL_INGOT",
+        1
+      ],
+      [
+        "slimefun:DAMASCUS_STEEL_INGOT",
+        1
+      ],
+      [
+        "slimefun:DAMASCUS_STEEL_INGOT",
+        1
+      ],
+      [
+        "slimefun:DAMASCUS_STEEL_INGOT",
+        1
+      ],
+      [
+        "slimefun:DAMASCUS_STEEL_INGOT",
+        1
+      ]
+    ]
+  },
+  {
+    "source_call": 468,
+    "piece": 2,
+    "output": "slimefun:DAMASCUS_STEEL_LEGGINGS",
+    "registered_slimefun_id": "DAMASCUS_STEEL_LEGGINGS",
+    "quantity": 1,
+    "machine": "slimefun:ARMOR_FORGE",
+    "constructor_line": 2772,
+    "layout_line": 2763,
+    "slots": [
+      [
+        "slimefun:DAMASCUS_STEEL_INGOT",
+        1
+      ],
+      [
+        "slimefun:DAMASCUS_STEEL_INGOT",
+        1
+      ],
+      [
+        "slimefun:DAMASCUS_STEEL_INGOT",
+        1
+      ],
+      [
+        "slimefun:DAMASCUS_STEEL_INGOT",
+        1
+      ],
+      null,
+      [
+        "slimefun:DAMASCUS_STEEL_INGOT",
+        1
+      ],
+      [
+        "slimefun:DAMASCUS_STEEL_INGOT",
+        1
+      ],
+      null,
+      [
+        "slimefun:DAMASCUS_STEEL_INGOT",
+        1
+      ]
+    ]
+  },
+  {
+    "source_call": 468,
+    "piece": 3,
+    "output": "slimefun:DAMASCUS_STEEL_BOOTS",
+    "registered_slimefun_id": "DAMASCUS_STEEL_BOOTS",
+    "quantity": 1,
+    "machine": "slimefun:ARMOR_FORGE",
+    "constructor_line": 2772,
+    "layout_line": 2764,
+    "slots": [
+      null,
+      null,
+      null,
+      [
+        "slimefun:DAMASCUS_STEEL_INGOT",
+        1
+      ],
+      null,
+      [
+        "slimefun:DAMASCUS_STEEL_INGOT",
+        1
+      ],
+      [
+        "slimefun:DAMASCUS_STEEL_INGOT",
+        1
+      ],
+      null,
+      [
+        "slimefun:DAMASCUS_STEEL_INGOT",
+        1
+      ]
+    ]
+  },
+  {
+    "source_call": 470,
+    "piece": 0,
+    "output": "slimefun:REINFORCED_ALLOY_HELMET",
+    "registered_slimefun_id": "REINFORCED_ALLOY_HELMET",
+    "quantity": 1,
+    "machine": "slimefun:ARMOR_FORGE",
+    "constructor_line": 2772,
+    "layout_line": 2761,
+    "slots": [
+      [
+        "slimefun:REINFORCED_ALLOY_INGOT",
+        1
+      ],
+      [
+        "slimefun:REINFORCED_ALLOY_INGOT",
+        1
+      ],
+      [
+        "slimefun:REINFORCED_ALLOY_INGOT",
+        1
+      ],
+      [
+        "slimefun:REINFORCED_ALLOY_INGOT",
+        1
+      ],
+      null,
+      [
+        "slimefun:REINFORCED_ALLOY_INGOT",
+        1
+      ],
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "source_call": 470,
+    "piece": 1,
+    "output": "slimefun:REINFORCED_ALLOY_CHESTPLATE",
+    "registered_slimefun_id": "REINFORCED_ALLOY_CHESTPLATE",
+    "quantity": 1,
+    "machine": "slimefun:ARMOR_FORGE",
+    "constructor_line": 2772,
+    "layout_line": 2762,
+    "slots": [
+      [
+        "slimefun:REINFORCED_ALLOY_INGOT",
+        1
+      ],
+      null,
+      [
+        "slimefun:REINFORCED_ALLOY_INGOT",
+        1
+      ],
+      [
+        "slimefun:REINFORCED_ALLOY_INGOT",
+        1
+      ],
+      [
+        "slimefun:REINFORCED_ALLOY_INGOT",
+        1
+      ],
+      [
+        "slimefun:REINFORCED_ALLOY_INGOT",
+        1
+      ],
+      [
+        "slimefun:REINFORCED_ALLOY_INGOT",
+        1
+      ],
+      [
+        "slimefun:REINFORCED_ALLOY_INGOT",
+        1
+      ],
+      [
+        "slimefun:REINFORCED_ALLOY_INGOT",
+        1
+      ]
+    ]
+  },
+  {
+    "source_call": 470,
+    "piece": 2,
+    "output": "slimefun:REINFORCED_ALLOY_LEGGINGS",
+    "registered_slimefun_id": "REINFORCED_ALLOY_LEGGINGS",
+    "quantity": 1,
+    "machine": "slimefun:ARMOR_FORGE",
+    "constructor_line": 2772,
+    "layout_line": 2763,
+    "slots": [
+      [
+        "slimefun:REINFORCED_ALLOY_INGOT",
+        1
+      ],
+      [
+        "slimefun:REINFORCED_ALLOY_INGOT",
+        1
+      ],
+      [
+        "slimefun:REINFORCED_ALLOY_INGOT",
+        1
+      ],
+      [
+        "slimefun:REINFORCED_ALLOY_INGOT",
+        1
+      ],
+      null,
+      [
+        "slimefun:REINFORCED_ALLOY_INGOT",
+        1
+      ],
+      [
+        "slimefun:REINFORCED_ALLOY_INGOT",
+        1
+      ],
+      null,
+      [
+        "slimefun:REINFORCED_ALLOY_INGOT",
+        1
+      ]
+    ]
+  },
+  {
+    "source_call": 470,
+    "piece": 3,
+    "output": "slimefun:REINFORCED_ALLOY_BOOTS",
+    "registered_slimefun_id": "REINFORCED_ALLOY_BOOTS",
+    "quantity": 1,
+    "machine": "slimefun:ARMOR_FORGE",
+    "constructor_line": 2772,
+    "layout_line": 2764,
+    "slots": [
+      null,
+      null,
+      null,
+      [
+        "slimefun:REINFORCED_ALLOY_INGOT",
+        1
+      ],
+      null,
+      [
+        "slimefun:REINFORCED_ALLOY_INGOT",
+        1
+      ],
+      [
+        "slimefun:REINFORCED_ALLOY_INGOT",
+        1
+      ],
+      null,
+      [
+        "slimefun:REINFORCED_ALLOY_INGOT",
+        1
+      ]
+    ]
+  },
+  {
+    "source_call": 472,
+    "piece": 0,
+    "output": "slimefun:CACTUS_HELMET",
+    "registered_slimefun_id": "CACTUS_HELMET",
+    "quantity": 1,
+    "machine": "slimefun:ARMOR_FORGE",
+    "constructor_line": 2772,
+    "layout_line": 2761,
+    "slots": [
+      [
+        "minecraft:cactus",
+        1
+      ],
+      [
+        "minecraft:cactus",
+        1
+      ],
+      [
+        "minecraft:cactus",
+        1
+      ],
+      [
+        "minecraft:cactus",
+        1
+      ],
+      null,
+      [
+        "minecraft:cactus",
+        1
+      ],
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "source_call": 472,
+    "piece": 1,
+    "output": "slimefun:CACTUS_CHESTPLATE",
+    "registered_slimefun_id": "CACTUS_CHESTPLATE",
+    "quantity": 1,
+    "machine": "slimefun:ARMOR_FORGE",
+    "constructor_line": 2772,
+    "layout_line": 2762,
+    "slots": [
+      [
+        "minecraft:cactus",
+        1
+      ],
+      null,
+      [
+        "minecraft:cactus",
+        1
+      ],
+      [
+        "minecraft:cactus",
+        1
+      ],
+      [
+        "minecraft:cactus",
+        1
+      ],
+      [
+        "minecraft:cactus",
+        1
+      ],
+      [
+        "minecraft:cactus",
+        1
+      ],
+      [
+        "minecraft:cactus",
+        1
+      ],
+      [
+        "minecraft:cactus",
+        1
+      ]
+    ]
+  },
+  {
+    "source_call": 472,
+    "piece": 2,
+    "output": "slimefun:CACTUS_LEGGINGS",
+    "registered_slimefun_id": "CACTUS_LEGGINGS",
+    "quantity": 1,
+    "machine": "slimefun:ARMOR_FORGE",
+    "constructor_line": 2772,
+    "layout_line": 2763,
+    "slots": [
+      [
+        "minecraft:cactus",
+        1
+      ],
+      [
+        "minecraft:cactus",
+        1
+      ],
+      [
+        "minecraft:cactus",
+        1
+      ],
+      [
+        "minecraft:cactus",
+        1
+      ],
+      null,
+      [
+        "minecraft:cactus",
+        1
+      ],
+      [
+        "minecraft:cactus",
+        1
+      ],
+      null,
+      [
+        "minecraft:cactus",
+        1
+      ]
+    ]
+  },
+  {
+    "source_call": 472,
+    "piece": 3,
+    "output": "slimefun:CACTUS_BOOTS",
+    "registered_slimefun_id": "CACTUS_BOOTS",
+    "quantity": 1,
+    "machine": "slimefun:ARMOR_FORGE",
+    "constructor_line": 2772,
+    "layout_line": 2764,
+    "slots": [
+      null,
+      null,
+      null,
+      [
+        "minecraft:cactus",
+        1
+      ],
+      null,
+      [
+        "minecraft:cactus",
+        1
+      ],
+      [
+        "minecraft:cactus",
+        1
+      ],
+      null,
+      [
+        "minecraft:cactus",
+        1
+      ]
+    ]
+  },
+  {
+    "source_call": 939,
+    "piece": 0,
+    "output": "minecraft:chainmail_helmet",
+    "registered_slimefun_id": "CHAIN_HELMET",
+    "quantity": 1,
+    "machine": "slimefun:ARMOR_FORGE",
+    "constructor_line": 2768,
+    "layout_line": 2761,
+    "slots": [
+      [
+        "slimefun:CHAIN",
+        1
+      ],
+      [
+        "slimefun:CHAIN",
+        1
+      ],
+      [
+        "slimefun:CHAIN",
+        1
+      ],
+      [
+        "slimefun:CHAIN",
+        1
+      ],
+      null,
+      [
+        "slimefun:CHAIN",
+        1
+      ],
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "source_call": 939,
+    "piece": 1,
+    "output": "minecraft:chainmail_chestplate",
+    "registered_slimefun_id": "CHAIN_CHESTPLATE",
+    "quantity": 1,
+    "machine": "slimefun:ARMOR_FORGE",
+    "constructor_line": 2768,
+    "layout_line": 2762,
+    "slots": [
+      [
+        "slimefun:CHAIN",
+        1
+      ],
+      null,
+      [
+        "slimefun:CHAIN",
+        1
+      ],
+      [
+        "slimefun:CHAIN",
+        1
+      ],
+      [
+        "slimefun:CHAIN",
+        1
+      ],
+      [
+        "slimefun:CHAIN",
+        1
+      ],
+      [
+        "slimefun:CHAIN",
+        1
+      ],
+      [
+        "slimefun:CHAIN",
+        1
+      ],
+      [
+        "slimefun:CHAIN",
+        1
+      ]
+    ]
+  },
+  {
+    "source_call": 939,
+    "piece": 2,
+    "output": "minecraft:chainmail_leggings",
+    "registered_slimefun_id": "CHAIN_LEGGINGS",
+    "quantity": 1,
+    "machine": "slimefun:ARMOR_FORGE",
+    "constructor_line": 2768,
+    "layout_line": 2763,
+    "slots": [
+      [
+        "slimefun:CHAIN",
+        1
+      ],
+      [
+        "slimefun:CHAIN",
+        1
+      ],
+      [
+        "slimefun:CHAIN",
+        1
+      ],
+      [
+        "slimefun:CHAIN",
+        1
+      ],
+      null,
+      [
+        "slimefun:CHAIN",
+        1
+      ],
+      [
+        "slimefun:CHAIN",
+        1
+      ],
+      null,
+      [
+        "slimefun:CHAIN",
+        1
+      ]
+    ]
+  },
+  {
+    "source_call": 939,
+    "piece": 3,
+    "output": "minecraft:chainmail_boots",
+    "registered_slimefun_id": "CHAIN_BOOTS",
+    "quantity": 1,
+    "machine": "slimefun:ARMOR_FORGE",
+    "constructor_line": 2768,
+    "layout_line": 2764,
+    "slots": [
+      null,
+      null,
+      null,
+      [
+        "slimefun:CHAIN",
+        1
+      ],
+      null,
+      [
+        "slimefun:CHAIN",
+        1
+      ],
+      [
+        "slimefun:CHAIN",
+        1
+      ],
+      null,
+      [
+        "slimefun:CHAIN",
+        1
+      ]
+    ]
+  },
+  {
+    "source_call": 974,
+    "piece": 0,
+    "output": "slimefun:GILDED_IRON_HELMET",
+    "registered_slimefun_id": "GILDED_IRON_HELMET",
+    "quantity": 1,
+    "machine": "slimefun:ARMOR_FORGE",
+    "constructor_line": 2772,
+    "layout_line": 2761,
+    "slots": [
+      [
+        "slimefun:GILDED_IRON",
+        1
+      ],
+      [
+        "slimefun:GILDED_IRON",
+        1
+      ],
+      [
+        "slimefun:GILDED_IRON",
+        1
+      ],
+      [
+        "slimefun:GILDED_IRON",
+        1
+      ],
+      null,
+      [
+        "slimefun:GILDED_IRON",
+        1
+      ],
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "source_call": 974,
+    "piece": 1,
+    "output": "slimefun:GILDED_IRON_CHESTPLATE",
+    "registered_slimefun_id": "GILDED_IRON_CHESTPLATE",
+    "quantity": 1,
+    "machine": "slimefun:ARMOR_FORGE",
+    "constructor_line": 2772,
+    "layout_line": 2762,
+    "slots": [
+      [
+        "slimefun:GILDED_IRON",
+        1
+      ],
+      null,
+      [
+        "slimefun:GILDED_IRON",
+        1
+      ],
+      [
+        "slimefun:GILDED_IRON",
+        1
+      ],
+      [
+        "slimefun:GILDED_IRON",
+        1
+      ],
+      [
+        "slimefun:GILDED_IRON",
+        1
+      ],
+      [
+        "slimefun:GILDED_IRON",
+        1
+      ],
+      [
+        "slimefun:GILDED_IRON",
+        1
+      ],
+      [
+        "slimefun:GILDED_IRON",
+        1
+      ]
+    ]
+  },
+  {
+    "source_call": 974,
+    "piece": 2,
+    "output": "slimefun:GILDED_IRON_LEGGINGS",
+    "registered_slimefun_id": "GILDED_IRON_LEGGINGS",
+    "quantity": 1,
+    "machine": "slimefun:ARMOR_FORGE",
+    "constructor_line": 2772,
+    "layout_line": 2763,
+    "slots": [
+      [
+        "slimefun:GILDED_IRON",
+        1
+      ],
+      [
+        "slimefun:GILDED_IRON",
+        1
+      ],
+      [
+        "slimefun:GILDED_IRON",
+        1
+      ],
+      [
+        "slimefun:GILDED_IRON",
+        1
+      ],
+      null,
+      [
+        "slimefun:GILDED_IRON",
+        1
+      ],
+      [
+        "slimefun:GILDED_IRON",
+        1
+      ],
+      null,
+      [
+        "slimefun:GILDED_IRON",
+        1
+      ]
+    ]
+  },
+  {
+    "source_call": 974,
+    "piece": 3,
+    "output": "slimefun:GILDED_IRON_BOOTS",
+    "registered_slimefun_id": "GILDED_IRON_BOOTS",
+    "quantity": 1,
+    "machine": "slimefun:ARMOR_FORGE",
+    "constructor_line": 2772,
+    "layout_line": 2764,
+    "slots": [
+      null,
+      null,
+      null,
+      [
+        "slimefun:GILDED_IRON",
+        1
+      ],
+      null,
+      [
+        "slimefun:GILDED_IRON",
+        1
+      ],
+      [
+        "slimefun:GILDED_IRON",
+        1
+      ],
+      null,
+      [
+        "slimefun:GILDED_IRON",
+        1
+      ]
+    ]
+  },
+  {
+    "source_call": 1028,
+    "piece": 0,
+    "output": "slimefun:GOLD_12K_HELMET",
+    "registered_slimefun_id": "GOLD_12K_HELMET",
+    "quantity": 1,
+    "machine": "slimefun:ARMOR_FORGE",
+    "constructor_line": 2772,
+    "layout_line": 2761,
+    "slots": [
+      [
+        "slimefun:GOLD_12K",
+        1
+      ],
+      [
+        "slimefun:GOLD_12K",
+        1
+      ],
+      [
+        "slimefun:GOLD_12K",
+        1
+      ],
+      [
+        "slimefun:GOLD_12K",
+        1
+      ],
+      null,
+      [
+        "slimefun:GOLD_12K",
+        1
+      ],
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "source_call": 1028,
+    "piece": 1,
+    "output": "slimefun:GOLD_12K_CHESTPLATE",
+    "registered_slimefun_id": "GOLD_12K_CHESTPLATE",
+    "quantity": 1,
+    "machine": "slimefun:ARMOR_FORGE",
+    "constructor_line": 2772,
+    "layout_line": 2762,
+    "slots": [
+      [
+        "slimefun:GOLD_12K",
+        1
+      ],
+      null,
+      [
+        "slimefun:GOLD_12K",
+        1
+      ],
+      [
+        "slimefun:GOLD_12K",
+        1
+      ],
+      [
+        "slimefun:GOLD_12K",
+        1
+      ],
+      [
+        "slimefun:GOLD_12K",
+        1
+      ],
+      [
+        "slimefun:GOLD_12K",
+        1
+      ],
+      [
+        "slimefun:GOLD_12K",
+        1
+      ],
+      [
+        "slimefun:GOLD_12K",
+        1
+      ]
+    ]
+  },
+  {
+    "source_call": 1028,
+    "piece": 2,
+    "output": "slimefun:GOLD_12K_LEGGINGS",
+    "registered_slimefun_id": "GOLD_12K_LEGGINGS",
+    "quantity": 1,
+    "machine": "slimefun:ARMOR_FORGE",
+    "constructor_line": 2772,
+    "layout_line": 2763,
+    "slots": [
+      [
+        "slimefun:GOLD_12K",
+        1
+      ],
+      [
+        "slimefun:GOLD_12K",
+        1
+      ],
+      [
+        "slimefun:GOLD_12K",
+        1
+      ],
+      [
+        "slimefun:GOLD_12K",
+        1
+      ],
+      null,
+      [
+        "slimefun:GOLD_12K",
+        1
+      ],
+      [
+        "slimefun:GOLD_12K",
+        1
+      ],
+      null,
+      [
+        "slimefun:GOLD_12K",
+        1
+      ]
+    ]
+  },
+  {
+    "source_call": 1028,
+    "piece": 3,
+    "output": "slimefun:GOLD_12K_BOOTS",
+    "registered_slimefun_id": "GOLD_12K_BOOTS",
+    "quantity": 1,
+    "machine": "slimefun:ARMOR_FORGE",
+    "constructor_line": 2772,
+    "layout_line": 2764,
+    "slots": [
+      null,
+      null,
+      null,
+      [
+        "slimefun:GOLD_12K",
+        1
+      ],
+      null,
+      [
+        "slimefun:GOLD_12K",
+        1
+      ],
+      [
+        "slimefun:GOLD_12K",
+        1
+      ],
+      null,
+      [
+        "slimefun:GOLD_12K",
+        1
+      ]
+    ]
+  }
+]

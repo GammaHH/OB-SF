@@ -50,16 +50,11 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
         }
     }
     const catalogPath=path.join(root,"BIO engine/p5-identity.json");
-    const catalog=fs.existsSync(catalogPath)?JSON.parse(fs.readFileSync(catalogPath,"utf8")):null;
-    const resolveName = value => {
-        if(typeof value==="string" && value.includes(":"))return "item:"+value;
-        if(catalog?.ambiguous.includes(normalize(value)))throw Error("AMBIGUOUS_IDENTITY "+value);
-        if (value && reader.isManualMachine(value)) return 'manual';
-        const matches = aliases.get(normalize(value));
-        return matches?.size === 1 ? [...matches][0] : value;
-    };
+    const bytes=fs.existsSync(catalogPath)?fs.readFileSync(catalogPath,"utf8").replace(/\r\n/g,"\n"):null;
+    const catalog=bytes===null?null:reader.validateCatalog(JSON.parse(bytes),sha(bytes),
+        fs.readFileSync(path.join(root,"BIO engine/p5-identity.sha256"),"utf8").trim());
     const routeKey = route => route.external ? JSON.stringify([route.provider, 'external', route.sourceText]) :
-        JSON.stringify([route.provider, routeKeys(route, resolveName).exact]);
+        JSON.stringify([route.provider, routeKeys(route, value=>resolveName(value,catalog,aliases,normalize)).exact]);
     function reference(id) {
         if(registry.provider_id==='slimefun5' && !reader.canonicalEntry(catalog,id))throw Error('UNKNOWN_IDENTITY '+id);
         if(!/^(minecraft:[a-z0-9_./-]+|slimefun:[A-Z0-9_.-]+)$/.test(id))throw Error("UNKNOWN_IDENTITY "+id);
@@ -299,4 +294,15 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
         unchanged, routeDifferences,
         notSelected:registry.items.length-eligible.length, formalBIOsWritten:0 };
 }
-module.exports = { generateNormalizedBatch };
+function resolveName(value, catalog, aliases, normalize) {
+
+        if(catalog?.ambiguous.includes(normalize(value)))throw Error("AMBIGUOUS_IDENTITY "+value);
+        if (value && reader.isManualMachine(value)) return 'manual';
+        if(typeof value==="string" && value.includes(":")){
+            if(!reader.canonicalEntry(catalog,value))throw Error("UNKNOWN_IDENTITY "+value);
+            return "item:"+value;
+        }
+        const matches = aliases.get(normalize(value));
+        return matches?.size === 1 ? [...matches][0] : value;
+    }
+module.exports = { generateNormalizedBatch, resolveName };

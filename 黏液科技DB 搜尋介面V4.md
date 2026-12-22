@@ -33,7 +33,20 @@ const readerModule = { exports: {} };
 const readerSource = await app.vault.adapter.read("BIO engine/BIO 相關模組/搜尋介面模塊/bio_reader_v4.js");
 new Function("module", readerSource)(readerModule);
 const bioReaderV4 = readerModule.exports;
-const canonicalCatalog=JSON.parse(await app.vault.adapter.read("BIO engine/p5-identity.json"));
+let canonicalCatalog,priorCatalog;
+try {
+    const parent=dv.current?.()?.p5CandidateParent;
+    const baseline=await bioReaderV4.loadCatalog(app.vault.adapter);
+    canonicalCatalog=baseline;
+    if(parent!==undefined && parent!==baseline.parent){
+        canonicalCatalog=await bioReaderV4.loadCatalog(app.vault.adapter,parent);
+        priorCatalog=baseline;
+        dv.el('p','隔離候選 1,237 · '+parent+' · 未核准正式升級');
+    }
+} catch {
+    dv.el('p','身分表缺失或版本不符。請同步已核定的身分表與摘要，再重新開啟。');
+    return;
+}
 const reportModule = { exports: {} };
 const reportSource = await app.vault.adapter.read("BIO engine/BIO 相關模組/搜尋介面模塊/bio_report_v4.js");
 new Function("module", reportSource)(reportModule);
@@ -1621,8 +1634,22 @@ async function readCanonicalRefs(page, adapter) {
 
 const parseCache = new Map();
 const resolvedParseCache = new Map();
-const recipeChoices = bioReaderV4.choiceStore(localStorage, "obsf:p5:route:v1:"+(app.vault.adapter.getBasePath?.() || app.vault.getName()));
-const routeOwner=page=>JSON.stringify([page.preview_manifest || (page.file.path.startsWith("@自動化BIO Preview/") ? page.file.path : "formal"),bioReaderV4.pageIdentity(page)||page.file.path]);
+const vaultKey=app.vault.adapter.getBasePath?.() || app.vault.getName();
+let recipeChoices;
+try { recipeChoices=bioReaderV4.analysisStore(localStorage,vaultKey,canonicalCatalog.parent); }
+catch {
+    dv.el('p','保存的分析選擇格式錯誤，請先備份並人工確認，沒有覆寫任何選擇。');
+    return;
+}
+function bioPresence(id){
+    const matches=dv.pages().array().filter(p=>!p.preview_manifest &&
+        !p.file.path.startsWith('@自動化BIO Preview/') && !/(?:^|\/)preview\//i.test(p.file.path) &&
+        bioReaderV4.pageIdentity(p)===id);
+    return matches.length>1?'CONFLICT':matches.length?'PRESENT':'MISSING';
+}
+const decisionStore=bioReaderV4.decisionLog(localStorage,"obsf:p5:decision:v1:"+vaultKey+":",canonicalCatalog,priorCatalog,bioPresence);
+bioReaderV4.mountDecisions(root,document,decisionStore,canonicalCatalog,bioPresence);
+const routeOwner=page=>bioReaderV4.analysisOwner(page);
 const ingredientChoices = new Map();
 
 function getAllowedRecipes(parsed) {
@@ -1662,7 +1689,9 @@ function chooseRecipe(page, parsed, index = null, stack = [], routeContext = ind
             return !target || !dependencyWouldCycle(target, path, index);
         }, stageRouteWouldCycle: recipe => Boolean(routeContext) && stageRouteWouldCycle(recipe, routeContext) }
     );
-    if(!selected && recipeChoices.has(routeOwner(page))) analysisWarnings.set("selection:"+page.file.path,"原選擇未能唯一驗證，請人工確認："+page.file.path);
+    if(bioReaderV4.ambiguousPreferred(getAllowedRecipes(parsed),preferredStage))
+        analysisWarnings.set("ambiguous:"+page.file.path,"Preferred 指定歧義，保留原選擇，請人工確認："+page.file.path);
+    if(!selected && (recipeChoices.has(routeOwner(page)) || parsed.recipes.some(r=>r.identityError && (r.preferred || r.preferredStages?.includes(preferredStage))))) analysisWarnings.set("selection:"+page.file.path,"原選擇未能唯一驗證，請人工確認："+page.file.path);
     if (bioReaderV4.isPendingAcquisition(selected)) analysisWarnings.set('pending-acquisition:' + page.file.path,
         '取得方式待人工確認，不是已確認的取得終點：' + page.file.name);
     if (selected?.stageFallback) analysisWarnings.set('stage-fallback:' + page.file.path,
@@ -1688,6 +1717,7 @@ async function parseBio(page) {
     }
     const refs=await readCanonicalRefs(page,app.vault.adapter); const parsed = bioReaderV4.parseBIO(text,{...page,sourceRecipeRefs:refs});
     parsed.recipes=parsed.recipes.map(route=>bioReaderV4.canonicalView(route,canonicalCatalog,bioReaderV4.pageIdentity(page)));
+    parsed.recipes=bioReaderV4.analysisRoutes(parsed.recipes,canonicalCatalog);
     for(const route of parsed.recipes)if(route.identityError)parsed.diagnostics.push({code:route.identityError,message:"身分或連結待確認 "+(route.sourceRecipeId||"")});
     parseCache.set(page.file.path, parsed);
     for (const diagnostic of parsed.diagnostics) {
@@ -2074,7 +2104,12 @@ function renderRecipeControls(node, parent) {
         select.addEventListener("click", event => event.stopPropagation());
         select.addEventListener("change", async event => {
             event.stopPropagation();
-            onChange(select.value);
+            try { onChange(select.value); }
+            catch (error) {
+                select.value=selectedValue;
+                caption.textContent='未變更，請人工確認 '+error.message;
+                return;
+            }
             await recalculateCurrentAnalysis();
         });
         row.append(caption, select);
@@ -2082,6 +2117,11 @@ function renderRecipeControls(node, parent) {
     }
     if (node.recipeOptions?.length > 1 || (node.page && recipeChoices.has(routeOwner(node.page)) && !node.selectedRecipeKey)) {
         const path = routeOwner(node.page);
+        const remember = key => {
+            const match=bioReaderV4.restoreChoice(node.recipeOptions||[],key);
+            if(!match.route)throw Error('AMBIGUOUS_OR_UNKNOWN');
+            recipeChoices.set(path,key);
+        };
         const groups = bioReaderV4.recipeRouteGroups(node.recipeOptions||[]);
         const currentGroup = groups.find(group => group.recipes.some(recipe => recipe.key === node.selectedRecipeKey));
         const activeRoute=currentGroup?.recipes.find(r=>r.key===node.selectedRecipeKey);
@@ -2100,7 +2140,7 @@ function renderRecipeControls(node, parent) {
                     if(group.recipes.length>1 && choices.length!==1){
                         analysisWarnings.set("ambiguous:"+path,"多個設備未指定唯一 Preferred，請直接選擇完整路線");return;
                     }
-                    recipeChoices.set(path,(choices[0]||group.recipes[0]).key);
+                    remember((choices[0]||group.recipes[0]).key);
                 });
             }
             if (currentGroup.recipes.length > 1) {
@@ -2110,11 +2150,11 @@ function renderRecipeControls(node, parent) {
                     const duplicate = currentGroup.recipes.some(other => other !== recipe && machineName(other) === name);
                     return { value: recipe.key, label: duplicate ? name + " ｜ " + (recipe.sourceRecipeId || "待辨識") : name,
                         title: bioReaderV4.recipeLabel(recipe)+" ｜ "+(recipe.canonicalMachineId||recipe.sourceMachineId||"待確認")+" ｜ "+(recipe.sourceRecipeId||"待確認") };
-                }), node.selectedRecipeKey, value => recipeChoices.set(path, value));
+                }), node.selectedRecipeKey, value => remember(value));
             }
         } else {
             addSelect("取得路線", bioReaderV4.recipeMenuOptions(node.recipeOptions||[]), node.selectedRecipeKey,
-                value => recipeChoices.set(path, value));
+                value => remember(value));
         }
         if (recipeChoices.has(path)) {
             const reset = makeButton("恢復階段預設");
@@ -2958,7 +2998,7 @@ async function analyzePage(page) {
     }
 
 
-    // 新目標 → 清空上一個目標的局部配方選擇。
+
     // Canonical selections survive navigation; reset only by explicit action.
     ingredientChoices.clear();
 

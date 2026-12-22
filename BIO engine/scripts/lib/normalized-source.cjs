@@ -5,6 +5,7 @@ const { parseChance } = require('../../BIO 相關模組/搜尋介面模塊/bio_r
 const { scopeLine, compatibilityLine } = require('./registration-evidence-scope.cjs');
 const digest = value => 'sha256:' + createHash('sha256').update(JSON.stringify(value)).digest('hex');
 function normalizedSource(input) {
+    if(input?.conditionalSidecar || input?.signatures)throw Error('CONDITIONAL_ISOLATION');
     if (input?.schemaVersion !== undefined && input.schemaVersion !== 1) throw new Error('不支援的 Normalized schemaVersion');
     if (!['OB-SF Normalized Recipe V1','OB-SF Minecraft Normalized Recipe V1'].includes(input?.schema) || !Array.isArray(input.items))
         throw new Error('不支援的 Normalized Recipe schema');
@@ -26,6 +27,8 @@ function normalizedSource(input) {
         ids.add(item.id);
         const recipes = new Set();
         for (const recipe of item.recipes) {
+            if (recipe.ref?.startsWith('conditional:') || recipe.scope==='REGISTRATION_ONLY' && recipe.expr ||
+                recipe.conditionalSidecar || recipe.conditionalRef) throw Error('CONDITIONAL_ISOLATION');
             if (Object.hasOwn(recipe, 'chance')) {
                 const { numerator, denominator } = recipe.chance || {};
                 const chance = Number.isSafeInteger(numerator) && Number.isSafeInteger(denominator)

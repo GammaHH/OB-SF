@@ -1,0 +1,7712 @@
+{
+ "provider": "slimefun5",
+ "version": 1,
+ "parent": "sha256:2f65bd5ac55334b8c01442c149eabc80d4ba1a57276719df973ec8f0610170d5",
+ "source": {
+  "repository": "Slimefun5/Slimefun5",
+  "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+  "sourcePrefix": "core/src/main/java",
+  "ref": "v5.3.3"
+ },
+ "settings": "R5_settings.json",
+ "signatures": [
+  {
+   "family": "CONDITIONAL_ORE_DOUBLING",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER",
+    [
+     [
+      "minecraft:copper_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "slimefun:COPPER_DUST",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/752/processingRecipes/79",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:copper_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:copper_ore",
+         "minecraft:copper_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:COPPER_DUST",
+         "minecraft:glowstone_dust",
+         false,
+         "66981ef841ccd0f33d79c1686e5ed7540b7cda6e2673e35cf3fb623a4a46c23a"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 8
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/752/processingRecipes/79",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:copper_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:copper_ore",
+         "minecraft:copper_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:COPPER_DUST",
+         "minecraft:glowstone_dust",
+         false,
+         "66981ef841ccd0f33d79c1686e5ed7540b7cda6e2673e35cf3fb623a4a46c23a"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 8
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "CONDITIONAL_ORE_DOUBLING",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER",
+    [
+     [
+      "minecraft:deepslate_copper_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "slimefun:COPPER_DUST",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/752/processingRecipes/78",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:deepslate_copper_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_copper_ore",
+         "minecraft:deepslate_copper_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:COPPER_DUST",
+         "minecraft:glowstone_dust",
+         false,
+         "66981ef841ccd0f33d79c1686e5ed7540b7cda6e2673e35cf3fb623a4a46c23a"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 8
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/752/processingRecipes/78",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:deepslate_copper_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_copper_ore",
+         "minecraft:deepslate_copper_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:COPPER_DUST",
+         "minecraft:glowstone_dust",
+         false,
+         "66981ef841ccd0f33d79c1686e5ed7540b7cda6e2673e35cf3fb623a4a46c23a"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 8
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "CONDITIONAL_ORE_DOUBLING",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER",
+    [
+     [
+      "minecraft:deepslate_gold_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "slimefun:GOLD_DUST",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/752/processingRecipes/77",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:deepslate_gold_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_gold_ore",
+         "minecraft:deepslate_gold_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:GOLD_DUST",
+         "minecraft:glowstone_dust",
+         false,
+         "72be1d1068d8c0b1ee804643ff0a9a27b70a554afdb074bcb7dee36cc4144beb"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 8
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/752/processingRecipes/77",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:deepslate_gold_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_gold_ore",
+         "minecraft:deepslate_gold_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:GOLD_DUST",
+         "minecraft:glowstone_dust",
+         false,
+         "72be1d1068d8c0b1ee804643ff0a9a27b70a554afdb074bcb7dee36cc4144beb"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 8
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "CONDITIONAL_ORE_DOUBLING",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER",
+    [
+     [
+      "minecraft:deepslate_iron_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "slimefun:IRON_DUST",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/752/processingRecipes/76",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:deepslate_iron_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_iron_ore",
+         "minecraft:deepslate_iron_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:IRON_DUST",
+         "minecraft:gunpowder",
+         false,
+         "a74519b917e62f72a8fdd346b4d0224634e7f6459c0e3a8a9765c7c375a21c42"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 8
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/752/processingRecipes/76",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:deepslate_iron_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_iron_ore",
+         "minecraft:deepslate_iron_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:IRON_DUST",
+         "minecraft:gunpowder",
+         false,
+         "a74519b917e62f72a8fdd346b4d0224634e7f6459c0e3a8a9765c7c375a21c42"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 8
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "CONDITIONAL_ORE_DOUBLING",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER",
+    [
+     [
+      "minecraft:gold_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "slimefun:GOLD_DUST",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/752/processingRecipes/81",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:gold_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:gold_ore",
+         "minecraft:gold_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:GOLD_DUST",
+         "minecraft:glowstone_dust",
+         false,
+         "72be1d1068d8c0b1ee804643ff0a9a27b70a554afdb074bcb7dee36cc4144beb"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 8
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/752/processingRecipes/81",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:gold_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:gold_ore",
+         "minecraft:gold_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:GOLD_DUST",
+         "minecraft:glowstone_dust",
+         false,
+         "72be1d1068d8c0b1ee804643ff0a9a27b70a554afdb074bcb7dee36cc4144beb"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 8
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "CONDITIONAL_ORE_DOUBLING",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER",
+    [
+     [
+      "minecraft:iron_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "slimefun:IRON_DUST",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/752/processingRecipes/80",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:iron_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:iron_ore",
+         "minecraft:iron_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:IRON_DUST",
+         "minecraft:gunpowder",
+         false,
+         "a74519b917e62f72a8fdd346b4d0224634e7f6459c0e3a8a9765c7c375a21c42"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 8
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/752/processingRecipes/80",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:iron_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:iron_ore",
+         "minecraft:iron_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:IRON_DUST",
+         "minecraft:gunpowder",
+         false,
+         "a74519b917e62f72a8fdd346b4d0224634e7f6459c0e3a8a9765c7c375a21c42"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 8
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "CONDITIONAL_ORE_DOUBLING",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER",
+    [
+     [
+      "minecraft:raw_copper",
+      1
+     ]
+    ],
+    [
+     [
+      "slimefun:COPPER_DUST",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/752/processingRecipes/69",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:raw_copper",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:raw_copper",
+         "minecraft:raw_copper",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:COPPER_DUST",
+         "minecraft:glowstone_dust",
+         false,
+         "66981ef841ccd0f33d79c1686e5ed7540b7cda6e2673e35cf3fb623a4a46c23a"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 8
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/752/processingRecipes/69",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:raw_copper",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:raw_copper",
+         "minecraft:raw_copper",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:COPPER_DUST",
+         "minecraft:glowstone_dust",
+         false,
+         "66981ef841ccd0f33d79c1686e5ed7540b7cda6e2673e35cf3fb623a4a46c23a"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 8
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "CONDITIONAL_ORE_DOUBLING",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER",
+    [
+     [
+      "minecraft:raw_gold",
+      1
+     ]
+    ],
+    [
+     [
+      "slimefun:GOLD_DUST",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/752/processingRecipes/70",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:raw_gold",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:raw_gold",
+         "minecraft:raw_gold",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:GOLD_DUST",
+         "minecraft:glowstone_dust",
+         false,
+         "72be1d1068d8c0b1ee804643ff0a9a27b70a554afdb074bcb7dee36cc4144beb"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 8
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/752/processingRecipes/70",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:raw_gold",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:raw_gold",
+         "minecraft:raw_gold",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:GOLD_DUST",
+         "minecraft:glowstone_dust",
+         false,
+         "72be1d1068d8c0b1ee804643ff0a9a27b70a554afdb074bcb7dee36cc4144beb"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 8
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "CONDITIONAL_ORE_DOUBLING",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER",
+    [
+     [
+      "minecraft:raw_iron",
+      1
+     ]
+    ],
+    [
+     [
+      "slimefun:IRON_DUST",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/752/processingRecipes/68",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:raw_iron",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:raw_iron",
+         "minecraft:raw_iron",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:IRON_DUST",
+         "minecraft:gunpowder",
+         false,
+         "a74519b917e62f72a8fdd346b4d0224634e7f6459c0e3a8a9765c7c375a21c42"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 8
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/752/processingRecipes/68",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:raw_iron",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:raw_iron",
+         "minecraft:raw_iron",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:IRON_DUST",
+         "minecraft:gunpowder",
+         false,
+         "a74519b917e62f72a8fdd346b4d0224634e7f6459c0e3a8a9765c7c375a21c42"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 8
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "CONDITIONAL_ORE_DOUBLING",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_2",
+    [
+     [
+      "minecraft:copper_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "slimefun:COPPER_DUST",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/753/processingRecipes/79",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:copper_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:copper_ore",
+         "minecraft:copper_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:COPPER_DUST",
+         "minecraft:glowstone_dust",
+         false,
+         "66981ef841ccd0f33d79c1686e5ed7540b7cda6e2673e35cf3fb623a4a46c23a"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 2
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/753/processingRecipes/79",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:copper_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:copper_ore",
+         "minecraft:copper_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:COPPER_DUST",
+         "minecraft:glowstone_dust",
+         false,
+         "66981ef841ccd0f33d79c1686e5ed7540b7cda6e2673e35cf3fb623a4a46c23a"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 2
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "CONDITIONAL_ORE_DOUBLING",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_2",
+    [
+     [
+      "minecraft:deepslate_copper_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "slimefun:COPPER_DUST",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/753/processingRecipes/78",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:deepslate_copper_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_copper_ore",
+         "minecraft:deepslate_copper_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:COPPER_DUST",
+         "minecraft:glowstone_dust",
+         false,
+         "66981ef841ccd0f33d79c1686e5ed7540b7cda6e2673e35cf3fb623a4a46c23a"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 2
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/753/processingRecipes/78",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:deepslate_copper_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_copper_ore",
+         "minecraft:deepslate_copper_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:COPPER_DUST",
+         "minecraft:glowstone_dust",
+         false,
+         "66981ef841ccd0f33d79c1686e5ed7540b7cda6e2673e35cf3fb623a4a46c23a"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 2
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "CONDITIONAL_ORE_DOUBLING",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_2",
+    [
+     [
+      "minecraft:deepslate_gold_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "slimefun:GOLD_DUST",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/753/processingRecipes/77",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:deepslate_gold_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_gold_ore",
+         "minecraft:deepslate_gold_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:GOLD_DUST",
+         "minecraft:glowstone_dust",
+         false,
+         "72be1d1068d8c0b1ee804643ff0a9a27b70a554afdb074bcb7dee36cc4144beb"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 2
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/753/processingRecipes/77",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:deepslate_gold_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_gold_ore",
+         "minecraft:deepslate_gold_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:GOLD_DUST",
+         "minecraft:glowstone_dust",
+         false,
+         "72be1d1068d8c0b1ee804643ff0a9a27b70a554afdb074bcb7dee36cc4144beb"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 2
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "CONDITIONAL_ORE_DOUBLING",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_2",
+    [
+     [
+      "minecraft:deepslate_iron_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "slimefun:IRON_DUST",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/753/processingRecipes/76",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:deepslate_iron_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_iron_ore",
+         "minecraft:deepslate_iron_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:IRON_DUST",
+         "minecraft:gunpowder",
+         false,
+         "a74519b917e62f72a8fdd346b4d0224634e7f6459c0e3a8a9765c7c375a21c42"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 2
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/753/processingRecipes/76",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:deepslate_iron_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_iron_ore",
+         "minecraft:deepslate_iron_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:IRON_DUST",
+         "minecraft:gunpowder",
+         false,
+         "a74519b917e62f72a8fdd346b4d0224634e7f6459c0e3a8a9765c7c375a21c42"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 2
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "CONDITIONAL_ORE_DOUBLING",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_2",
+    [
+     [
+      "minecraft:gold_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "slimefun:GOLD_DUST",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/753/processingRecipes/81",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:gold_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:gold_ore",
+         "minecraft:gold_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:GOLD_DUST",
+         "minecraft:glowstone_dust",
+         false,
+         "72be1d1068d8c0b1ee804643ff0a9a27b70a554afdb074bcb7dee36cc4144beb"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 2
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/753/processingRecipes/81",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:gold_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:gold_ore",
+         "minecraft:gold_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:GOLD_DUST",
+         "minecraft:glowstone_dust",
+         false,
+         "72be1d1068d8c0b1ee804643ff0a9a27b70a554afdb074bcb7dee36cc4144beb"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 2
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "CONDITIONAL_ORE_DOUBLING",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_2",
+    [
+     [
+      "minecraft:iron_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "slimefun:IRON_DUST",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/753/processingRecipes/80",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:iron_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:iron_ore",
+         "minecraft:iron_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:IRON_DUST",
+         "minecraft:gunpowder",
+         false,
+         "a74519b917e62f72a8fdd346b4d0224634e7f6459c0e3a8a9765c7c375a21c42"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 2
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/753/processingRecipes/80",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:iron_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:iron_ore",
+         "minecraft:iron_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:IRON_DUST",
+         "minecraft:gunpowder",
+         false,
+         "a74519b917e62f72a8fdd346b4d0224634e7f6459c0e3a8a9765c7c375a21c42"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 2
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "CONDITIONAL_ORE_DOUBLING",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_2",
+    [
+     [
+      "minecraft:raw_copper",
+      1
+     ]
+    ],
+    [
+     [
+      "slimefun:COPPER_DUST",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/753/processingRecipes/69",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:raw_copper",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:raw_copper",
+         "minecraft:raw_copper",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:COPPER_DUST",
+         "minecraft:glowstone_dust",
+         false,
+         "66981ef841ccd0f33d79c1686e5ed7540b7cda6e2673e35cf3fb623a4a46c23a"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 2
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/753/processingRecipes/69",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:raw_copper",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:raw_copper",
+         "minecraft:raw_copper",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:COPPER_DUST",
+         "minecraft:glowstone_dust",
+         false,
+         "66981ef841ccd0f33d79c1686e5ed7540b7cda6e2673e35cf3fb623a4a46c23a"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 2
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "CONDITIONAL_ORE_DOUBLING",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_2",
+    [
+     [
+      "minecraft:raw_gold",
+      1
+     ]
+    ],
+    [
+     [
+      "slimefun:GOLD_DUST",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/753/processingRecipes/70",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:raw_gold",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:raw_gold",
+         "minecraft:raw_gold",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:GOLD_DUST",
+         "minecraft:glowstone_dust",
+         false,
+         "72be1d1068d8c0b1ee804643ff0a9a27b70a554afdb074bcb7dee36cc4144beb"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 2
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/753/processingRecipes/70",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:raw_gold",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:raw_gold",
+         "minecraft:raw_gold",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:GOLD_DUST",
+         "minecraft:glowstone_dust",
+         false,
+         "72be1d1068d8c0b1ee804643ff0a9a27b70a554afdb074bcb7dee36cc4144beb"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 2
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "CONDITIONAL_ORE_DOUBLING",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_2",
+    [
+     [
+      "minecraft:raw_iron",
+      1
+     ]
+    ],
+    [
+     [
+      "slimefun:IRON_DUST",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/753/processingRecipes/68",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:raw_iron",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:raw_iron",
+         "minecraft:raw_iron",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:IRON_DUST",
+         "minecraft:gunpowder",
+         false,
+         "a74519b917e62f72a8fdd346b4d0224634e7f6459c0e3a8a9765c7c375a21c42"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 2
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/753/processingRecipes/68",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:raw_iron",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:raw_iron",
+         "minecraft:raw_iron",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:IRON_DUST",
+         "minecraft:gunpowder",
+         false,
+         "a74519b917e62f72a8fdd346b4d0224634e7f6459c0e3a8a9765c7c375a21c42"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 2
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "CONDITIONAL_ORE_DOUBLING",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_3",
+    [
+     [
+      "minecraft:copper_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "slimefun:COPPER_DUST",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/754/processingRecipes/79",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:copper_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:copper_ore",
+         "minecraft:copper_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:COPPER_DUST",
+         "minecraft:glowstone_dust",
+         false,
+         "66981ef841ccd0f33d79c1686e5ed7540b7cda6e2673e35cf3fb623a4a46c23a"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 0
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/754/processingRecipes/79",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:copper_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:copper_ore",
+         "minecraft:copper_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:COPPER_DUST",
+         "minecraft:glowstone_dust",
+         false,
+         "66981ef841ccd0f33d79c1686e5ed7540b7cda6e2673e35cf3fb623a4a46c23a"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 0
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "CONDITIONAL_ORE_DOUBLING",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_3",
+    [
+     [
+      "minecraft:deepslate_copper_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "slimefun:COPPER_DUST",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/754/processingRecipes/78",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:deepslate_copper_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_copper_ore",
+         "minecraft:deepslate_copper_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:COPPER_DUST",
+         "minecraft:glowstone_dust",
+         false,
+         "66981ef841ccd0f33d79c1686e5ed7540b7cda6e2673e35cf3fb623a4a46c23a"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 0
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/754/processingRecipes/78",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:deepslate_copper_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_copper_ore",
+         "minecraft:deepslate_copper_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:COPPER_DUST",
+         "minecraft:glowstone_dust",
+         false,
+         "66981ef841ccd0f33d79c1686e5ed7540b7cda6e2673e35cf3fb623a4a46c23a"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 0
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "CONDITIONAL_ORE_DOUBLING",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_3",
+    [
+     [
+      "minecraft:deepslate_gold_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "slimefun:GOLD_DUST",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/754/processingRecipes/77",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:deepslate_gold_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_gold_ore",
+         "minecraft:deepslate_gold_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:GOLD_DUST",
+         "minecraft:glowstone_dust",
+         false,
+         "72be1d1068d8c0b1ee804643ff0a9a27b70a554afdb074bcb7dee36cc4144beb"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 0
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/754/processingRecipes/77",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:deepslate_gold_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_gold_ore",
+         "minecraft:deepslate_gold_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:GOLD_DUST",
+         "minecraft:glowstone_dust",
+         false,
+         "72be1d1068d8c0b1ee804643ff0a9a27b70a554afdb074bcb7dee36cc4144beb"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 0
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "CONDITIONAL_ORE_DOUBLING",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_3",
+    [
+     [
+      "minecraft:deepslate_iron_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "slimefun:IRON_DUST",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/754/processingRecipes/76",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:deepslate_iron_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_iron_ore",
+         "minecraft:deepslate_iron_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:IRON_DUST",
+         "minecraft:gunpowder",
+         false,
+         "a74519b917e62f72a8fdd346b4d0224634e7f6459c0e3a8a9765c7c375a21c42"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 0
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/754/processingRecipes/76",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:deepslate_iron_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_iron_ore",
+         "minecraft:deepslate_iron_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:IRON_DUST",
+         "minecraft:gunpowder",
+         false,
+         "a74519b917e62f72a8fdd346b4d0224634e7f6459c0e3a8a9765c7c375a21c42"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 0
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "CONDITIONAL_ORE_DOUBLING",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_3",
+    [
+     [
+      "minecraft:gold_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "slimefun:GOLD_DUST",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/754/processingRecipes/81",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:gold_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:gold_ore",
+         "minecraft:gold_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:GOLD_DUST",
+         "minecraft:glowstone_dust",
+         false,
+         "72be1d1068d8c0b1ee804643ff0a9a27b70a554afdb074bcb7dee36cc4144beb"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 0
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/754/processingRecipes/81",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:gold_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:gold_ore",
+         "minecraft:gold_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:GOLD_DUST",
+         "minecraft:glowstone_dust",
+         false,
+         "72be1d1068d8c0b1ee804643ff0a9a27b70a554afdb074bcb7dee36cc4144beb"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 0
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "CONDITIONAL_ORE_DOUBLING",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_3",
+    [
+     [
+      "minecraft:iron_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "slimefun:IRON_DUST",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/754/processingRecipes/80",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:iron_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:iron_ore",
+         "minecraft:iron_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:IRON_DUST",
+         "minecraft:gunpowder",
+         false,
+         "a74519b917e62f72a8fdd346b4d0224634e7f6459c0e3a8a9765c7c375a21c42"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 0
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/754/processingRecipes/80",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:iron_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:iron_ore",
+         "minecraft:iron_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:IRON_DUST",
+         "minecraft:gunpowder",
+         false,
+         "a74519b917e62f72a8fdd346b4d0224634e7f6459c0e3a8a9765c7c375a21c42"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 0
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "CONDITIONAL_ORE_DOUBLING",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_3",
+    [
+     [
+      "minecraft:raw_copper",
+      1
+     ]
+    ],
+    [
+     [
+      "slimefun:COPPER_DUST",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/754/processingRecipes/69",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:raw_copper",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:raw_copper",
+         "minecraft:raw_copper",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:COPPER_DUST",
+         "minecraft:glowstone_dust",
+         false,
+         "66981ef841ccd0f33d79c1686e5ed7540b7cda6e2673e35cf3fb623a4a46c23a"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 0
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/754/processingRecipes/69",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:raw_copper",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:raw_copper",
+         "minecraft:raw_copper",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:COPPER_DUST",
+         "minecraft:glowstone_dust",
+         false,
+         "66981ef841ccd0f33d79c1686e5ed7540b7cda6e2673e35cf3fb623a4a46c23a"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 0
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "CONDITIONAL_ORE_DOUBLING",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_3",
+    [
+     [
+      "minecraft:raw_gold",
+      1
+     ]
+    ],
+    [
+     [
+      "slimefun:GOLD_DUST",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/754/processingRecipes/70",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:raw_gold",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:raw_gold",
+         "minecraft:raw_gold",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:GOLD_DUST",
+         "minecraft:glowstone_dust",
+         false,
+         "72be1d1068d8c0b1ee804643ff0a9a27b70a554afdb074bcb7dee36cc4144beb"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 0
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/754/processingRecipes/70",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:raw_gold",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:raw_gold",
+         "minecraft:raw_gold",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:GOLD_DUST",
+         "minecraft:glowstone_dust",
+         false,
+         "72be1d1068d8c0b1ee804643ff0a9a27b70a554afdb074bcb7dee36cc4144beb"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 0
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "CONDITIONAL_ORE_DOUBLING",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_3",
+    [
+     [
+      "minecraft:raw_iron",
+      1
+     ]
+    ],
+    [
+     [
+      "slimefun:IRON_DUST",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/754/processingRecipes/68",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:raw_iron",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:raw_iron",
+         "minecraft:raw_iron",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:IRON_DUST",
+         "minecraft:gunpowder",
+         false,
+         "a74519b917e62f72a8fdd346b4d0224634e7f6459c0e3a8a9765c7c375a21c42"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 0
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/754/processingRecipes/68",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:raw_iron",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:raw_iron",
+         "minecraft:raw_iron",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "slimefun:IRON_DUST",
+         "minecraft:gunpowder",
+         false,
+         "a74519b917e62f72a8fdd346b4d0224634e7f6459c0e3a8a9765c7c375a21c42"
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 0
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "CONDITIONAL_CONFIG_DEPENDENT",
+   "key": [
+    "slimefun:FREEZER",
+    [
+     [
+      "minecraft:ice",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:packed_ice",
+      1
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/974/processingRecipes/0",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "FREEZER",
+     "slots": [
+      [
+       "minecraft:ice",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:ice",
+         "minecraft:ice",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:packed_ice",
+         "minecraft:packed_ice",
+         true,
+         ""
+        ],
+        1
+       ]
+      ]
+     ],
+     "ticks": 8
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "CONDITIONAL_CONFIG_DEPENDENT",
+   "key": [
+    "slimefun:FREEZER",
+    [
+     [
+      "minecraft:ice",
+      9
+     ]
+    ],
+    [
+     [
+      "minecraft:packed_ice",
+      1
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/974/processingRecipes/0",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "FREEZER",
+     "slots": [
+      [
+       "minecraft:ice",
+       9
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:ice",
+         "minecraft:ice",
+         true,
+         ""
+        ],
+        9
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:packed_ice",
+         "minecraft:packed_ice",
+         true,
+         ""
+        ],
+        1
+       ]
+      ]
+     ],
+     "ticks": 8
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "CONDITIONAL_CONFIG_DEPENDENT",
+   "key": [
+    "slimefun:FREEZER",
+    [
+     [
+      "minecraft:packed_ice",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:blue_ice",
+      1
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/974/processingRecipes/1",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "FREEZER",
+     "slots": [
+      [
+       "minecraft:packed_ice",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:packed_ice",
+         "minecraft:packed_ice",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:blue_ice",
+         "minecraft:blue_ice",
+         true,
+         ""
+        ],
+        1
+       ]
+      ]
+     ],
+     "ticks": 12
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "CONDITIONAL_CONFIG_DEPENDENT",
+   "key": [
+    "slimefun:FREEZER",
+    [
+     [
+      "minecraft:packed_ice",
+      9
+     ]
+    ],
+    [
+     [
+      "minecraft:blue_ice",
+      1
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/974/processingRecipes/1",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "FREEZER",
+     "slots": [
+      [
+       "minecraft:packed_ice",
+       9
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:packed_ice",
+         "minecraft:packed_ice",
+         true,
+         ""
+        ],
+        9
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:blue_ice",
+         "minecraft:blue_ice",
+         true,
+         ""
+        ],
+        1
+       ]
+      ]
+     ],
+     "ticks": 12
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "CONDITIONAL_CONFIG_DEPENDENT",
+   "key": [
+    "slimefun:FREEZER_2",
+    [
+     [
+      "minecraft:ice",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:packed_ice",
+      1
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/975/processingRecipes/0",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "FREEZER_2",
+     "slots": [
+      [
+       "minecraft:ice",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:ice",
+         "minecraft:ice",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:packed_ice",
+         "minecraft:packed_ice",
+         true,
+         ""
+        ],
+        1
+       ]
+      ]
+     ],
+     "ticks": 4
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "CONDITIONAL_CONFIG_DEPENDENT",
+   "key": [
+    "slimefun:FREEZER_2",
+    [
+     [
+      "minecraft:ice",
+      9
+     ]
+    ],
+    [
+     [
+      "minecraft:packed_ice",
+      1
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/975/processingRecipes/0",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "FREEZER_2",
+     "slots": [
+      [
+       "minecraft:ice",
+       9
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:ice",
+         "minecraft:ice",
+         true,
+         ""
+        ],
+        9
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:packed_ice",
+         "minecraft:packed_ice",
+         true,
+         ""
+        ],
+        1
+       ]
+      ]
+     ],
+     "ticks": 4
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "CONDITIONAL_CONFIG_DEPENDENT",
+   "key": [
+    "slimefun:FREEZER_2",
+    [
+     [
+      "minecraft:packed_ice",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:blue_ice",
+      1
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/975/processingRecipes/1",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "FREEZER_2",
+     "slots": [
+      [
+       "minecraft:packed_ice",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:packed_ice",
+         "minecraft:packed_ice",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:blue_ice",
+         "minecraft:blue_ice",
+         true,
+         ""
+        ],
+        1
+       ]
+      ]
+     ],
+     "ticks": 6
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "CONDITIONAL_CONFIG_DEPENDENT",
+   "key": [
+    "slimefun:FREEZER_2",
+    [
+     [
+      "minecraft:packed_ice",
+      9
+     ]
+    ],
+    [
+     [
+      "minecraft:blue_ice",
+      1
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/975/processingRecipes/1",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "FREEZER_2",
+     "slots": [
+      [
+       "minecraft:packed_ice",
+       9
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:packed_ice",
+         "minecraft:packed_ice",
+         true,
+         ""
+        ],
+        9
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:blue_ice",
+         "minecraft:blue_ice",
+         true,
+         ""
+        ],
+        1
+       ]
+      ]
+     ],
+     "ticks": 6
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "CONDITIONAL_CONFIG_DEPENDENT",
+   "key": [
+    "slimefun:FREEZER_3",
+    [
+     [
+      "minecraft:ice",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:packed_ice",
+      1
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/976/processingRecipes/0",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "FREEZER_3",
+     "slots": [
+      [
+       "minecraft:ice",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:ice",
+         "minecraft:ice",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:packed_ice",
+         "minecraft:packed_ice",
+         true,
+         ""
+        ],
+        1
+       ]
+      ]
+     ],
+     "ticks": 2
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "CONDITIONAL_CONFIG_DEPENDENT",
+   "key": [
+    "slimefun:FREEZER_3",
+    [
+     [
+      "minecraft:ice",
+      9
+     ]
+    ],
+    [
+     [
+      "minecraft:packed_ice",
+      1
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/976/processingRecipes/0",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "FREEZER_3",
+     "slots": [
+      [
+       "minecraft:ice",
+       9
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:ice",
+         "minecraft:ice",
+         true,
+         ""
+        ],
+        9
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:packed_ice",
+         "minecraft:packed_ice",
+         true,
+         ""
+        ],
+        1
+       ]
+      ]
+     ],
+     "ticks": 2
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "CONDITIONAL_CONFIG_DEPENDENT",
+   "key": [
+    "slimefun:FREEZER_3",
+    [
+     [
+      "minecraft:packed_ice",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:blue_ice",
+      1
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/976/processingRecipes/1",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "FREEZER_3",
+     "slots": [
+      [
+       "minecraft:packed_ice",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:packed_ice",
+         "minecraft:packed_ice",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:blue_ice",
+         "minecraft:blue_ice",
+         true,
+         ""
+        ],
+        1
+       ]
+      ]
+     ],
+     "ticks": 4
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "CONDITIONAL_CONFIG_DEPENDENT",
+   "key": [
+    "slimefun:FREEZER_3",
+    [
+     [
+      "minecraft:packed_ice",
+      9
+     ]
+    ],
+    [
+     [
+      "minecraft:blue_ice",
+      1
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/976/processingRecipes/1",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "FREEZER_3",
+     "slots": [
+      [
+       "minecraft:packed_ice",
+       9
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:packed_ice",
+         "minecraft:packed_ice",
+         true,
+         ""
+        ],
+        9
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:blue_ice",
+         "minecraft:blue_ice",
+         true,
+         ""
+        ],
+        1
+       ]
+      ]
+     ],
+     "ticks": 4
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "DOUBLE_ORES_39",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER",
+    [
+     [
+      "minecraft:coal_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:coal",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/752/processingRecipes/60",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:coal_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:coal_ore",
+         "minecraft:coal_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:coal",
+         "minecraft:coal",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 8
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/752/processingRecipes/60",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:coal_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:coal_ore",
+         "minecraft:coal_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:coal",
+         "minecraft:coal",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 8
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "DOUBLE_ORES_39",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER",
+    [
+     [
+      "minecraft:deepslate_coal_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:coal",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/752/processingRecipes/71",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:deepslate_coal_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_coal_ore",
+         "minecraft:deepslate_coal_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:coal",
+         "minecraft:coal",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 8
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/752/processingRecipes/71",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:deepslate_coal_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_coal_ore",
+         "minecraft:deepslate_coal_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:coal",
+         "minecraft:coal",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 8
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "DOUBLE_ORES_39",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER",
+    [
+     [
+      "minecraft:deepslate_diamond_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:diamond",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/752/processingRecipes/74",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:deepslate_diamond_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_diamond_ore",
+         "minecraft:deepslate_diamond_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:diamond",
+         "minecraft:diamond",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 8
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/752/processingRecipes/74",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:deepslate_diamond_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_diamond_ore",
+         "minecraft:deepslate_diamond_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:diamond",
+         "minecraft:diamond",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 8
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "DOUBLE_ORES_39",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER",
+    [
+     [
+      "minecraft:deepslate_emerald_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:emerald",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/752/processingRecipes/75",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:deepslate_emerald_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_emerald_ore",
+         "minecraft:deepslate_emerald_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:emerald",
+         "minecraft:emerald",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 8
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/752/processingRecipes/75",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:deepslate_emerald_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_emerald_ore",
+         "minecraft:deepslate_emerald_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:emerald",
+         "minecraft:emerald",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 8
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "DOUBLE_ORES_39",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER",
+    [
+     [
+      "minecraft:deepslate_lapis_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:lapis_lazuli",
+      14
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/752/processingRecipes/72",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:deepslate_lapis_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_lapis_ore",
+         "minecraft:deepslate_lapis_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:lapis_lazuli",
+         "minecraft:lapis_lazuli",
+         true,
+         ""
+        ],
+        14
+       ]
+      ]
+     ],
+     "ticks": 8
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/752/processingRecipes/72",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:deepslate_lapis_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_lapis_ore",
+         "minecraft:deepslate_lapis_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:lapis_lazuli",
+         "minecraft:lapis_lazuli",
+         true,
+         ""
+        ],
+        14
+       ]
+      ]
+     ],
+     "ticks": 8
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "DOUBLE_ORES_39",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER",
+    [
+     [
+      "minecraft:deepslate_redstone_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:redstone",
+      8
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/752/processingRecipes/73",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:deepslate_redstone_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_redstone_ore",
+         "minecraft:deepslate_redstone_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:redstone",
+         "minecraft:redstone",
+         true,
+         ""
+        ],
+        8
+       ]
+      ]
+     ],
+     "ticks": 8
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/752/processingRecipes/73",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:deepslate_redstone_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_redstone_ore",
+         "minecraft:deepslate_redstone_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:redstone",
+         "minecraft:redstone",
+         true,
+         ""
+        ],
+        8
+       ]
+      ]
+     ],
+     "ticks": 8
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "DOUBLE_ORES_39",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER",
+    [
+     [
+      "minecraft:diamond_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:diamond",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/752/processingRecipes/63",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:diamond_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:diamond_ore",
+         "minecraft:diamond_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:diamond",
+         "minecraft:diamond",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 8
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/752/processingRecipes/63",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:diamond_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:diamond_ore",
+         "minecraft:diamond_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:diamond",
+         "minecraft:diamond",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 8
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "DOUBLE_ORES_39",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER",
+    [
+     [
+      "minecraft:emerald_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:emerald",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/752/processingRecipes/64",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:emerald_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:emerald_ore",
+         "minecraft:emerald_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:emerald",
+         "minecraft:emerald",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 8
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/752/processingRecipes/64",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:emerald_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:emerald_ore",
+         "minecraft:emerald_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:emerald",
+         "minecraft:emerald",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 8
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "DOUBLE_ORES_39",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER",
+    [
+     [
+      "minecraft:gilded_blackstone",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:gold_nugget",
+      8
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/752/processingRecipes/67",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:gilded_blackstone",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:gilded_blackstone",
+         "minecraft:gilded_blackstone",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:gold_nugget",
+         "minecraft:gold_nugget",
+         true,
+         ""
+        ],
+        8
+       ]
+      ]
+     ],
+     "ticks": 8
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/752/processingRecipes/67",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:gilded_blackstone",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:gilded_blackstone",
+         "minecraft:gilded_blackstone",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:gold_nugget",
+         "minecraft:gold_nugget",
+         true,
+         ""
+        ],
+        8
+       ]
+      ]
+     ],
+     "ticks": 8
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "DOUBLE_ORES_39",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER",
+    [
+     [
+      "minecraft:lapis_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:lapis_lazuli",
+      14
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/752/processingRecipes/61",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:lapis_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:lapis_ore",
+         "minecraft:lapis_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:lapis_lazuli",
+         "minecraft:lapis_lazuli",
+         true,
+         ""
+        ],
+        14
+       ]
+      ]
+     ],
+     "ticks": 8
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/752/processingRecipes/61",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:lapis_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:lapis_ore",
+         "minecraft:lapis_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:lapis_lazuli",
+         "minecraft:lapis_lazuli",
+         true,
+         ""
+        ],
+        14
+       ]
+      ]
+     ],
+     "ticks": 8
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "DOUBLE_ORES_39",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER",
+    [
+     [
+      "minecraft:nether_gold_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:gold_nugget",
+      8
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/752/processingRecipes/66",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:nether_gold_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:nether_gold_ore",
+         "minecraft:nether_gold_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:gold_nugget",
+         "minecraft:gold_nugget",
+         true,
+         ""
+        ],
+        8
+       ]
+      ]
+     ],
+     "ticks": 8
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/752/processingRecipes/66",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:nether_gold_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:nether_gold_ore",
+         "minecraft:nether_gold_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:gold_nugget",
+         "minecraft:gold_nugget",
+         true,
+         ""
+        ],
+        8
+       ]
+      ]
+     ],
+     "ticks": 8
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "DOUBLE_ORES_39",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER",
+    [
+     [
+      "minecraft:nether_quartz_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:quartz",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/752/processingRecipes/65",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:nether_quartz_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:nether_quartz_ore",
+         "minecraft:nether_quartz_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:quartz",
+         "minecraft:quartz",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 8
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/752/processingRecipes/65",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:nether_quartz_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:nether_quartz_ore",
+         "minecraft:nether_quartz_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:quartz",
+         "minecraft:quartz",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 8
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "DOUBLE_ORES_39",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER",
+    [
+     [
+      "minecraft:redstone_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:redstone",
+      8
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/752/processingRecipes/62",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:redstone_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:redstone_ore",
+         "minecraft:redstone_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:redstone",
+         "minecraft:redstone",
+         true,
+         ""
+        ],
+        8
+       ]
+      ]
+     ],
+     "ticks": 8
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/752/processingRecipes/62",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER",
+     "slots": [
+      [
+       "minecraft:redstone_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:redstone_ore",
+         "minecraft:redstone_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:redstone",
+         "minecraft:redstone",
+         true,
+         ""
+        ],
+        8
+       ]
+      ]
+     ],
+     "ticks": 8
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "DOUBLE_ORES_39",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_2",
+    [
+     [
+      "minecraft:coal_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:coal",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/753/processingRecipes/60",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:coal_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:coal_ore",
+         "minecraft:coal_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:coal",
+         "minecraft:coal",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 2
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/753/processingRecipes/60",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:coal_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:coal_ore",
+         "minecraft:coal_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:coal",
+         "minecraft:coal",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 2
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "DOUBLE_ORES_39",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_2",
+    [
+     [
+      "minecraft:deepslate_coal_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:coal",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/753/processingRecipes/71",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:deepslate_coal_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_coal_ore",
+         "minecraft:deepslate_coal_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:coal",
+         "minecraft:coal",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 2
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/753/processingRecipes/71",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:deepslate_coal_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_coal_ore",
+         "minecraft:deepslate_coal_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:coal",
+         "minecraft:coal",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 2
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "DOUBLE_ORES_39",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_2",
+    [
+     [
+      "minecraft:deepslate_diamond_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:diamond",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/753/processingRecipes/74",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:deepslate_diamond_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_diamond_ore",
+         "minecraft:deepslate_diamond_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:diamond",
+         "minecraft:diamond",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 2
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/753/processingRecipes/74",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:deepslate_diamond_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_diamond_ore",
+         "minecraft:deepslate_diamond_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:diamond",
+         "minecraft:diamond",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 2
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "DOUBLE_ORES_39",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_2",
+    [
+     [
+      "minecraft:deepslate_emerald_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:emerald",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/753/processingRecipes/75",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:deepslate_emerald_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_emerald_ore",
+         "minecraft:deepslate_emerald_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:emerald",
+         "minecraft:emerald",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 2
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/753/processingRecipes/75",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:deepslate_emerald_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_emerald_ore",
+         "minecraft:deepslate_emerald_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:emerald",
+         "minecraft:emerald",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 2
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "DOUBLE_ORES_39",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_2",
+    [
+     [
+      "minecraft:deepslate_lapis_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:lapis_lazuli",
+      14
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/753/processingRecipes/72",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:deepslate_lapis_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_lapis_ore",
+         "minecraft:deepslate_lapis_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:lapis_lazuli",
+         "minecraft:lapis_lazuli",
+         true,
+         ""
+        ],
+        14
+       ]
+      ]
+     ],
+     "ticks": 2
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/753/processingRecipes/72",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:deepslate_lapis_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_lapis_ore",
+         "minecraft:deepslate_lapis_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:lapis_lazuli",
+         "minecraft:lapis_lazuli",
+         true,
+         ""
+        ],
+        14
+       ]
+      ]
+     ],
+     "ticks": 2
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "DOUBLE_ORES_39",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_2",
+    [
+     [
+      "minecraft:deepslate_redstone_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:redstone",
+      8
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/753/processingRecipes/73",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:deepslate_redstone_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_redstone_ore",
+         "minecraft:deepslate_redstone_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:redstone",
+         "minecraft:redstone",
+         true,
+         ""
+        ],
+        8
+       ]
+      ]
+     ],
+     "ticks": 2
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/753/processingRecipes/73",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:deepslate_redstone_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_redstone_ore",
+         "minecraft:deepslate_redstone_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:redstone",
+         "minecraft:redstone",
+         true,
+         ""
+        ],
+        8
+       ]
+      ]
+     ],
+     "ticks": 2
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "DOUBLE_ORES_39",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_2",
+    [
+     [
+      "minecraft:diamond_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:diamond",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/753/processingRecipes/63",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:diamond_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:diamond_ore",
+         "minecraft:diamond_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:diamond",
+         "minecraft:diamond",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 2
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/753/processingRecipes/63",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:diamond_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:diamond_ore",
+         "minecraft:diamond_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:diamond",
+         "minecraft:diamond",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 2
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "DOUBLE_ORES_39",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_2",
+    [
+     [
+      "minecraft:emerald_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:emerald",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/753/processingRecipes/64",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:emerald_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:emerald_ore",
+         "minecraft:emerald_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:emerald",
+         "minecraft:emerald",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 2
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/753/processingRecipes/64",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:emerald_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:emerald_ore",
+         "minecraft:emerald_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:emerald",
+         "minecraft:emerald",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 2
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "DOUBLE_ORES_39",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_2",
+    [
+     [
+      "minecraft:gilded_blackstone",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:gold_nugget",
+      8
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/753/processingRecipes/67",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:gilded_blackstone",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:gilded_blackstone",
+         "minecraft:gilded_blackstone",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:gold_nugget",
+         "minecraft:gold_nugget",
+         true,
+         ""
+        ],
+        8
+       ]
+      ]
+     ],
+     "ticks": 2
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/753/processingRecipes/67",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:gilded_blackstone",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:gilded_blackstone",
+         "minecraft:gilded_blackstone",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:gold_nugget",
+         "minecraft:gold_nugget",
+         true,
+         ""
+        ],
+        8
+       ]
+      ]
+     ],
+     "ticks": 2
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "DOUBLE_ORES_39",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_2",
+    [
+     [
+      "minecraft:lapis_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:lapis_lazuli",
+      14
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/753/processingRecipes/61",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:lapis_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:lapis_ore",
+         "minecraft:lapis_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:lapis_lazuli",
+         "minecraft:lapis_lazuli",
+         true,
+         ""
+        ],
+        14
+       ]
+      ]
+     ],
+     "ticks": 2
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/753/processingRecipes/61",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:lapis_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:lapis_ore",
+         "minecraft:lapis_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:lapis_lazuli",
+         "minecraft:lapis_lazuli",
+         true,
+         ""
+        ],
+        14
+       ]
+      ]
+     ],
+     "ticks": 2
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "DOUBLE_ORES_39",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_2",
+    [
+     [
+      "minecraft:nether_gold_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:gold_nugget",
+      8
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/753/processingRecipes/66",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:nether_gold_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:nether_gold_ore",
+         "minecraft:nether_gold_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:gold_nugget",
+         "minecraft:gold_nugget",
+         true,
+         ""
+        ],
+        8
+       ]
+      ]
+     ],
+     "ticks": 2
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/753/processingRecipes/66",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:nether_gold_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:nether_gold_ore",
+         "minecraft:nether_gold_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:gold_nugget",
+         "minecraft:gold_nugget",
+         true,
+         ""
+        ],
+        8
+       ]
+      ]
+     ],
+     "ticks": 2
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "DOUBLE_ORES_39",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_2",
+    [
+     [
+      "minecraft:nether_quartz_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:quartz",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/753/processingRecipes/65",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:nether_quartz_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:nether_quartz_ore",
+         "minecraft:nether_quartz_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:quartz",
+         "minecraft:quartz",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 2
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/753/processingRecipes/65",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:nether_quartz_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:nether_quartz_ore",
+         "minecraft:nether_quartz_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:quartz",
+         "minecraft:quartz",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 2
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "DOUBLE_ORES_39",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_2",
+    [
+     [
+      "minecraft:redstone_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:redstone",
+      8
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/753/processingRecipes/62",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:redstone_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:redstone_ore",
+         "minecraft:redstone_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:redstone",
+         "minecraft:redstone",
+         true,
+         ""
+        ],
+        8
+       ]
+      ]
+     ],
+     "ticks": 2
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/753/processingRecipes/62",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_2",
+     "slots": [
+      [
+       "minecraft:redstone_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:redstone_ore",
+         "minecraft:redstone_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:redstone",
+         "minecraft:redstone",
+         true,
+         ""
+        ],
+        8
+       ]
+      ]
+     ],
+     "ticks": 2
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "DOUBLE_ORES_39",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_3",
+    [
+     [
+      "minecraft:coal_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:coal",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/754/processingRecipes/60",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:coal_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:coal_ore",
+         "minecraft:coal_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:coal",
+         "minecraft:coal",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 0
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/754/processingRecipes/60",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:coal_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:coal_ore",
+         "minecraft:coal_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:coal",
+         "minecraft:coal",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 0
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "DOUBLE_ORES_39",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_3",
+    [
+     [
+      "minecraft:deepslate_coal_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:coal",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/754/processingRecipes/71",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:deepslate_coal_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_coal_ore",
+         "minecraft:deepslate_coal_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:coal",
+         "minecraft:coal",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 0
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/754/processingRecipes/71",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:deepslate_coal_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_coal_ore",
+         "minecraft:deepslate_coal_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:coal",
+         "minecraft:coal",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 0
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "DOUBLE_ORES_39",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_3",
+    [
+     [
+      "minecraft:deepslate_diamond_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:diamond",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/754/processingRecipes/74",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:deepslate_diamond_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_diamond_ore",
+         "minecraft:deepslate_diamond_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:diamond",
+         "minecraft:diamond",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 0
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/754/processingRecipes/74",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:deepslate_diamond_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_diamond_ore",
+         "minecraft:deepslate_diamond_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:diamond",
+         "minecraft:diamond",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 0
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "DOUBLE_ORES_39",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_3",
+    [
+     [
+      "minecraft:deepslate_emerald_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:emerald",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/754/processingRecipes/75",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:deepslate_emerald_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_emerald_ore",
+         "minecraft:deepslate_emerald_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:emerald",
+         "minecraft:emerald",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 0
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/754/processingRecipes/75",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:deepslate_emerald_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_emerald_ore",
+         "minecraft:deepslate_emerald_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:emerald",
+         "minecraft:emerald",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 0
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "DOUBLE_ORES_39",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_3",
+    [
+     [
+      "minecraft:deepslate_lapis_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:lapis_lazuli",
+      14
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/754/processingRecipes/72",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:deepslate_lapis_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_lapis_ore",
+         "minecraft:deepslate_lapis_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:lapis_lazuli",
+         "minecraft:lapis_lazuli",
+         true,
+         ""
+        ],
+        14
+       ]
+      ]
+     ],
+     "ticks": 0
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/754/processingRecipes/72",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:deepslate_lapis_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_lapis_ore",
+         "minecraft:deepslate_lapis_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:lapis_lazuli",
+         "minecraft:lapis_lazuli",
+         true,
+         ""
+        ],
+        14
+       ]
+      ]
+     ],
+     "ticks": 0
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "DOUBLE_ORES_39",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_3",
+    [
+     [
+      "minecraft:deepslate_redstone_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:redstone",
+      8
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/754/processingRecipes/73",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:deepslate_redstone_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_redstone_ore",
+         "minecraft:deepslate_redstone_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:redstone",
+         "minecraft:redstone",
+         true,
+         ""
+        ],
+        8
+       ]
+      ]
+     ],
+     "ticks": 0
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/754/processingRecipes/73",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:deepslate_redstone_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:deepslate_redstone_ore",
+         "minecraft:deepslate_redstone_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:redstone",
+         "minecraft:redstone",
+         true,
+         ""
+        ],
+        8
+       ]
+      ]
+     ],
+     "ticks": 0
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "DOUBLE_ORES_39",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_3",
+    [
+     [
+      "minecraft:diamond_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:diamond",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/754/processingRecipes/63",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:diamond_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:diamond_ore",
+         "minecraft:diamond_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:diamond",
+         "minecraft:diamond",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 0
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/754/processingRecipes/63",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:diamond_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:diamond_ore",
+         "minecraft:diamond_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:diamond",
+         "minecraft:diamond",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 0
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "DOUBLE_ORES_39",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_3",
+    [
+     [
+      "minecraft:emerald_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:emerald",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/754/processingRecipes/64",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:emerald_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:emerald_ore",
+         "minecraft:emerald_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:emerald",
+         "minecraft:emerald",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 0
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/754/processingRecipes/64",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:emerald_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:emerald_ore",
+         "minecraft:emerald_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:emerald",
+         "minecraft:emerald",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 0
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "DOUBLE_ORES_39",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_3",
+    [
+     [
+      "minecraft:gilded_blackstone",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:gold_nugget",
+      8
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/754/processingRecipes/67",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:gilded_blackstone",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:gilded_blackstone",
+         "minecraft:gilded_blackstone",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:gold_nugget",
+         "minecraft:gold_nugget",
+         true,
+         ""
+        ],
+        8
+       ]
+      ]
+     ],
+     "ticks": 0
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/754/processingRecipes/67",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:gilded_blackstone",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:gilded_blackstone",
+         "minecraft:gilded_blackstone",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:gold_nugget",
+         "minecraft:gold_nugget",
+         true,
+         ""
+        ],
+        8
+       ]
+      ]
+     ],
+     "ticks": 0
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "DOUBLE_ORES_39",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_3",
+    [
+     [
+      "minecraft:lapis_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:lapis_lazuli",
+      14
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/754/processingRecipes/61",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:lapis_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:lapis_ore",
+         "minecraft:lapis_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:lapis_lazuli",
+         "minecraft:lapis_lazuli",
+         true,
+         ""
+        ],
+        14
+       ]
+      ]
+     ],
+     "ticks": 0
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/754/processingRecipes/61",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:lapis_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:lapis_ore",
+         "minecraft:lapis_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:lapis_lazuli",
+         "minecraft:lapis_lazuli",
+         true,
+         ""
+        ],
+        14
+       ]
+      ]
+     ],
+     "ticks": 0
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "DOUBLE_ORES_39",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_3",
+    [
+     [
+      "minecraft:nether_gold_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:gold_nugget",
+      8
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/754/processingRecipes/66",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:nether_gold_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:nether_gold_ore",
+         "minecraft:nether_gold_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:gold_nugget",
+         "minecraft:gold_nugget",
+         true,
+         ""
+        ],
+        8
+       ]
+      ]
+     ],
+     "ticks": 0
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/754/processingRecipes/66",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:nether_gold_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:nether_gold_ore",
+         "minecraft:nether_gold_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:gold_nugget",
+         "minecraft:gold_nugget",
+         true,
+         ""
+        ],
+        8
+       ]
+      ]
+     ],
+     "ticks": 0
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "DOUBLE_ORES_39",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_3",
+    [
+     [
+      "minecraft:nether_quartz_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:quartz",
+      2
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/754/processingRecipes/65",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:nether_quartz_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:nether_quartz_ore",
+         "minecraft:nether_quartz_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:quartz",
+         "minecraft:quartz",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 0
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/754/processingRecipes/65",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:nether_quartz_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:nether_quartz_ore",
+         "minecraft:nether_quartz_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:quartz",
+         "minecraft:quartz",
+         true,
+         ""
+        ],
+        2
+       ]
+      ]
+     ],
+     "ticks": 0
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  },
+  {
+   "family": "DOUBLE_ORES_39",
+   "key": [
+    "slimefun:ELECTRIC_ORE_GRINDER_3",
+    [
+     [
+      "minecraft:redstone_ore",
+      1
+     ]
+    ],
+    [
+     [
+      "minecraft:redstone",
+      8
+     ]
+    ]
+   ],
+   "contexts": [
+    "freezer-false",
+    "freezer-true"
+   ],
+   "evidence": [
+    {
+     "context": "freezer-true",
+     "manifest": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+     "pointer": "/items/754/processingRecipes/62",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:redstone_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:redstone_ore",
+         "minecraft:redstone_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:redstone",
+         "minecraft:redstone",
+         true,
+         ""
+        ],
+        8
+       ]
+      ]
+     ],
+     "ticks": 0
+    },
+    {
+     "context": "freezer-false",
+     "manifest": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+     "pointer": "/items/754/processingRecipes/62",
+     "kind": "processingRecipes",
+     "enabled": true,
+     "owner": "Slimefun",
+     "id": "ELECTRIC_ORE_GRINDER_3",
+     "slots": [
+      [
+       "minecraft:redstone_ore",
+       1
+      ]
+     ],
+     "strict": [
+      [
+       [
+        [
+         "minecraft:redstone_ore",
+         "minecraft:redstone_ore",
+         true,
+         ""
+        ],
+        1
+       ]
+      ],
+      [
+       [
+        [
+         "minecraft:redstone",
+         "minecraft:redstone",
+         true,
+         ""
+        ],
+        8
+       ]
+      ]
+     ],
+     "ticks": 0
+    }
+   ],
+   "decision": "BLOCKED_CONDITIONAL_CONTRACT"
+  }
+ ]
+}

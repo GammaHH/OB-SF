@@ -195,20 +195,35 @@ public final class ProbeHooks {
         if(inventory==null) return Map.of("available",false);
         return Map.of("available",true,"contents",stacks(call(inventory,"getContents"),owner));
     }
+    private static final Map<Object,Map<String,String>> productionScopes = new IdentityHashMap<>();
+    private static synchronized String productionScope(Object machine,String location) {
+        return productionScopes.computeIfAbsent(machine,key -> new HashMap<>())
+                .computeIfAbsent(location,key -> UUID.randomUUID().toString());
+    }
+    private static final ThreadLocal<Map<String,Object>> tickAnchor=new ThreadLocal<>();
     public static void execution(Object machine, Object block, String point) {
         try {
             if(point.equals("execution-before")) {
                 // Every AContainer instance enters here, including non-target devices.
-                flushTick(false); executionContext.remove();
+                flushTick(false); tickAnchor.remove(); executionContext.remove();
             }
             String id=call(machine,"getId").toString();
-            if(!id.startsWith("FREEZER") && !id.startsWith("ELECTRIC_DUST_WASHER") && !id.equals("ORE_WASHER")) return;
+            // P5 compares only the selected electric production machines. Keep their
+            // full ticks outside the V1 compressor, whose scope is freezer/washer.
+            boolean production = switch (id) {
+                case "ELECTRIC_INGOT_FACTORY", "ELECTRIC_INGOT_FACTORY_2", "ELECTRIC_INGOT_FACTORY_3",
+                     "ELECTRIC_INGOT_PULVERIZER", "ELECTRIC_ORE_GRINDER", "ELECTRIC_ORE_GRINDER_2",
+                     "ELECTRIC_ORE_GRINDER_3", "ELECTRIC_SMELTERY", "ELECTRIC_SMELTERY_2" -> true;
+                default -> false;
+            };
+            if(!production && !id.startsWith("FREEZER") && !id.startsWith("ELECTRIC_DUST_WASHER") && !id.equals("ORE_WASHER")) return;
             if(point.equals("execution-before")) {
                 beginExecution(machine,block,null);
-                if(!id.equals("ORE_WASHER")) tickEvents.set(new ArrayList<>());
+                if(!production && !id.equals("ORE_WASHER")) tickEvents.set(new ArrayList<>());
             }
             var row=contextFields(machine); row.put("machineId",id);
             row.put("location",call(block,"getLocation").toString()); row.put("inventory",inventory(block,machine));
+            if(production) row.put("deviceScopeId",productionScope(machine,row.get("location").toString()));
             row.put("callerChain",chain()); row.put("trigger","instrumented-original-method");
             if(!id.equals("ORE_WASHER")) {
                 try { row.put("charge",call(machine,"getCharge",call(block,"getLocation"))); }
@@ -232,6 +247,19 @@ public final class ProbeHooks {
                 }
             } catch(NoSuchMethodException ignored) { operationState.put("available",false); }
             row.put("operation",operationState);
+            if(production || id.startsWith("FREEZER")) {
+                var cfg=new LinkedHashMap<String,Object>();
+                for(String method:List.of("getSpeed","getEnergyConsumption","getCapacity")) {
+                    try { cfg.put(method,call(machine,method)); } catch(NoSuchMethodException ignored) {}
+                }
+                row.put("effectiveConfiguration",cfg);
+            }
+            if(point.equals("execution-before")) {
+                var anchor=new LinkedHashMap<String,Object>();
+                for(String k:List.of("location","deviceScopeId","effectiveConfiguration","operation","machineId","executionId","executionContextVerified"))
+                    if(row.containsKey(k)) anchor.put(k,row.get(k));
+                tickAnchor.set(anchor);
+            }
             if(id.equals("ORE_WASHER")) {
                 var faceType=Class.forName("org.bukkit.block.BlockFace",true,block.getClass().getClassLoader());
                 Object up=Arrays.stream(faceType.getEnumConstants()).filter(v -> v.toString().equals("UP")).findFirst().orElseThrow();
@@ -246,14 +274,19 @@ public final class ProbeHooks {
             }
             emit(point,"Machine Execution",row);
         } catch(Throwable e) { failure(point,e); }
-        finally { if(point.equals("execution-after")) { flushTick(true); executionContext.remove(); } }
+        finally { if(point.equals("execution-after")) { flushTick(true); tickAnchor.remove(); executionContext.remove(); } }
     }
     public static void executionAbrupt(Object machine,Object block) {
         try {
             var context=executionContext.get();
             if(context!=null && context.machine()==machine && context.block()==block)
-                emit("execution-abrupt","Machine Execution",contextFields(machine));
-        } finally { flushTick(false); executionContext.remove(); }
+                {
+                    var row=contextFields(machine);
+                    if(tickAnchor.get()!=null) row.putAll(tickAnchor.get());
+                    row.put("failureStatus","ABRUPT");
+                    emit("execution-abrupt","Machine Execution",row);
+                }
+        } finally { flushTick(false); tickAnchor.remove(); executionContext.remove(); }
     }
     private static synchronized void flushTick(boolean returned) {
         var rows=tickEvents.get(); tickEvents.remove();
@@ -323,7 +356,10 @@ public final class ProbeHooks {
     }
     public static void dynamicRecipe(Object recipe,Object machine) {
         try {
-            var row=contextFields(machine); row.put("selected",recipe!=null);
+            var row=contextFields(machine);
+            if(tickAnchor.get()!=null && java.util.Objects.equals(row.get("executionId"),tickAnchor.get().get("executionId")))
+                for(String key:List.of("location","effectiveConfiguration")) row.put(key,tickAnchor.get().get(key));
+            row.put("selected",recipe!=null);
             if(recipe!=null) {
                 row.put("inputs",stacks(call(recipe,"getInput"),machine));
                 row.put("outputs",stacks(call(recipe,"getOutput"),machine)); row.put("ticks",call(recipe,"getTicks"));
