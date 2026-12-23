@@ -30,9 +30,9 @@
 | SOURCE_VERIFIED | 是；`JAR_SOURCE_PARITY_VERIFIED` 為結構比對 |
 | REGISTRATION_VERIFIED | 物品配方是（與快照相符）；機器加工流程清單否（待探針） |
 | EXECUTION_VERIFIED | 否（NOT_RUN） |
-| INDEPENDENTLY_REVIEWED | 否（`16b2d066` 六項 REQUEST_CHANGES；第一次差異複審 `01fdd783` 結案 F02／04／05／07／08；F01／03／06／09 再修，待複審） |
+| INDEPENDENTLY_REVIEWED | 是；Codex 核准 `9c1a56cd`（兩附屬），限固定候選的靜態解析與註冊驗證工具 |
 | READY_FOR_HH_DECISION | 是（見 SOP 的決策佇列） |
-| Publication | BLOCKED：無執行證據、缺核准繁中名稱、未獨立審查 |
+| Publication | BLOCKED：無執行證據、缺核准繁中名稱 |
 
 ## 驗證
 
@@ -69,6 +69,8 @@ Codex 結案：F02、F04（靜態範圍）、F05、F07、F08。
 | F09 | 回傳值、重新賦值、未初始化宣告、陣列、明示型別 lambda、整數複合指定收窄 | 六種浮點路徑與 `int /= float` | lambda 型別只依原始碼內可解析的介面推導 |
 
 第三次裁定（`addon-review-2a477807/Delta2.md`，SHA-256 `A9C9DBD9…`）：F01、F03 結案（靜態範圍）。F06 再修為整份 dump 任何重複 ID 一律 `DUPLICATE_IN_DUMP`、跨附屬裝置擁有者不符 `WRONG_OWNER`；F09 再修為 lambda 依介面推參數與回傳型別，推不出且有除法時標 `LAMBDA_PARAM_TYPE_UNRESOLVED` 並不採用數值。兩項待複審。
+
+第四次裁定（`addon-review-9c1a56cd/Delta3.md`，SHA-256 `5EC30A50…`）：F06、F09 結案，F01–F09 原範圍全部結案。保留所有 HOLD、翻譯待審與歷史快照限制；Probe NOT_RUN，Runtime Execution Verified 0。此裁定不授權發布或正式產品驗收。上表「已修、待複審」以本段裁定為準。
 
 ## 交付物對照
 
