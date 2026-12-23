@@ -297,3 +297,9 @@ P4 專用工作樹 `C:/Users/Owner/.codex/worktrees/p4-recipe-evidence/OB-SF`，
 基準 df6151345d6fe980f60643af9d0bb5cb7455f03a。P4 維持 CLOSED。P5 身分表仍綁定 1,213 條，只有明確提供 --armor-source 才重播 24 條 ARMOR_FORGE 候選。重播結果 SHA-256 為 2b0cee5432a8b3ab6ceaf461a68cc553c803347cc847794c9c54d29071ac40cc。既有配方無移除或修改。禁止將註冊投影當成加工驗收。
 
 隔離候選 Node 697、Python 29 全數通過。正式驗收仍待同一提交的 PR CI、DUET 配方及身分審查、dot Reader 與 Probe 審查。保留 39 條條件阻塞、洗礦 8/4/0 REVIEW、砂轉鹽及四件鎖鍊甲選方待驗。未變更正式 Preferred 或發布 BIO。下一步依審查逐筆開放 HH 選方，缺少 BIO 本身不構成阻塞。原始證據與本地凍結收據分開保存於開發資料/logs/desktop-p5-1626。
+
+### P5 Draft PR 37 交接
+
+2026-12-22 已推送 feat/p5-production-readiness 至 GammaHH/OB-SF，與上游差距 0/0。[Draft PR 37](https://github.com/GammaHH/OB-SF/pull/37) 的說明與 Draft-PR.md 相符。遠端 HEAD eb4ac3f02fe904594df5bdb1958f6777a40fa1ae，Tree 4efdec571802c95a23a9903577e06fde4391f949，main 基準 df6151345d6fe980f60643af9d0bb5cb7455f03a。
+
+CI UNVERIFIED。自動審查拒絕前景輪詢程序，未啟動計時。待取得同一 HEAD 的 Checks、Run URL、Node 與 Python 測試數、ARMOR_FORGE 新測項及 P4 Linux 結果。正式驗收仍阻塞。紀錄保存在 開發資料/logs/desktop-p5-1626/freeze-01/PR37-20261222-190734541.json 。此為本機延後提交的接續筆記，勿為此變更 PR HEAD。
