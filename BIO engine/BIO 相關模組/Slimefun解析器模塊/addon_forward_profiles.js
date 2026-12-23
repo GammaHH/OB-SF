@@ -1,0 +1,79 @@
+'use strict';
+
+const slimefunCore = Object.freeze({ repository: 'Slimefun5/Slimefun5', commit: '3d284a62778991708f69274e4830c464e4aa8589',
+    sourcePrefix: 'core/src/main/java' });
+
+const forwardProfiles = Object.freeze({
+    infinityexpansion: Object.freeze({
+        providerId: 'infinityexpansion',
+        repository: 'Slimefun5/InfinityExpansion',
+        ref: 'v1.1.3.10',
+        commit: 'e20f4d43c61e43e0eba57b8fcfc0cc4df6ff75f6',
+        releaseAssetSha256: '52e426a6297aabcc019c23a1e05ae7477edd12cfb112da7c03d2688a9b3c121b',
+        sourcePrefix: 'src/main/java',
+        languageRoot: 'src/main/resources/languages',
+        locales: Object.freeze(['zh-CN', 'en']),
+        core: slimefunCore,
+        libraries: Object.freeze([Object.freeze({ name: 'infinitylib', repository: 'Slimefun5/InfinityLib',
+            commit: 'dfcdfd12c69bc559486488e9f69f3832be976358', sourcePrefix: 'src/main/java' })]),
+        entry: Object.freeze({ type: 'InfinityExpansion', method: 'enable' }),
+        minecraftVersion: '26.1.2',
+        materialTable: Object.freeze({ version: '26.1.2', file: '參考資料/Minecraft/zh_tw.json' }),
+        configEvidence: Object.freeze({ file: 'plugins/InfinityExpansion/config.yml (D:/SF5-TestServer)' }),
+        config: Object.freeze({
+            'balance-options.singularity-cost-multiplier': 1,
+            'balance-options.allow-sf-item-transform': false,
+            'balance-options.enable-researches': false,
+            'mob-simulation-options.ticks-per-output': 20,
+            'mob-simulation-options.xp-multiplier': 1,
+            'quarry-options.ticks-per-output': 10,
+            'quarry-options.output-nether-materials-in-overworld': false,
+            'quarry-options.oscillators.lapis': 0.5,
+            'quarry-options.oscillators.diamond': 0.5,
+            'quarry-options.oscillators.redstone': 0.5,
+            'quarry-options.oscillators.quartz': 0.5,
+            'quarry-options.oscillators.emerald': 0.5,
+            'quarry-options.resources.coal': true,
+            'quarry-options.resources.iron': true,
+            'quarry-options.resources.gold': true,
+            'quarry-options.resources.lapis': true,
+            'quarry-options.resources.copper': true,
+            'quarry-options.resources.quartz': true,
+            'quarry-options.resources.diamond': true,
+            'quarry-options.resources.emerald': true,
+            'quarry-options.resources.redstone': true,
+            'quarry-options.resources.netherite': true,
+            'quarry-options.resources.netherrack': true
+        }),
+        calls: Object.freeze({ 'InfinityExpansion.environment': Object.freeze({ k: 'enum', type: 'Environment', name: 'LIVE' }) }),
+        sinks: Object.freeze([
+            Object.freeze({ owner: 'MachineBlock', method: 'addRecipe' }),
+            Object.freeze({ owner: 'CraftingBlock', method: 'addRecipe' })
+        ])
+    }),
+    dynatech: Object.freeze({
+        providerId: 'dynatech',
+        repository: 'Slimefun5/DynaTech',
+        ref: 'v1.0.3.9',
+        commit: '834e896564b4338145aa50f3315c96302885e50a',
+        releaseAssetSha256: '6345697813a811945c422156d85234e815683e2aa052d969b2304407843b5764',
+        sourcePrefix: 'src/main/java',
+        languageRoot: 'src/main/resources/languages',
+        locales: Object.freeze(['zh-CN', 'en']),
+        core: slimefunCore,
+        libraries: Object.freeze([]),
+        dependencies: Object.freeze(['infinityexpansion', 'exoticgarden']),
+        entry: Object.freeze({ type: 'DynaTech', method: 'onEnable' }),
+        minecraftVersion: '26.1.2',
+        materialTable: Object.freeze({ version: '26.1.2', file: '參考資料/Minecraft/zh_tw.json' }),
+        configEvidence: Object.freeze({ file: 'plugins/DynaTech/config.yml (D:/SF5-TestServer)' }),
+        config: Object.freeze({ 'options.disable-dimensionalhome-world': false, 'options.auto-update': false }),
+        calls: Object.freeze({
+            'DynaTech.isExoticGardenInstalled': true,
+            'DynaTech.isInfinityExpansionInstalled': true
+        }),
+        sinks: Object.freeze([])
+    })
+});
+
+module.exports = { forwardProfiles, slimefunCore };
