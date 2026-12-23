@@ -139,13 +139,8 @@ function verify(dump, candidates) {
     const plugin = candidates.addon === 'dynatech' ? 'DynaTech' : 'InfinityExpansion';
     const expectedJar = candidates.inputs.jar?.sha256;
     const binding = expectedJar && dump.jarSha256?.[plugin] === expectedJar ? 'BOUND' : 'BINDING_FAIL';
-    const items = new Map();
-    const duplicates = new Set();
-    for (const item of dump.items.filter(entry => entry.addon === plugin)) {
-        const id = 'slimefun:' + item.id;
-        if (items.has(id)) duplicates.add(id);
-        items.set(id, item);
-    }
+    const items = new Map(dump.items.filter(entry => entry.addon === plugin).map(item => ['slimefun:' + item.id, item]));
+    const duplicated = new Set(dump.items.map(item => item.id)).size !== dump.items.length;
     const unreadable = new Set((dump.failures || []).map(failure => 'slimefun:' + String(failure).split('.')[0]));
     const owners = new Map(dump.items.map(item => ['slimefun:' + item.id, item.addon]));
     const providers = new Map(dump.items.map(item => ['slimefun:' + item.id, item]));
@@ -164,8 +159,9 @@ function verify(dump, candidates) {
         const result = (status, detail = {}) => ({ machine: label, expected: processes.length, status, ...detail });
         if (binding !== 'BOUND' || (crossProvider && !providerBound)) return result('BINDING_FAIL');
         if (!item) return result('MISSING_IN_DUMP');
+        if (duplicated) return result('DUPLICATE_IN_DUMP');
+        if (crossProvider && !Object.hasOwn(candidates.inputs.providerJars, item.addon)) return result('WRONG_OWNER');
         const involved = [machine, ...processes.map(process => process.variant).filter(Boolean)];
-        if (involved.some(id => duplicates.has(id))) return result('DUPLICATE_IN_DUMP');
         if (involved.some(id => unreadable.has(id))) return result('UNREADABLE');
         const shortName = item.className.split('.').at(-1);
         if (NOT_COMPARABLE.has(shortName)) return result('NOT_COVERED');

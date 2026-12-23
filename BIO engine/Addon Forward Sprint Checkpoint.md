@@ -66,7 +66,9 @@ Codex 結案：F02、F04（靜態範圍）、F05、F07、F08。
 | F01 | 灌注器兩個提供者共用語意：`requiredCharge` 20000、成功後清空；模擬室滿槽遺失；`deviceProvider`／`cardProvider`／`inputs[].provider` | 欄位、replay 供應者 | 沒有 19999／20000 的執行模擬 |
 | F03 | 快照需符合 postsetup `phase`；登錄者不符記 `WRONG_PROVIDER` | 階段錯誤／缺失、登錄者錯誤／缺失 | 歷史附屬 JAR 無法證明（Codex 裁定可接受，報告已註明） |
 | F06 | 權重用相對誤差、礦場 ID 唯一、聯裝與單裝同範圍、跨附屬流程另列比對 | 小權重、重複取代、有無聯裝 | 模擬室耗電與週期不比對 |
-| F09 | 回傳值、重新賦值、未初始化宣告、陣列、明示型別 lambda、整數複合指定收窄 | 六種浮點路徑與 `int /= float` | 未寫型別的 lambda 參數不做 widening，也不會標示未解析 |
+| F09 | 回傳值、重新賦值、未初始化宣告、陣列、明示型別 lambda、整數複合指定收窄 | 六種浮點路徑與 `int /= float` | lambda 型別只依原始碼內可解析的介面推導 |
+
+第三次裁定（`addon-review-2a477807/Delta2.md`，SHA-256 `A9C9DBD9…`）：F01、F03 結案（靜態範圍）。F06 再修為整份 dump 任何重複 ID 一律 `DUPLICATE_IN_DUMP`、跨附屬裝置擁有者不符 `WRONG_OWNER`；F09 再修為 lambda 依介面推參數與回傳型別，推不出且有除法時標 `LAMBDA_PARAM_TYPE_UNRESOLVED` 並不採用數值。兩項待複審。
 
 ## 交付物對照
 

@@ -241,7 +241,18 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
         }
         return fitting.length === 1 ? fitting[0] : null;
     }
-    const widen = (value, type) => (['float', 'double'].includes(shortType(type)) && Number.isInteger(value) ? new Dbl(value) : value);
+    const typedLambda = (value, type) => {
+        if (value.returns !== undefined) return value;
+        const target = classOf(shortType(type), value.frame.cls);
+        if (target?.kind !== 'INTERFACE') return value;
+        const single = (target.methods || []).filter(method => !method.body && !method.isStatic);
+        if (single.length !== 1 || single[0].params.length !== value.params.length) return value;
+        return { ...value, types: single[0].params.map((param, index) => value.types?.[index] || param.type), returns: single[0].returns };
+    };
+    const widen = (value, type) => {
+        if (value?.k === 'lambda') return typedLambda(value, type);
+        return ['float', 'double'].includes(shortType(type)) && Number.isInteger(value) ? new Dbl(value) : value;
+    };
     function bind(frame, { method, expand }, args) {
         const params = method.params;
         const values = expand ? [...args.slice(0, params.length - 1), { k: 'array', values: args.slice(params.length - 1) }] : args;
@@ -291,11 +302,18 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
         if (fn?.k === 'methodref') return callOn(fn.target, fn.name, args, fn.frame);
         if (fn?.k !== 'lambda') return failCall('不是可呼叫的函式值', args);
         const frame = { cls: fn.frame.cls, self: fn.frame.self, scope: new Scope(fn.frame.scope), line: fn.frame.line };
-        fn.params.forEach((name, index) => frame.scope.vars.set(name, widen(args[index], fn.types?.[index] || '')));
         stack.push(frame);
+        const divides = /"(DIVIDE|REMAINDER)/.test(JSON.stringify(fn.body));
+        fn.params.forEach((name, index) => {
+            const type = fn.types?.[index];
+            if (!type && divides && Number.isInteger(args[index])) {
+                report('REVIEW', 'LAMBDA_PARAM_TYPE_UNRESOLVED', 'lambda 參數 ' + name + ' 型別未確認，除法結果不採用');
+                frame.scope.vars.set(name, unknown('lambda 參數型別未確認'));
+            } else frame.scope.vars.set(name, widen(args[index], type || ''));
+        });
         try {
             const signal = runBlock(fn.body, frame);
-            return signal?.type === 'return' ? signal.value : null;
+            return signal?.type === 'return' ? widen(signal.value, fn.returns || '') : null;
         } finally { stack.pop(); }
     }
 

@@ -56,6 +56,9 @@ const addonFiles = generator => [
         'public MaterialGenerator(SlimefunItemStack i) { super(null, i, RecipeType.ENHANCED_CRAFTING_TABLE, ' + grid('DIRT') + '); }\n' +
         'protected boolean process() { ' + generator + ' }',
         'class MaterialGenerator extends SlimefunItem'),
+    java('demo', 'Scale', 'void accept(float value);', 'interface Scale'),
+    java('demo', 'Count', 'void accept(int value);', 'interface Count'),
+    java('demo', 'Source', 'float get();', 'interface Source'),
     java('demo', 'Ratio', 'private float share;\n' +
         'public Ratio(SlimefunItemStack i) { super(null, i); }\n' +
         'public Ratio chance(float chance) { share = 1 / chance; return this; }\n' +
@@ -67,9 +70,16 @@ const addonFiles = generator => [
         '    float[] listed = new float[] {9}; arrayed = 1 / listed[0];\n' +
         '    Scale typed = (float value) -> { lambda = 1 / value; };\n' +
         '    typed.accept(9);\n' +
-        '    int whole = 9; whole /= 2.0f; truncated = whole; return this;\n' +
+        '    int whole = 9; whole /= 2.0f; truncated = whole;\n' +
+        '    Scale implicit = value -> { inferred = 1 / value; };\n' +
+        '    implicit.accept(9);\n' +
+        '    Count counted = value -> { halved = value / 2; };\n' +
+        '    counted.accept(9);\n' +
+        '    Source source = () -> 9; produced = 1 / source.get();\n' +
+        '    Missing missing = value -> { guessed = 1 / value; };\n' +
+        '    missing.accept(9); return this;\n' +
         '}\n' +
-        'private float returned; private float reassigned; private float deferred; private float arrayed; private float lambda; private int truncated;', 'class Ratio extends SlimefunItem'),
+        'private float returned; private float reassigned; private float deferred; private float arrayed; private float lambda; private int truncated; private float inferred; private int halved; private float produced; private float guessed;', 'class Ratio extends SlimefunItem'),
     java('demo', 'Demo', [
         'public static final MachineType PRESS = new MachineType();',
         'public void onEnable() {',
@@ -260,6 +270,10 @@ test('integer arguments to float parameters do not use integer division', () => 
         assert.ok(Math.abs(ratio.object.fields.get(name).value - 1 / 9) < 1e-6, name);
     }
     assert.equal(ratio.object.fields.get('truncated'), 4);
+    for (const name of ['inferred', 'produced']) assert.ok(Math.abs(ratio.object.fields.get(name).value - 1 / 9) < 1e-6, name);
+    assert.equal(ratio.object.fields.get('halved'), 4);
+    assert.equal(ratio.object.fields.get('guessed').constructor.name, 'Unknown');
+    assert.ok(parsed().vm.diagnostics.some(entry => entry.code === 'LAMBDA_PARAM_TYPE_UNRESOLVED'));
 });
 
 const drop = (id, qty, weight) => [{ k: 'item', id, qty }, weight];
@@ -366,6 +380,11 @@ test('probe verifier keeps tiny weights and compares each provider only with its
     assert.equal(chamberCase({ cross: true }), 'MATCH');
     assert.equal(chamberCase({ cross: true, installed: false }), 'MISMATCH');
     assert.equal(chamberCase({ cross: true, providerSha: 'other' }), 'BINDING_FAIL');
+    assert.equal(chamberCase({ cross: true, change: dump => { dump.items[0].addon = 'DynaTech'; } }), 'WRONG_OWNER');
+    const clashes = [dump => ({ ...dump.items[0], className: 'demo.Other' }), dump => ({ ...dump.items[2], addon: 'InfinityExpansion' })];
+    for (const clash of clashes) for (const place of ['unshift', 'push']) for (const cross of [true, false]) {
+        assert.equal(chamberCase({ cross, change: dump => { dump.items[place](clash(dump)); } }), 'DUPLICATE_IN_DUMP');
+    }
 });
 
 test('the HH procedure names every family the verifier cannot compare', () => {
