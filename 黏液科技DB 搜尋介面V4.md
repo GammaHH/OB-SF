@@ -1976,12 +1976,35 @@ function showExportPrompt(parent) {
     parent.appendChild(prompt);
 }
 
-async function expandBio(page, requiredQty, index, stack = [], expectedDemand = false) {
+// Each branch owns its trail. A second visit may follow the cycle only as
+// far as the first eligible acquisition. Never mutate the route selection.
+function materialStep(page, parsed, selected, stack, bases) {
+    const id=page.file.path;
+    const base=selected && !selected.identityError &&
+        bioReaderV4.acquisitionFallback(getAllowedRecipes(parsed),page.base_material===true);
+    const nextBases=base ? new Set([...bases,id]) : bases;
+    const trail=[...stack,id];
+    const stop=base && stack.includes(id);
+    if(stop)analysisWarnings.set('base:'+id,'循環回退至已確認取得方式：'+page.file.name);
+    return {
+        recipe:stop ? base : selected, bases:nextBases,
+        blocked(target,index) {
+            if(!dependencyWouldCycle(target,trail,index))return false;
+            const path=target.file.path;
+            const first=trail.indexOf(path);
+            if(first<0 || first!==trail.lastIndexOf(path))return true;
+            return !trail.slice(first).some(key=>nextBases.has(key));
+        }
+    };
+}
+
+async function expandBio(page, requiredQty, index, stack = [], expectedDemand = false, bases = new Set()) {
     const permit = await admitExpansion(stack.length, requiredQty);
     if (!permit.allowed) return truncatedNode(page, requiredQty, permit.reason);
     const parsed = await parseResolvedBio(page, index);
     if (parsed.blockedByLimit) return truncatedNode(page, requiredQty, parsed.blockedByLimit);
-    const selected = chooseRecipe(page, parsed, index, stack);
+    const step=materialStep(page,parsed,chooseRecipe(page, parsed, index, stack),stack,bases);
+    const selected=step.recipe;
     const allowed = getAllowedRecipes(parsed);
     const node = treeNode(page, requiredQty, {
         output: selected?.output || parsed.defaultOutput,
@@ -2027,7 +2050,7 @@ async function expandBio(page, requiredQty, index, stack = [], expectedDemand = 
         }
         const quantity = ingredient.qty * node.batches;
         const target = ingredient.canonicalId ? bioReaderV4.pageFor(index,ingredient.canonicalId) : resolveBio(ingredient.name, index);
-        if (!target || dependencyWouldCycle(target, nextStack, index)) {
+        if (!target || step.blocked(target,index)) {
             const childPermit = await admitExpansion(nextStack.length, quantity);
             if (!childPermit.allowed) {
                 node.children.push(truncatedNode(target, quantity, childPermit.reason));
@@ -2045,7 +2068,7 @@ async function expandBio(page, requiredQty, index, stack = [], expectedDemand = 
             }));
             continue;
         }
-        node.children.push(await expandBio(target, quantity, index, nextStack, expectedInputs));
+        node.children.push(await expandBio(target, quantity, index, nextStack, expectedInputs, step.bases));
     }
     return node;
 }
@@ -3345,7 +3368,7 @@ async function registerMachine(machineName, index, depth = 0, tutorialDepth = 0,
     }
 }
 
-async function expandMachineMaterial(page, requiredQty, index, stack = [], depth = stack.length, tutorialDepth = 0, parent = "", dependencyTrail = [], expectedDemand = false) {
+async function expandMachineMaterial(page, requiredQty, index, stack = [], depth = stack.length, tutorialDepth = 0, parent = "", dependencyTrail = [], expectedDemand = false, bases = new Set()) {
     const permit = await admitExpansion(depth, requiredQty);
     if (!permit.allowed) {
         analysisWarnings.set("limit:" + page.file.path, permit.reason);
@@ -3353,7 +3376,14 @@ async function expandMachineMaterial(page, requiredQty, index, stack = [], depth
     }
     const parsed = await parseResolvedBio(page, index);
     if (parsed.blockedByLimit) return false;
-    const recipe = chooseRecipe(page, parsed, index, stack, { index, trail: [...dependencyTrail, page.file.path] });
+    const step=materialStep(page,parsed,chooseRecipe(page, parsed, index, stack,
+        { index, trail: [...dependencyTrail, page.file.path] }),stack,bases);
+    const machine=step.recipe?.machine && !bioReaderV4.isManualMachine(step.recipe.machine)
+        ? resolveBio(step.recipe.canonicalMachineId || step.recipe.machine,index) : null;
+    const acquisition=machine && processingMachines.has(machine.file.path) && step.bases.has(page.file.path)
+        ? bioReaderV4.acquisitionFallback(getAllowedRecipes(parsed),page.base_material===true) : null;
+    const recipe=acquisition || step.recipe;
+    if (acquisition) analysisWarnings.set('base:'+page.file.path,'設備材料循環回退至已確認取得方式：'+page.file.name);
     if (!recipe || recipe.external) {
         addLeafTo(machineLeafTotals, page.file.path, page.file.name, getBioType(page.type),
             requiredQty, page, recipe?.sourceText || "無配方 / 未允許取得方式", expectedDemand);
@@ -3384,11 +3414,11 @@ async function expandMachineMaterial(page, requiredQty, index, stack = [], depth
             addLeafTo(machineLeafTotals, "unresolved:" + normalize(ingredient.name),
                 ingredient.displayLabel || ingredient.name, ingredient.type, required, null, "未建立 / 範圍外", expectedInputs);
             complete = false;
-        } else if (dependencyWouldCycle(target, nextStack, index)) {
+        } else if (step.blocked(target,index)) {
             analysisWarnings.set("machine-material-cycle:" + target.file.path,
                 "設備材料遇到循環：" + [...nextTrail, target.file.path].join(" → "));
             complete = false;
-        } else if (!await expandMachineMaterial(target, required, index, nextStack, depth + 1, tutorialDepth + 1, parent, nextTrail, expectedInputs)) complete = false;
+        } else if (!await expandMachineMaterial(target, required, index, nextStack, depth + 1, tutorialDepth + 1, parent, nextTrail, expectedInputs, step.bases)) complete = false;
     }
     recordEquipmentStep(page, recipe, requiredQty, batches, index, complete, tutorialDepth, parent, expectedDemand);
     return complete;

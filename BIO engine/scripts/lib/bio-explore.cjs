@@ -77,6 +77,8 @@ function expandTree(index, target, { depth = 4, stage = '', routeChoices = new M
         nodes++;
         occurrences.set(file, (occurrences.get(file) || 0) + 1);
         if (stack.includes(file)) {
+            const base=role==='material' && entry.routes.find(r=>r.external && r.confirmedBase && !r.pending);
+            if (base) return {...node, external:true, baseFallback:true, routeLabel:base.label, output:base.output};
             node.state = 'cycle';
             cycles.push([...stack.slice(stack.indexOf(file)), file]);
             return node;
@@ -125,7 +127,7 @@ function renderTree(result) {
     (function walk(node, level) {
         const notes = [node.role === 'equipment' ? '設備' : '', node.alternatives ? '另有 ' + (node.alternatives - 1) + ' 種替代材料' : '',
             node.routes > 1 ? '共 ' + node.routes + ' 條路線' : '', node.output > 1 ? '每批產 ' + node.output : '',
-            node.external ? '外部取得' : '', node.stageFallback ? notes_.stageFallback : '',
+            node.baseFallback ? '循環回退 BASE' : node.external ? '外部取得' : '', node.stageFallback ? notes_.stageFallback : '',
             node.cycleFallback ? notes_.cycleFallback : '', node.simulated ? notes_.simulated : '', states[node.state] || ''].filter(Boolean);
         lines.push('\t'.repeat(level) + '- ' + (node.path ? link(node.path, node.name) : node.name) +
             (node.role === 'material' ? ' ×' + node.qty : '') + (notes.length ? ' （' + notes.join('；') + '）' : ''));

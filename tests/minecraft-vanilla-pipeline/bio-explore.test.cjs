@@ -139,3 +139,15 @@ test('ob-cli explore prints a tree without writing files', () => {
         assert.deepEqual(fs.readdirSync(root).sort(), ['A', 'Recipe Mapping Draft.md']);
     } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
+
+test('a confirmed acquisition ends an explorer back edge and leaves the primary route selected',async()=>{
+    const first=bio('甲',[route([item('乙')],{marker:'<!-- preferred -->'})],true);
+    first.frontmatter.base_material='true';
+    const index=await buildDependencyIndex([first,bio('乙',[route([item('甲',3)])])]);
+    const before=structuredClone(index);
+    const tree=explore.expandTree(index,'A/甲.md');
+    assert.deepEqual(tree.cycles,[]);
+    assert.equal(tree.root.children[0].children[0].baseFallback,true);
+    assert.equal(tree.root.children[0].children[0].qty,3);
+    assert.deepEqual(index,before);
+});

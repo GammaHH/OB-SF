@@ -23,9 +23,14 @@ test('Decisions renders read-only history and stages. Navigation and cancellatio
     const {app,files,nodes,links,createEl,button}=fixture();
     const before=JSON.stringify(files);
     await view.renderDecisionSummary(app,{el:createEl},key,()=>assert.fail('no executable'));
-    assert.ok(nodes.some(n=>n.text?.includes('前期 A2') && n.text.includes('中期 A3') && n.text.includes('後期 A4')));
-    assert.ok(nodes.some(n=>n.text?.includes('A0')));
-    assert.deepEqual(nodes.filter(n=>n.tag==='button').map(n=>n.text),['前往配方審核','前往審核（Base）']);
+    assert.deepEqual(nodes.filter(n=>n.tag==='th').map(n=>n.text),['物品／目標','類型／資料夾','階段','審核']);
+    assert.ok(!nodes.some(n=>n.tag==='td' && /A[0-4]|v1/.test(n.text)));
+    assert.deepEqual(nodes.filter(n=>n.tag==='button').map(n=>n.text),['詳細資訊','前往配方審核','前往審核（Base）','詳細資訊']);
+    const more=nodes.filter(n=>n.text==='詳細資訊');
+    more[0].click();
+    assert.ok(nodes.some(n=>n.textContent?.includes('前期 A2') && n.textContent.includes('中期 A3') && n.textContent.includes('後期 A4')));
+    more[1].click();
+    assert.ok(nodes.some(n=>n.textContent?.includes('A0')));
     await button('前往配方審核').click();
     assert.deepEqual(links,[[page,'',true]]);
     assert.equal(form.showReturn(app,createEl('div'),()=>{}),true);

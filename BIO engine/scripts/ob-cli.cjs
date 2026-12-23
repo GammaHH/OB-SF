@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { names, workspaceName, collectionTexts } = require('./lib/bio-workspace.cjs');
-const { normalizedSource, renderNormalizedReview, parseNormalizedReview } = require('./lib/normalized-source.cjs');
+const { confirmedBase, baseOf, retainBase, normalizedSource, renderNormalizedReview, parseNormalizedReview } = require('./lib/normalized-source.cjs');
 const { inspectNormalizedReview, renderNormalizedBaseReview, stageNames } = require('./lib/normalized-review-dependencies.cjs');
 const { formalBIOIndex } = require('./lib/formal-bio-index.cjs');
 const { collectBIODocuments } = require('./lib/bio-documents.cjs');
@@ -175,14 +175,42 @@ function startNormalizedReview(ctx, { reopen=false } = {}) {
         if(!alreadyActive || file!==names.recipeReview) write(file,content);
     }
     ctx.registry=latest;
-    ctx.registry.normalizedTargets[target]={...saved,reviewed:false,sourcePath:ctx.relative};
+    const retained=baseOf(saved);
+    ctx.registry.normalizedTargets[target]={...saved,...(retained ? {baseAcquisition:retained} : {}),reviewed:false,sourcePath:ctx.relative};
     writeReviewDecisionStore(ctx.registry,ctx.paths);
     ctx.state.current=target;
     queue(ctx);
     console.log('REOPENED: '+target);
 }
+function confirmBase() {
+    const id=option('target');
+    const {registry,paths}=store();
+    const saved=registry.normalizedTargets?.[id];
+    if (!saved?.sourcePath || !saved.fingerprint || !saved.provider_id) throw Error('缺少核准來源');
+    const hash=value=>require('node:crypto').createHash('sha256').update(JSON.stringify(value)).digest('hex');
+    if (hash(saved)!==option('expected')) throw Error('決策版本過期');
+    const source=normalizedDecisionSource(id,saved,{explicit:saved.sourcePath});
+    const local=path.relative(fs.realpathSync(root),fs.realpathSync(inside(source)));
+    if(path.isAbsolute(local) || local.startsWith('..'))throw Error('來源不在本庫');
+    const ctx=context(source);
+    if(saved.synthetic || ctx.source.fingerprint!==saved.fingerprint)throw Error('BASE 來源不可用');
+    if (ctx.source.provider_id!==saved.provider_id || ctx.index.inventory.get('item',id).presence==='CONFLICT')
+        throw Error('BASE 身分衝突');
+    const item=ctx.source.items.find(value=>value.id===id);
+    if(!item || (!saved.external && !item.recipes.some(recipe=>recipe.recipeId===saved.recipeId)))
+        throw Error('配方身分已失效');
+    require('./lib/normalized-source.cjs').validateStageRecipes(item,saved.stageRecipeIds,saved.external);
+    const baseAcquisition=confirmedBase(option('obtainment'));
+    const updated={...saved,baseAcquisition};
+    if (hash(store().registry)!==hash(registry)) throw Error('決策庫已變更');
+    registry.normalizedTargets[id]=updated;
+    writeReviewDecisionStore(registry,paths);
+    if(hash(store().registry.normalizedTargets[id])!==hash(updated)) throw Error('BASE 寫入核對失敗');
+    console.log('BASE_CONFIRMED: '+id);
+}
 function review() {
     const action=args[1] || 'scan';
+    if(action==='confirm-base') return confirmBase();
     const source=option('source');
     if(source==='minecraft') {
         if(action==='reopen') {
@@ -235,7 +263,8 @@ function review() {
         }
         const result=parseNormalizedReview(fs.readFileSync(path.join(root,names.recipeReview),'utf8'),{...ctx.source,items:[item]},ctx.index.roots,ctx.index);
         if(result.pending.length) { console.log(JSON.stringify(result.pending,null,2)); process.exitCode=3; return; }
-        result.decisions[item.id].sourcePath=ctx.relative;
+        const updated=retainBase(prior,result.decisions[item.id]);
+        updated.sourcePath=ctx.relative;
         const decisions={...(ctx.registry.normalizedTargets || {}),...result.decisions};
         const dependencies=inspectNormalizedReview(ctx.source, ctx.index, decisions, item.id);
         write(names.baseReview,renderNormalizedBaseReview(item.id, dependencies));
@@ -246,8 +275,11 @@ function review() {
             if (trace.gaps.length) console.log(stageNames[trace.stage] + '有 ' + trace.gaps.length + ' 項依賴待確認，見 ' + names.baseReview);
         }
         if (dependencies.some(trace => trace.witness)) { process.exitCode=3; return; }
+        if(JSON.stringify(store().registry)!==JSON.stringify(ctx.registry)) throw Error('決策庫已變更');
         ctx.registry.normalizedTargets=decisions;
         writeReviewDecisionStore(ctx.registry,ctx.paths);
+        if(JSON.stringify(store().registry.normalizedTargets[item.id])!==JSON.stringify(updated))
+            throw Error('決策已寫入但讀回核對失敗');
         queue(ctx);
         console.log('READY: '+item.id);
     } else if(action==='next') {

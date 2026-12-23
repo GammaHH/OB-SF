@@ -68,6 +68,8 @@ function writeReviewDecisionStore(
 ) {
     const json = vanilla.dependencies.serializeReviewDecisionRegistryJSON(registry);
     const roundTrip = vanilla.dependencies.parseReviewDecisionRegistryJSON(json);
+    if (JSON.stringify(roundTrip.normalizedTargets) !== JSON.stringify(registry.normalizedTargets))
+        throw Error('Normalized 決策寫入前讀回不一致');
     if (Object.keys(roundTrip.targets).length !==
         Object.keys(registry.targets ?? {}).length) {
         throw new Error("Decision Registry JSON round-trip target count 不一致");

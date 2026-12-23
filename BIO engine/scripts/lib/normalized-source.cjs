@@ -1,7 +1,7 @@
 const { createHash } = require('node:crypto');
 const { reviewFormBlock, stageLabels, readStageRoutes, stageRouteLines, readPreferredUpdate, preferredUpdateLines } = require('../../normalized_review_form');
 const { formalPreferred, validatePreferredUpdate } = require('./normalized-preferred.cjs');
-const { parseChance } = require('../../BIO 相關模組/搜尋介面模塊/bio_reader_v4');
+const { parseChance, isPendingAcquisition } = require('../../BIO 相關模組/搜尋介面模塊/bio_reader_v4');
 const { scopeLine, compatibilityLine } = require('./registration-evidence-scope.cjs');
 const digest = value => 'sha256:' + createHash('sha256').update(JSON.stringify(value)).digest('hex');
 function normalizedSource(input) {
@@ -54,6 +54,34 @@ function normalizedSource(input) {
         }
     }
     return { ...input, provider_id: provider, fingerprint: digest({ provider, source: input.source || null, items: input.items }) };
+}
+function confirmedBase(text) {
+    if (typeof text !== 'string' || !text.trim() || /[\r\n<>\x00-\x1f]|待確認|待補充/.test(text) ||
+        isPendingAcquisition({external:true, sourceText:text})) throw Error('BASE 必須有已確認的單行取得方式');
+    return { confirmed:true, obtainment:text.trim() };
+}
+function baseOf(decision) {
+    if (!decision) return null;
+    const base = decision.baseAcquisition;
+    if (base !== undefined) {
+        if (base?.confirmed !== true) throw Error('BASE 尚未確認');
+        return confirmedBase(base.obtainment);
+    }
+    if (decision.external === true && decision.reviewed === true && decision.obtainment &&
+        !isPendingAcquisition({external:true,sourceText:decision.obtainment})) {
+        try { return confirmedBase(decision.obtainment); } catch { return null; }
+    }
+    return null;
+}
+function retainBase(prior, next) {
+    const base=baseOf(prior);
+    if (base) {
+        if (prior.fingerprint !== next.fingerprint || prior.provider_id !== next.provider_id)
+            throw Error('BASE 來源版本改變，請人工核對');
+        next.baseAcquisition=base;
+    }
+    if (prior?.recipeId && next.external) throw Error('已有 Preferred，請由前往審核（Base）確認取得方式');
+    return next;
 }
 const token = id => Buffer.from(id).toString('base64url');
 function validateStageRecipes(item, stages, external) {
@@ -144,4 +172,4 @@ function parseNormalizedReview(text, registry, roots, formalIndex) {
     }
     return { decisions, pending };
 }
-module.exports = { normalizedSource, renderNormalizedReview, parseNormalizedReview, validateStageRecipes };
+module.exports = { confirmedBase, baseOf, retainBase, normalizedSource, renderNormalizedReview, parseNormalizedReview, validateStageRecipes };

@@ -132,8 +132,17 @@ function inspectNormalizedReview(source, index, decisions, target, { audit = fal
             effectiveRecipeId: effective?.recipeId,
             effectiveExternal: Boolean(effective && effective.groups.every(group => group.kind === 'acquisition')) };
     }
+    function canEnd(id) {
+        if (blocked.has(id)) return false;
+        const overlay = overlays.get(id);
+        if (overlay && index.inventory.get('item',overlay.item.id).presence==='CONFLICT') return false;
+        if (overlay && !overlay.decision.synthetic && overlay.decision.provider_id ===
+            (audit && sourceFor ? sourceFor(overlay.item.id) : source)?.provider_id &&
+            require('./normalized-source.cjs').baseOf(overlay.decision)) return true;
+        return documents.has(id) && Boolean(reader.acquisitionFallback(routes(id),documents.get(id).frontmatter?.base_material==='true'));
+    }
     return strategies.map(stage => ({ stage, ...inspectPreferredDependencies(match('item', target) || target, stage, load,
-        { provisional: true }) })).filter(result => !result.stage || result.hasOverride)
+        { provisional: true, canEnd }) })).filter(result => !result.stage || result.hasOverride)
         .map(trace => trace.witness ? { ...trace,
             cycleNodes: [...new Set(trace.witness.cycle)].map(id => cycleNode(id, trace.stage)) } : trace);
 }
@@ -150,14 +159,15 @@ function renderNormalizedBaseReview(target, results = []) {
     const rows = ['---', 'type: bio-base-material-review', 'source_adapter: normalized', '---', '', '# BIO Base Material Review', '',
         '目前目標：`' + target + '`。', '', '從 [[BIO Recipe Review]] 重新計算，檢查已選配方的末端材料、設備和循環。', ''];
     if (!results.length) rows.push('待選擇並重新計算。');
-    for (const { stage, recipeId, gaps, witness, terminals, fallbacks = [], cycleNodes = [] } of results) {
+    for (const { stage, recipeId, gaps, witness, terminals, baseFallbacks = [], fallbacks = [], cycleNodes = [] } of results) {
         rows.push('## ' + stageNames[stage], '', ...(recipeId ? ['配方：`' + recipeId + '`', ''] : []));
+        for (const id of baseFallbacks) rows.push('- 循環回退至已確認取得方式：'+note(id)+'（保留 Preferred）');
         if (witness) rows.push('- 循環：' + witness.cycle.map(note).join(' → '));
         for (const node of cycleNodes) rows.push('\t- ' + note(node.path) + '：' + (node.base ? 'BASE' : '非 BASE') +
             '；外部取得：' + (node.externals.length ? node.externals.join('、') + (node.legalExternal ? '' : '（取得方式待人工確認）') : '無') +
             '；生效路線：' + (node.effectiveExternal ? '外部取得' : '加工配方' + (node.effectiveRecipeId ? ' `' + node.effectiveRecipeId + '`' : '')),
             '\t\t- 處理入口：' + cycleEntryGuide[node.entry](node.itemId));
-        if (cycleNodes.length) rows.push('\t- 解除方式：讓循環中任一物品的生效 Preferred 指向經人工確認的外部取得；' +
+        if (cycleNodes.length) rows.push('\t- 解除方式：在循環中的物品確認可用的 BASE 或修正路線；' +
             '缺少取得方式時，先補上 BASE 與外部取得。既有 BIO 須經 Preview 與 PUB-REVIEW。BASE 標記本身不會解除循環。');
         for (const fallback of fallbacks) rows.push('- 階段路線無法解決，回退通用預設：' + note(fallback.path) +
             '（`' + fallback.recipeId + '` → ' + (fallback.fallbackRecipeId ? '`' + fallback.fallbackRecipeId + '`' : '既有通用預設') + '）');

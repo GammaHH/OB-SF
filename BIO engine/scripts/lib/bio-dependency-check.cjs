@@ -37,14 +37,37 @@ function checkDependencies(dependencies, equipmentEdges = new Set()) {
 const routeKey = (id, kind) => '\u0000' + kind + '\u0000' + id;
 const routeOwner = value => typeof value === 'string' && value.startsWith('\u0000') ? value.split('\u0000')[2] : value;
 
-function inspectPreferredDependencies(start, stage, load, { provisional = false } = {}) {
-    const anyNode = () => true;
-    if (!stage || provisional) return inspectStageRoutes(start, stage, load, provisional, anyNode);
-    const cycleBlockedStageRoutes = new Set(inspectStageRoutes(start, stage, load, true, anyNode).fallbacks.map(value => value.path));
-    return inspectStageRoutes(start, stage, load, false, id => cycleBlockedStageRoutes.has(id));
+function resolveWithBases(start, dependencies, equipmentEdges, canEnd) {
+    const graph = new Map(dependencies);
+    const baseFallbacks = new Set();
+    const terminal = Symbol('confirmed acquisition');
+    graph.set(terminal, []);
+    for (;;) {
+        const result = checkDependencies(graph, equipmentEdges);
+        const witness = !result.resolved.has(start) && canEnd && result.cycleFrom(start);
+        if (!witness) return {...result, baseFallbacks:[...baseFallbacks]};
+        const path = witness.cycle;
+        let changed = false;
+        for (let i=path.length-1; i>0; --i) {
+            const from=path[i-1], to=path[i];
+            if (routeOwner(to)!==to || equipmentEdges.has(JSON.stringify([from,to])) || !canEnd(to)) continue;
+            graph.set(from, graph.get(from).map(group=>group.map(id=>id===to ? terminal : id)));
+            baseFallbacks.add(to);
+            changed=true;
+            break;
+        }
+        if (!changed) return {...result, baseFallbacks:[...baseFallbacks]};
+    }
 }
 
-function inspectStageRoutes(start, stage, load, provisional, mayFallBack) {
+function inspectPreferredDependencies(start, stage, load, { provisional = false, canEnd } = {}) {
+    const anyNode = () => true;
+    if (!stage || provisional) return inspectStageRoutes(start, stage, load, provisional, anyNode, canEnd);
+    const cycleBlockedStageRoutes = new Set(inspectStageRoutes(start, stage, load, true, anyNode).fallbacks.map(value => value.path));
+    return inspectStageRoutes(start, stage, load, false, id => cycleBlockedStageRoutes.has(id), canEnd);
+}
+
+function inspectStageRoutes(start, stage, load, provisional, mayFallBack, canEnd) {
     const dependencies = new Map(), equipmentEdges = new Set(), routeGaps = new Map(), routeTerminals = new Set();
     const routePairs = new Map(), routeRecipeIds = new Map();
     const pending = [start], parents = new Map([[start, null]]);
@@ -95,7 +118,7 @@ function inspectStageRoutes(start, stage, load, provisional, mayFallBack) {
             addRoute(pair[1], id, load(id, ''));
         } else addRoute(id, id, node);
     }
-    const { resolved, cycleFrom } = checkDependencies(dependencies, equipmentEdges);
+    const { resolved, cycleFrom, baseFallbacks } = resolveWithBases(start,dependencies,equipmentEdges,canEnd);
     const ready = resolved.has(start);
     const resolutionOrder = new Map([...resolved].map((value, index) => [value, index]));
     const stageRouteResolvedNode = (stageKey, id) =>
@@ -117,7 +140,7 @@ function inspectStageRoutes(start, stage, load, provisional, mayFallBack) {
             .filter((value, index) => !(index > 0 && value !== routeOwner(value) && routeOwner(value) === raw.cycle[index - 1]))
             .map(routeOwner) };
     }
-    return { hasOverride, recipeId, gaps, terminals, fallbacks, ready, witness };
+    return { ...(canEnd ? {baseFallbacks} : {}), hasOverride, recipeId, gaps, terminals, fallbacks, ready, witness };
 }
 
-module.exports = { checkDependencies, inspectPreferredDependencies };
+module.exports = { resolveWithBases, checkDependencies, inspectPreferredDependencies };

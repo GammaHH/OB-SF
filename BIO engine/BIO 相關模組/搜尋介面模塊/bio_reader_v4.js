@@ -589,6 +589,12 @@ function dependencyWouldCycle(targetPath, stack, isCollectionPath = () => false)
     return !stack.slice(previous + 1).some(value => !isCollectionPath(value));
 }
 
+function acquisitionFallback(recipes, baseMaterial = false) {
+    return recipes.find(route => route.external && !route.identityError && route.sourceText?.trim() &&
+        (baseMaterial || route.sourceText.startsWith('已確認 BASE：')) &&
+        !isPendingAcquisition(route) && !/待確認|待補充/.test(route.sourceText));
+}
+
 function isPendingAcquisition(recipe) {
     return Boolean(recipe?.external && /具體來源待人工確認|來源待補充/.test(recipe.sourceText || ""));
 }
@@ -723,7 +729,7 @@ function isManualMachine(value) {
     return !value || ["無/手動", "手動/無", "無/從背包合成", "外部取得"].includes(String(value).trim());
 }
 
-module.exports = { parseBIO, parseChance, routeOutputSemantics, sourceRouteKey, isTagBIO, isManualMachine, inferExceptSelfGroupId, resolveRecipeExclusions, allowedRecipes, providerAllowed, chooseRecipe, preferredRecipe, isPendingAcquisition, dependencyWouldCycle, ingredientKey, recipeLabel, recipeRouteGroups, recipeMenuOptions, formatRecipeNote, recipeNoteKey, readLink };
+module.exports = { acquisitionFallback, parseBIO, parseChance, routeOutputSemantics, sourceRouteKey, isTagBIO, isManualMachine, inferExceptSelfGroupId, resolveRecipeExclusions, allowedRecipes, providerAllowed, chooseRecipe, preferredRecipe, isPendingAcquisition, dependencyWouldCycle, ingredientKey, recipeLabel, recipeRouteGroups, recipeMenuOptions, formatRecipeNote, recipeNoteKey, readLink };
 
 function selectionId(route) {
     const ids = route.sourceRecipeIds || (route.sourceRecipeId ? [route.sourceRecipeId] : []);

@@ -123,3 +123,35 @@ test('F2 real archived Minecraft decisions reopen through review to Minecraft an
     assert.match(read(page),/## slimefun:A/);
     assert.equal(JSON.parse(read(registry)).normalizedTargets[a].reviewed,false);
 });
+
+test('Base button invokes bound CLI, retains Preferred, exposes rejection, and reads back after reopening',async t=>{
+    const {put,read,copy,reg,save,app,load,elements,element}=sandbox(t);
+    for(const f of ['BIO engine/scripts','BIO engine/BIO 相關模組','BIO engine/normalized_review_form.js',
+        'BIO engine/bio_review_decisions_view.js','BIO-相關介面/BIO Collection Mapping Draft.md'])copy(f);
+    save(batch(a,b),'a.json');
+    const record=reg.normalizedTargets[a];
+    record.stageRecipeIds={late:record.recipeId};
+    record.external=false;record.obtainment='未確認舊說明';
+    put(registry,reg);put(page,'renderReviewForm(');
+    const open=async()=>{
+        const current=JSON.parse(read(registry)),row=view.decisionRows(current)[0];
+        await view.navigateReview(app,registry,current,row,'BIO-相關介面/BIO Base Material Review.md',load);
+        form.showReturn(app,element('div'),load);
+        const input=elements.findLast(x=>x.attr['aria-label']==='BASE 取得方式');
+        const confirm=elements.findLast(x=>x.text==='確認並保存 BASE');
+        return {input,confirm};
+    };
+    const first=await open();
+    assert.equal(first.input.value,'');
+    first.input.value='來源待補充';
+    await first.confirm.click();
+    assert.match(elements.findLast(x=>x.attr.role==='alert').textContent,/BASE 必須/);
+    assert.deepEqual(JSON.parse(read(registry)),reg);
+    const good=await open();
+    good.input.value='世界採集';
+    await good.confirm.click();
+    const refreshed=await open();
+    assert.equal(refreshed.input.value,'世界採集');
+    assert.deepEqual(JSON.parse(read(registry)).normalizedTargets[a],
+        {...record,baseAcquisition:{confirmed:true,obtainment:'世界採集'}});
+});

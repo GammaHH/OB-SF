@@ -13,6 +13,8 @@ function decisionRows(registry) {
         name: decision.name || '', folder: decision.folder || '', detail: decision.external
             ? decision.obtainment : [decision.recipeId, ...Object.entries(decision.stageRecipeIds || {})
                 .map(([stage, id]) => ({ early: '前期', mid: '中期', late: '後期' }[stage] || stage) + ' ' + id)].filter(Boolean).join(' ｜ '),
+        base:decision.baseAcquisition?.confirmed===true ? decision.baseAcquisition.obtainment :
+            (decision.external && decision.reviewed && !/待確認|待補充/.test(decision.obtainment) ? decision.obtainment : null),
         sourcePath:decision.sourcePath, fingerprint: decision.fingerprint, reviewed: decision.reviewed === true
     }));
     for (const [target, decision] of Object.entries(registry.targets || {})) {
@@ -61,6 +63,7 @@ function assessment(row,registry,source,index,inspect,sourceFor) {
             ...trace.fallbacks.map(f=>'階段路線需核對 '+f.path+' · '+f.recipeId)
         ];
         if(causes.length)return result('DEPENDENCY_HOLD',causes.join('；'));
+        if(trace.baseFallbacks?.length)return result('VALID','循環回退 BASE · '+trace.baseFallbacks.join('、'));
         return result('VALID',decision.preferredUpdate?.mode==='preserve' && !override?'保留正式預設':'');
     });
 }
@@ -94,6 +97,14 @@ function loadAssessment(app,registry,loadNode){
         return relative ? get(relative) : null;
     };
     return row=>{
+        if(row.adapter==='minecraft'){
+            const found=index.inventory.get('item',row.target);
+            if(found.presence==='PRESENT'){
+                row.name=found.matches[0].name;
+                row.folder=path.posix.dirname(found.matches[0].path);
+            }
+            return;
+        }
         const source=sourceFor(row.target);
         row.verifiedSource=source ? '實讀 '+source.provider_id+' · '+source.fingerprint :
             (row.sourcePath?'來源無法讀取或格式無效':'缺少核准來源路徑');
@@ -135,9 +146,10 @@ async function renderDecisionSummary(app, dv, registryPath, loadNode = globalThi
         try { assess=loadAssessment(app,registry,loadNode) }
         catch(error){status.textContent='相依狀態待確認 · '+error.message}
         for(const row of rows){
-            if(row.adapter!=='normalized')continue;
+            if(row.adapter==='history')continue;
             try {row.states=assess?.(row)}
             catch(error){row.note=error.message}
+            if(row.adapter!=='normalized')continue;
             row.summary=row.states?.map(x=>x.label+' '+(x.recipe||'—')+' · '+labels[x.state]+
                 (x.reason?' · '+x.reason:'')).join('\n') || '待確認 · '+(row.note||'未載入來源');
         }
@@ -166,6 +178,8 @@ async function renderDecisionSummary(app, dv, registryPath, loadNode = globalThi
         }
         const result = panel.createEl('div',{attr:{style:'max-width:100%;overflow-x:auto',
             tabindex:'0','aria-label':'決策明細，可左右捲動'}});
+        const details=panel.createEl('pre',{attr:{style:'white-space:pre-wrap;overflow-wrap:anywhere'}});
+        details.hidden=true;
         let limit = 25;
         async function reopen(row,page,feedback) {
             feedback.textContent='';
@@ -174,23 +188,32 @@ async function renderDecisionSummary(app, dv, registryPath, loadNode = globalThi
         }
         function render() {
             result.replaceChildren();
+            details.hidden=true;
             const query = search.value.trim().toLowerCase();
             const matches = rows.filter(row => (!filters.value || row.adapter === filters.value) &&
-                [row.target, row.name, row.folder, row.detail, row.id, row.summary, row.fingerprint, row.sourcePath, row.verifiedSource].filter(Boolean).some(value => String(value).toLowerCase().includes(query)));
+                [row.target, row.name, row.folder, row.detail, row.id, row.base, row.summary, row.fingerprint, row.sourcePath, row.verifiedSource].filter(Boolean).some(value => String(value).toLowerCase().includes(query)));
             if (!matches.length) { result.createEl('p', { text: '沒有符合的決策' }); return; }
-            const table = result.createEl('table',{attr:{style:'width:100%;min-width:92rem;table-layout:fixed'}});
+            const table = result.createEl('table',{attr:{style:'width:100%;min-width:36rem;table-layout:fixed'}});
             const head = table.createEl('thead').createEl('tr');
-            const columns=['物品／目標','類型','正式資料夾','決策','來源版本','階段與相依影響','審核'];
-            columns.forEach((text,i)=>head.createEl('th',{text,attr:{style:'width:'+ [13,7,10,14,19,26,11][i]+'%'}}));
+            const columns=['物品／目標','類型／資料夾','階段','審核'];
+            columns.forEach((text,i)=>head.createEl('th',{text,attr:{style:'width:'+ [23,20,29,28][i]+'%'}}));
             const body = table.createEl('tbody');
             for (const row of matches.slice(0, limit)) {
                 const tr = body.createEl('tr');
-                const folder = row.adapter === 'normalized' ? row.folder || '未指定' : '—';
-                const state = row.adapter === 'normalized' && !row.reviewed ? '（待重審）' : '';
-                for (const value of [[row.name, row.target].filter(Boolean).join(' ｜ '), row.kind + state, folder, row.detail || '—',
-                    [row.sourcePath,row.fingerprint && '記錄 '+row.fingerprint,row.verifiedSource].filter(Boolean).join('\n') || '—',row.summary || '—'])
-                    tr.createEl('td', { text: value, attr:{style:'white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;vertical-align:top'} });
+                const kind=[row.kind,row.folder,row.base && 'BASE'].filter(Boolean).join(' · ');
+                const short=row.states?.map(x=>x.label+' '+labels[x.state]).join('\n') ||
+                    (row.adapter==='history'?'已撤銷':row.adapter==='minecraft'?'已記錄':row.reviewed?'待確認':'需重新審核');
+                for(const value of [row.name || (/^recipe-|^sha256:|[\\/]/.test(row.target)?'查看目標':row.target),kind,short])
+                    tr.createEl('td',{text:value,attr:{style:'white-space:pre-line;overflow-wrap:anywhere;vertical-align:top'}});
                 const actions = tr.createEl('td');
+                const more=actions.createEl('button',{text:'詳細資訊',attr:{type:'button'}});
+                more.addEventListener('click',()=>{
+                    details.textContent=[row.name,row.target,row.id,row.detail,row.base && 'BASE · '+row.base,
+                        row.sourcePath,row.fingerprint && '記錄 '+row.fingerprint,row.verifiedSource,row.summary,row.note]
+                        .filter(Boolean).join('\n');
+                    details.hidden=false;
+                    details.scrollIntoView?.({block:'nearest'});
+                });
                 if(row.adapter==='history')continue;
                 const choices = row.adapter === 'normalized' ? [[recipePage, '前往配方審核'], [basePage, '前往審核（Base）']] :
                     [[row.page, row.kind === 'Base' ? '前往審核（Base）' : '前往配方審核']];

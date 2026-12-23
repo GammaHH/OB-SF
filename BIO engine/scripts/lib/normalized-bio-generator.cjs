@@ -170,6 +170,11 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
             if (!sections.has(section)) sections.set(section, []);
             sections.get(section).push(...block);
         }
+        if(decision.baseAcquisition && (decision.synthetic || decision.provider_id!==registry.provider_id ||
+            !decision.sourcePath)) throw Error('BASE 缺少有效審核來源');
+        const base=require('./normalized-source.cjs').baseOf(decision);
+        if(base && (!decision.external || base.obtainment!==decision.obtainment))
+            addRoute('外部取得', ['- 已確認 BASE：'+base.obtainment]);
         if (decision.external) {
             if (!decision.obtainment?.trim() || /[\r\n<>]/.test(decision.obtainment)) throw new Error('外部取得說明無效');
             addRoute('外部取得', [...(!original ? ['<!-- preferred -->'] : []), '- 外部取得：' + decision.obtainment]);

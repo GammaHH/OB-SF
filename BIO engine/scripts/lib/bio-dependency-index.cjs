@@ -119,6 +119,8 @@ async function buildDependencyIndex(documents) {
                 key: recipe.key, recipeId: recipe.sourceRecipeId ?? null,
                 recipeIds: recipe.sourceRecipeIds || (recipe.sourceRecipeId ? [recipe.sourceRecipeId] : []), provider: recipe.provider, section: recipe.section,
                 machineName: recipe.machine, machine, external: recipe.external, tagRepresentative: recipe.tagRepresentative,
+                ...(reader.acquisitionFallback([recipe],owner.base_material===true || owner.base_material==='true')
+                    ? { confirmedBase:true } : {}),
                 pending: reader.isPendingAcquisition(recipe), preferred: recipe.preferred, preferredStages: recipe.preferredStages || [], selected: recipe === selected,
                 output: recipe.output,
                 label: reader.recipeLabel(recipe, { compact: true }),

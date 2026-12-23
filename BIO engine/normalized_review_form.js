@@ -184,6 +184,7 @@ async function runReviewCLI(app, loadNode, opened, advance, report) {
         output.push('review ' + action + ' · ' + (error ? '退出 ' + (error.code ?? error.signal ?? '未完成') : '退出 0'),
             ...[stdout.trim(), stderr.trim(), error?.code === 'ENOENT' ? '找不到 node.exe，請檢查 Obsidian 啟動環境的 PATH。' : error?.message].filter(Boolean));
         report([...output, '日誌：' + logDir].join('\n'));
+        if(error)report(['未完成：請核對決策庫及日誌', ...output,'日誌：'+logDir].join('\n'));
         return !error;
     }
     if (!await run('recalculate') || !advance) return false;
@@ -208,12 +209,14 @@ function bindCandidate(opened, id, context, readCandidate) {
     };
 }
 
-async function runDecisionReopen(app, loadNode, row) {
+async function runDecisionReopen(app, loadNode, row, base) {
     const { execFile } = loadNode('node:child_process');
     const fs = loadNode('node:fs/promises'), path = loadNode('node:path');
     const root = app.vault.adapter.getBasePath?.() || app.vault.adapter.basePath;
     if (!root) throw new Error('無法取得 Vault 本機路徑');
-    const args = [path.join(root, cli), 'review', 'reopen'];
+    const args = [path.join(root, cli), 'review', base ? 'confirm-base' : 'reopen'];
+    if(base)args.push('--expected='+loadNode('node:crypto').createHash('sha256').update(base.snapshot).digest('hex'),
+        '--obtainment='+base.text);
     if (row.adapter === 'minecraft') args.push(row.id, '--source=minecraft');
     else args.push('--decision-fingerprint=' + row.fingerprint);
     args.push('--target=' + row.target, '--backup-current');
@@ -225,7 +228,7 @@ async function runDecisionReopen(app, loadNode, row) {
             (error, stdout, stderr) => resolve({ error, stdout, stderr })));
     await Promise.all([fs.writeFile(path.join(log, 'stdout.log'), stdout), fs.writeFile(path.join(log, 'stderr.log'), stderr)]);
     const reopened = row.adapter === 'minecraft' ? /^Reopened (?:Recipe|Base) Decision:/m.test(stdout) :
-        stdout.split(/\r?\n/).includes('REOPENED: ' + row.target);
+        stdout.split(/\r?\n/).includes((base ? 'BASE_CONFIRMED: ' : 'REOPENED: ') + row.target);
     return { reopened: reopened && (!error || row.adapter === 'minecraft' && error.code === 3),
         status: [stdout.trim(), stderr.trim(), error?.message, '日誌：' + log].filter(Boolean).join('\n') };
 }
@@ -443,7 +446,15 @@ async function confirmReopen(app, request, loadNode, execute=runDecisionReopen) 
         if(draft!==request.draft || pendingReview.get(vault)!==request)
             throw Error('審核草稿已變更，請重新核對');
         pendingReview.delete(vault);
-        const result=await execute(app,loadNode,row);
+        const result=await execute(app,loadNode,row,request.base);
+        if(request.base){
+            if(!result.reopened)throw Error(result.status);
+            const latest=JSON.parse(await vault.adapter.read(request.registryPath)).normalizedTargets[row.target];
+            if(latest?.baseAcquisition?.confirmed!==true || latest.baseAcquisition.obtainment!==request.base.text)
+                throw Error('BASE 讀回不符，請重新核對');
+            await app.workspace.openLinkText('BIO-相關介面/BIO Review Decisions.md','',false);
+            return result.status;
+        }
         if(!result.reopened)throw Error(result.status);
         await app.workspace.openLinkText(request.page,'',false);
         return result.status;
@@ -478,16 +489,28 @@ function showReturn(app,panel,loadNode,close=()=>{}) {
     if(!request)return false;
     const {row}=request;
     panel.createEl('p',{text:'準備重新審核 '+row.target+' ｜ '+row.detail+' ｜ '+(row.fingerprint||'來源版本待確認')});
-    panel.createEl('p',{text:'尚未變更決策。確認後會依既有流程備份及切換草稿，將目標退回審核。'});
-    const message=panel.createEl('p');
-    const confirm=panel.createEl('button',{text:'確認退回此項重新審核'});
+    const baseMode=row.adapter==='normalized' && request.page==='BIO-相關介面/BIO Base Material Review.md';
+    let source;
+    if(baseMode){
+        panel.createEl('p',{text:'BASE · 人工確認的外部取得。僅保存取得方式，保留配方、各階段及原審核狀態。'});
+        source=panel.createEl('input',{attr:{type:'text','aria-label':'BASE 取得方式',placeholder:'請輸入已確認的取得方式'}});
+        source.value=row.base || '';
+    }else panel.createEl('p',{text:'尚未變更決策。確認後會依既有流程備份及切換草稿，將目標退回審核。'});
+    const message=panel.createEl('p',{attr:{role:'alert'}});
+    const confirm=panel.createEl('button',{text:baseMode?'確認並保存 BASE':'確認退回此項重新審核'});
     confirm.disabled=!loadNode;
     confirm.addEventListener('click',async()=>{
+        if(baseMode){
+            if(!source.value.trim()){message.textContent='請先填寫 BASE 取得方式';return}
+            request.base={text:source.value.trim(),snapshot:request.snapshot};
+        }
         confirm.disabled=true;
+        cancel.disabled=true;
         try { message.textContent=await confirmReopen(app,request,loadNode);close() }
-        catch(error){message.textContent=error.message}
+        catch(error){message.textContent=error.message;cancel.disabled=false}
     });
-    panel.createEl('button',{text:'取消並返回決策總覽'}).addEventListener('click',()=>{
+    const cancel=panel.createEl('button',{text:'取消並返回決策總覽'});
+    cancel.addEventListener('click',()=>{
         if(pendingReview.get(app.vault)===request)pendingReview.delete(app.vault);
         close();
         return app.workspace.openLinkText('BIO-相關介面/BIO Review Decisions.md','',false);
@@ -571,6 +594,7 @@ async function renderReviewForm(app, dv, providerId, loadNode = globalThis.requi
         }
         addRecipeOptions(route);
         addRouteOption(route, externalRoute, '人工確認的外部取得');
+        panel.createEl('p',{text:'已有配方時，請從決策總覽的「前往審核（Base）」另存取得方式。儲存草稿不提交決策，確認並重新計算才會寫入決策庫。'});
         const routeHint = panel.createEl('p', { attr: { role: 'alert' } });
         const routeMissing = '請先核對並選擇「' + routeLabel + '」；未選定路線無法儲存草稿。';
         const stages = Object.entries(stageLabels).map(([stage, label]) => {
@@ -594,8 +618,10 @@ async function renderReviewForm(app, dv, providerId, loadNode = globalThis.requi
         route.addEventListener('change', () => { showExternal(); session.update(); });
         showExternal();
         const button = panel.createEl('button', { text: '儲存審核草稿', attr: { type: 'button' } });
-        const recalculate = panel.createEl('button', { text: '儲存並重新計算', attr: { type: 'button' } });
-        const next = panel.createEl('button', { text: '儲存並前往下一筆', attr: { type: 'button' } });
+        const recalculate = panel.createEl('button', { text: '確認決策並重新計算', attr: { type: 'button' } });
+        const next = panel.createEl('button', { text: '確認決策並前往下一筆', attr: { type: 'button' } });
+        const cancel=panel.createEl('button',{text:'取消未儲存編輯',attr:{type:'button'}});
+        cancel.addEventListener('click',()=>{if(!session.busy)return session.refresh()});
         let session = runningReviews.get(app.vault);
         if (!session) {
             session = { busy: false, message: '' };

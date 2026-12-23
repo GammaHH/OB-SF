@@ -426,18 +426,18 @@ test('DataviewJS renders three stage selectors and saves original recipe IDs', a
     controls.get('中期預設').value = 'recipe-can';
     await buttons.get('儲存審核草稿').click();
     assert.deepEqual(readDraft(draft).stageRecipeIds, { mid: 'recipe-can' });
-    await buttons.get('儲存並前往下一筆').click();
+    await buttons.get('確認決策並前往下一筆').click();
     assert.deepEqual(commands, ['recalculate']);
     assert.match(status.textContent, /配方待確認/);
     failRecalculate = false;
-    await buttons.get('儲存並前往下一筆').click();
+    await buttons.get('確認決策並前往下一筆').click();
     assert.deepEqual(commands, ['recalculate', 'recalculate', 'next']);
     assert.equal(controls.get('中文名稱').value, '下一筆');
     assert.match(hint.textContent, /請先核對並選擇「通用預設」/);
-    assert.equal(buttons.get('儲存並前往下一筆').disabled, true);
+    assert.equal(buttons.get('確認決策並前往下一筆').disabled, true);
     controls.get('通用預設').value = 'recipe-can';
     controls.get('通用預設').change();
-    assert.equal(buttons.get('儲存並前往下一筆').disabled, false);
+    assert.equal(buttons.get('確認決策並前往下一筆').disabled, false);
 });
 
 test('review form refuses to touch the note without an atomic read-modify-write', async () => {
@@ -511,10 +511,10 @@ test('review form writes the draft once while the review CLI holds the note', as
         if (reentered) return;
         reentered = true;
         await buttons.get('儲存審核草稿').click();
-        await buttons.get('儲存並重新計算').click();
+        await buttons.get('確認決策並重新計算').click();
     });
     await harness.open();
-    await harness.buttons.get('儲存並重新計算').click();
+    await harness.buttons.get('確認決策並重新計算').click();
     assert.ok(reentered);
     assert.deepEqual(harness.commands, ['recalculate']);
     assert.equal(harness.writes.length, 1);
@@ -529,7 +529,7 @@ test('review form stops advancing and keeps the edit when the note changed under
         context.draft = context.draft.replace('- 外部取得說明：', '- 外部取得說明：第三方插件寫入');
     });
     await harness.open();
-    await harness.buttons.get('儲存並前往下一筆').click();
+    await harness.buttons.get('確認決策並前往下一筆').click();
     assert.deepEqual(harness.commands, ['recalculate']);
     assert.match(harness.status.textContent, /已停止切換/);
     assert.match(harness.draft, /第三方插件寫入/);
@@ -822,7 +822,7 @@ test('stage Preferred falls back per node and still reports cycles the universal
     assert.deepEqual(review.fallbacks, []);
 });
 
-test('BASE items whose effective Preferred routes process each other still block and are listed for review', t => {
+test('Mutual Preferred processing uses verified BASE but placeholders still block with the complete path', t => {
     const { inspectNormalizedReview } = require('../../BIO engine/scripts/lib/normalized-review-dependencies.cjs');
     const { formalBIOIndex } = require('../../BIO engine/scripts/lib/formal-bio-index.cjs');
     const f = fixture(t);
@@ -833,10 +833,17 @@ test('BASE items whose effective Preferred routes process each other still block
     const data = input();
     data.items[0].recipes[0].ingredients = [{ kind: 'item', id: 'slimefun:ALPHA', qty: 1 }];
     const registry = normalizedSource(data);
-    const [universal] = inspectNormalizedReview(registry, formalBIOIndex(f.root, mapping), decision(registry), 'slimefun:CAN');
+    const inspect=()=>inspectNormalizedReview(registry,formalBIOIndex(f.root,mapping),decision(registry),'slimefun:CAN')[0];
+    const valid=inspect();
+    assert.equal(valid.ready,true);
+    assert.deepEqual(valid.baseFallbacks,['SF-Test/甲.md']);
+    assert.equal(valid.witness,null);
+    for(const [file,id,other] of [['甲','ALPHA','乙'],['乙','BETA','甲']])
+        f.write('SF-Test/'+file+'.md',bio(id,other).replace('採集：測試','來源待補充'));
+    const universal=inspect();
     assert.equal(universal.ready, false);
     assert.deepEqual(universal.witness.cycle, ['SF-Test/甲.md', 'SF-Test/乙.md', 'SF-Test/甲.md']);
-    const node = (path, itemId) => ({ path, entry: 'manual', itemId, base: true, externals: ['採集：測試'], legalExternal: true,
+    const node = (path, itemId) => ({ path, entry: 'manual', itemId, base: true, externals: ['來源待補充'], legalExternal: false,
         effectiveRecipeId: undefined, effectiveExternal: false });
     assert.deepEqual(universal.cycleNodes, [node('SF-Test/甲.md', 'slimefun:ALPHA'), node('SF-Test/乙.md', 'slimefun:BETA')]);
     const { renderNormalizedBaseReview } = require('../../BIO engine/scripts/lib/normalized-review-dependencies.cjs');
@@ -1321,4 +1328,66 @@ test('audit H5/H7: foreign outputs, addon --from-formal and synthetic reviews ar
     const batch = generateNormalizedBatch(f.root, registry, synthetic, { write: true, stamp: 'synthetic' });
     assert.equal(JSON.parse(fs.readFileSync(path.join(f.root, batch.manifest), 'utf8')).reviewOrigin, 'synthetic');
     assert.throws(() => publishBIOBatch(f.root, batch.manifest, { central: true, write: true }), /合成 Review/);
+});
+
+test('BASE confirmation persists beside all stage preferences and rejects stale confirmation',t=>{
+    const f=fixture(t), id='slimefun:CAN', source='fixture.json';
+    const data=input(),file='BIO-相關介面/BIO Review Decisions.json';
+    f.write(source,JSON.stringify(data));
+    const record={...decision(normalizedSource(data))[id],provider_id:'slimefun4',sourcePath:source,
+        external:false,obtainment:'過去未確認',stageRecipeIds:{early:'recipe-can',mid:'recipe-can',late:'recipe-can'}};
+    f.write(file,serializeReviewDecisionRegistryJSON({schemaVersion:1,targets:{},revocations:[],normalizedTargets:{[id]:record}}));
+    const script=path.resolve(__dirname,'../../BIO engine/scripts/ob-cli.cjs');
+    const read=()=>JSON.parse(fs.readFileSync(path.join(f.root,file),'utf8')).normalizedTargets[id];
+    const run=(...args)=>{
+        const proc={argv:[process.execPath,script,'review',...args]},out=[];
+        vm.runInNewContext(fs.readFileSync(script,'utf8'),{__dirname:path.join(f.root,'BIO engine','scripts'),
+            require:createRequire(script),Buffer,process:proc,console:{log:x=>out.push(x),error:x=>out.push(x)}});
+        return {status:proc.exitCode??0,out:out.join('\n')};
+    };
+    const expected=createHash('sha256').update(JSON.stringify(read())).digest('hex');
+    const confirm=text=>run('confirm-base','--expected='+expected,'--target='+id,'--obtainment='+text);
+    assert.equal(confirm('來源待補充').status,1);
+    assert.deepEqual(read(),record);
+    const saved=confirm('世界採集');
+    assert.equal(saved.status,0,saved.out);
+    const baseAcquisition={confirmed:true,obtainment:'世界採集'};
+    assert.deepEqual(read(),{...record,baseAcquisition});
+    assert.equal(confirm('其他').status,1);
+    const reopen=run('reopen','--target='+id,'--backup-current');
+    assert.equal(reopen.status,0,reopen.out);
+    assert.equal(read().reviewed,false);
+    const result=run('recalculate');
+    assert.equal(result.status,0,result.out);
+    assert.deepEqual(read().baseAcquisition,baseAcquisition);
+    assert.deepEqual(read().stageRecipeIds,record.stageRecipeIds);
+    assert.equal(read().recipeId,record.recipeId);
+    const batch=generateNormalizedBatch(f.root,normalizedSource(data),{[id]:read()},{write:true,stamp:'both'});
+    const routes=reader.parseBIO(fs.readFileSync(path.join(f.root,batch.previews[0]),'utf8')).recipes;
+    assert.equal(routes.filter(x=>x.preferred).length,1);
+    assert.equal(routes.find(x=>x.preferred).output,8);
+    assert.equal(reader.acquisitionFallback(routes).sourceText,'已確認 BASE：世界採集');
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(f.root,source),'utf8')),data);
+});
+
+test('Three-node cycle requires confirmed BASE and leaves unrelated and legacy selections intact',t=>{
+    const {baseOf,retainBase}=require('../../BIO engine/scripts/lib/normalized-source.cjs');
+    const {inspectNormalizedReview}=require('../../BIO engine/scripts/lib/normalized-review-dependencies.cjs');
+    const f=fixture(t), index=formalBIOIndex(f.root,mapping),data=input();
+    const ids=['slimefun:CAN','slimefun:B','slimefun:C'];
+    data.items=ids.map((id,i)=>({id,name:id,recipes:[{...data.items[0].recipes[0],recipeId:'r'+i,
+        ingredients:[{kind:'item',id:ids[(i+1)%ids.length],qty:i+1}]}]}));
+    const source=normalizedSource(data),d=Object.fromEntries(ids.map((id,i)=>[id,{recipeId:'r'+i,external:false,
+        fingerprint:source.fingerprint,provider_id:source.provider_id,reviewed:true,obtainment:'舊說明'}]));
+    const inspect=()=>inspectNormalizedReview(source,index,d,ids[0])[0];
+    assert.deepEqual(inspect().witness.cycle,[...ids,ids[0]]);
+    assert.equal(baseOf(d[ids[1]]),null);
+    const legacy={...d[ids[1]],external:true,recipeId:null,obtainment:'交易'};
+    retainBase(legacy,d[ids[1]]);
+    const snap=structuredClone(d);
+    assert.equal(inspect().ready,true);
+    assert.deepEqual(inspect().baseFallbacks,[ids[1]]);
+    assert.deepEqual(d,snap);
+    assert.throws(()=>retainBase(legacy,{...d[ids[1]],fingerprint:'stale'}),/版本/);
+    assert.throws(()=>baseOf({baseAcquisition:{confirmed:false,obtainment:'交易'}}),/未確認/);
 });

@@ -4,7 +4,7 @@ const { createHash } = require('node:crypto');
 const { parseFrontmatter } = require('../../BIO 相關模組/MC解析器模塊/bio/bio_scanner');
 const reader = require('../../BIO 相關模組/搜尋介面模塊/bio_reader_v4');
 const { previewRoots } = require('./bio-preview-paths.cjs');
-const { checkDependencies, inspectPreferredDependencies } = require('./bio-dependency-check.cjs');
+const { checkDependencies, inspectPreferredDependencies, resolveWithBases } = require('./bio-dependency-check.cjs');
 const { makeTagSnapshotLookup, verifyTagGroup } = require('./tag-recipe-convergence.cjs');
 const { routeKeys } = require('../../BIO 相關模組/MC解析器模塊/bio/bio_update');
 const stableHash = value => createHash('sha256').update(value).digest('hex');
@@ -85,7 +85,8 @@ function activeMarkdown(text) {
 function vanillaBase(text) {
     const routes = explicitRoutes(text, parseFrontmatter(text)).recipes;
     const preferred = routes.filter(route => route.preferred);
-    const base = preferred.length === 1 && preferred[0].external === true;
+    const base = preferred.length === 1 && (preferred[0].external === true ||
+        (parseFrontmatter(text).base_material === 'true' && Boolean(reader.acquisitionFallback(routes,true))));
     const newline = text.includes('\r\n') ? '\r\n' : '\n';
     return text.replace(/^(\uFEFF?---\r?\n)([\s\S]*?)(^---(?:\r?\n|$))/m, (_, start, body, end) =>
         start + body.replace(/^base_material:[^\r\n]*(?:\r?\n|$)/gm, '') + (base ? 'base_material: true' + newline : '') + end);
@@ -354,8 +355,12 @@ function reviewCandidates(plan, mapping, onIssue) {
         }
     }
     const { resolved, cycleFrom } = checkDependencies(dependencies, equipmentEdges);
+    const canEnd = file => Boolean(reader.acquisitionFallback(parsedNodes.get(file)?.recipes || [],
+        nodes.get(file)?.metadata.base_material==='true'));
     for (const entry of plan.entries) if (!resolved.has(entry.targetPath)) {
-        const witness = cycleFrom(entry.targetPath);
+        const result = resolveWithBases(entry.targetPath, dependencies, equipmentEdges, canEnd);
+        if (result.resolved.has(entry.targetPath)) continue;
+        const witness = result.cycleFrom(entry.targetPath);
         if (witness?.equipment) issue(entry.targetPath, 'EQUIPMENT_DEPENDENCY_CYCLE',
             '設備建造依賴循環：' + witness.cycle.join(' → '), undefined,
             { cycle: witness.cycle, previewPath: path.relative(plan.root, entry.previewPath).split(path.sep).join('/') });
@@ -389,11 +394,11 @@ function reviewCandidates(plan, mapping, onIssue) {
     }
     if ([...parsedNodes.values()].some(value => value.recipes.some(route => route.preferredStages?.length))) {
         for (const entry of plan.entries) for (const stage of ['early', 'mid', 'late']) {
-            const trace = inspectPreferredDependencies(entry.targetPath, stage, stageRoute);
+            const trace = inspectPreferredDependencies(entry.targetPath, stage, stageRoute, { canEnd });
             if (!trace.hasOverride || trace.ready) continue;
             const previewPath = path.relative(plan.root, entry.previewPath).split(path.sep).join('/');
             const witness = trace.gaps.length && trace.witness
-                ? inspectPreferredDependencies(entry.targetPath, stage, stageRoute, { provisional: true }).witness : trace.witness;
+                ? inspectPreferredDependencies(entry.targetPath, stage, stageRoute, { provisional: true, canEnd }).witness : trace.witness;
             const details = { stage, recipeId: trace.recipeId, previewPath };
             if (witness) {
                 issue(entry.targetPath, 'STAGE_DEPENDENCY_CYCLE', stage + ' Preferred 依賴循環：' + witness.cycle.join(' → '),
