@@ -3,7 +3,7 @@
 const crypto = require('node:crypto');
 const { Dbl, isUnknown } = require('./addon_vm.js');
 
-const EXECUTORS = ['process', 'tick', 'craft', 'getGeneratedOutput'];
+const EXECUTORS = ['process', 'tick', 'craft', 'getGeneratedOutput', 'findNextRecipe', 'findNextFuel'];
 
 const canonical = node => JSON.stringify(node, (key, value) => (key === 'line' ? undefined : value));
 
@@ -70,7 +70,64 @@ function weighted(value, what) {
     return list.map(entry => ({ ...entry, probability: entry.weight / total }));
 }
 
+const machineRecipes = (object, emit, extra) => {
+    const recipes = values(field(object, 'recipes'), 'recipes');
+    if (!recipes.length) throw new Unresolved('recipes 為空');
+    recipes.forEach((recipe, priority) => emit({
+        mechanism: 'ITEM_CONVERSION',
+        inputs: values(field(recipe, 'input'), 'input').map(value => ({ ...stack(value), consumed: true })),
+        outputs: values(field(recipe, 'output'), 'output').map(value => stack(value)),
+        timing: { ticks: integer(field(recipe, 'ticks'), 'ticks') }, matching: 'SIMILAR_STACK_FIRST_MATCH', priority,
+        conditions: ['開始時即消耗輸入'], ...extra
+    }));
+};
+
+const growthChamber = ({ object, emit }) => machineRecipes(object, emit);
+
+const fuels = ({ object, emit }) => {
+    const list = values(field(object, 'fuels'), 'fuels');
+    if (!list.length) throw new Unresolved('fuels 為空');
+    for (const fuel of list) {
+        emit({ mechanism: 'FUELED_GENERATION', inputs: [{ ...stack(field(fuel, 'fuel')), consumed: true }], outputs: [],
+            energyProduced: integer(field(object, 'energyProduction'), 'energyProduction'),
+            timing: { ticks: integer(field(fuel, 'ticks'), 'ticks') }, matching: 'SIMILAR_STACK_FIRST_MATCH' });
+    }
+};
+
 const families = {
+    GrowthChamber: growthChamber, GrowthChamberMK2: growthChamber, GrowthChamberEnd: growthChamber, GrowthChamberEndMK2: growthChamber,
+    GrowthChamberNether: growthChamber, GrowthChamberNetherMK2: growthChamber, GrowthChamberOcean: growthChamber, GrowthChamberOceanMK2: growthChamber,
+    SeedPlucker: growthChamber,
+    CulinaryGenerator: fuels, StardustReactor: fuels,
+    MineralizedApiary: ({ object, emit }) => {
+        const material = stack(field(object, 'material'));
+        for (const [bees, ticks] of [[1, 60], [2, 40], [3, 20]]) {
+            emit({ mechanism: 'GENERATION', variant: 'bees=' + bees, inputs: [], outputs: [material], timing: { ticks }, matching: 'NONE',
+                conditions: ['蜂箱內有 ' + bees + ' 隻蜜蜂'], limits: ['蜂箱實體數量條件未經執行驗證'] });
+        }
+    },
+    MaterialHive: ({ object, events, emit }) => {
+        const recipes = values(field(object, 'recipes'), 'recipes');
+        if (!recipes.length) throw new Unresolved('recipes 為空');
+        const bees = events.filter(event => event.object.type === 'Bee')
+            .map(event => ({ id: event.id, speed: integer(field(event.object, 'speedMultiplier'), event.id + ' speedMultiplier') }));
+        for (const recipe of recipes) {
+            const [input] = values(field(recipe, 'input'), 'input');
+            const item = stack(input);
+            emit({ mechanism: 'CATALYST_GROWTH', inputs: [{ id: item.id, qty: 64, consumed: false }], outputs: [{ id: item.id, qty: 1 }],
+                timing: { ticks: 3600, beeAdjusted: { secondsBase: 1800, bees, fullPairSeconds: { 'slimefun:DYNATECH_BEE': 1500, 'slimefun:DYNATECH_ROBOTIC_BEE': 900, 'slimefun:DYNATECH_ADVANCED_ROBOTIC_BEE': 300 } } },
+                matching: 'CATALYST_STACK_OF_64', conditions: ['催化物須剛好 64 個', '兩個蜜蜂槽依數量縮短時間'] });
+        }
+    },
+    Orechid: ({ vm, object, emit }) => {
+        const ores = entries(vm.staticValue('Orechid', 'oreMap'), 'oreMap');
+        if (!ores.length) throw new Unresolved('oreMap 為空');
+        for (const [from, set] of ores) {
+            emit({ mechanism: 'BLOCK_TRANSFORM', inputs: [{ ...stack(from), consumed: true }], outputs: weighted(set, 'oreMap'),
+                timing: { everyDynaTechTicks: 10 }, matching: 'ADJACENT_BLOCK', energyPerTick: energyOf(object),
+                conditions: ['相鄰方塊；每次轉換扣一次電力'] });
+        }
+    },
     MaterialGenerator: ({ object, emit }) => emit({
         mechanism: 'GENERATION', inputs: [],
         outputs: [{ ...stack(field(object, 'material')), qty: integer(field(object, 'speed'), 'speed') }],
@@ -176,6 +233,19 @@ const families = {
 };
 
 const nonRecipe = {
+    AntigravityBubble: '區域飛行效果，不處理物品',
+    WeatherController: '天氣控制，不產出物品',
+    PotionSprinkler: '藥水效果散布，不產出物品',
+    BarbedWire: '實體推擠，不處理物品',
+    WirelessCharger: '無線充能，不產出物品',
+    WirelessEnergyPoint: '無線電力傳輸',
+    WirelessItemInput: '無線物流，不轉換物品',
+    WirelessItemOutput: '無線物流，不轉換物品',
+    Tesseract: '跨點傳輸，不轉換物品',
+    FurnaceController: '外部加熱原版熔爐，不定義配方',
+    BandaidManager: '裝備飾帶裝卸，屬物品狀態轉換',
+    ChippingGenerator: '以任意可損耗工具耐久作燃料，非固定物品配方',
+    CokeOvenController: null,
     AdvancedAnvil: '裝備附魔合併，屬物品狀態轉換',
     GearTransformer: '裝備材質轉換，保留物品狀態',
     MobDataInfuser: null,
@@ -185,6 +255,9 @@ const nonRecipe = {
 };
 
 const environmental = {
+    WaterMill: '依水流環境發電',
+    WindMill: '依高度與天候發電',
+    EggMill: '依周圍實體發電',
     GeoQuarry: '依生物域與世界維度的 GEO 資源隨機抽取',
     EnderEssence: 'GEO 資源，供給量依環境決定'
 };
@@ -229,8 +302,94 @@ function sum(list) {
     return [...totals].map(([id, qty]) => ({ id, qty, consumed: true }));
 }
 
-function extractProcesses({ vm, profile, events = vm.events }) {
+const bareId = value => (value ? (value.slimefunId ? 'slimefun:' + value.slimefunId : value.material) : null);
+
+const slotKey = list => list.map(value => (value === null ? '-' : value.id + '*' + value.qty)).join(',');
+
+function itemRecipeKeys(events) {
+    const keys = new Set();
+    for (const event of events) {
+        if (event.slots?.k !== 'array') continue;
+        try {
+            const output = event.output ? stack(event.output) : { id: event.stack.id, qty: event.stack.qty };
+            keys.add(event.recipeType?.key + '|' + slotKey(event.slots.values.map(value => (value === null ? null : stack(value)))) + '|' + slotKey([output]));
+        } catch (error) {
+            if (!(error instanceof Unresolved)) throw error;
+        }
+    }
+    return keys;
+}
+
+function registryRecipes(vm, profile, events, processes, holds) {
+    const itemKeys = itemRecipeKeys(events);
+    const consumers = profile.registryExecutors;
+    if (!consumers) return;
+    vm.initialiseStatics(consumers.holder);
+    for (const call of vm.observed) {
+        const recipe = call.target;
+        const type = recipe.fields.get('TYPE');
+        const key = type?.key;
+        const executor = consumers.types[key];
+        try {
+            if (call.uncertain.length) throw new Unresolved('登錄條件未確認：' + call.uncertain[0]);
+            const slots = values(field(recipe, 'INPUT'), 'INPUT').map(value => (value === null ? null : stack(value)));
+            const inputs = slots.filter(Boolean);
+            const outputs = values(field(recipe, 'OUTPUT'), 'OUTPUT').map(value => stack(value));
+            if (executor === 'VIA_DEVICE') continue;
+            if (executor === undefined) {
+                const primary = slotKey(outputs.slice(0, 1));
+                if (itemKeys.has(key + '|' + slotKey(slots) + '|' + primary)) continue;
+                processes.push({ machine: null, recipeType: key, mechanism: 'RECIPE_TYPE_REGISTRATION', slots, inputs: sum(inputs),
+                    outputs: outputs.slice(0, 1), matching: 'RECIPE_TYPE', timing: null,
+                    conditions: ['由 ' + key + ' 的核心執行裝置處理'], source: call.source });
+                continue;
+            }
+            if (!executor) {
+                holds.push({ machine: null, code: 'RECIPE_WITHOUT_EXECUTOR', reason: key + ' 登錄配方沒有任何執行裝置', inputs, outputs, source: call.source });
+                continue;
+            }
+            processes.push({ machine: executor.machine, mechanism: executor.mechanism, inputs: inputs.map(input => ({ ...input, consumed: true })), outputs,
+                timing: executor.timing, matching: executor.matching, conditions: executor.conditions, source: call.source });
+        } catch (error) {
+            if (!(error instanceof Unresolved)) throw error;
+            holds.push({ machine: executor?.machine || null, code: 'PROCESS_UNRESOLVED', reason: error.message, source: call.source });
+        }
+    }
+}
+
+function injectedRecipes(snapshot, profile, processes, holds) {
+    const injection = profile.injection;
+    if (!injection) return;
+    if (!snapshot) {
+        holds.push({ machine: null, code: 'INJECTION_NOT_EVALUATED', reason: '缺少執行期註冊快照，無法展開 ' + injection.provider });
+        return;
+    }
+    const records = snapshot.items.filter(item => item.addon === injection.addon && item.state === 'ENABLED');
+    const byId = new Map(records.map(item => [item.id, item]));
+    const add = (machine, ticks, input, outputs, sourceItem) => processes.push({ machine, mechanism: 'ITEM_CONVERSION',
+        inputs: [{ id: input, qty: 1, consumed: true }], outputs: outputs.map(id => ({ id, qty: 1 })), timing: { ticks },
+        matching: 'SIMILAR_STACK_FIRST_MATCH', conditions: ['需安裝 ' + injection.provider], inputProvider: injection.provider,
+        evidence: ['SOURCE_VERIFIED', 'REGISTRATION_DERIVED'], sourceItem: 'slimefun:' + sourceItem });
+    for (const record of records) {
+        if (injection.recipeTypes.includes(record.recipeType)) {
+            const seed = bareId(record.ingredients?.[4]);
+            const fruit = bareId(record.recipeOutput);
+            if (!seed || !fruit) { holds.push({ machine: null, code: 'INJECTION_UNRESOLVED', reason: record.id + ' 缺少 recipe[4] 或輸出' }); continue; }
+            for (const chamber of injection.chambers) add(chamber.machine, chamber.ticks, seed, [seed, fruit], record.id);
+            add(injection.plucker.machine, injection.plucker.ticks, fruit, [seed], record.id);
+        }
+        if (record.id.includes('_ESSENCE')) {
+            const plant = byId.get(record.id.replace('_ESSENCE', '_PLANT'));
+            if (plant) for (const chamber of injection.chambers) add(chamber.machine, chamber.ticks, 'slimefun:' + plant.id, ['slimefun:' + plant.id, 'slimefun:' + record.id], record.id);
+        }
+    }
+    holds.push({ machine: injection.fuelMachine, code: 'INJECTION_FUEL_UNRESOLVED', reason: 'CustomFood 食物值不在快照內，料理發電機的跨附屬燃料未展開' });
+}
+
+function extractProcesses({ vm, profile, events = vm.events, snapshot = null }) {
     const processes = [], holds = [], delegated = [], shapes = {};
+    registryRecipes(vm, profile, events, processes, holds);
+    injectedRecipes(snapshot, profile, processes, holds);
     sinkProcesses(vm, profile, processes, holds);
     for (const event of events) {
         const { object, id } = event;
@@ -243,7 +402,7 @@ function extractProcesses({ vm, profile, events = vm.events }) {
         const chain = vm.chainOf(cls);
         const ancestor = chain.find(owner => owner.layer === 'core');
         const hash = cls.layer === 'core' ? null : shapeHash(vm, cls);
-        if (!hash && !families[name] && ancestor && /\.items\.(electric|geo)\b/.test(ancestor.package)) {
+        if (!hash && !families[name] && ancestor && /\.items\.(electric|geo|autocrafters)\b/.test(ancestor.package)) {
             const overrides = chain.slice(0, chain.indexOf(ancestor)).flatMap(owner => (owner.methods || []).map(method => method.name));
             delegated.push({ machine: id, coreClass: ancestor.name, overrides,
                 settings: Object.fromEntries(Object.entries(object.coreSettings || {}).map(([key, value]) => [key, number(value)])) });

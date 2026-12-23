@@ -18,7 +18,9 @@ class Scope {
     find(name) { for (let scope = this; scope; scope = scope.parent) if (scope.vars.has(name)) return scope; return null; }
 }
 
-function createVm({ sources, profile, materials, tags, sinks = [] }) {
+function createVm({ sources, profile, materials, tags, sinks = [], observe = [] }) {
+    const observed = [];
+    const dataClasses = new Set(['MachineRecipe', 'MachineFuel']);
     const byName = new Map();
     for (const { layer, name: origin, ast } of sources) {
         if (ast.schema !== 'OB-SF Addon AST X1') throw new Error('不支援的 AST schema');
@@ -267,6 +269,7 @@ function createVm({ sources, profile, materials, tags, sinks = [] }) {
             sinkCalls.push({ sink: sink.owner + '.' + name, target: self, args: args.map(snapshot), source: where(), uncertain: [...uncertainty] });
             return self;
         }
+        if (observe.some(value => value.owner === method.owner.name && value.method === name)) observed.push({ owner: method.owner.name, method: name, target: self, args: args.map(snapshot), source: where(), uncertain: [...uncertainty] });
         if (method.body === null) return failCall('抽象或原生方法 ' + method.owner.name + '.' + name, args);
         if (stack.length > 60) return failCall('呼叫深度過深 ' + name, args);
         const inner = { cls: method.owner, self: method.isStatic ? null : self, scope: new Scope(), line: method.line };
@@ -760,6 +763,8 @@ function createVm({ sources, profile, materials, tags, sinks = [] }) {
         const product = output ?? { k: 'item', id: stackValue.id, qty: stackValue.qty };
         if (type?.k === 'recipetype' && type.consumer) invokeLambda(type.consumer, [handled, product]);
         else if (type?.k === 'obj' && methodsNamed(type.cls, 'register').length) invokeMethod(type.cls, 'register', [handled, product], type, stack.at(-1));
+        const lifecycle = methodsNamed(object.cls, 'postRegister')[0];
+        if (lifecycle && lifecycle.owner.layer !== 'core') invokeMethod(object.cls, 'postRegister', [], object, stack.at(-1));
         return null;
     }
 
@@ -1018,7 +1023,8 @@ function createVm({ sources, profile, materials, tags, sinks = [] }) {
         if (name === 'ordinal' && target.enumName) return target.ordinal;
         if (name === 'name' && target.enumName) return target.enumName;
         const sink = methodsNamed(target.cls, name).find(method => sinks.some(value => value.owner === method.owner.name && value.method === name));
-        const coreBase = methodsNamed(target.cls, name)[0]?.owner.layer === 'core';
+        const declaring = methodsNamed(target.cls, name)[0]?.owner;
+        const coreBase = declaring?.layer === 'core' && !dataClasses.has(declaring.name);
         if (!sink && (coreBase || !methodsNamed(target.cls, name).length)) {
             if (name === 'register' && target.isItem) return args.length === 1 ? register(target) : null;
             if (target.isItem) {
@@ -1133,7 +1139,7 @@ function createVm({ sources, profile, materials, tags, sinks = [] }) {
         return ids;
     }
 
-    return { run, coreItemIds, assumedCoreItems, unvisitedRegistrations, classOf, chainOf, methodsNamed, events, enumValues: className => { const holder = classOf(className); return (holder?.constants || []).map(constant => readStatic({ holder, constant })); }, sinkCalls, diagnostics, configReads, itemObjects,
+    return { run, coreItemIds, assumedCoreItems, unvisitedRegistrations, classOf, chainOf, methodsNamed, events, observed, initialiseStatics: className => { const holder = classOf(className); return (holder?.fields || []).filter(field => field.mods?.includes('static') ?? true).map(field => ({ name: field.name, value: readStatic({ holder, field }) })); }, enumValues: className => { const holder = classOf(className); return (holder?.constants || []).map(constant => readStatic({ holder, constant })); }, sinkCalls, diagnostics, configReads, itemObjects,
         staticValue: (className, name) => { const holder = classOf(className); const found = holder && staticField(holder, name); return found ? readStatic(found) : unknown('無此靜態欄位'); } };
 }
 
