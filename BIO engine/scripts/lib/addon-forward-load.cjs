@@ -37,7 +37,7 @@ function loadSources(profile, repositories) {
     try {
         const classes = compileExporter(folder);
         const specs = [{ layer: 'addon', name: 'addon', commit: profile.commit, prefix: profile.sourcePrefix },
-            ...profile.libraries.map(library => ({ layer: 'library', name: library.name, commit: library.commit, prefix: library.sourcePrefix })),
+            ...profile.libraries.map(library => ({ layer: library.layer || 'library', name: library.name, commit: library.commit, prefix: library.sourcePrefix })),
             { layer: 'core', name: 'core', commit: profile.core.commit, prefix: profile.core.sourcePrefix }];
         return specs.map(spec => {
             const repository = repositories[spec.name];
@@ -48,4 +48,20 @@ function loadSources(profile, repositories) {
     } finally { fs.rmSync(folder, { recursive: true, force: true }); }
 }
 
-module.exports = { loadSources, sha256 };
+function readTags(root, names) {
+    const expand = (registry, name, seen) => {
+        if (seen.has(name)) return [];
+        seen.add(name);
+        const file = path.join(root, registry, name + '.json');
+        return JSON.parse(fs.readFileSync(file, 'utf8')).values.flatMap(value => {
+            const id = typeof value === 'string' ? value : value.id;
+            return id.startsWith('#') ? expand(registry, id.slice(1).replace(/^minecraft:/, ''), seen) : [id.replace(/^minecraft:/, '')];
+        });
+    };
+    return new Map(names.map(key => {
+        const [registry, name] = key.split('/');
+        return [key, [...new Set(expand(registry, name, new Set()))]];
+    }));
+}
+
+module.exports = { loadSources, readTags, sha256 };

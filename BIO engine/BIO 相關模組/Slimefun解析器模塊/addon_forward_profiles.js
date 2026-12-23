@@ -61,8 +61,19 @@ const forwardProfiles = Object.freeze({
         languageRoot: 'src/main/resources/languages',
         locales: Object.freeze(['zh-CN', 'en']),
         core: slimefunCore,
-        libraries: Object.freeze([]),
-        dependencies: Object.freeze(['infinityexpansion', 'exoticgarden']),
+        libraries: Object.freeze([
+            Object.freeze({ name: 'infinityexpansion', layer: 'dependency', repository: 'Slimefun5/InfinityExpansion',
+                commit: 'e20f4d43c61e43e0eba57b8fcfc0cc4df6ff75f6', sourcePrefix: 'src/main/java' }),
+            Object.freeze({ name: 'infinitylib', layer: 'library', repository: 'Slimefun5/InfinityLib',
+                commit: 'dfcdfd12c69bc559486488e9f69f3832be976358', sourcePrefix: 'src/main/java' }),
+            Object.freeze({ name: 'exoticgarden', layer: 'dependency', repository: 'Slimefun5/ExoticGarden',
+                commit: 'ff8233cd7f02f56906387c985664fb558d54c5db', sourcePrefix: 'src/main/java' })
+        ]),
+        itemSettingsEvidence: Object.freeze({ file: 'plugins/Slimefun/Items.yml (D:/SF5-TestServer)', sha256: 'd4228e0893c5eb7e672726cea05fb52a49054a2844505aa8ef4a9ce5dde3955a' }),
+        itemSettings: Object.freeze({ 'slimefun:DYNATECH_MATERIAL_HIVE': Object.freeze({
+            'slimefun-items-accepted': Object.freeze(['COPPER_INGOT', 'TIN_INGOT', 'SILVER_INGOT', 'ALUMINUM_INGOT', 'LEAD_INGOT', 'ZINC_INGOT', 'MAGNESIUM_INGOT', 'STEEL_INGOT', 'DURALUMIN_INGOT', 'BILLON_INGOT', 'BRASS_INGOT', 'ALUMINUM_BRASS_INGOT', 'ALUMINUM_BRONZE_INGOT', 'CORINTHIAN_BRONZE_INGOT', 'SOLDER_INGOT', 'DAMASCUS_STEEL_INGOT', 'HARDENED_METAL_INGOT', 'REINFORCED_ALLOY_INGOT', 'FERROSILICON', 'GILDED_IRON', 'NICKEL_INGOT', 'COBALT_INGOT', 'REDSTONE_ALLOY', 'SYNTHETIC_DIAMOND', 'SYNTHETIC_EMERALD', 'SYNTHETIC_SAPPHIRE', 'CARBONADO']),
+            'vanilla-items-accepted': Object.freeze(['IRON_INGOT', 'GOLD_INGOT', 'NETHERITE_INGOT', 'DIAMOND', 'EMERALD', 'LAPIS_LAZULI', 'QUARTZ', 'REDSTONE', 'COAL']) }) }),
+        tagCalls: Object.freeze({ 'TagCompat.logs': 'block/logs' }),
         entry: Object.freeze({ type: 'DynaTech', method: 'onEnable' }),
         minecraftVersion: '26.1.2',
         materialTable: Object.freeze({ version: '26.1.2', file: '參考資料/Minecraft/zh_tw.json' }),

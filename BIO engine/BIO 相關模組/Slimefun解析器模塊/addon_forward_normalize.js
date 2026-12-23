@@ -13,7 +13,11 @@ const externalTypes = Object.freeze({
 const slotValue = value => (value && (value.k === 'item' || value.k === 'stack') ? { id: value.id, qty: value.qty, ...(value.meta ? { meta: true } : {}) }
     : value === null ? null : { unknown: value?.reason || value?.tainted || '無法確認的材料' });
 
-const layerProvider = (type, profile) => (type.layer === 'core' || (!type.layer && type.key?.startsWith('slimefun:')) ? 'slimefun5' : profile.providerId);
+const layerProvider = (type, profile) => {
+    if (type.layer === 'core') return 'slimefun5';
+    const namespace = type.key?.split(':')[0];
+    return namespace === 'slimefun' ? 'slimefun5' : namespace || profile.providerId;
+};
 
 function typeInfo(type, profile) {
     if (!type) return null;
@@ -23,7 +27,7 @@ function typeInfo(type, profile) {
         const key = args.find(value => value?.k === 'nskey');
         const icon = args.find(value => value?.k === 'stack' || value?.k === 'item');
         return { key: key ? key.ns + ':' + key.key : null, constant: type.constantName || null,
-            machineId: icon?.id?.startsWith('slimefun:') ? icon.id : null, provider: profile.providerId, class: type.type };
+            machineId: icon?.id?.startsWith('slimefun:') ? icon.id : null, provider: layerProvider({ key: key ? key.ns + ':' + key.key : null }, profile), class: type.type };
     }
     return { unknown: type.reason || 'RecipeType 未確認' };
 }
@@ -99,6 +103,7 @@ function assemble({ events, profile, source, coreIds, foreignIds = new Map(), na
         };
         if (!type || type.unknown || !type.key) { fail('RECIPE_TYPE_UNRESOLVED', type?.unknown || 'RecipeType 未確認'); continue; }
         if (event.object.tainted) { fail('REGISTRATION_UNRESOLVED', event.object.tainted); continue; }
+        if (event.constructionUncertain?.length) report('REVIEW', 'CONSTRUCTOR_BRANCH_UNRESOLVED', [...new Set(event.constructionUncertain)].join('；'), { itemId: id });
         const external = externalTypes[type.key];
         const bad = external ? null : (slots || [{ unknown: '配方不是陣列' }]).find(value => value && value.unknown);
         if (bad) { fail('INGREDIENT_UNRESOLVED', bad.unknown); continue; }

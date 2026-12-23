@@ -18,13 +18,14 @@ class Scope {
     find(name) { for (let scope = this; scope; scope = scope.parent) if (scope.vars.has(name)) return scope; return null; }
 }
 
-function createVm({ sources, profile, materials, sinks = [] }) {
+function createVm({ sources, profile, materials, tags, sinks = [] }) {
     const byName = new Map();
-    for (const { layer, ast } of sources) {
+    for (const { layer, name: origin, ast } of sources) {
         if (ast.schema !== 'OB-SF Addon AST X1') throw new Error('不支援的 AST schema');
         if (ast.errors.length) throw new Error('Java 來源解析失敗：' + ast.errors[0]);
         for (const cls of ast.classes) {
             cls.layer = layer;
+            cls.origin = origin;
             byName.set(cls.name, [...(byName.get(cls.name) || []), cls]);
         }
     }
@@ -163,6 +164,7 @@ function createVm({ sources, profile, materials, sinks = [] }) {
         const frame = { cls, self: object, scope: new Scope(), line: chosen?.method.line, constructing: cls };
         if (chosen) bind(frame, chosen, args);
         stack.push(frame);
+        const uncertaintyDepth = uncertainty.length;
         try {
             const first = body[0];
             const delegation = first?.k === 'expr' && first.v?.k === 'call' && first.v.o === null && ['super', 'this'].includes(first.v.n) ? first.v : null;
@@ -176,12 +178,20 @@ function createVm({ sources, profile, materials, sinks = [] }) {
                 initFields(object, cls, frame);
             }
             runBlock(delegation ? body.slice(1) : body, frame);
-        } finally { stack.pop(); }
+        } finally {
+            stack.pop();
+            if (uncertainty.length > uncertaintyDepth) {
+                object.constructionUncertain = uncertainty.slice(uncertaintyDepth);
+                uncertainty.length = uncertaintyDepth;
+            }
+        }
     }
     const externalBases = new Set(['Object']);
 
     function slimefunItemBase(object, args) {
-        const [group, stackValue, recipeType, recipe, output = null] = args;
+        const [group, stackValue, recipeType, recipe, output = null] = args.length === 2
+            ? [...args, { k: 'recipetype', constant: 'NULL', key: 'slimefun:null', layer: 'core' }, { k: 'array', values: [] }]
+            : args;
         object.isItem = true;
         object.spec = { group, stack: stackValue, recipeType, slots: recipe, output };
     }
@@ -206,6 +216,7 @@ function createVm({ sources, profile, materials, sinks = [] }) {
         if (value.k === 'obj') return chainOf(value.cls).some(entry => entry.name === simple || entry.interfaces.some(name => shortType(name) === simple));
         if (value.k === 'lambda') return !classOf(simple, cls) || classOf(simple, cls).kind === 'INTERFACE';
         if (value.k === 'nskey') return simple === 'NamespacedKey';
+        if (value.k === 'enum') return value.type === simple;
         if (value.k === 'ext') return value.type === simple;
         return false;
     }
@@ -291,8 +302,15 @@ function createVm({ sources, profile, materials, sinks = [] }) {
         else if (value.k === 'obj') value.tainted = reason;
         else if (value.k === 'map') value.tainted = reason;
     }
+    const readOnlyCoreMethods = new Set(['convertItemStacksToMaterial', 'convertItemStacksToCustomBlockIds', 'registerMobDrop', 'registerBarterDrop']);
+    function pluginNamespace() {
+        const site = [...stack].reverse().find(frame => frame.cls?.layer === 'addon' || frame.cls?.layer === 'dependency');
+        return site?.cls.layer === 'dependency' ? site.cls.origin : profile.providerId;
+    }
+
     function failCall(reason, args = []) {
-        for (const value of args) if (value?.k === 'array' || value?.k === 'list' || value?.k === 'map') taint(value, reason);
+        if (!readOnlyCoreMethods.has(reason.split('.').at(-1)))
+            for (const value of args) if (value?.k === 'array' || value?.k === 'list' || value?.k === 'map') taint(value, reason);
         return unknown(reason);
     }
 
@@ -685,13 +703,15 @@ function createVm({ sources, profile, materials, sinks = [] }) {
             const icon = args.find(value => value?.k === 'stack' || value?.k === 'item');
             const key = args.find(value => value?.k === 'nskey');
             const consumer = args.find(value => value?.k === 'lambda' || value?.k === 'methodref');
+            if (!args.length) return { k: 'recipetype', constant: null, key: 'slimefun:null', layer: 'core', machineId: null, consumer: null };
             return { k: 'recipetype', constant: null, key: key ? key.ns + ':' + key.key : null,
                 machineId: icon?.id?.startsWith('slimefun:') ? icon.id : null, consumer: consumer || null };
         },
+        ItemSetting: ([owner, key, fallback]) => ({ k: 'ext', type: 'ItemSetting', owner, key, fallback }),
         NamespacedKey: args => {
             const [owner, key] = args;
             if (typeof key !== 'string') return unknown('NamespacedKey 未確認');
-            return { k: 'nskey', ns: typeof owner === 'string' ? owner.toLowerCase() : profile.providerId, key };
+            return { k: 'nskey', ns: typeof owner === 'string' ? owner.toLowerCase() : pluginNamespace(), key };
         },
         ArrayList: args => list(args[0]?.k === 'list' ? [...args[0].values] : []),
         LinkedList: () => list([]),
@@ -725,6 +745,7 @@ function createVm({ sources, profile, materials, sinks = [] }) {
         }
         const { recipeType, slots, output } = object.spec;
         const event = { id: stackValue.id, object, source, uncertain: [...uncertainty],
+            constructionUncertain: object.constructionUncertain || [],
             recipeType, slots: snapshot(slots), output: snapshot(output), stack: snapshot(stackValue) };
         events.push(event);
         object.registered = true;
@@ -737,9 +758,29 @@ function createVm({ sources, profile, materials, sinks = [] }) {
         return null;
     }
 
+    let coreStacks = null;
+    const assumedCoreItems = new Set();
+    function coreStack(id) {
+        if (!coreStacks) {
+            const holder = classOf('SlimefunItems');
+            coreStacks = new Map();
+            for (const field of holder?.fields || []) {
+                const value = readStatic({ holder, field });
+                if (value?.k === 'stack') coreStacks.set(value.id, value);
+            }
+        }
+        return coreStacks.get(id);
+    }
     const slimefunItemById = id => {
         const object = itemObjects.get(id);
-        return object || unknown('查詢時尚未註冊：' + id);
+        if (object) return object;
+        const core = coreStack(id);
+        if (!core) return unknown('查詢時尚未註冊：' + id);
+        assumedCoreItems.add(id);
+        const stub = makeObject(classOf('SlimefunItem'));
+        Object.assign(stub, { isItem: true, coreStub: true, spec: { stack: core, recipeType: null, slots: null, output: null } });
+        itemObjects.set(id, stub);
+        return stub;
     };
     function config(path, args) {
         const table = profile.config || {};
@@ -842,6 +883,7 @@ function createVm({ sources, profile, materials, sinks = [] }) {
         'Math.min': ([a, b]) => (a instanceof Dbl || b instanceof Dbl ? new Dbl(Math.min(asNumber(a), asNumber(b))) : Math.min(a, b)),
         'Math.max': ([a, b]) => (a instanceof Dbl || b instanceof Dbl ? new Dbl(Math.max(asNumber(a), asNumber(b))) : Math.max(a, b)),
         'String.valueOf': ([a]) => (typeof a === 'string' || typeof a === 'boolean' || Number.isInteger(a) ? String(a) : unknown('String.valueOf')),
+        'HeadUtils.fromHashCode': ([texture]) => (typeof texture === 'string' ? item('minecraft:player_head', 1, { meta: true, texture }) : unknown('頭顱材質未確認')),
         'Material.getMaterial': ([name]) => staticCalls['Material.matchMaterial']([name]),
         'Material.matchMaterial': ([name]) => {
             if (typeof name !== 'string') return unknown('matchMaterial');
@@ -878,7 +920,7 @@ function createVm({ sources, profile, materials, sinks = [] }) {
     }
     const pluginCalls = {
         getConfig: () => configRef(), config: () => configRef(),
-        createKey: ([key]) => (typeof key === 'string' ? { k: 'nskey', ns: profile.providerId, key } : unknown('createKey')),
+        createKey: ([key]) => (typeof key === 'string' ? { k: 'nskey', ns: pluginNamespace(), key } : unknown('createKey')),
         getServer: () => pluginExt('Server'), getLogger: () => pluginExt('Logger'), getAddonCommand: () => pluginExt('AddonCommand')
     };
 
@@ -891,6 +933,10 @@ function createVm({ sources, profile, materials, sinks = [] }) {
         }
         const ownerClass = classOf(owner);
         if (ownerClass && pluginCalls[name] && chainOf(ownerClass).some(cls => cls.extends && ['AbstractAddon', 'JavaPlugin'].includes(shortType(cls.extends)) || cls.name === 'AbstractAddon')) return pluginCalls[name](args);
+        if (profile.tagCalls && Object.hasOwn(profile.tagCalls, qualified)) {
+            const values = tags?.get(profile.tagCalls[qualified]);
+            return values ? list(values.map(name => ({ k: 'mat', name }))) : unknown('原版標籤未提供 ' + qualified);
+        }
         if (staticCalls[qualified]) return staticCalls[qualified](args);
         if (qualified === 'MaterialCompat.safe') return args[0];
         return undefined;
@@ -943,6 +989,12 @@ function createVm({ sources, profile, materials, sinks = [] }) {
                 return failCall('RecipeType.' + name, args);
             case 'ext': {
                 if (target.type === 'config') return configCall(target, name, args);
+                if (target.type === 'ItemSetting' && name === 'getValue') {
+                    const id = target.owner?.spec?.stack?.id;
+                    const configured = profile.itemSettings?.[id]?.[target.key];
+                    if (configured) { configReads.set(id + '.' + target.key, configured); return list([...configured]); }
+                    return id && target.fallback !== undefined ? target.fallback : unknown('物品設定未確認 ' + target.key);
+                }
                 if (target.type === 'AddonCommand' && name === 'addSub') return target;
                 const result = namedCall(target.type, name, args);
                 return result !== undefined ? result : failCall(target.type + '.' + name, args);
@@ -1072,7 +1124,7 @@ function createVm({ sources, profile, materials, sinks = [] }) {
         return ids;
     }
 
-    return { run, coreItemIds, unvisitedRegistrations, classOf, chainOf, methodsNamed, events, sinkCalls, diagnostics, configReads, itemObjects,
+    return { run, coreItemIds, assumedCoreItems, unvisitedRegistrations, classOf, chainOf, methodsNamed, events, sinkCalls, diagnostics, configReads, itemObjects,
         staticValue: (className, name) => { const holder = classOf(className); const found = holder && staticField(holder, name); return found ? readStatic(found) : unknown('無此靜態欄位'); } };
 }
 
