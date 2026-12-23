@@ -34,6 +34,14 @@ SF5 翻譯工具的工作目錄由本機設定，操作見 [[SF5-翻譯計畫/Sl
 	- 人工編輯 Review → RECALCULATE → 未完成則繼續修正，READY 後 NEXT。
 - Minecraft 使用 source adapter；標準化 JSON 使用 normalized adapter，共用文件與決策庫，但不把 Vanilla 的自動 Base 判定套用到 Slimefun。
 
+## Slimefun 5 候選路線決策
+
+1. 在 [[BIO Review Decisions]] 展開 Route Decision，按物品及配方 ID 比較路線，核對四項並確認後保存。無 BIO 也可留下本機候選。可改選、撤銷、重新開啟讀回。遇到 HOLD 先核對身分與來源，衝突解除前保留原決策。
+2. 「Preview · 讀取已存候選」顯示已存內容。返回修改後須重新保存。V4 的分析暫選不會寫入決策。
+3. 以相同 Registry 在 [[BIO Recipe Review]] 開啟該筆，點「從 BIO Review Decisions 載入已存候選」。核對核定名稱、目錄與既有 Preferred 保留方式，再儲存並重新計算。已完成的項目先從決策摘要重新開啟。此步才將核對結果交給既有 BIO Review Decisions.json。
+4. 回到決策頁選取相同物品，使用「BIO Preview · 預演目前已重新計算的決策」。預演只讀，顯示候選 ID 和產生器輸出。改選後重做第 3 步。撤銷本機候選不會刪除歷史審核紀錄或舊批次，不沿用過期預覽。
+5. 確認後才依下列既有程序產生 Preview → SCAN → PUB → ARCHIVE。候選保存與預演均不授權 PUB。
+
 # BIO Preview 產生
 
 - 在 [[OB-CLI]] 選擇「Normalized JSON → BIO Preview」，先預演，再寫入 Preview。預設只產生當前來源中已完成 Review 的目標。

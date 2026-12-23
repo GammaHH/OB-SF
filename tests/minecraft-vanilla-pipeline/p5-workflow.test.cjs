@@ -10,7 +10,7 @@ const v4=fs.readFileSync(path.join(root,'黏液科技DB 搜尋介面V4.md'),'utf
 const memory=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)}};
 const mount=(store,presence=()=> 'MISSING')=>{
  const doc={createElement:tag=>({tag,children:[],appendChild(x){this.children.push(x)},replaceChildren(){this.children=[]}})};
- return reader.mountDecisions(doc.createElement('div'),doc,store,cat,presence);
+ return require('../../BIO engine/bio_review_decisions_view.js').mountDecisions(doc.createElement('div'),doc,store,cat,presence);
 };
 test('F-U4 candidates without a BIO support explicit save reload edit revoke and stale edit rejection',()=>{
  const storage=memory(),open=()=>reader.decisionLog(storage,'draft',cat);

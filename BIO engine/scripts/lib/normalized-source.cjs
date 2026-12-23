@@ -72,6 +72,8 @@ function renderNormalizedReview(registry, existing = {}, { sourcePath, formalInd
     const lines = ['---','type: bio-recipe-review','source_adapter: normalized', 'sourceFingerprint: ' + registry.fingerprint,'---','',
         '# BIO Recipe Review','', '逐項填入名稱與正式資料夾，並選一條路線。勾選配方表示已閱讀來源、layout 與 warnings；不會把未知配方自動當作 Base。', '',
         '重新計算後，到 [[BIO Base Material Review]] 查看材料、設備與循環診斷。', ''];
+    if (registry.provider_id==='slimefun5' && /^sha256:[0-9a-f]{64}$/.test(registry.registryFingerprint))
+        lines.splice(4,0,'p5CandidateParent: '+registry.registryFingerprint);
     if (sourcePath) lines.push('來源：`' + sourcePath + '`', '');
     if (registry.items.length === 1) lines.push(...reviewFormBlock(registry.provider_id), '');
     for (const item of registry.items) {

@@ -33,14 +33,13 @@ const readerModule = { exports: {} };
 const readerSource = await app.vault.adapter.read("BIO engine/BIO 相關模組/搜尋介面模塊/bio_reader_v4.js");
 new Function("module", readerSource)(readerModule);
 const bioReaderV4 = readerModule.exports;
-let canonicalCatalog,priorCatalog;
+let canonicalCatalog;
 try {
     const parent=dv.current?.()?.p5CandidateParent;
     const baseline=await bioReaderV4.loadCatalog(app.vault.adapter);
     canonicalCatalog=baseline;
     if(parent!==undefined && parent!==baseline.parent){
         canonicalCatalog=await bioReaderV4.loadCatalog(app.vault.adapter,parent);
-        priorCatalog=baseline;
         dv.el('p','隔離候選 1,237 · '+parent+' · 未核准正式升級');
     }
 } catch {
@@ -1641,14 +1640,6 @@ catch {
     dv.el('p','保存的分析選擇格式錯誤，請先備份並人工確認，沒有覆寫任何選擇。');
     return;
 }
-function bioPresence(id){
-    const matches=dv.pages().array().filter(p=>!p.preview_manifest &&
-        !p.file.path.startsWith('@自動化BIO Preview/') && !/(?:^|\/)preview\//i.test(p.file.path) &&
-        bioReaderV4.pageIdentity(p)===id);
-    return matches.length>1?'CONFLICT':matches.length?'PRESENT':'MISSING';
-}
-const decisionStore=bioReaderV4.decisionLog(localStorage,"obsf:p5:decision:v1:"+vaultKey+":",canonicalCatalog,priorCatalog,bioPresence);
-bioReaderV4.mountDecisions(root,document,decisionStore,canonicalCatalog,bioPresence);
 const routeOwner=page=>bioReaderV4.analysisOwner(page);
 const ingredientChoices = new Map();
 

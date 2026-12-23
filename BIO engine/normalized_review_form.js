@@ -98,14 +98,15 @@ function readDraft(text) {
         throw new Error('審核路線標記缺失或重複');
     const chosen = recipes.filter(recipe => recipe.checked).map(recipe => recipe.id);
     if (externalRows[0][1] !== ' ') chosen.push(externalRoute);
-    return { fingerprint, itemToken: start[1], start: start.index, end, block, fields, recipes, stageRecipeIds: readStageRoutes(block),
+    const parent=text.split(/^---\r?$/m)[1]?.match(/^p5CandidateParent: (sha256:[a-f0-9]{64})\r?$/m)?.[1];
+    return { fingerprint, parent, itemToken: start[1], start: start.index, end, block, fields, recipes, stageRecipeIds: readStageRoutes(block),
         preferredUpdate: readPreferredUpdate(block),
         route: chosen.length === 1 ? chosen[0] : '' };
 }
 
 function saveDraft(text, opened, values, roots) {
     const draft = readDraft(text);
-    if (draft.fingerprint !== opened.fingerprint || draft.block !== opened.block)
+    if (draft.parent !== opened.parent || draft.fingerprint !== opened.fingerprint || draft.block !== opened.block)
         throw new Error('審核內容已變更，請重新開啟頁面後再儲存');
     const fields = Object.fromEntries(Object.keys(fieldLabels).map(key => [key, values[key].trim()]));
     if ([...Object.values(fields), values.route].some(value => /[\r\n]/.test(value))) throw new Error('欄位請使用單行文字');
@@ -191,6 +192,20 @@ async function runReviewCLI(app, loadNode, opened, advance, report) {
     if (readDraft(note).block !== opened.block) throw new Error('儲存後的草稿已有新編輯，已停止切換');
     if (!await run('next')) return false;
     return (await readState()).current !== state.current;
+}
+
+function bindCandidate(opened, id, context, readCandidate) {
+    const saved=readCandidate(context,id);
+    if (opened.parent!==saved.parent || opened.itemToken!==btoa(id).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'') ||
+        !opened.recipes.some(recipe=>recipe.id===saved.recipe)) throw Error('STALE_DECISION');
+    return {
+        recipe:saved.recipe,
+        verify(route) {
+            const current=readCandidate(context,id);
+            if(route!==saved.recipe || current.revision!==saved.revision || current.recipe!==saved.recipe)
+                throw Error('STALE_DECISION');
+        }
+    };
 }
 
 async function renderReviewForm(app, dv, providerId, loadNode = globalThis.require, existingPanel) {
@@ -308,6 +323,23 @@ async function renderReviewForm(app, dv, providerId, loadNode = globalThis.requi
         session.refresh = () => renderReviewForm(app, dv, providerId, loadNode, panel);
         session.update();
         const report = text => { session.message = text; session.update(); };
+        let candidate;
+        if(providerId==='slimefun5' && opened.parent) {
+            const load=panel.createEl('button',{text:'從 BIO Review Decisions 載入已存候選',attr:{type:'button'}});
+            load.addEventListener('click',async()=>{
+                if(session.busy)return;
+                try {
+                    const helper={exports:{}};
+                    new Function('module',await app.vault.adapter.read('BIO engine/bio_review_decisions_view.js'))(helper);
+                    const context=await helper.exports.candidateContext(app,dv,opened.parent);
+                    const id=atob(opened.itemToken.replace(/-/g,'+').replace(/_/g,'/'));
+                    candidate=bindCandidate(opened,id,context,helper.exports.readCandidate);
+                    route.value=candidate.recipe;
+                    showExternal();
+                    report('已載入 '+candidate.recipe+'，請核對名稱、資料夾及原 Preferred 保留方式，再重新計算。');
+                } catch(error) { report('無法載入候選 · '+error.message) }
+            });
+        }
         async function saveAndRun(action) {
             if (session.busy) return;
             if (!route.value) return report(routeMissing);
@@ -319,7 +351,10 @@ async function renderReviewForm(app, dv, providerId, loadNode = globalThis.requi
                 const values = { name: name.value, folder: folder.value, route: route.value,
                     obtainment: obtainment.value, stageRecipeIds,
                     ...(formal ? { preferredUpdate: { mode: preferredMode.value, path: formal.path, sha256: formal.sha256 } } : {}) };
-                const saved = await app.vault.process(file, text => saveDraft(text, opened, values, roots));
+                const saved = await app.vault.process(file, text => {
+                    candidate?.verify(values.route);
+                    return saveDraft(text, opened, values, roots);
+                });
                 opened = readDraft(saved);
                 if (action) {
                     if (await runReviewCLI(app, loadNode, opened, action === 'next', report)) await session.refresh();
@@ -340,5 +375,5 @@ async function renderReviewForm(app, dv, providerId, loadNode = globalThis.requi
     }
 }
 
-module.exports = { stageLabels, readStageRoutes, stageRouteLines, reviewFormBlock, readDraft, saveDraft, renderReviewForm,
+module.exports = { bindCandidate, stageLabels, readStageRoutes, stageRouteLines, reviewFormBlock, readDraft, saveDraft, renderReviewForm,
     readPreferredUpdate, preferredUpdateLines };

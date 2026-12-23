@@ -52,3 +52,22 @@ for(const issue of ['UNKNOWN_MACHINE','UNKNOWN_IDENTITY','PATH_CONFLICT','SOURCE
   assert.equal(fs.existsSync(path.join(f.root,'@自動化BIO Preview')),false);
  });
 }
+
+test('scoped BIO Preview uses the reviewed recipe, preserves formal files and rejects source drift or write',t=>{
+ const f=fixture(t),raw=input();raw.provider_id='slimefun5';
+ raw.registryFingerprint=require('../../BIO engine/p5-identity.json').parent;
+ f.write('Recipe Mapping Draft.md',mapping.replaceAll('slimefun4','slimefun5').replaceAll('Slimefun4','Slimefun5'));
+ require('../fixtures/p5-catalog.cjs')(f.write,{'slimefun:CAN':'罐頭','minecraft:iron_ingot':'鐵錠'});
+ const decisions=decision(normalizedSource(raw)),targets=['slimefun:CAN'];
+ const candidate={parent:raw.registryFingerprint,recipe:'recipe-can'};
+ const run=options=>generateNormalizedBatch(f.root,raw,decisions,{candidate,targets,...options});
+ const before=f.git('status','--porcelain','--untracked-files=all');
+ const result=run({});
+ assert.equal(result.reviewedRoutes[0].recipeId,candidate.recipe);
+ assert.match(result.candidatePreview,/<!-- preferred -->/);
+ assert.match(result.candidatePreview,/鐵錠/);
+ for(const options of [{write:true},{fromFormal:true},{candidate:{...candidate,parent:'wrong'}},
+  {candidate:{...candidate,recipe:'wrong'}},{targets:[]}])assert.throws(()=>run(options),/STALE_DECISION/);
+ assert.equal(f.git('status','--porcelain','--untracked-files=all'),before);
+ assert.equal(fs.existsSync(path.join(f.root,'@自動化BIO Preview')),false);
+});

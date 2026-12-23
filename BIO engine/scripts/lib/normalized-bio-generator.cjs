@@ -13,10 +13,14 @@ const { makeTagSnapshotLookup, tagGroupKey, verifyTagGroup } = require('./tag-re
 const { formalPreferred, validatePreferredUpdate, replacePreferred } = require('./normalized-preferred.cjs');
 const sha = text => createHash('sha256').update(text).digest('hex');
 const scalar = value => JSON.stringify(String(value));
-function generateNormalizedBatch(root, input, decisions, { write = false, targets = null, fromFormal = false, stamp = new Date().toISOString().replace(/[:.]/g,'-') } = {}) {
+function generateNormalizedBatch(root, input, decisions, { write = false, targets = null, fromFormal = false, candidate = null, stamp = new Date().toISOString().replace(/[:.]/g,'-') } = {}) {
     if (!/^[a-zA-Z0-9_-]+$/.test(stamp)) throw new Error('批次時間戳無效');
     if (fromFormal && !targets?.length) throw new Error('--from-formal 須明確指定 --target');
     const registry = normalizedSource(structuredClone(input));
+    if(candidate && (write || fromFormal || targets?.length!==1 ||
+        registry.provider_id!=='slimefun5' || !candidate.parent || registry.registryFingerprint!==candidate.parent ||
+        !candidate.recipe || decisions[targets[0]]?.recipeId!==candidate.recipe))
+        throw Error('STALE_DECISION');
     const snapshotFor = makeTagSnapshotLookup(root, registry.minecraftVersion);
     const eligible = registry.items.filter(item => targets ? targets.includes(item.id) :
         decisions[item.id]?.reviewed && decisions[item.id].fingerprint === registry.fingerprint);
@@ -291,6 +295,10 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
     for (const output of outputs) if (fs.existsSync(path.join(root,output.path))) throw new Error('輸出已存在：'+output.path);
     if (write) for (const output of outputs) { fs.mkdirSync(path.dirname(path.join(root,output.path)),{recursive:true}); fs.writeFileSync(path.join(root,output.path),output.text,{flag:'wx'}); }
     return { dryRun:!write, manifest:artifacts.length ? manifestPath : null, fingerprint:registry.fingerprint, previews:artifacts.map(value=>value.path),
+        ...(candidate ? {candidatePreview:artifacts[0]?.text ?? null,
+        reviewedRoutes:eligible.filter(item=>!fromFormal && decisions[item.id]?.recipeId)
+            .map(item=>({canonicalId:item.id,recipeId:decisions[item.id].recipeId,
+                existingPreferred:decisions[item.id].preferredUpdate?.mode ?? null}))} : {}),
         unchanged, routeDifferences,
         notSelected:registry.items.length-eligible.length, formalBIOsWritten:0 };
 }
