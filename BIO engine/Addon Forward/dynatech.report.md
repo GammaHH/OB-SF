@@ -10,17 +10,33 @@
 | 與實機註冊一致 | 123 |
 | 與實機註冊不一致 | 0 |
 | 實機有、原始碼未解析 | 0 |
-| 加工配方／機器流程 | 548 |
+| 加工配方／機器流程 | 552 |
 | HOLD（含非配方與環境依賴） | 20 |
 | 沿用核心執行器的裝置 | 1 |
-| 待審中文名稱 | 228 |
+| 待審中文名稱 | 230 |
+
+## 引用的物品與裝置（依提供者）
+
+| 提供者 | 不同 ID 數 |
+| --- | --- |
+| dynatech | 123 |
+| exoticgarden | 104 |
+| infinityexpansion | 3 |
+| minecraft | 243 |
+| slimefun5 | 74 |
+
+exoticgarden：slimefun:ALUMINUM_ESSENCE、slimefun:ALUMINUM_PLANT、slimefun:BLACKBERRY、slimefun:BLACKBERRY_BUSH、slimefun:BLACK_PEPPER、slimefun:BLACK_PEPPER_BUSH、slimefun:BLUEBERRY、slimefun:BLUEBERRY_BUSH、slimefun:CABBAGE、slimefun:CABBAGE_BUSH、slimefun:CHERRY、slimefun:CHERRY_SAPLING、slimefun:CILANTRO、slimefun:CILANTRO_BUSH、slimefun:COAL_ESSENCE、slimefun:COAL_PLANT、slimefun:COCONUT、slimefun:COCONUT_SAPLING、slimefun:COPPER_ESSENCE、slimefun:COPPER_PLANT、slimefun:CORN、slimefun:CORN_BUSH、slimefun:COWBERRY、slimefun:COWBERRY_BUSH、slimefun:CRANBERRY、slimefun:CRANBERRY_BUSH、slimefun:CURRY_LEAF、slimefun:CURRY_LEAF_BUSH、slimefun:DIAMOND_ESSENCE、slimefun:DIAMOND_PLANT、slimefun:DIRT_ESSENCE、slimefun:DIRT_PLANT、slimefun:DRAGON_FRUIT、slimefun:DRAGON_FRUIT_SAPLING、slimefun:ELDERBERRY、slimefun:ELDERBERRY_BUSH、slimefun:EMERALD_ESSENCE、slimefun:EMERALD_PLANT、slimefun:ENDER_ESSENCE、slimefun:ENDER_PLANT、slimefun:GARLIC、slimefun:GARLIC_BUSH、slimefun:GLOWSTONE_ESSENCE、slimefun:GLOWSTONE_PLANT、slimefun:GOLD_ESSENCE、slimefun:GOLD_PLANT、slimefun:GRAPE、slimefun:GRAPE_BUSH、slimefun:IRON_ESSENCE、slimefun:IRON_PLANT、slimefun:LAPIS_ESSENCE、slimefun:LAPIS_PLANT、slimefun:LEAD_ESSENCE、slimefun:LEAD_PLANT、slimefun:LEMON、slimefun:LEMON_SAPLING、slimefun:LETTUCE、slimefun:LETTUCE_BUSH、slimefun:LIME、slimefun:LIME_SAPLING、slimefun:MUSTARD_SEED、slimefun:MUSTARD_SEED_BUSH、slimefun:NETHERITE_ESSENCE、slimefun:NETHERITE_PLANT、slimefun:OAK_APPLE、slimefun:OAK_APPLE_SAPLING、slimefun:OBSIDIAN_ESSENCE、slimefun:OBSIDIAN_PLANT、slimefun:ONION、slimefun:ONION_BUSH、slimefun:ORANGE、slimefun:ORANGE_SAPLING、slimefun:PEACH、slimefun:PEACH_SAPLING、slimefun:PEAR、slimefun:PEAR_SAPLING、slimefun:PINEAPPLE、slimefun:PINEAPPLE_BUSH、slimefun:PLUM、slimefun:PLUM_SAPLING、slimefun:POMEGRANATE、slimefun:POMEGRANATE_SAPLING、slimefun:QUARTZ_ESSENCE、slimefun:QUARTZ_PLANT、slimefun:RASPBERRY、slimefun:RASPBERRY_BUSH、slimefun:REDSTONE_ESSENCE、slimefun:REDSTONE_PLANT、slimefun:RED_BELL_PEPPER、slimefun:RED_BELL_PEPPER_BUSH、slimefun:SILVER_ESSENCE、slimefun:SILVER_PLANT、slimefun:SLIME_ESSENCE、slimefun:SLIME_PLANT、slimefun:STRAWBERRY、slimefun:STRAWBERRY_BUSH、slimefun:SWEET_POTATO、slimefun:SWEET_POTATO_BUSH、slimefun:TEA_LEAF、slimefun:TEA_LEAF_BUSH、slimefun:TIN_ESSENCE、slimefun:TIN_PLANT、slimefun:TOMATO、slimefun:TOMATO_BUSH
+
+infinityexpansion：slimefun:DATA_INFUSER、slimefun:EMPTY_DATA_CARD、slimefun:MOB_SIMULATION_CHAMBER
+
+RecipeType 鍵（不是物品，不列入中文名稱）：dynatech:block_drop、dynatech:orechid、dynatech:ovening、dynatech:scooping、infinityexpansion:mob_data_infuser、slimefun:ancient_altar、slimefun:enhanced_crafting_table、slimefun:geo_miner、slimefun:grind_stone、slimefun:magic_workbench、slimefun:mob_drop、slimefun:multiblock、slimefun:null、slimefun:smeltery
 
 ## 證據層級
 
 | 層級 | 註冊配方 | 加工流程 |
 | --- | --- | --- |
-| SOURCE_VERIFIED | 123 | 548 |
-| JAR_SOURCE_PARITY_VERIFIED | 123 | 548 |
+| SOURCE_VERIFIED | 123 | 552 |
+| JAR_SOURCE_PARITY_VERIFIED | 123 | 552 |
 | REGISTRATION_VERIFIED | 123 | 0 |
 | REGISTRATION_DERIVED | 0 | 137 |
 | EXECUTION_VERIFIED | 0 | 0 |
@@ -31,6 +47,7 @@
 
 | 裝置 | 機制 | 筆數 |
 | --- | --- | --- |
+| slimefun:DATA_INFUSER | PLAYER_CRAFT | 2 |
 | slimefun:DYNATECH_ALUMINUMMINERALIZED_APIARY | GENERATION | 3 |
 | slimefun:DYNATECH_ALUMINUM_BRASSMINERALIZED_APIARY | GENERATION | 3 |
 | slimefun:DYNATECH_ALUMINUM_BRONZEMINERALIZED_APIARY | GENERATION | 3 |
@@ -82,6 +99,7 @@
 | slimefun:DYNATECH_SYNTHETIC_SAPPHIREMINERALIZED_APIARY | GENERATION | 3 |
 | slimefun:DYNATECH_TINMINERALIZED_APIARY | GENERATION | 3 |
 | slimefun:DYNATECH_ZINCMINERALIZED_APIARY | GENERATION | 3 |
+| slimefun:MOB_SIMULATION_CHAMBER | RANDOM_GENERATION | 2 |
 | slimefun:enhanced_crafting_table | RECIPE_TYPE_REGISTRATION | 6 |
 | slimefun:magic_workbench | RECIPE_TYPE_REGISTRATION | 3 |
 
@@ -156,6 +174,7 @@
 | slimefun:CRANBERRY_BUSH | exoticgarden |  |  |
 | slimefun:CURRY_LEAF | exoticgarden |  |  |
 | slimefun:CURRY_LEAF_BUSH | exoticgarden |  |  |
+| slimefun:DATA_INFUSER | infinityexpansion |  |  |
 | slimefun:DIAMOND_ESSENCE | exoticgarden |  |  |
 | slimefun:DIAMOND_PLANT | exoticgarden |  |  |
 | slimefun:DIRT_ESSENCE | exoticgarden |  |  |
@@ -309,6 +328,7 @@
 | slimefun:LETTUCE_BUSH | exoticgarden |  |  |
 | slimefun:LIME | exoticgarden |  |  |
 | slimefun:LIME_SAPLING | exoticgarden |  |  |
+| slimefun:MOB_SIMULATION_CHAMBER | infinityexpansion |  |  |
 | slimefun:MUSTARD_SEED | exoticgarden |  |  |
 | slimefun:MUSTARD_SEED_BUSH | exoticgarden |  |  |
 | slimefun:NETHERITE_ESSENCE | exoticgarden |  |  |

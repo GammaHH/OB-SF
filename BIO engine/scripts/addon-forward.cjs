@@ -10,7 +10,7 @@ const root = path.join(__dirname, '..');
 const modules = path.join(root, 'BIO 相關模組', 'Slimefun解析器模塊');
 const { createVm } = require(path.join(modules, 'addon_vm.js'));
 const { forwardProfiles } = require(path.join(modules, 'addon_forward_profiles.js'));
-const { assemble } = require(path.join(modules, 'addon_forward_normalize.js'));
+const { assemble, bindSnapshot } = require(path.join(modules, 'addon_forward_normalize.js'));
 const { extractProcesses } = require(path.join(modules, 'addon_forward_processes.js'));
 
 const UI_CALLS = /\.(drawBackground|addItem|addItemHandler|addMenuClickHandler|addMenuOpeningHandler|addMenuCloseHandler|setTheme|setProgressBar|getPluginManager|getScheduler|addPlayerInventoryClickHandler)\b/;
@@ -33,7 +33,36 @@ function vanillaNames(file) {
     }));
 }
 
-function build({ addon, repositories, snapshotFile, materialFile, tagRoot, coreLanguage }) {
+function bindParity(profile, jarFile, parityFile) {
+    const failures = [];
+    if (!profile.jar) return { bound: false, failures: ['設定檔未鎖定 JAR'] };
+    if (profile.jar.commit !== profile.commit) failures.push('比對證據的原始碼版本與解析版本不同');
+    if (!jarFile || !fs.existsSync(jarFile) || sha256(fs.readFileSync(jarFile)) !== profile.jar.sha256) failures.push('未提供相符的安裝 JAR');
+    if (!parityFile || !fs.existsSync(parityFile) || sha256(fs.readFileSync(parityFile)) !== profile.jar.parityEvidenceSha256) failures.push('未提供相符的比對證據');
+    return { bound: !failures.length, failures };
+}
+
+function referencedIds(items, processes) {
+    const found = new Set(items.map(entry => entry.id));
+    const add = value => {
+        if (!value) return;
+        if (value.id) found.add(value.id);
+        for (const choice of value.choices || []) add(choice);
+        for (const other of value.acceptsAlso || []) found.add(other);
+    };
+    for (const recipe of items.flatMap(item => item.recipes)) {
+        if (recipe.machineId) found.add(recipe.machineId);
+        recipe.ingredients.forEach(add);
+        (recipe.slots || []).forEach(add);
+    }
+    for (const process of processes) {
+        if (process.machine) found.add(process.machine);
+        [...process.inputs, ...process.outputs, ...(process.slots || [])].forEach(add);
+    }
+    return found;
+}
+
+function build({ addon, repositories, snapshotFile, materialFile, tagRoot, coreLanguage, jarFile, parityFile }) {
     const profile = forwardProfiles[addon];
     if (!profile) throw new Error('未知的附屬：' + addon);
     const sources = loadSources(profile, repositories);
@@ -46,13 +75,16 @@ function build({ addon, repositories, snapshotFile, materialFile, tagRoot, coreL
     const snapshotBytes = snapshotFile ? fs.readFileSync(snapshotFile) : null;
     const snapshot = snapshotBytes ? JSON.parse(snapshotBytes.toString('utf8')) : null;
     const pluginName = profile.pluginName;
+    const snapshotBinding = bindSnapshot(snapshot, profile.snapshotEnvironment);
+    const parityBinding = bindParity(profile, jarFile, parityFile);
     const foreignIds = new Map((snapshot?.items || []).filter(item => item.addon !== pluginName && item.addon !== 'Slimefun')
         .map(item => ['slimefun:' + item.id, item.addon.toLowerCase()]));
     const locales = ['zh-CN', 'en'];
     const names = new Map(locales.map(locale => [locale, languageNames(repositories.addon, profile.commit, locale)]));
     const assembled = assemble({ events: vm.events, profile: { ...profile, locales }, source: { repository: profile.repository, commit: profile.commit, pluginName },
-        coreIds: vm.coreItemIds(), foreignIds, names, snapshot, diagnostics: [] });
-    const processing = extractProcesses({ vm, profile, snapshot });
+        coreIds: vm.coreItemIds(), foreignIds, names, snapshot, snapshotBound: snapshotBinding.bound, diagnostics: [] });
+    const processing = extractProcesses({ vm, profile, snapshot: snapshotBinding.bound ? snapshot : null, materials,
+        itemIds: new Set([...vm.coreItemIds(), ...foreignIds.keys(), ...assembled.items.map(entry => entry.id)]) });
 
     const coreNames = coreLanguage ? readSF5ItemNames(fs.readFileSync(coreLanguage, 'utf8')) : new Map();
     const addonItems = new Map(assembled.items.map(entry => [entry.id, entry]));
@@ -62,12 +94,7 @@ function build({ addon, repositories, snapshotFile, materialFile, tagRoot, coreL
         if (id.startsWith('minecraft:')) return vanilla.get(bare) || null;
         return addonItems.has(id) || foreignIds.has(id) ? null : coreNames.get(bare) || null;
     };
-    const referenced = new Set(assembled.items.map(entry => entry.id));
-    for (const item of assembled.items) for (const recipe of item.recipes) recipe.ingredients.forEach(value => referenced.add(value.id));
-    for (const process of processing.processes) {
-        if (process.machine) referenced.add(process.machine);
-        for (const value of [...process.inputs, ...process.outputs]) if (value.id) referenced.add(value.id);
-    }
+    const referenced = referencedIds(assembled.items, processing.processes);
     const localization = [...referenced].sort().map(id => {
         const bare = id.slice(id.indexOf(':') + 1);
         const own = addonItems.get(id);
@@ -77,7 +104,7 @@ function build({ addon, repositories, snapshotFile, materialFile, tagRoot, coreL
             status: approved ? 'APPROVED_ZH_TW' : 'NEEDS_REVIEW' };
     });
 
-    const parity = profile.jar ? ['JAR_SOURCE_PARITY_VERIFIED'] : [];
+    const parity = parityBinding.bound ? ['JAR_SOURCE_PARITY_VERIFIED'] : [];
     for (const item of assembled.items) for (const recipe of item.recipes) recipe.evidence = [...recipe.evidence, ...parity];
     const processes = processing.processes.map(process => ({ ...process,
         evidence: [...(process.evidence || ['SOURCE_VERIFIED']), ...parity], execution: 'NOT_VERIFIED' }));
@@ -89,6 +116,8 @@ function build({ addon, repositories, snapshotFile, materialFile, tagRoot, coreL
             sources: sources.map(entry => ({ layer: entry.layer, name: entry.name, commit: entry.commit, astSha256: entry.sha256 })),
             snapshot: snapshotBytes ? { file: path.basename(snapshotFile), sha256: sha256(snapshotBytes) } : null,
             jar: profile.jar || null,
+            binding: { snapshot: snapshotBinding, parity: parityBinding,
+                snapshotAddonJar: '快照未記錄附屬 JAR 雜湊，註冊一致僅代表內容相符' },
             configReads: Object.fromEntries(vm.configReads)
         },
         items: assembled.items,
@@ -97,6 +126,8 @@ function build({ addon, repositories, snapshotFile, materialFile, tagRoot, coreL
         delegated: processing.delegated,
         reconciliation: assembled.reconciliation,
         localization,
+        recipeTypeKeys: [...new Set([...assembled.items.flatMap(item => item.recipes.map(recipe => recipe.sourceTypeKey)),
+            ...processing.processes.map(process => process.recipeType).filter(Boolean)])].sort(),
         diagnostics
     };
 }
@@ -125,6 +156,14 @@ function report(result) {
             ['沿用核心執行器的裝置', result.delegated.length],
             ['待審中文名稱', review.length]
         ]),
+        '',
+        '## 引用的物品與裝置（依提供者）',
+        '',
+        table(['提供者', '不同 ID 數'], Object.entries(byKey(result.localization, entry => entry.provider)).sort()),
+        '',
+        ...(Object.entries(byKey(result.localization.filter(entry => !['minecraft', 'slimefun5', result.addon].includes(entry.provider)), entry => entry.provider)).sort()
+            .flatMap(([provider]) => [provider + '：' + result.localization.filter(entry => entry.provider === provider).map(entry => entry.id).join('、'), ''])),
+        'RecipeType 鍵（不是物品，不列入中文名稱）：' + result.recipeTypeKeys.join('、'),
         '',
         '## 證據層級',
         '',
@@ -175,7 +214,7 @@ function main(argv) {
     const result = build({ addon: options.addon, repositories, snapshotFile: options.snapshot || null,
         materialFile: path.join(root, '..', '參考資料', 'Minecraft', 'zh_tw.json'),
         tagRoot: path.join(root, '..', '參考資料', 'Minecraft', 'tags'),
-        coreLanguage: options['core-language'] || null });
+        coreLanguage: options['core-language'] || null, jarFile: options.jar || null, parityFile: options.parity || null });
     fs.mkdirSync(options.out, { recursive: true });
     const json = path.join(options.out, options.addon + '.candidates.json');
     const markdown = path.join(options.out, options.addon + '.report.md');
@@ -187,4 +226,4 @@ function main(argv) {
 
 if (require.main === module) main(process.argv.slice(2));
 
-module.exports = { build, report };
+module.exports = { build, report, referencedIds };

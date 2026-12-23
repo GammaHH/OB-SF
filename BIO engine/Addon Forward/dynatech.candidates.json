@@ -39,12 +39,25 @@
    "sha256": "f5d2c16270e97fa689f87cf5c0c037b11fef3d00db264c1393bd00095ea0fb31"
   },
   "jar": {
+   "commit": "834e896564b4338145aa50f3315c96302885e50a",
    "sha256": "6345697813a811945c422156d85234e815683e2aa052d969b2304407843b5764",
    "parityEvidenceSha256": "527aabc817727f8fc8376ee590148c4f3f7077fb68418ac497e6e2451872485c"
+  },
+  "binding": {
+   "snapshot": {
+    "bound": true,
+    "failures": []
+   },
+   "parity": {
+    "bound": true,
+    "failures": []
+   },
+   "snapshotAddonJar": "快照未記錄附屬 JAR 雜湊，註冊一致僅代表內容相符"
   },
   "configReads": {
    "options.disable-dimensionalhome-world": false,
    "DynaTech.isInfinityExpansionInstalled": true,
+   "mob-simulation-options.xp-multiplier": 1,
    "DynaTech.isExoticGardenInstalled": true,
    "slimefun:DYNATECH_MATERIAL_HIVE.slimefun-items-accepted": [
     "COPPER_INGOT",
@@ -20390,6 +20403,255 @@
    "execution": "NOT_VERIFIED"
   },
   {
+   "machine": "slimefun:DATA_INFUSER",
+   "mechanism": "PLAYER_CRAFT",
+   "slots": [
+    {
+     "id": "slimefun:DYNATECH_VEX_GEM",
+     "qty": 16
+    },
+    {
+     "id": "slimefun:DYNATECH_GHOSTLY_ESSENCE",
+     "qty": 16
+    },
+    {
+     "id": "slimefun:DYNATECH_VEX_GEM",
+     "qty": 16
+    },
+    {
+     "id": "slimefun:DYNATECH_GHOSTLY_ESSENCE",
+     "qty": 16
+    },
+    {
+     "id": "slimefun:EMPTY_DATA_CARD",
+     "qty": 1
+    },
+    {
+     "id": "slimefun:DYNATECH_GHOSTLY_ESSENCE",
+     "qty": 16
+    },
+    {
+     "id": "slimefun:DYNATECH_VEX_GEM",
+     "qty": 16
+    },
+    {
+     "id": "slimefun:DYNATECH_GHOSTLY_ESSENCE",
+     "qty": 16
+    },
+    {
+     "id": "slimefun:DYNATECH_VEX_GEM",
+     "qty": 16
+    }
+   ],
+   "inputs": [
+    {
+     "id": "slimefun:DYNATECH_VEX_GEM",
+     "qty": 64,
+     "consumed": true
+    },
+    {
+     "id": "slimefun:DYNATECH_GHOSTLY_ESSENCE",
+     "qty": 64,
+     "consumed": true
+    },
+    {
+     "id": "slimefun:EMPTY_DATA_CARD",
+     "qty": 1,
+     "consumed": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "slimefun:VEX_DATA_CARD",
+     "qty": 1
+    }
+   ],
+   "matching": "POSITIONAL_FIRST_MATCH",
+   "timing": null,
+   "conditions": [
+    "需安裝 infinityexpansion"
+   ],
+   "inputProvider": "infinityexpansion",
+   "crossProvider": true,
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "source": {
+    "file": "me/profelements/dynatech/setup/DynaTechItemsSetup.java",
+    "line": 178
+   },
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": "slimefun:MOB_SIMULATION_CHAMBER",
+   "mechanism": "RANDOM_GENERATION",
+   "variant": "slimefun:VEX_DATA_CARD",
+   "inputs": [
+    {
+     "id": "slimefun:VEX_DATA_CARD",
+     "qty": 1,
+     "consumed": false
+    }
+   ],
+   "outputs": [
+    {
+     "id": "slimefun:DYNATECH_VEX_GEM",
+     "qty": 1,
+     "weight": 1,
+     "probability": 0.8999999999999999
+    },
+    {
+     "id": "slimefun:DYNATECH_GHOSTLY_ESSENCE",
+     "qty": 1,
+     "weight": 0.1111111111111111,
+     "probability": 0.09999999999999999
+    }
+   ],
+   "timing": {
+    "ticks": 20
+   },
+   "energyPerTick": 450,
+   "matching": "CARD_ID",
+   "conditions": [
+    "需安裝 infinityexpansion",
+    "每次產出累積 2 XP"
+   ],
+   "limits": [
+    "模擬室耗電與週期取自 infinityexpansion 固定來源與預設設定"
+   ],
+   "inputProvider": "infinityexpansion",
+   "crossProvider": true,
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "source": {
+    "file": "me/profelements/dynatech/setup/DynaTechItemsSetup.java",
+    "line": 178
+   },
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": "slimefun:DATA_INFUSER",
+   "mechanism": "PLAYER_CRAFT",
+   "slots": [
+    {
+     "id": "minecraft:phantom_membrane",
+     "qty": 16
+    },
+    {
+     "id": "minecraft:phantom_membrane",
+     "qty": 16
+    },
+    {
+     "id": "minecraft:phantom_membrane",
+     "qty": 16
+    },
+    {
+     "id": "minecraft:phantom_membrane",
+     "qty": 16
+    },
+    {
+     "id": "slimefun:EMPTY_DATA_CARD",
+     "qty": 1
+    },
+    {
+     "id": "minecraft:phantom_membrane",
+     "qty": 16
+    },
+    {
+     "id": "minecraft:phantom_membrane",
+     "qty": 16
+    },
+    {
+     "id": "minecraft:phantom_membrane",
+     "qty": 16
+    },
+    {
+     "id": "minecraft:phantom_membrane",
+     "qty": 16
+    }
+   ],
+   "inputs": [
+    {
+     "id": "minecraft:phantom_membrane",
+     "qty": 128,
+     "consumed": true
+    },
+    {
+     "id": "slimefun:EMPTY_DATA_CARD",
+     "qty": 1,
+     "consumed": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "slimefun:PHANTOM_DATA_CARD",
+     "qty": 1
+    }
+   ],
+   "matching": "POSITIONAL_FIRST_MATCH",
+   "timing": null,
+   "conditions": [
+    "需安裝 infinityexpansion"
+   ],
+   "inputProvider": "infinityexpansion",
+   "crossProvider": true,
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "source": {
+    "file": "me/profelements/dynatech/setup/DynaTechItemsSetup.java",
+    "line": 192
+   },
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": "slimefun:MOB_SIMULATION_CHAMBER",
+   "mechanism": "RANDOM_GENERATION",
+   "variant": "slimefun:PHANTOM_DATA_CARD",
+   "inputs": [
+    {
+     "id": "slimefun:PHANTOM_DATA_CARD",
+     "qty": 1,
+     "consumed": false
+    }
+   ],
+   "outputs": [
+    {
+     "id": "minecraft:phantom_membrane",
+     "qty": 1,
+     "weight": 4,
+     "probability": 1
+    }
+   ],
+   "timing": {
+    "ticks": 20
+   },
+   "energyPerTick": 450,
+   "matching": "CARD_ID",
+   "conditions": [
+    "需安裝 infinityexpansion",
+    "每次產出累積 2 XP"
+   ],
+   "limits": [
+    "模擬室耗電與週期取自 infinityexpansion 固定來源與預設設定"
+   ],
+   "inputProvider": "infinityexpansion",
+   "crossProvider": true,
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "source": {
+    "file": "me/profelements/dynatech/setup/DynaTechItemsSetup.java",
+    "line": 192
+   },
+   "execution": "NOT_VERIFIED"
+  },
+  {
    "machine": "slimefun:DYNATECH_GROWTH_CHAMBER",
    "energyPerTick": 32,
    "conditions": [
@@ -32311,61 +32573,55 @@
      "id": "slimefun:DYNATECH_LIVINGROCK",
      "qty": 1,
      "weight": 1,
-     "probability": 0.05555555555555555
-    },
-    {
-     "id": "slimefun:DYNATECH_LIVINGROCK",
-     "qty": 1,
-     "weight": 1,
-     "probability": 0.05555555555555555
+     "probability": 0.058823529411764705
     },
     {
      "id": "slimefun:DYNATECH_LIVINGWOOD",
      "qty": 1,
      "weight": 1,
-     "probability": 0.05555555555555555
+     "probability": 0.058823529411764705
     },
     {
      "id": "minecraft:coal_ore",
-     "qty": 3,
+     "qty": 1,
      "weight": 3,
-     "probability": 0.16666666666666666
+     "probability": 0.17647058823529413
     },
     {
      "id": "minecraft:iron_ore",
-     "qty": 2,
+     "qty": 1,
      "weight": 2,
-     "probability": 0.1111111111111111
+     "probability": 0.11764705882352941
     },
     {
      "id": "minecraft:gold_ore",
-     "qty": 2,
+     "qty": 1,
      "weight": 2,
-     "probability": 0.1111111111111111
+     "probability": 0.11764705882352941
     },
     {
      "id": "minecraft:lapis_ore",
-     "qty": 3,
+     "qty": 1,
      "weight": 3,
-     "probability": 0.16666666666666666
+     "probability": 0.17647058823529413
     },
     {
      "id": "minecraft:redstone_ore",
-     "qty": 3,
+     "qty": 1,
      "weight": 3,
-     "probability": 0.16666666666666666
+     "probability": 0.17647058823529413
     },
     {
      "id": "minecraft:diamond_ore",
      "qty": 1,
      "weight": 1,
-     "probability": 0.05555555555555555
+     "probability": 0.058823529411764705
     },
     {
      "id": "minecraft:emerald_ore",
      "qty": 1,
      "weight": 1,
-     "probability": 0.05555555555555555
+     "probability": 0.058823529411764705
     }
    ],
    "timing": {
@@ -32435,31 +32691,31 @@
    "outputs": [
     {
      "id": "minecraft:nether_quartz_ore",
-     "qty": 3,
+     "qty": 1,
      "weight": 3,
      "probability": 0.15789473684210525
     },
     {
      "id": "minecraft:nether_gold_ore",
-     "qty": 3,
+     "qty": 1,
      "weight": 3,
      "probability": 0.15789473684210525
     },
     {
      "id": "minecraft:ancient_debris",
-     "qty": 3,
+     "qty": 1,
      "weight": 3,
      "probability": 0.15789473684210525
     },
     {
      "id": "minecraft:basalt",
-     "qty": 5,
+     "qty": 1,
      "weight": 5,
      "probability": 0.2631578947368421
     },
     {
      "id": "minecraft:blackstone",
-     "qty": 5,
+     "qty": 1,
      "weight": 5,
      "probability": 0.2631578947368421
     }
@@ -36159,6 +36415,14 @@
    "status": "NEEDS_REVIEW"
   },
   {
+   "id": "slimefun:ANCIENT_ALTAR",
+   "provider": "slimefun5",
+   "zhTw": "古代祭壇",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
    "id": "slimefun:ANCIENT_RUNE_ENDER",
    "provider": "slimefun5",
    "zhTw": "遠古符文 [終界]",
@@ -36557,6 +36821,14 @@
    "zhCn": null,
    "en": null,
    "status": "APPROVED_ZH_TW"
+  },
+  {
+   "id": "slimefun:DATA_INFUSER",
+   "provider": "infinityexpansion",
+   "zhTw": null,
+   "zhCn": null,
+   "en": null,
+   "status": "NEEDS_REVIEW"
   },
   {
    "id": "slimefun:DIAMOND_ESSENCE",
@@ -37655,6 +37927,14 @@
    "status": "APPROVED_ZH_TW"
   },
   {
+   "id": "slimefun:ENHANCED_CRAFTING_TABLE",
+   "provider": "slimefun5",
+   "zhTw": "進階合成臺",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
    "id": "slimefun:FERROSILICON",
    "provider": "slimefun5",
    "zhTw": "矽鐵",
@@ -37765,6 +38045,14 @@
    "zhCn": null,
    "en": null,
    "status": "NEEDS_REVIEW"
+  },
+  {
+   "id": "slimefun:GRIND_STONE",
+   "provider": "slimefun5",
+   "zhTw": "磨石",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
   },
   {
    "id": "slimefun:HARDENED_GLASS",
@@ -37935,12 +38223,28 @@
    "status": "APPROVED_ZH_TW"
   },
   {
+   "id": "slimefun:MAGIC_WORKBENCH",
+   "provider": "slimefun5",
+   "zhTw": "魔法工作臺",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
    "id": "slimefun:MAGNESIUM_INGOT",
    "provider": "slimefun5",
    "zhTw": "鎂錠",
    "zhCn": null,
    "en": null,
    "status": "APPROVED_ZH_TW"
+  },
+  {
+   "id": "slimefun:MOB_SIMULATION_CHAMBER",
+   "provider": "infinityexpansion",
+   "zhTw": null,
+   "zhCn": null,
+   "en": null,
+   "status": "NEEDS_REVIEW"
   },
   {
    "id": "slimefun:MUSTARD_SEED",
@@ -38311,6 +38615,14 @@
    "status": "APPROVED_ZH_TW"
   },
   {
+   "id": "slimefun:SMELTERY",
+   "provider": "slimefun5",
+   "zhTw": "冶煉爐",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
    "id": "slimefun:SOLDER_INGOT",
    "provider": "slimefun5",
    "zhTw": "焊錫錠",
@@ -38494,6 +38806,22 @@
    "en": null,
    "status": "APPROVED_ZH_TW"
   }
+ ],
+ "recipeTypeKeys": [
+  "dynatech:block_drop",
+  "dynatech:orechid",
+  "dynatech:ovening",
+  "dynatech:scooping",
+  "infinityexpansion:mob_data_infuser",
+  "slimefun:ancient_altar",
+  "slimefun:enhanced_crafting_table",
+  "slimefun:geo_miner",
+  "slimefun:grind_stone",
+  "slimefun:magic_workbench",
+  "slimefun:mob_drop",
+  "slimefun:multiblock",
+  "slimefun:null",
+  "slimefun:smeltery"
  ],
  "diagnostics": [
   {

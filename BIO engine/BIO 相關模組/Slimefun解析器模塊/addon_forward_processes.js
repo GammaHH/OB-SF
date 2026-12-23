@@ -67,7 +67,12 @@ function energyOf(object) {
 function weighted(value, what) {
     need(value, what);
     if (value.k !== 'randomized') throw new Unresolved(what);
-    const list = value.entries.map(([item, weight]) => ({ ...stack(item, what), weight: integer(weight, what + ' 權重') }));
+    const nodes = new Map();
+    for (const [item, weight] of value.entries) {
+        const node = { ...stack(item, what), weight: integer(weight, what + ' 權重') };
+        if (!nodes.has(node.id + '*' + node.qty)) nodes.set(node.id + '*' + node.qty, node);
+    }
+    const list = [...nodes.values()];
     const total = list.reduce((sum, entry) => sum + entry.weight, 0);
     if (!list.length || !(total > 0)) throw new Unresolved(what + ' 為空');
     return list.map(entry => ({ ...entry, probability: entry.weight / total }));
@@ -126,7 +131,13 @@ const families = {
         const ores = entries(vm.staticValue('Orechid', 'oreMap'), 'oreMap');
         if (!ores.length) throw new Unresolved('oreMap 為空');
         for (const [from, set] of ores) {
-            emit({ mechanism: 'BLOCK_TRANSFORM', inputs: [{ ...stack(from), consumed: true }], outputs: weighted(set, 'oreMap'),
+            const blocks = new Map();
+            for (const node of weighted(set, 'oreMap')) {
+                const known = blocks.get(node.id);
+                if (known) { known.weight += node.weight; known.probability += node.probability; }
+                else blocks.set(node.id, { ...node, qty: 1 });
+            }
+            emit({ mechanism: 'BLOCK_TRANSFORM', inputs: [{ ...stack(from), consumed: true }], outputs: [...blocks.values()],
                 timing: { everyDynaTechTicks: 10 }, matching: 'ADJACENT_BLOCK', energyPerTick: energyOf(object),
                 conditions: ['相鄰方塊；每次轉換扣一次電力'] });
         }
@@ -166,7 +177,7 @@ const families = {
             const amount = integer(field(recipe, 'amount'), 'amount');
             emit({ mechanism: 'ACCUMULATION', inputs: [{ id: stack(field(recipe, 'input')).id, qty: amount, consumed: true }],
                 outputs: [stack(field(recipe, 'output'))], timing: { ticks: Math.ceil(amount / speed), perTickInput: speed },
-                matching: 'INPUT_ID', conditions: ['OUTPUT_HAS_ROOM'], limits: ['進度跨 tick 保存，需逐 tick 供料'] });
+                matching: 'INPUT_ID', keyedBy: 'SLIMEFUN_ID_OR_MATERIAL_NAME', conditions: ['OUTPUT_HAS_ROOM'], limits: ['進度跨 tick 保存，需逐 tick 供料'] });
         }
     },
     VoidHarvester: ({ vm, object, emit }) => emit({
@@ -319,7 +330,8 @@ function sinkProcesses(vm, profile, processes, holds) {
                 const inputs = sum(given.filter(value => value !== null).map(value => stack(value, '材料')));
                 processes.push({ machine, mechanism: 'ITEM_CONVERSION', inputs, outputs: [output], matching: 'UNORDERED_ID_SUM_FIRST_MATCH',
                     priority: order, timing: { ticks: integer(field(object, 'ticksPerOutput'), 'ticksPerOutput') },
-                    energyPerTick: energyOf(object), conditions: ['OUTPUT_HAS_ROOM'], source: call.source });
+                    energyPerTick: energyOf(object), conditions: ['OUTPUT_HAS_ROOM'], keyedBy: 'SLIMEFUN_ID_OR_MATERIAL_NAME',
+                    outputPolicy: 'PARTIAL_PUSH_CONSUMES_ALL', limits: ['輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失'], source: call.source });
             }
         } catch (error) {
             if (!(error instanceof Unresolved)) throw error;
@@ -421,11 +433,59 @@ function injectedRecipes(snapshot, profile, processes, holds) {
     holds.push({ machine: injection.fuelMachine, code: 'INJECTION_FUEL_UNRESOLVED', reason: 'CustomFood 食物值不在快照內，料理發電機的跨附屬燃料未展開' });
 }
 
-function extractProcesses({ vm, profile, events = vm.events, snapshot = null }) {
+function crossMachineRecipes(profile, events, processes, holds) {
+    const cross = profile.crossMachines?.MobDataCard;
+    if (!cross) return;
+    const shared = { inputProvider: cross.provider, crossProvider: true, evidence: ['SOURCE_VERIFIED'] };
+    for (const { object: card, id, slots, uncertain, source } of events) {
+        if (card.type !== 'MobDataCard') continue;
+        try {
+            if (uncertain?.length) throw new Unresolved('登錄條件未確認：' + uncertain[0]);
+            const tier = field(card, 'tier');
+            const recipe = values(slots, id + ' 配方').map(value => (value === null ? null : stack(value)));
+            const needs = '需安裝 ' + cross.provider;
+            processes.push({ machine: cross.infuser, mechanism: 'PLAYER_CRAFT', slots: recipe, inputs: sum(recipe.filter(Boolean)),
+                outputs: [{ id, qty: 1 }], matching: 'POSITIONAL_FIRST_MATCH', timing: null, conditions: [needs], ...shared, source });
+            processes.push({ machine: cross.chamber, mechanism: 'RANDOM_GENERATION', variant: id, inputs: [{ id, qty: 1, consumed: false }],
+                outputs: weighted(field(card, 'drops'), id + ' drops'), timing: { ticks: cross.interval },
+                energyPerTick: cross.energy + integer(field(tier, 'energy'), 'tier.energy'), matching: 'CARD_ID',
+                conditions: [needs, '每次產出累積 ' + integer(field(tier, 'xp'), 'tier.xp') + ' XP'],
+                limits: ['模擬室耗電與週期取自 ' + cross.provider + ' 固定來源與預設設定'], ...shared, source });
+        } catch (error) {
+            if (!(error instanceof Unresolved)) throw error;
+            holds.push({ machine: cross.chamber, code: 'PROCESS_UNRESOLVED', reason: id + '：' + error.message, source });
+        }
+    }
+}
+
+function foreignRegistrations(snapshot, profile, holds) {
+    for (const record of snapshot?.items || []) {
+        if (record.addon === profile.pluginName || !String(record.recipeType).startsWith(profile.providerId + ':')) continue;
+        holds.push({ machine: null, code: 'CROSS_PROVIDER_REGISTRATION',
+            reason: record.addon + ' 的 ' + record.id + ' 登錄到 ' + record.recipeType + '，流程由該提供者的候選處理或尚未展開' });
+    }
+}
+
+function annotateMatchKeys(processes, materials, itemIds) {
+    for (const process of processes) {
+        if (process.keyedBy !== 'SLIMEFUN_ID_OR_MATERIAL_NAME') continue;
+        process.inputs = process.inputs.map(input => {
+            if (!input.id) return input;
+            const key = input.id.slice(input.id.indexOf(':') + 1).toUpperCase();
+            const vanilla = input.id.startsWith('minecraft:');
+            const other = vanilla ? 'slimefun:' + key : 'minecraft:' + key.toLowerCase();
+            return (vanilla ? itemIds : materials).has(other) ? { ...input, matchKey: key, acceptsAlso: [other] } : { ...input, matchKey: key };
+        });
+    }
+}
+
+function extractProcesses({ vm, profile, events = vm.events, snapshot = null, materials = new Set(), itemIds = new Set() }) {
     const processes = [], holds = [], delegated = [], shapes = {};
     registryRecipes(vm, profile, events, processes, holds);
     injectedRecipes(snapshot, profile, processes, holds);
     sinkProcesses(vm, profile, processes, holds);
+    crossMachineRecipes(profile, events, processes, holds);
+    foreignRegistrations(snapshot, profile, holds);
     for (const event of events) {
         const { object, id } = event;
         const cls = object.cls;
@@ -467,6 +527,7 @@ function extractProcesses({ vm, profile, events = vm.events, snapshot = null }) 
             holds.push({ machine: id, code: 'PROCESS_UNRESOLVED', reason: error.message, source: event.source });
         }
     }
+    annotateMatchKeys(processes, materials, itemIds);
     return { processes, holds, delegated, shapes };
 }
 

@@ -11,9 +11,19 @@
 | 與實機註冊不一致 | 0 |
 | 實機有、原始碼未解析 | 0 |
 | 加工配方／機器流程 | 333 |
-| HOLD（含非配方與環境依賴） | 7 |
+| HOLD（含非配方與環境依賴） | 9 |
 | 沿用核心執行器的裝置 | 11 |
 | 待審中文名稱 | 146 |
+
+## 引用的物品與裝置（依提供者）
+
+| 提供者 | 不同 ID 數 |
+| --- | --- |
+| infinityexpansion | 146 |
+| minecraft | 199 |
+| slimefun5 | 75 |
+
+RecipeType 鍵（不是物品，不列入中文名稱）：infinityexpansion:infinity_forge、infinityexpansion:mob_data_infuser、infinityexpansion:singularity_constructor、infinityexpansion:storage_forge、infinityexpansion:void_harvester、slimefun:enhanced_crafting_table、slimefun:geo_miner、slimefun:magic_workbench、slimefun:smeltery
 
 ## 證據層級
 
@@ -80,6 +90,8 @@
 
 | 代碼 | 裝置 | 原因 |
 | --- | --- | --- |
+| CROSS_PROVIDER_REGISTRATION |  | DynaTech 的 PHANTOM_DATA_CARD 登錄到 infinityexpansion:mob_data_infuser，流程由該提供者的候選處理或尚未展開 |
+| CROSS_PROVIDER_REGISTRATION |  | DynaTech 的 VEX_DATA_CARD 登錄到 infinityexpansion:mob_data_infuser，流程由該提供者的候選處理或尚未展開 |
 | ENVIRONMENT_DEPENDENT | slimefun:END_ESSENCE | GEO 資源，供給量依環境決定 |
 | MATERIAL_UNAVAILABLE | slimefun:GEAR_TRANSFORMER | minecraft:chainmail_helmet 的材料 XMaterial.CHAIN 在 26.1.2 沒有同名 Material，MaterialCompat.safe 的實際回傳需執行驗證 |
 | MATERIAL_UNAVAILABLE | slimefun:GEAR_TRANSFORMER | minecraft:chainmail_chestplate 的材料 XMaterial.CHAIN 在 26.1.2 沒有同名 Material，MaterialCompat.safe 的實際回傳需執行驗證 |

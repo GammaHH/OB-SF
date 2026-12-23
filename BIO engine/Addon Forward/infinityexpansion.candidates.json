@@ -27,8 +27,20 @@
    "sha256": "f5d2c16270e97fa689f87cf5c0c037b11fef3d00db264c1393bd00095ea0fb31"
   },
   "jar": {
+   "commit": "e20f4d43c61e43e0eba57b8fcfc0cc4df6ff75f6",
    "sha256": "52e426a6297aabcc019c23a1e05ae7477edd12cfb112da7c03d2688a9b3c121b",
    "parityEvidenceSha256": "527aabc817727f8fc8376ee590148c4f3f7077fb68418ac497e6e2451872485c"
+  },
+  "binding": {
+   "snapshot": {
+    "bound": true,
+    "failures": []
+   },
+   "parity": {
+    "bound": true,
+    "failures": []
+   },
+   "snapshotAddonJar": "快照未記錄附屬 JAR 雜湊，註冊一致僅代表內容相符"
   },
   "configReads": {
    "mob-simulation-options.ticks-per-output": 20,
@@ -23385,7 +23397,8 @@
     {
      "id": "minecraft:magma_block",
      "qty": 2,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "MAGMA_BLOCK"
     }
    ],
    "outputs": [
@@ -23402,6 +23415,11 @@
    "energyPerTick": 90,
    "conditions": [
     "OUTPUT_HAS_ROOM"
+   ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
    ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
@@ -23420,7 +23438,8 @@
     {
      "id": "minecraft:ice",
      "qty": 2,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "ICE"
     }
    ],
    "outputs": [
@@ -23437,6 +23456,11 @@
    "energyPerTick": 90,
    "conditions": [
     "OUTPUT_HAS_ROOM"
+   ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
    ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
@@ -23455,7 +23479,8 @@
     {
      "id": "minecraft:cobblestone",
      "qty": 4,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "COBBLESTONE"
     }
    ],
    "outputs": [
@@ -23511,6 +23536,11 @@
    "conditions": [
     "OUTPUT_HAS_ROOM"
    ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
+   ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
     "line": 241
@@ -23528,7 +23558,8 @@
     {
      "id": "minecraft:andesite",
      "qty": 4,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "ANDESITE"
     }
    ],
    "outputs": [
@@ -23584,6 +23615,11 @@
    "conditions": [
     "OUTPUT_HAS_ROOM"
    ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
+   ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
     "line": 241
@@ -23601,7 +23637,8 @@
     {
      "id": "minecraft:stone",
      "qty": 4,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "STONE"
     }
    ],
    "outputs": [
@@ -23657,6 +23694,11 @@
    "conditions": [
     "OUTPUT_HAS_ROOM"
    ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
+   ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
     "line": 241
@@ -23674,7 +23716,8 @@
     {
      "id": "minecraft:diorite",
      "qty": 4,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "DIORITE"
     }
    ],
    "outputs": [
@@ -23730,6 +23773,11 @@
    "conditions": [
     "OUTPUT_HAS_ROOM"
    ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
+   ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
     "line": 241
@@ -23747,7 +23795,8 @@
     {
      "id": "minecraft:granite",
      "qty": 4,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "GRANITE"
     }
    ],
    "outputs": [
@@ -23803,6 +23852,11 @@
    "conditions": [
     "OUTPUT_HAS_ROOM"
    ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
+   ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
     "line": 241
@@ -23820,7 +23874,8 @@
     {
      "id": "minecraft:cobblestone",
      "qty": 64,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "COBBLESTONE"
     }
    ],
    "outputs": [
@@ -23876,6 +23931,11 @@
    "conditions": [
     "OUTPUT_HAS_ROOM"
    ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
+   ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
     "line": 266
@@ -23893,7 +23953,8 @@
     {
      "id": "minecraft:andesite",
      "qty": 64,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "ANDESITE"
     }
    ],
    "outputs": [
@@ -23949,6 +24010,11 @@
    "conditions": [
     "OUTPUT_HAS_ROOM"
    ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
+   ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
     "line": 266
@@ -23966,7 +24032,8 @@
     {
      "id": "minecraft:stone",
      "qty": 64,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "STONE"
     }
    ],
    "outputs": [
@@ -24022,6 +24089,11 @@
    "conditions": [
     "OUTPUT_HAS_ROOM"
    ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
+   ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
     "line": 266
@@ -24039,7 +24111,8 @@
     {
      "id": "minecraft:diorite",
      "qty": 64,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "DIORITE"
     }
    ],
    "outputs": [
@@ -24095,6 +24168,11 @@
    "conditions": [
     "OUTPUT_HAS_ROOM"
    ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
+   ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
     "line": 266
@@ -24112,7 +24190,8 @@
     {
      "id": "minecraft:granite",
      "qty": 64,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "GRANITE"
     }
    ],
    "outputs": [
@@ -24168,6 +24247,11 @@
    "conditions": [
     "OUTPUT_HAS_ROOM"
    ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
+   ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
     "line": 266
@@ -24185,7 +24269,8 @@
     {
      "id": "minecraft:cobblestone",
      "qty": 64,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "COBBLESTONE"
     }
    ],
    "outputs": [
@@ -24203,6 +24288,11 @@
    "conditions": [
     "OUTPUT_HAS_ROOM"
    ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
+   ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
     "line": 277
@@ -24220,7 +24310,8 @@
     {
      "id": "slimefun:COMPRESSED_COBBLESTONE_1",
      "qty": 64,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "COMPRESSED_COBBLESTONE_1"
     }
    ],
    "outputs": [
@@ -24238,6 +24329,11 @@
    "conditions": [
     "OUTPUT_HAS_ROOM"
    ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
+   ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
     "line": 277
@@ -24255,7 +24351,8 @@
     {
      "id": "slimefun:COMPRESSED_COBBLESTONE_2",
      "qty": 64,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "COMPRESSED_COBBLESTONE_2"
     }
    ],
    "outputs": [
@@ -24273,6 +24370,11 @@
    "conditions": [
     "OUTPUT_HAS_ROOM"
    ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
+   ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
     "line": 277
@@ -24290,7 +24392,8 @@
     {
      "id": "slimefun:COMPRESSED_COBBLESTONE_3",
      "qty": 64,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "COMPRESSED_COBBLESTONE_3"
     }
    ],
    "outputs": [
@@ -24307,6 +24410,11 @@
    "energyPerTick": 120,
    "conditions": [
     "OUTPUT_HAS_ROOM"
+   ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
    ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
@@ -24325,7 +24433,8 @@
     {
      "id": "slimefun:COMPRESSED_COBBLESTONE_4",
      "qty": 64,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "COMPRESSED_COBBLESTONE_4"
     }
    ],
    "outputs": [
@@ -24343,6 +24452,11 @@
    "conditions": [
     "OUTPUT_HAS_ROOM"
    ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
+   ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
     "line": 277
@@ -24360,7 +24474,8 @@
     {
      "id": "slimefun:COPPER_DUST",
      "qty": 8,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "COPPER_DUST"
     }
    ],
    "outputs": [
@@ -24377,6 +24492,11 @@
    "energyPerTick": 240,
    "conditions": [
     "OUTPUT_HAS_ROOM"
+   ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
    ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
@@ -24395,7 +24515,8 @@
     {
      "id": "slimefun:ZINC_DUST",
      "qty": 8,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "ZINC_DUST"
     }
    ],
    "outputs": [
@@ -24412,6 +24533,11 @@
    "energyPerTick": 240,
    "conditions": [
     "OUTPUT_HAS_ROOM"
+   ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
    ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
@@ -24430,7 +24556,8 @@
     {
      "id": "slimefun:TIN_DUST",
      "qty": 8,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "TIN_DUST"
     }
    ],
    "outputs": [
@@ -24447,6 +24574,11 @@
    "energyPerTick": 240,
    "conditions": [
     "OUTPUT_HAS_ROOM"
+   ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
    ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
@@ -24465,7 +24597,8 @@
     {
      "id": "slimefun:ALUMINUM_DUST",
      "qty": 8,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "ALUMINUM_DUST"
     }
    ],
    "outputs": [
@@ -24482,6 +24615,11 @@
    "energyPerTick": 240,
    "conditions": [
     "OUTPUT_HAS_ROOM"
+   ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
    ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
@@ -24500,7 +24638,8 @@
     {
      "id": "slimefun:LEAD_DUST",
      "qty": 8,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "LEAD_DUST"
     }
    ],
    "outputs": [
@@ -24517,6 +24656,11 @@
    "energyPerTick": 240,
    "conditions": [
     "OUTPUT_HAS_ROOM"
+   ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
    ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
@@ -24535,7 +24679,8 @@
     {
      "id": "slimefun:SILVER_DUST",
      "qty": 8,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "SILVER_DUST"
     }
    ],
    "outputs": [
@@ -24552,6 +24697,11 @@
    "energyPerTick": 240,
    "conditions": [
     "OUTPUT_HAS_ROOM"
+   ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
    ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
@@ -24570,7 +24720,8 @@
     {
      "id": "slimefun:GOLD_DUST",
      "qty": 8,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "GOLD_DUST"
     }
    ],
    "outputs": [
@@ -24587,6 +24738,11 @@
    "energyPerTick": 240,
    "conditions": [
     "OUTPUT_HAS_ROOM"
+   ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
    ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
@@ -24605,7 +24761,8 @@
     {
      "id": "slimefun:IRON_DUST",
      "qty": 8,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "IRON_DUST"
     }
    ],
    "outputs": [
@@ -24622,6 +24779,11 @@
    "energyPerTick": 240,
    "conditions": [
     "OUTPUT_HAS_ROOM"
+   ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
    ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
@@ -24640,7 +24802,8 @@
     {
      "id": "slimefun:MAGNESIUM_DUST",
      "qty": 8,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "MAGNESIUM_DUST"
     }
    ],
    "outputs": [
@@ -24657,6 +24820,11 @@
    "energyPerTick": 240,
    "conditions": [
     "OUTPUT_HAS_ROOM"
+   ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
    ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
@@ -24675,7 +24843,8 @@
     {
      "id": "slimefun:COPPER_DUST",
      "qty": 64,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "COPPER_DUST"
     }
    ],
    "outputs": [
@@ -24692,6 +24861,11 @@
    "energyPerTick": 7200,
    "conditions": [
     "OUTPUT_HAS_ROOM"
+   ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
    ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
@@ -24710,7 +24884,8 @@
     {
      "id": "slimefun:ZINC_DUST",
      "qty": 64,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "ZINC_DUST"
     }
    ],
    "outputs": [
@@ -24727,6 +24902,11 @@
    "energyPerTick": 7200,
    "conditions": [
     "OUTPUT_HAS_ROOM"
+   ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
    ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
@@ -24745,7 +24925,8 @@
     {
      "id": "slimefun:TIN_DUST",
      "qty": 64,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "TIN_DUST"
     }
    ],
    "outputs": [
@@ -24762,6 +24943,11 @@
    "energyPerTick": 7200,
    "conditions": [
     "OUTPUT_HAS_ROOM"
+   ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
    ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
@@ -24780,7 +24966,8 @@
     {
      "id": "slimefun:ALUMINUM_DUST",
      "qty": 64,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "ALUMINUM_DUST"
     }
    ],
    "outputs": [
@@ -24797,6 +24984,11 @@
    "energyPerTick": 7200,
    "conditions": [
     "OUTPUT_HAS_ROOM"
+   ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
    ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
@@ -24815,7 +25007,8 @@
     {
      "id": "slimefun:LEAD_DUST",
      "qty": 64,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "LEAD_DUST"
     }
    ],
    "outputs": [
@@ -24832,6 +25025,11 @@
    "energyPerTick": 7200,
    "conditions": [
     "OUTPUT_HAS_ROOM"
+   ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
    ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
@@ -24850,7 +25048,8 @@
     {
      "id": "slimefun:SILVER_DUST",
      "qty": 64,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "SILVER_DUST"
     }
    ],
    "outputs": [
@@ -24867,6 +25066,11 @@
    "energyPerTick": 7200,
    "conditions": [
     "OUTPUT_HAS_ROOM"
+   ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
    ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
@@ -24885,7 +25089,8 @@
     {
      "id": "slimefun:GOLD_DUST",
      "qty": 64,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "GOLD_DUST"
     }
    ],
    "outputs": [
@@ -24902,6 +25107,11 @@
    "energyPerTick": 7200,
    "conditions": [
     "OUTPUT_HAS_ROOM"
+   ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
    ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
@@ -24920,7 +25130,8 @@
     {
      "id": "slimefun:IRON_DUST",
      "qty": 64,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "IRON_DUST"
     }
    ],
    "outputs": [
@@ -24937,6 +25148,11 @@
    "energyPerTick": 7200,
    "conditions": [
     "OUTPUT_HAS_ROOM"
+   ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
    ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
@@ -24955,7 +25171,8 @@
     {
      "id": "slimefun:MAGNESIUM_DUST",
      "qty": 64,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "MAGNESIUM_DUST"
     }
    ],
    "outputs": [
@@ -24972,6 +25189,11 @@
    "energyPerTick": 7200,
    "conditions": [
     "OUTPUT_HAS_ROOM"
+   ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
    ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
@@ -24990,7 +25212,8 @@
     {
      "id": "minecraft:cobblestone",
      "qty": 4,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "COBBLESTONE"
     }
    ],
    "outputs": [
@@ -25007,6 +25230,11 @@
    "energyPerTick": 240,
    "conditions": [
     "OUTPUT_HAS_ROOM"
+   ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
    ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
@@ -25025,7 +25253,8 @@
     {
      "id": "minecraft:andesite",
      "qty": 4,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "ANDESITE"
     }
    ],
    "outputs": [
@@ -25042,6 +25271,11 @@
    "energyPerTick": 240,
    "conditions": [
     "OUTPUT_HAS_ROOM"
+   ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
    ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
@@ -25060,7 +25294,8 @@
     {
      "id": "minecraft:stone",
      "qty": 4,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "STONE"
     }
    ],
    "outputs": [
@@ -25077,6 +25312,11 @@
    "energyPerTick": 240,
    "conditions": [
     "OUTPUT_HAS_ROOM"
+   ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
    ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
@@ -25095,7 +25335,8 @@
     {
      "id": "minecraft:diorite",
      "qty": 4,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "DIORITE"
     }
    ],
    "outputs": [
@@ -25112,6 +25353,11 @@
    "energyPerTick": 240,
    "conditions": [
     "OUTPUT_HAS_ROOM"
+   ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
    ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
@@ -25130,7 +25376,8 @@
     {
      "id": "minecraft:granite",
      "qty": 4,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "GRANITE"
     }
    ],
    "outputs": [
@@ -25147,6 +25394,11 @@
    "energyPerTick": 240,
    "conditions": [
     "OUTPUT_HAS_ROOM"
+   ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
    ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
@@ -25165,7 +25417,8 @@
     {
      "id": "minecraft:emerald_block",
      "qty": 1,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "EMERALD_BLOCK"
     }
    ],
    "outputs": [
@@ -25182,6 +25435,11 @@
    "energyPerTick": 60,
    "conditions": [
     "OUTPUT_HAS_ROOM"
+   ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
    ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
@@ -25200,7 +25458,8 @@
     {
      "id": "minecraft:diamond_block",
      "qty": 1,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "DIAMOND_BLOCK"
     }
    ],
    "outputs": [
@@ -25217,6 +25476,11 @@
    "energyPerTick": 60,
    "conditions": [
     "OUTPUT_HAS_ROOM"
+   ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
    ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
@@ -25235,7 +25499,8 @@
     {
      "id": "minecraft:gold_block",
      "qty": 1,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "GOLD_BLOCK"
     }
    ],
    "outputs": [
@@ -25252,6 +25517,11 @@
    "energyPerTick": 60,
    "conditions": [
     "OUTPUT_HAS_ROOM"
+   ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
    ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
@@ -25270,7 +25540,8 @@
     {
      "id": "minecraft:iron_block",
      "qty": 1,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "IRON_BLOCK"
     }
    ],
    "outputs": [
@@ -25287,6 +25558,11 @@
    "energyPerTick": 60,
    "conditions": [
     "OUTPUT_HAS_ROOM"
+   ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
    ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
@@ -25305,7 +25581,8 @@
     {
      "id": "minecraft:netherite_block",
      "qty": 1,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "NETHERITE_BLOCK"
     }
    ],
    "outputs": [
@@ -25322,6 +25599,11 @@
    "energyPerTick": 60,
    "conditions": [
     "OUTPUT_HAS_ROOM"
+   ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
    ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
@@ -25340,7 +25622,8 @@
     {
      "id": "minecraft:redstone_block",
      "qty": 1,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "REDSTONE_BLOCK"
     }
    ],
    "outputs": [
@@ -25357,6 +25640,11 @@
    "energyPerTick": 60,
    "conditions": [
     "OUTPUT_HAS_ROOM"
+   ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
    ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
@@ -25375,7 +25663,8 @@
     {
      "id": "minecraft:quartz_block",
      "qty": 1,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "QUARTZ_BLOCK"
     }
    ],
    "outputs": [
@@ -25392,6 +25681,11 @@
    "energyPerTick": 60,
    "conditions": [
     "OUTPUT_HAS_ROOM"
+   ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
    ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
@@ -25410,7 +25704,8 @@
     {
      "id": "minecraft:lapis_block",
      "qty": 1,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "LAPIS_BLOCK"
     }
    ],
    "outputs": [
@@ -25427,6 +25722,11 @@
    "energyPerTick": 60,
    "conditions": [
     "OUTPUT_HAS_ROOM"
+   ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
    ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
@@ -25445,7 +25745,8 @@
     {
      "id": "minecraft:coal_block",
      "qty": 1,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "COAL_BLOCK"
     }
    ],
    "outputs": [
@@ -25462,6 +25763,11 @@
    "energyPerTick": 60,
    "conditions": [
     "OUTPUT_HAS_ROOM"
+   ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
    ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
@@ -25480,7 +25786,8 @@
     {
      "id": "slimefun:COMPRESSED_COBBLESTONE_5",
      "qty": 1,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "COMPRESSED_COBBLESTONE_5"
     }
    ],
    "outputs": [
@@ -25498,6 +25805,11 @@
    "conditions": [
     "OUTPUT_HAS_ROOM"
    ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
+   ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
     "line": 332
@@ -25515,7 +25827,8 @@
     {
      "id": "slimefun:COMPRESSED_COBBLESTONE_4",
      "qty": 1,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "COMPRESSED_COBBLESTONE_4"
     }
    ],
    "outputs": [
@@ -25533,6 +25846,11 @@
    "conditions": [
     "OUTPUT_HAS_ROOM"
    ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
+   ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
     "line": 332
@@ -25550,7 +25868,8 @@
     {
      "id": "slimefun:COMPRESSED_COBBLESTONE_3",
      "qty": 1,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "COMPRESSED_COBBLESTONE_3"
     }
    ],
    "outputs": [
@@ -25568,6 +25887,11 @@
    "conditions": [
     "OUTPUT_HAS_ROOM"
    ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
+   ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
     "line": 332
@@ -25585,7 +25909,8 @@
     {
      "id": "slimefun:COMPRESSED_COBBLESTONE_2",
      "qty": 1,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "COMPRESSED_COBBLESTONE_2"
     }
    ],
    "outputs": [
@@ -25602,6 +25927,11 @@
    "energyPerTick": 60,
    "conditions": [
     "OUTPUT_HAS_ROOM"
+   ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
    ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
@@ -25620,7 +25950,8 @@
     {
      "id": "slimefun:COMPRESSED_COBBLESTONE_1",
      "qty": 1,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "COMPRESSED_COBBLESTONE_1"
     }
    ],
    "outputs": [
@@ -25637,6 +25968,11 @@
    "energyPerTick": 60,
    "conditions": [
     "OUTPUT_HAS_ROOM"
+   ],
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
+   "outputPolicy": "PARTIAL_PUSH_CONSUMES_ALL",
+   "limits": [
+    "輸出槽只要收下部分產物就扣整批輸入，其餘產物遺失"
    ],
    "source": {
     "file": "io/github/mooy1/infinityexpansion/items/machines/Machines.java",
@@ -31025,19 +31361,19 @@
      "id": "minecraft:white_wool",
      "qty": 1,
      "weight": 1,
-     "probability": 0.5
+     "probability": 0.49997500124993743
     },
     {
      "id": "minecraft:mutton",
      "qty": 1,
      "weight": 1,
-     "probability": 0.5
+     "probability": 0.49997500124993743
     },
     {
      "id": "minecraft:pink_wool",
      "qty": 1,
-     "weight": 0,
-     "probability": 0
+     "weight": 0.0001,
+     "probability": 0.00004999750012499375
     }
    ],
    "timing": {
@@ -31077,13 +31413,13 @@
      "id": "minecraft:string",
      "qty": 1,
      "weight": 1,
-     "probability": 1
+     "probability": 0.6666666666666666
     },
     {
      "id": "minecraft:spider_eye",
      "qty": 1,
-     "weight": 0,
-     "probability": 0
+     "weight": 0.5,
+     "probability": 0.3333333333333333
     }
    ],
    "timing": {
@@ -31123,13 +31459,13 @@
      "id": "minecraft:bone",
      "qty": 1,
      "weight": 1,
-     "probability": 1
+     "probability": 0.75
     },
     {
      "id": "minecraft:arrow",
      "qty": 1,
-     "weight": 0,
-     "probability": 0
+     "weight": 0.3333333333333333,
+     "probability": 0.25
     }
    ],
    "timing": {
@@ -31169,19 +31505,19 @@
      "id": "minecraft:coal",
      "qty": 2,
      "weight": 1,
-     "probability": 1
+     "probability": 0.7142857142857143
     },
     {
      "id": "minecraft:bone",
      "qty": 1,
-     "weight": 0,
-     "probability": 0
+     "weight": 0.3333333333333333,
+     "probability": 0.2380952380952381
     },
     {
      "id": "minecraft:wither_skeleton_skull",
      "qty": 1,
-     "weight": 0,
-     "probability": 0
+     "weight": 0.06666666666666667,
+     "probability": 0.04761904761904762
     }
    ],
    "timing": {
@@ -31301,25 +31637,25 @@
      "id": "minecraft:prismarine_shard",
      "qty": 1,
      "weight": 1,
-     "probability": 1
+     "probability": 0.5381165919282511
     },
     {
      "id": "minecraft:prismarine_crystals",
      "qty": 1,
-     "weight": 0,
-     "probability": 0
+     "weight": 0.5,
+     "probability": 0.26905829596412556
     },
     {
      "id": "minecraft:cod",
      "qty": 1,
-     "weight": 0,
-     "probability": 0
+     "weight": 0.3333333333333333,
+     "probability": 0.17937219730941706
     },
     {
      "id": "minecraft:sponge",
      "qty": 1,
-     "weight": 0,
-     "probability": 0
+     "weight": 0.025,
+     "probability": 0.01345291479820628
     }
    ],
    "timing": {
@@ -31359,13 +31695,13 @@
      "id": "minecraft:chicken",
      "qty": 1,
      "weight": 1,
-     "probability": 1
+     "probability": 0.6666666666666666
     },
     {
      "id": "minecraft:feather",
      "qty": 1,
-     "weight": 0,
-     "probability": 0
+     "weight": 0.5,
+     "probability": 0.3333333333333333
     }
    ],
    "timing": {
@@ -31405,19 +31741,19 @@
      "id": "minecraft:iron_ingot",
      "qty": 2,
      "weight": 1,
-     "probability": 1
+     "probability": 0.6000000000000001
     },
     {
      "id": "minecraft:poppy",
      "qty": 1,
-     "weight": 0,
-     "probability": 0
+     "weight": 0.3333333333333333,
+     "probability": 0.2
     },
     {
      "id": "slimefun:BASIC_CIRCUIT_BOARD",
      "qty": 1,
-     "weight": 0,
-     "probability": 0
+     "weight": 0.3333333333333333,
+     "probability": 0.2
     }
    ],
    "timing": {
@@ -31497,13 +31833,13 @@
      "id": "minecraft:nether_star",
      "qty": 1,
      "weight": 1,
-     "probability": 1
+     "probability": 0.6666666666666666
     },
     {
      "id": "slimefun:COMPRESSED_CARBON",
      "qty": 8,
-     "weight": 0,
-     "probability": 0
+     "weight": 0.5,
+     "probability": 0.3333333333333333
     }
    ],
    "timing": {
@@ -31543,19 +31879,19 @@
      "id": "slimefun:VOID_DUST",
      "qty": 1,
      "weight": 1,
-     "probability": 1
+     "probability": 0.7999993600005121
     },
     {
      "id": "slimefun:END_ESSENCE",
      "qty": 1,
-     "weight": 0,
-     "probability": 0
+     "weight": 0.25,
+     "probability": 0.19999984000012802
     },
     {
      "id": "minecraft:dragon_egg",
      "qty": 1,
-     "weight": 0,
-     "probability": 0
+     "weight": 0.000001,
+     "probability": 7.99999360000512e-7
     }
    ],
    "timing": {
@@ -32298,7 +32634,11 @@
     {
      "id": "slimefun:COPPER_INGOT",
      "qty": 3000,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "COPPER_INGOT",
+     "acceptsAlso": [
+      "minecraft:copper_ingot"
+     ]
     }
    ],
    "outputs": [
@@ -32312,6 +32652,7 @@
     "perTickInput": 1
    },
    "matching": "INPUT_ID",
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
    "limits": [
     "進度跨 tick 保存，需逐 tick 供料"
    ],
@@ -32336,7 +32677,8 @@
     {
      "id": "slimefun:ZINC_INGOT",
      "qty": 3000,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "ZINC_INGOT"
     }
    ],
    "outputs": [
@@ -32350,6 +32692,7 @@
     "perTickInput": 1
    },
    "matching": "INPUT_ID",
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
    "limits": [
     "進度跨 tick 保存，需逐 tick 供料"
    ],
@@ -32374,7 +32717,8 @@
     {
      "id": "slimefun:TIN_INGOT",
      "qty": 3000,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "TIN_INGOT"
     }
    ],
    "outputs": [
@@ -32388,6 +32732,7 @@
     "perTickInput": 1
    },
    "matching": "INPUT_ID",
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
    "limits": [
     "進度跨 tick 保存，需逐 tick 供料"
    ],
@@ -32412,7 +32757,8 @@
     {
      "id": "slimefun:ALUMINUM_INGOT",
      "qty": 3000,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "ALUMINUM_INGOT"
     }
    ],
    "outputs": [
@@ -32426,6 +32772,7 @@
     "perTickInput": 1
    },
    "matching": "INPUT_ID",
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
    "limits": [
     "進度跨 tick 保存，需逐 tick 供料"
    ],
@@ -32450,7 +32797,8 @@
     {
      "id": "slimefun:SILVER_INGOT",
      "qty": 3000,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "SILVER_INGOT"
     }
    ],
    "outputs": [
@@ -32464,6 +32812,7 @@
     "perTickInput": 1
    },
    "matching": "INPUT_ID",
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
    "limits": [
     "進度跨 tick 保存，需逐 tick 供料"
    ],
@@ -32488,7 +32837,8 @@
     {
      "id": "slimefun:MAGNESIUM_INGOT",
      "qty": 3000,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "MAGNESIUM_INGOT"
     }
    ],
    "outputs": [
@@ -32502,6 +32852,7 @@
     "perTickInput": 1
    },
    "matching": "INPUT_ID",
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
    "limits": [
     "進度跨 tick 保存，需逐 tick 供料"
    ],
@@ -32526,7 +32877,8 @@
     {
      "id": "slimefun:LEAD_INGOT",
      "qty": 3000,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "LEAD_INGOT"
     }
    ],
    "outputs": [
@@ -32540,6 +32892,7 @@
     "perTickInput": 1
    },
    "matching": "INPUT_ID",
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
    "limits": [
     "進度跨 tick 保存，需逐 tick 供料"
    ],
@@ -32564,7 +32917,8 @@
     {
      "id": "minecraft:gold_ingot",
      "qty": 2000,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "GOLD_INGOT"
     }
    ],
    "outputs": [
@@ -32578,6 +32932,7 @@
     "perTickInput": 1
    },
    "matching": "INPUT_ID",
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
    "limits": [
     "進度跨 tick 保存，需逐 tick 供料"
    ],
@@ -32602,7 +32957,8 @@
     {
      "id": "minecraft:iron_ingot",
      "qty": 2000,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "IRON_INGOT"
     }
    ],
    "outputs": [
@@ -32616,6 +32972,7 @@
     "perTickInput": 1
    },
    "matching": "INPUT_ID",
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
    "limits": [
     "進度跨 tick 保存，需逐 tick 供料"
    ],
@@ -32640,7 +32997,8 @@
     {
      "id": "minecraft:diamond",
      "qty": 500,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "DIAMOND"
     }
    ],
    "outputs": [
@@ -32654,6 +33012,7 @@
     "perTickInput": 1
    },
    "matching": "INPUT_ID",
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
    "limits": [
     "進度跨 tick 保存，需逐 tick 供料"
    ],
@@ -32678,7 +33037,8 @@
     {
      "id": "minecraft:emerald",
      "qty": 500,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "EMERALD"
     }
    ],
    "outputs": [
@@ -32692,6 +33052,7 @@
     "perTickInput": 1
    },
    "matching": "INPUT_ID",
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
    "limits": [
     "進度跨 tick 保存，需逐 tick 供料"
    ],
@@ -32716,7 +33077,8 @@
     {
      "id": "minecraft:netherite_ingot",
      "qty": 200,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "NETHERITE_INGOT"
     }
    ],
    "outputs": [
@@ -32730,6 +33092,7 @@
     "perTickInput": 1
    },
    "matching": "INPUT_ID",
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
    "limits": [
     "進度跨 tick 保存，需逐 tick 供料"
    ],
@@ -32754,7 +33117,8 @@
     {
      "id": "minecraft:coal",
      "qty": 1500,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "COAL"
     }
    ],
    "outputs": [
@@ -32768,6 +33132,7 @@
     "perTickInput": 1
    },
    "matching": "INPUT_ID",
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
    "limits": [
     "進度跨 tick 保存，需逐 tick 供料"
    ],
@@ -32792,7 +33157,8 @@
     {
      "id": "minecraft:redstone",
      "qty": 1500,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "REDSTONE"
     }
    ],
    "outputs": [
@@ -32806,6 +33172,7 @@
     "perTickInput": 1
    },
    "matching": "INPUT_ID",
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
    "limits": [
     "進度跨 tick 保存，需逐 tick 供料"
    ],
@@ -32830,7 +33197,8 @@
     {
      "id": "minecraft:lapis_lazuli",
      "qty": 1500,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "LAPIS_LAZULI"
     }
    ],
    "outputs": [
@@ -32844,6 +33212,7 @@
     "perTickInput": 1
    },
    "matching": "INPUT_ID",
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
    "limits": [
     "進度跨 tick 保存，需逐 tick 供料"
    ],
@@ -32868,7 +33237,8 @@
     {
      "id": "minecraft:quartz",
      "qty": 1500,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "QUARTZ"
     }
    ],
    "outputs": [
@@ -32882,6 +33252,7 @@
     "perTickInput": 1
    },
    "matching": "INPUT_ID",
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
    "limits": [
     "進度跨 tick 保存，需逐 tick 供料"
    ],
@@ -32906,7 +33277,8 @@
     {
      "id": "slimefun:INFINITE_INGOT",
      "qty": 100,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "INFINITE_INGOT"
     }
    ],
    "outputs": [
@@ -32920,6 +33292,7 @@
     "perTickInput": 1
    },
    "matching": "INPUT_ID",
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
    "limits": [
     "進度跨 tick 保存，需逐 tick 供料"
    ],
@@ -32944,7 +33317,11 @@
     {
      "id": "slimefun:COPPER_INGOT",
      "qty": 3000,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "COPPER_INGOT",
+     "acceptsAlso": [
+      "minecraft:copper_ingot"
+     ]
     }
    ],
    "outputs": [
@@ -32958,6 +33335,7 @@
     "perTickInput": 64
    },
    "matching": "INPUT_ID",
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
    "limits": [
     "進度跨 tick 保存，需逐 tick 供料"
    ],
@@ -32982,7 +33360,8 @@
     {
      "id": "slimefun:ZINC_INGOT",
      "qty": 3000,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "ZINC_INGOT"
     }
    ],
    "outputs": [
@@ -32996,6 +33375,7 @@
     "perTickInput": 64
    },
    "matching": "INPUT_ID",
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
    "limits": [
     "進度跨 tick 保存，需逐 tick 供料"
    ],
@@ -33020,7 +33400,8 @@
     {
      "id": "slimefun:TIN_INGOT",
      "qty": 3000,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "TIN_INGOT"
     }
    ],
    "outputs": [
@@ -33034,6 +33415,7 @@
     "perTickInput": 64
    },
    "matching": "INPUT_ID",
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
    "limits": [
     "進度跨 tick 保存，需逐 tick 供料"
    ],
@@ -33058,7 +33440,8 @@
     {
      "id": "slimefun:ALUMINUM_INGOT",
      "qty": 3000,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "ALUMINUM_INGOT"
     }
    ],
    "outputs": [
@@ -33072,6 +33455,7 @@
     "perTickInput": 64
    },
    "matching": "INPUT_ID",
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
    "limits": [
     "進度跨 tick 保存，需逐 tick 供料"
    ],
@@ -33096,7 +33480,8 @@
     {
      "id": "slimefun:SILVER_INGOT",
      "qty": 3000,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "SILVER_INGOT"
     }
    ],
    "outputs": [
@@ -33110,6 +33495,7 @@
     "perTickInput": 64
    },
    "matching": "INPUT_ID",
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
    "limits": [
     "進度跨 tick 保存，需逐 tick 供料"
    ],
@@ -33134,7 +33520,8 @@
     {
      "id": "slimefun:MAGNESIUM_INGOT",
      "qty": 3000,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "MAGNESIUM_INGOT"
     }
    ],
    "outputs": [
@@ -33148,6 +33535,7 @@
     "perTickInput": 64
    },
    "matching": "INPUT_ID",
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
    "limits": [
     "進度跨 tick 保存，需逐 tick 供料"
    ],
@@ -33172,7 +33560,8 @@
     {
      "id": "slimefun:LEAD_INGOT",
      "qty": 3000,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "LEAD_INGOT"
     }
    ],
    "outputs": [
@@ -33186,6 +33575,7 @@
     "perTickInput": 64
    },
    "matching": "INPUT_ID",
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
    "limits": [
     "進度跨 tick 保存，需逐 tick 供料"
    ],
@@ -33210,7 +33600,8 @@
     {
      "id": "minecraft:gold_ingot",
      "qty": 2000,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "GOLD_INGOT"
     }
    ],
    "outputs": [
@@ -33224,6 +33615,7 @@
     "perTickInput": 64
    },
    "matching": "INPUT_ID",
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
    "limits": [
     "進度跨 tick 保存，需逐 tick 供料"
    ],
@@ -33248,7 +33640,8 @@
     {
      "id": "minecraft:iron_ingot",
      "qty": 2000,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "IRON_INGOT"
     }
    ],
    "outputs": [
@@ -33262,6 +33655,7 @@
     "perTickInput": 64
    },
    "matching": "INPUT_ID",
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
    "limits": [
     "進度跨 tick 保存，需逐 tick 供料"
    ],
@@ -33286,7 +33680,8 @@
     {
      "id": "minecraft:diamond",
      "qty": 500,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "DIAMOND"
     }
    ],
    "outputs": [
@@ -33300,6 +33695,7 @@
     "perTickInput": 64
    },
    "matching": "INPUT_ID",
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
    "limits": [
     "進度跨 tick 保存，需逐 tick 供料"
    ],
@@ -33324,7 +33720,8 @@
     {
      "id": "minecraft:emerald",
      "qty": 500,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "EMERALD"
     }
    ],
    "outputs": [
@@ -33338,6 +33735,7 @@
     "perTickInput": 64
    },
    "matching": "INPUT_ID",
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
    "limits": [
     "進度跨 tick 保存，需逐 tick 供料"
    ],
@@ -33362,7 +33760,8 @@
     {
      "id": "minecraft:netherite_ingot",
      "qty": 200,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "NETHERITE_INGOT"
     }
    ],
    "outputs": [
@@ -33376,6 +33775,7 @@
     "perTickInput": 64
    },
    "matching": "INPUT_ID",
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
    "limits": [
     "進度跨 tick 保存，需逐 tick 供料"
    ],
@@ -33400,7 +33800,8 @@
     {
      "id": "minecraft:coal",
      "qty": 1500,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "COAL"
     }
    ],
    "outputs": [
@@ -33414,6 +33815,7 @@
     "perTickInput": 64
    },
    "matching": "INPUT_ID",
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
    "limits": [
     "進度跨 tick 保存，需逐 tick 供料"
    ],
@@ -33438,7 +33840,8 @@
     {
      "id": "minecraft:redstone",
      "qty": 1500,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "REDSTONE"
     }
    ],
    "outputs": [
@@ -33452,6 +33855,7 @@
     "perTickInput": 64
    },
    "matching": "INPUT_ID",
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
    "limits": [
     "進度跨 tick 保存，需逐 tick 供料"
    ],
@@ -33476,7 +33880,8 @@
     {
      "id": "minecraft:lapis_lazuli",
      "qty": 1500,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "LAPIS_LAZULI"
     }
    ],
    "outputs": [
@@ -33490,6 +33895,7 @@
     "perTickInput": 64
    },
    "matching": "INPUT_ID",
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
    "limits": [
     "進度跨 tick 保存，需逐 tick 供料"
    ],
@@ -33514,7 +33920,8 @@
     {
      "id": "minecraft:quartz",
      "qty": 1500,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "QUARTZ"
     }
    ],
    "outputs": [
@@ -33528,6 +33935,7 @@
     "perTickInput": 64
    },
    "matching": "INPUT_ID",
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
    "limits": [
     "進度跨 tick 保存，需逐 tick 供料"
    ],
@@ -33552,7 +33960,8 @@
     {
      "id": "slimefun:INFINITE_INGOT",
      "qty": 100,
-     "consumed": true
+     "consumed": true,
+     "matchKey": "INFINITE_INGOT"
     }
    ],
    "outputs": [
@@ -33566,6 +33975,7 @@
     "perTickInput": 64
    },
    "matching": "INPUT_ID",
+   "keyedBy": "SLIMEFUN_ID_OR_MATERIAL_NAME",
    "limits": [
     "進度跨 tick 保存，需逐 tick 供料"
    ],
@@ -42159,6 +42569,16 @@
  ],
  "holds": [
   {
+   "machine": null,
+   "code": "CROSS_PROVIDER_REGISTRATION",
+   "reason": "DynaTech 的 PHANTOM_DATA_CARD 登錄到 infinityexpansion:mob_data_infuser，流程由該提供者的候選處理或尚未展開"
+  },
+  {
+   "machine": null,
+   "code": "CROSS_PROVIDER_REGISTRATION",
+   "reason": "DynaTech 的 VEX_DATA_CARD 登錄到 infinityexpansion:mob_data_infuser，流程由該提供者的候選處理或尚未展開"
+  },
+  {
    "machine": "slimefun:END_ESSENCE",
    "code": "ENVIRONMENT_DEPENDENT",
    "reason": "GEO 資源，供給量依環境決定",
@@ -43240,6 +43660,38 @@
    "id": "minecraft:carrot",
    "provider": "minecraft",
    "zhTw": "胡蘿蔔",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
+   "id": "minecraft:chainmail_boots",
+   "provider": "minecraft",
+   "zhTw": "鎖鏈靴子",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
+   "id": "minecraft:chainmail_chestplate",
+   "provider": "minecraft",
+   "zhTw": "鎖鏈胸甲",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
+   "id": "minecraft:chainmail_helmet",
+   "provider": "minecraft",
+   "zhTw": "鎖鏈頭盔",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
+   "id": "minecraft:chainmail_leggings",
+   "provider": "minecraft",
+   "zhTw": "鎖鏈護腿",
    "zhCn": null,
    "en": null,
    "status": "APPROVED_ZH_TW"
@@ -45261,6 +45713,14 @@
    "status": "APPROVED_ZH_TW"
   },
   {
+   "id": "slimefun:ENHANCED_CRAFTING_TABLE",
+   "provider": "slimefun5",
+   "zhTw": "進階合成臺",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
    "id": "slimefun:EXTREME_FREEZER",
    "provider": "infinityexpansion",
    "zhTw": null,
@@ -45741,6 +46201,14 @@
    "status": "NEEDS_REVIEW"
   },
   {
+   "id": "slimefun:MAGIC_WORKBENCH",
+   "provider": "slimefun5",
+   "zhTw": "魔法工作臺",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
    "id": "slimefun:MAGMA_CUBE_DATA_CARD",
    "provider": "infinityexpansion",
    "zhTw": null,
@@ -46085,6 +46553,14 @@
    "status": "APPROVED_ZH_TW"
   },
   {
+   "id": "slimefun:SMELTERY",
+   "provider": "slimefun5",
+   "zhTw": "冶煉爐",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
    "id": "slimefun:SOLAR_GENERATOR_4",
    "provider": "slimefun5",
    "zhTw": "充能太陽能板",
@@ -46372,6 +46848,17 @@
    "en": "Zombie Data Card",
    "status": "NEEDS_REVIEW"
   }
+ ],
+ "recipeTypeKeys": [
+  "infinityexpansion:infinity_forge",
+  "infinityexpansion:mob_data_infuser",
+  "infinityexpansion:singularity_constructor",
+  "infinityexpansion:storage_forge",
+  "infinityexpansion:void_harvester",
+  "slimefun:enhanced_crafting_table",
+  "slimefun:geo_miner",
+  "slimefun:magic_workbench",
+  "slimefun:smeltery"
  ],
  "diagnostics": [
   {

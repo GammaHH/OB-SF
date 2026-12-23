@@ -114,7 +114,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
                 if (constant.body) value.overridden = new Set((constant.body.methods || []).map(method => method.name));
                 construct(value, holder, constant.args.map(arg => evaluate(arg, frame)), frame);
             } else if (field.v === null) value = null;
-            else value = field.v.k === 'newarray' ? evaluate(field.v, frame) : evaluate(field.v, frame);
+            else value = widen(evaluate(field.v, frame), field.type);
             if (value?.k === 'recipetype' && !value.constant) {
                 value.constant = field.name; value.holder = holder.name; value.layer = holder.layer;
                 if (holder.layer === 'core' && value.key) value.key = 'slimefun:' + value.key.split(':')[1];
@@ -145,7 +145,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
         try {
             for (const field of cls.fields.filter(value => !value.isStatic)) {
                 inner.line = field.line;
-                object.fields.set(field.name, field.v ? evaluate(field.v, inner) : fieldDefault(field.type));
+                object.fields.set(field.name, field.v ? widen(evaluate(field.v, inner), field.type) : fieldDefault(field.type));
             }
             for (const block of cls.blocks.filter(value => !value.isStatic)) runBlock(block.body, inner);
         } finally { stack.pop(); }
@@ -241,10 +241,11 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
         }
         return fitting.length === 1 ? fitting[0] : null;
     }
+    const widen = (value, type) => (['float', 'double'].includes(shortType(type)) && Number.isInteger(value) ? new Dbl(value) : value);
     function bind(frame, { method, expand }, args) {
         const params = method.params;
         const values = expand ? [...args.slice(0, params.length - 1), { k: 'array', values: args.slice(params.length - 1) }] : args;
-        params.forEach((param, index) => frame.scope.vars.set(param.n, values[index]));
+        params.forEach((param, index) => frame.scope.vars.set(param.n, widen(values[index], param.type)));
     }
     function methodsNamed(cls, name) {
         const found = [], signatures = new Set();
@@ -372,7 +373,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
             }
             case 'var': {
                 let value = statement.v ? evaluate(statement.v, frame) : null;
-                if (['float', 'double'].includes(shortType(statement.type)) && Number.isInteger(value)) value = new Dbl(value);
+                value = widen(value, statement.type);
                 frame.scope.vars.set(statement.n, value);
                 return null;
             }

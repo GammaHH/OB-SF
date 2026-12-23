@@ -3,7 +3,8 @@
 const fs = require('node:fs');
 const crypto = require('node:crypto');
 
-const bare = id => String(id).replace(/^[a-z_]+:/, '').toUpperCase();
+const key = id => String(id).replace(/^[a-z_]+:/, '').toUpperCase();
+const bare = id => (/^(minecraft|slimefun):/.test(String(id)) ? String(id) : 'slimefun:' + String(id));
 const total = list => {
     const counts = new Map();
     for (const { id, qty } of list.filter(Boolean)) counts.set(bare(id), (counts.get(bare(id)) || 0) + qty);
@@ -21,8 +22,15 @@ const weights = (list, qtyOf = entry => entry.qty) => {
 };
 const dumpWeighted = value => value.weighted.map.map(entry => ({ ...entry.key, weight: entry.value }));
 
+const oneBlockEach = list => {
+    const blocks = new Map();
+    for (const { id, weight } of list) blocks.set(id, (blocks.get(id) || 0) + weight);
+    return [...blocks].map(([id, weight]) => ({ id, qty: 1, weight }));
+};
+
 const byClass = {
-    MachineBlockRecipe: (recipe, fields) => conversion(recipe.strings.map((id, index) => ({ id, qty: recipe.amounts[index] })), [recipe.output], fields.ticksPerOutput),
+    MachineBlockRecipe: (recipe, fields) => recipe.strings.map((value, index) => key(value) + '*' + recipe.amounts[index]).sort().join('+')
+        + '>' + total([recipe.output]) + '@' + fields.ticksPerOutput,
     CraftingBlockRecipe: recipe => slotwise(recipe.recipe) + '>' + total([recipe.output])
 };
 
@@ -33,7 +41,7 @@ function actualSignatures(mechanism, machine, item, dump) {
         return dump.statics['SingularityConstructor.RECIPE_LIST']?.map(recipe => conversion([{ id: recipe.input.id, qty: recipe.amount }], [recipe.output], 'sum'));
     }
     if (mechanism === 'BLOCK_TRANSFORM') {
-        return dump.statics['Orechid.oreMap']?.map.map(entry => bare(entry.key) + '>' + weights(dumpWeighted(entry.value)));
+        return dump.statics['Orechid.oreMap']?.map.map(entry => bare(entry.key) + '>' + weights(oneBlockEach(dumpWeighted(entry.value))));
     }
     if (mechanism === 'MULTIBLOCK_PROCESS') {
         return dump.statics['Registries.RECIPES']?.filter(recipe => recipe.TYPE === 'dynatech:ovening')
@@ -45,7 +53,7 @@ function actualSignatures(mechanism, machine, item, dump) {
     }
     if (shortName === 'MobSimulationChamber') {
         return dump.items.filter(card => card.fields.drops?.weighted)
-            .map(card => card.id + '>' + weights(dumpWeighted(card.fields.drops)));
+            .map(card => bare(card.id) + '>' + weights(dumpWeighted(card.fields.drops)));
     }
     if (shortName === 'ResourceSynthesizer') {
         const list = fields.recipes;
@@ -83,22 +91,33 @@ function expectedSignature(process, shortName) {
     }
     if (process.mechanism === 'FUELED_GENERATION') return total(process.inputs) + '@' + process.timing.ticks;
     if (process.mechanism === 'CATALYST_GROWTH' && shortName !== 'GrowingMachine') return total(process.outputs);
+    if (process.keyedBy === 'SLIMEFUN_ID_OR_MATERIAL_NAME') {
+        return process.inputs.map(value => key(value.id) + '*' + value.qty).sort().join('+') + '>' + total(process.outputs) + '@' + process.timing.ticks;
+    }
     return conversion(process.inputs, process.outputs, process.timing.ticks);
 }
 
-function quarryExpected(processes) {
-    const [process] = processes.filter(entry => !entry.variant);
-    const cobble = process.outputs.find(value => value.id === 'minecraft:cobblestone');
-    return { cobbleProbability: cobble.probability, ids: process.outputs.map(value => bare(value.id)).sort(), speed: cobble.qty };
-}
-
-function quarryStatus(processes, item) {
-    const expected = quarryExpected(processes);
+function quarryStatus(processes, item, dump) {
     const { outputs, chance, speed } = item.fields;
     const pool = outputs.map(bare);
-    const ids = [...new Set([...pool, 'COBBLESTONE'])].sort();
-    const probability = 1 - 1 / chance + pool.filter(id => id === 'COBBLESTONE').length / pool.length / chance;
-    return speed === expected.speed && ids.join() === expected.ids.join() && Math.abs(probability - expected.cobbleProbability) < 1e-9;
+    const oscillators = dump.items.filter(entry => entry.className.split('.').at(-1) === 'Oscillator');
+    const distribution = oscillator => {
+        const rate = oscillator ? oscillator.fields.chance : 0;
+        const result = new Map([['minecraft:cobblestone', 1 - 1 / chance]]);
+        for (const id of pool) result.set(id, (result.get(id) || 0) + (1 - rate) / pool.length / chance);
+        if (oscillator) {
+            const chosen = 'minecraft:' + oscillator.id.replace(/^QUARRY_OSCILLATOR_/, '').toLowerCase();
+            result.set(chosen, (result.get(chosen) || 0) + rate / chance);
+        }
+        return result;
+    };
+    const same = (process, expected) => process.outputs.length === expected.size && process.outputs.every(output =>
+        output.qty === speed && Math.abs((expected.get(bare(output.id)) ?? -1) - output.probability) < 1e-9);
+    const base = processes.filter(process => !process.variant);
+    const variants = processes.filter(process => process.variant);
+    if (base.length !== 1 || variants.length !== oscillators.length || !same(base[0], distribution(null))) return false;
+    return oscillators.every(oscillator => variants.some(process =>
+        process.variant === bare(oscillator.id) && same(process, distribution(oscillator))));
 }
 
 const NOT_COMPARABLE = new Set(['GearTransformer', 'PetalApothecary', 'VoidHarvester', 'StoneworksFactory', 'StrainerBase', 'InfinityReactor', 'EnergyGenerator', 'MineralizedApiary']);
@@ -108,10 +127,17 @@ function verify(dump, candidates) {
     const plugin = candidates.addon === 'dynatech' ? 'DynaTech' : 'InfinityExpansion';
     const expectedJar = candidates.inputs.jar?.sha256;
     const binding = expectedJar && dump.jarSha256?.[plugin] === expectedJar ? 'BOUND' : 'BINDING_FAIL';
-    const items = new Map(dump.items.filter(item => item.addon === plugin).map(item => ['slimefun:' + item.id, item]));
+    const items = new Map();
+    const duplicates = new Set();
+    for (const item of dump.items.filter(entry => entry.addon === plugin)) {
+        const id = 'slimefun:' + item.id;
+        if (items.has(id)) duplicates.add(id);
+        items.set(id, item);
+    }
+    const unreadable = new Set((dump.failures || []).map(failure => 'slimefun:' + String(failure).split('.')[0]));
     const groups = new Map();
     for (const process of candidates.processes) {
-        if (!process.machine || process.mechanism === 'RECIPE_TYPE_REGISTRATION') continue;
+        if (!process.machine || process.crossProvider || process.mechanism === 'RECIPE_TYPE_REGISTRATION') continue;
         groups.set(process.machine, [...(groups.get(process.machine) || []), process]);
     }
     const machines = [...groups].sort(([a], [b]) => (a < b ? -1 : 1)).map(([machine, processes]) => {
@@ -119,11 +145,14 @@ function verify(dump, candidates) {
         const result = (status, detail = {}) => ({ machine, expected: processes.length, status, ...detail });
         if (binding !== 'BOUND') return result('BINDING_FAIL');
         if (!item) return result('MISSING_IN_DUMP');
+        const involved = [machine, ...processes.map(process => process.variant).filter(Boolean)];
+        if (involved.some(id => duplicates.has(id))) return result('DUPLICATE_IN_DUMP');
+        if (involved.some(id => unreadable.has(id))) return result('UNREADABLE');
         const shortName = item.className.split('.').at(-1);
         if (NOT_COMPARABLE.has(shortName)) return result('NOT_COVERED');
         try {
-            if (processes.some(process => process.outputs.some(output => output.choices))) return result('NOT_COVERED');
-            if (shortName === 'Quarry') return result(quarryStatus(processes, item) ? 'MATCH' : 'MISMATCH');
+            if (processes.some(process => [...process.inputs, ...process.outputs].some(value => value.choices))) return result('NOT_COVERED');
+            if (shortName === 'Quarry') return result(quarryStatus(processes, item, dump) ? 'MATCH' : 'MISMATCH');
             const actual = actualSignatures(processes[0].mechanism, machine, item, dump);
             if (!actual) return result('MISSING_IN_DUMP');
             const left = processes.map(process => expectedSignature(process, shortName)).sort();
@@ -155,4 +184,4 @@ if (require.main === module) {
     console.log(JSON.stringify({ binding: result.binding, summary: result.summary }));
 }
 
-module.exports = { verify };
+module.exports = { verify, NOT_COMPARABLE };

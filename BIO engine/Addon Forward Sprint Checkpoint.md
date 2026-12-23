@@ -18,8 +18,8 @@
 | --- | ---: | ---: |
 | 註冊物品 | 146 | 123 |
 | 已解析物品配方且與快照相符 | 146 | 123 |
-| 加工流程 | 333 | 548 |
-| HOLD | 7 | 20 |
+| 加工流程 | 333 | 552 |
+| HOLD | 9 | 20 |
 | 執行證據 | 0 | 0 |
 
 ## 驗收狀態
@@ -30,7 +30,7 @@
 | SOURCE_VERIFIED | 是；`JAR_SOURCE_PARITY_VERIFIED` 為結構比對 |
 | REGISTRATION_VERIFIED | 物品配方是（與快照相符）；機器加工流程清單否（待探針） |
 | EXECUTION_VERIFIED | 否（NOT_RUN） |
-| INDEPENDENTLY_REVIEWED | 否（已送審，待回覆） |
+| INDEPENDENTLY_REVIEWED | 否（`16b2d066` 六項 REQUEST_CHANGES；修正版待差異複審） |
 | READY_FOR_HH_DECISION | 是（見 SOP 的決策佇列） |
 | Publication | BLOCKED：無執行證據、缺核准繁中名稱、未獨立審查 |
 
@@ -39,6 +39,23 @@
 - 全套 `tests/minecraft-vanilla-pipeline/*.test.cjs`：701/701（含實檔 replay，需設 `OBSF_ADDON_SOURCES`、`OBSF_ADDON_SNAPSHOT`、`OBSF_ADDON_CORE`）。
 - ExoticGarden／Supreme 舊 Parser 輸出與基準相同。
 - 負向控制：五項防護移除皆使對應測試失敗。
+
+## Finding Closure Matrix（`ADDON-FWD-20261223`，審查對象 `16b2d066`）
+
+狀態「已修、待複審」不等於結案。審查原文：`C:/Users/Owner/.codex/visualizations/2026/12/23/01a2a1f4-ee0a-7291-8c3e-fcfbbf95b81f/addon-review-16b2d066/Review.md`（SHA-256 `7231301e…`）。
+
+| Finding | 修正 | 永久回歸 | 限制 |
+| --- | --- | --- | --- |
+| F01 聯裝資料卡漏收 | DynaTech 候選補灌注與模擬流程；IE 候選列 `CROSS_PROVIDER_REGISTRATION` HOLD | 有／無卡、權重、provider | 兩種註冊順序未各自模擬 |
+| F02 Orechid 錯量 | 每次一格，權重另存；相同節點只算一次 | 權重 3、重複節點 | — |
+| F03 失效快照授證 | 快照綁核心版本與環境；重複、停用、缺輸出不給證據；parity 需實際 JAR 與 parity.json | 逐項負測 | 快照未記錄附屬 JAR 雜湊，候選已註明 |
+| F04 部分入庫與比對鍵 | `outputPolicy`、`keyedBy`／`acceptsAlso` | 欄位與原版銅斷言 | 只有靜態語意；未模擬 0／1／8 容量與跨 tick 累積 |
+| F05 引用漏列 | 引用遞迴收集裝置與多選一；RecipeType 鍵另列 | replay 檢查每個裝置與物品都在清單 | — |
+| F06 驗證器假陽性 | 命名空間、重複、讀取失敗、礦場完整分布與振盪器 | 八項正反向 | — |
+| F07 SOP 過時 | B7、B1、未涵蓋表、操作目的 | SOP 與未涵蓋清單一致性 | — |
+| F08 語意變異存活 | 候選逐路線 golden 比對＋17 個奇點數量表 | `amount+1` 變異已被攔下 | replay 需四個環境變數，否則跳過 |
+
+另外自行發現並修正：VM 把整數傳進 `float` 參數時做整數除法，IE 9 張資料卡的掉落機率原本是錯的。
 
 ## 交付物對照
 

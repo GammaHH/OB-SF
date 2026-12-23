@@ -32,14 +32,29 @@ function typeInfo(type, profile) {
     return { unknown: type.reason || 'RecipeType 未確認' };
 }
 
+function bindSnapshot(snapshot, environment) {
+    if (!snapshot) return { bound: false, failures: ['未提供快照'] };
+    if (!environment) return { bound: false, failures: ['設定檔未鎖定快照環境'] };
+    const failures = Object.entries(environment).filter(([key, value]) => snapshot[key] !== value)
+        .map(([key, value]) => key + ' 應為 ' + value + '，快照為 ' + (snapshot[key] ?? '缺少'));
+    return { bound: !failures.length, failures };
+}
+
 function indexSnapshot(snapshot) {
     if (!snapshot) return null;
-    return new Map(snapshot.items.map(item => ['slimefun:' + item.id, item]));
+    const records = new Map();
+    for (const item of snapshot.items) {
+        const id = 'slimefun:' + item.id;
+        records.set(id, records.has(id) ? { ...item, duplicate: true } : item);
+    }
+    return records;
 }
 const snapshotStack = value => (value ? { id: value.slimefunId ? 'slimefun:' + value.slimefunId : value.material, qty: value.amount } : null);
 
 function reconcile(entry, record) {
     if (!record) return { status: 'NOT_IN_SNAPSHOT', differences: [] };
+    if (record.duplicate) return { status: 'DUPLICATE_RECORD', differences: [] };
+    if (record.state !== 'ENABLED') return { status: 'NOT_ENABLED', differences: [] };
     const differences = [];
     if (entry.type?.key !== record.recipeType) differences.push({ field: 'recipeType', source: entry.type?.key ?? null, registry: record.recipeType });
     const expected = (record.ingredients || []).map(snapshotStack);
@@ -50,12 +65,12 @@ function reconcile(entry, record) {
             differences.push({ field: 'slot', index, source: left, registry: right });
     }
     const output = snapshotStack(record.recipeOutput);
-    if (output && (entry.output.id !== output.id || entry.output.qty !== output.qty))
+    if (!output || entry.output.id !== output.id || entry.output.qty !== output.qty)
         differences.push({ field: 'output', source: entry.output, registry: output });
     return { status: differences.length ? 'MISMATCH' : 'MATCH', differences };
 }
 
-function assemble({ events, profile, source, coreIds, foreignIds = new Map(), names = new Map(), snapshot = null, diagnostics = [] }) {
+function assemble({ events, profile, source, coreIds, foreignIds = new Map(), names = new Map(), snapshot = null, snapshotBound = false, diagnostics = [] }) {
     const records = indexSnapshot(snapshot);
     const items = new Map();
     const report = (status, code, message, detail = {}) => diagnostics.push({ status, code, message, ...detail });
@@ -96,7 +111,7 @@ function assemble({ events, profile, source, coreIds, foreignIds = new Map(), na
         const slots = event.slots?.k === 'array' ? event.slots.values.map(slotValue) : null;
         const output = slotValue(event.output ?? { ...event.stack, k: 'item' });
         const entry = { type, slots, output };
-        if (records) reconciliation.push({ id, ...reconcile(entry, records.get(id)) });
+        if (records) reconciliation.push({ id, ...(snapshotBound ? reconcile(entry, records.get(id)) : { status: 'UNBOUND', differences: [] }) });
         const fail = (code, message) => {
             item.acquisition.push('UNRESOLVED');
             report('UNSUPPORTED', code, message, { itemId: id, source: event.source });
@@ -154,4 +169,4 @@ function assemble({ events, profile, source, coreIds, foreignIds = new Map(), na
         references: [...references].sort(([a], [b]) => (a < b ? -1 : 1)).map(([id, provider]) => ({ id, provider })) };
 }
 
-module.exports = { assemble, reconcile, typeInfo, externalTypes, slotValue, hash };
+module.exports = { assemble, bindSnapshot, reconcile, typeInfo, externalTypes, slotValue, hash };

@@ -13,16 +13,7 @@
 
 ## 候選引用的其他提供者
 
-| 候選 | 提供者 | 引用的不同物品 ID 數 |
-| --- | --- | ---: |
-| infinityexpansion | InfinityExpansion | 127 |
-| infinityexpansion | Minecraft | 199 |
-| infinityexpansion | Slimefun | 72 |
-| dynatech | DynaTech | 47 |
-| dynatech | ExoticGarden | 104 |
-| dynatech | InfinityExpansion | 1 |
-| dynatech | Minecraft | 243 |
-| dynatech | Slimefun | 69 |
+各提供者的引用數與完整 ID（含裝置、多選一輸入與可接受的替代物）由 CLI 產生，見兩份 `*.report.md` 的「引用的物品與裝置」段。
 
 快照中找不到的引用：{}
 
@@ -37,5 +28,3 @@
 ## 其他附屬引用 IE／DynaTech 物品
 
 快照中原料欄引用這兩個附屬物品的非自家物品（依提供者）：FastMachines 2、SlimeTinker 131。這些配方由各自提供者擁有，不併入本輪候選。LiteXpansion 在快照中有 66 個物品，引用數 0；伺服器紀錄顯示它會調整發電量，因此發電數值保留 `NOT_VERIFIED`。
-
-DynaTech 配方／流程引用的 IE 物品：DATA_INFUSER、EMPTY_DATA_CARD。
