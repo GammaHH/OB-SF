@@ -19,7 +19,8 @@
 | 無法由靜態決定 | 附魔合併、料理發電機的食物值 | 列 `holds` |
 | 部分入庫即扣整批 | IE／InfinityLib MachineBlock | `outputPolicy: PARTIAL_PUSH_CONSUMES_ALL` |
 | 比對鍵與物品 ID 不同 | MachineBlock、奇點建構器以「Slimefun ID，否則材料名」比對 | `keyedBy`、`inputs[].matchKey`、`acceptsAlso` |
-| 依賴其他附屬的裝置 | DynaTech 資料卡 → IE 灌注器／模擬室 | `crossProvider`、`inputProvider` |
+| 依賴其他附屬的裝置 | DynaTech 資料卡 → IE 灌注器／模擬室 | `crossProvider`、`deviceProvider`、`cardProvider`、`inputs[].provider` |
+| 充能後一次清空的裝置 | IE 資料灌注器 | `requiredCharge`、`chargeAfterCraft` |
 | 跨附屬注入 | ExoticGarden → DynaTech 生長艙 | `inputProvider`、`evidence: REGISTRATION_DERIVED` |
 
 ## 提案

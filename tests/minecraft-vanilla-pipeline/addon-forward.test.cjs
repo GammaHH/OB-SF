@@ -58,7 +58,18 @@ const addonFiles = generator => [
         'class MaterialGenerator extends SlimefunItem'),
     java('demo', 'Ratio', 'private float share;\n' +
         'public Ratio(SlimefunItemStack i) { super(null, i); }\n' +
-        'public Ratio chance(float chance) { share = 1 / chance; return this; }', 'class Ratio extends SlimefunItem'),
+        'public Ratio chance(float chance) { share = 1 / chance; return this; }\n' +
+        'private float nine() { return 9; }\n' +
+        'public Ratio others(Scale scale) {\n' +
+        '    returned = 1 / nine();\n' +
+        '    float local = 1; local = 9; reassigned = 1 / local;\n' +
+        '    float later; later = 9; deferred = 1 / later;\n' +
+        '    float[] listed = new float[] {9}; arrayed = 1 / listed[0];\n' +
+        '    Scale typed = (float value) -> { lambda = 1 / value; };\n' +
+        '    typed.accept(9);\n' +
+        '    int whole = 9; whole /= 2.0f; truncated = whole; return this;\n' +
+        '}\n' +
+        'private float returned; private float reassigned; private float deferred; private float arrayed; private float lambda; private int truncated;', 'class Ratio extends SlimefunItem'),
     java('demo', 'Demo', [
         'public static final MachineType PRESS = new MachineType();',
         'public void onEnable() {',
@@ -73,7 +84,7 @@ const addonFiles = generator => [
         '    ' + register('" + Shapes.Keys.PLATE + "', 'RecipeType.ENHANCED_CRAFTING_TABLE', 'STONE'),
         '    new SlimefunItem(null, new SlimefunItemStack("BARE", null)).register(this);',
         '    new MaterialGenerator(new SlimefunItemStack("GENERATOR", null)).register(this);',
-        '    new Ratio(new SlimefunItemStack("RATIO", null)).chance(9).register(this);',
+        '    new Ratio(new SlimefunItemStack("RATIO", null)).chance(9).others(null).register(this);',
         '    Unknown.sideEffect();',
         '}'
     ].join('\n'))
@@ -159,10 +170,12 @@ test('registry reconciliation detects a single changed quantity', () => {
 });
 
 test('registry evidence needs a bound environment and one enabled record with an output', () => {
-    const environment = { sf5Commit: 'abc', jarSha256: 'jar' };
-    assert.equal(bindSnapshot({ sf5Commit: 'abc', jarSha256: 'jar' }, environment).bound, true);
-    assert.equal(bindSnapshot({ sf5Commit: '000', jarSha256: 'jar' }, environment).bound, false);
-    assert.equal(bindSnapshot({ sf5Commit: 'abc' }, environment).bound, false);
+    const environment = { sf5Commit: 'abc', jarSha256: 'jar', phase: 'postsetup' };
+    const good = { sf5Commit: 'abc', jarSha256: 'jar', phase: 'postsetup' };
+    assert.equal(bindSnapshot(good, environment).bound, true);
+    for (const bad of [{ sf5Commit: '000' }, { jarSha256: undefined }, { phase: 'enable' }, { phase: undefined }]) {
+        assert.equal(bindSnapshot({ ...good, ...bad }, environment).bound, false, JSON.stringify(bad));
+    }
     const run = parsed();
     const check = (change, bound = true) => {
         const snapshot = snapshotOf('PLAIN', 2);
@@ -174,6 +187,8 @@ test('registry evidence needs a bound environment and one enabled record with an
     };
     assert.deepEqual(check(() => {}), ['MATCH', true]);
     assert.deepEqual(check(() => {}, false), ['UNBOUND', false]);
+    assert.deepEqual(check(value => { value.items[0].addon = 'Slimefun'; }), ['WRONG_PROVIDER', false]);
+    assert.deepEqual(check(value => { delete value.items[0].addon; }), ['WRONG_PROVIDER', false]);
     assert.deepEqual(check(value => { value.items[0].state = 'DISABLED'; }), ['NOT_ENABLED', false]);
     assert.deepEqual(check(value => { value.items[0].recipeOutput = null; }), ['MISMATCH', false]);
     assert.deepEqual(check(value => { value.items.push({ ...value.items[0] }); }), ['DUPLICATE_RECORD', false]);
@@ -241,7 +256,10 @@ test('probe verifier rejects changed quantity, weight and jar binding', () => {
 
 test('integer arguments to float parameters do not use integer division', () => {
     const ratio = parsed().vm.events.find(event => event.id === 'slimefun:RATIO');
-    assert.ok(Math.abs(ratio.object.fields.get('share').value - 1 / 9) < 1e-6);
+    for (const name of ['share', 'returned', 'reassigned', 'deferred', 'arrayed', 'lambda']) {
+        assert.ok(Math.abs(ratio.object.fields.get(name).value - 1 / 9) < 1e-6, name);
+    }
+    assert.equal(ratio.object.fields.get('truncated'), 4);
 });
 
 const drop = (id, qty, weight) => [{ k: 'item', id, qty }, weight];
@@ -250,7 +268,7 @@ const card = { id: 'slimefun:CARD', uncertain: [], source: null, stack: { id: 's
     slots: { k: 'array', values: [{ k: 'item', id: 'slimefun:GEM', qty: 16 }, { k: 'item', id: 'slimefun:GEM', qty: 16 }] },
     object: { type: 'MobDataCard', cls: { fake: true, layer: 'dependency' }, ...fields({ tier: fields({ energy: 300, xp: 2 }),
         drops: { k: 'randomized', entries: [drop('slimefun:GEM', 1, 3), drop('slimefun:ESSENCE', 1, 1), drop('slimefun:ESSENCE', 1, 1)] } }) } };
-const crossMachines = { MobDataCard: { provider: 'infinityexpansion', infuser: 'slimefun:INFUSER', chamber: 'slimefun:CHAMBER', energy: 150, interval: 20 } };
+const crossMachines = { MobDataCard: { provider: 'infinityexpansion', infuser: 'slimefun:INFUSER', chamber: 'slimefun:CHAMBER', energy: 150, interval: 20, requiredCharge: 20000 } };
 
 function extractCards({ events = [card], profile = {}, snapshot = null } = {}) {
     const { vm, profile: base } = parsed();
@@ -261,9 +279,13 @@ function extractCards({ events = [card], profile = {}, snapshot = null } = {}) {
 test('dependent data cards reach the other addon machines with weights and provider', () => {
     const result = extractCards({ profile: { crossMachines } });
     const [infuser, chamber] = result.processes.filter(process => process.crossProvider);
-    assert.deepEqual(infuser.inputs, [{ id: 'slimefun:GEM', qty: 32, consumed: true }]);
+    assert.deepEqual(infuser.inputs, [{ id: 'slimefun:GEM', qty: 32, consumed: true, provider: 'infinityexpansion' }]);
+    assert.deepEqual([infuser.requiredCharge, infuser.chargeAfterCraft, infuser.matching], [20000, 0, 'SLOTWISE']);
+    assert.ok(infuser.limits.includes('成功合成後電量清空'));
+    assert.ok(chamber.limits.includes('輸出無空間時該次結果遺失'));
+    assert.equal(chamber.inputs[0].provider, 'demo');
     assert.equal(chamber.energyPerTick, 450);
-    assert.equal(chamber.inputProvider, 'infinityexpansion');
+    assert.equal(chamber.deviceProvider, 'infinityexpansion');
     assert.deepEqual(chamber.outputs.map(output => [output.id, output.probability]), [['slimefun:GEM', 0.75], ['slimefun:ESSENCE', 0.25]]);
     assert.equal(extractCards({ events: [], profile: { crossMachines } }).processes.filter(process => process.crossProvider).length, 0);
     assert.equal(extractCards().processes.filter(process => process.crossProvider).length, 0);
@@ -311,8 +333,39 @@ test('probe verifier rejects wrong namespace, duplicates, field failures and qua
     assert.equal(quarryCase(dump => { dump.failures.push('QUARRY.speed: IllegalAccessException'); }), 'UNREADABLE');
     assert.equal(quarryCase(dump => { dump.items[0].fields.outputs.push('minecraft:coal'); }), 'MISMATCH');
     assert.equal(quarryCase(dump => { dump.items.pop(); }), 'MISMATCH');
+    assert.equal(quarryCase((dump, candidates) => {
+        const { outputs } = candidates.processes[0];
+        outputs[1] = { ...outputs[2] };
+    }), 'MISMATCH');
     assert.equal(quarryCase((dump, candidates) => { candidates.processes[1].outputs[1].probability = 0.5; }), 'MISMATCH');
     assert.equal(quarryCase(dump => { dump.items[1].fields.chance = 0.25; }), 'MISMATCH');
+});
+
+function chamberCase({ cross = false, installed = true, change = () => {}, providerSha = 'ie' } = {}) {
+    const route = (machine, card, outputs, extra = {}) => ({ machine: 'slimefun:' + machine, mechanism: 'RANDOM_GENERATION', variant: 'slimefun:' + card,
+        inputs: [], timing: { ticks: 20 }, outputs: outputs.map(([id, weight]) => ({ id, qty: 1, weight })), ...extra });
+    const own = route('CHAMBER', 'DRAGON_CARD', [['minecraft:bone', 1], ['minecraft:dragon_egg', 0.000001]]);
+    const dependent = route('CHAMBER', 'VEX_CARD', [['slimefun:GEM', 1]], { crossProvider: true });
+    const candidates = cross
+        ? { addon: 'dynatech', inputs: { jar: { sha256: 'dy' }, providerJars: { InfinityExpansion: 'ie' } }, processes: [dependent] }
+        : { addon: 'infinityexpansion', inputs: { jar: { sha256: 'ie' } }, processes: [own] };
+    const card = (id, addon, outputs) => ({ id, addon, className: 'demo.MobDataCard',
+        fields: { drops: { weighted: { map: outputs.map(([key, value]) => ({ key: { id: key, qty: 1 }, value })) } } } });
+    const dump = { schema: 'OB-SF Addon Processing Probe 1', jarSha256: { InfinityExpansion: providerSha, DynaTech: 'dy' }, statics: {}, failures: [],
+        items: [{ id: 'CHAMBER', addon: 'InfinityExpansion', className: 'demo.MobSimulationChamber', fields: {} },
+            card('DRAGON_CARD', 'InfinityExpansion', [['minecraft:bone', 1], ['minecraft:dragon_egg', 0.000001]]),
+            ...(installed ? [card('VEX_CARD', 'DynaTech', [['slimefun:GEM', 1]])] : [])] };
+    change(dump);
+    return verify(dump, candidates).machines[0].status;
+}
+
+test('probe verifier keeps tiny weights and compares each provider only with its own data cards', () => {
+    assert.equal(chamberCase(), 'MATCH');
+    assert.equal(chamberCase({ installed: false }), 'MATCH');
+    assert.equal(chamberCase({ change: dump => { dump.items[1].fields.drops.weighted.map[1].value = 0.00001; } }), 'MISMATCH');
+    assert.equal(chamberCase({ cross: true }), 'MATCH');
+    assert.equal(chamberCase({ cross: true, installed: false }), 'MISMATCH');
+    assert.equal(chamberCase({ cross: true, providerSha: 'other' }), 'BINDING_FAIL');
 });
 
 test('the HH procedure names every family the verifier cannot compare', () => {
@@ -340,6 +393,12 @@ test('pinned addon sources replay deterministically against the registry snapsho
             const committed = JSON.parse(fs.readFileSync(path.join(__dirname, bio, 'Addon Forward', addon + '.candidates.json'), 'utf8'));
             assert.deepEqual(result.processes, committed.processes);
             assert.deepEqual(result.items, committed.items);
+            if (addon === 'dynatech') {
+                const [vex] = result.processes.filter(process => process.crossProvider && process.machine === 'slimefun:DATA_INFUSER' && process.outputs[0].id === 'slimefun:VEX_DATA_CARD');
+                assert.deepEqual([vex.requiredCharge, vex.chargeAfterCraft, vex.inputs.map(input => input.provider)], [20000, 0, ['dynatech', 'dynatech', 'infinityexpansion']]);
+                const [running] = result.processes.filter(process => process.variant === 'slimefun:VEX_DATA_CARD');
+                assert.equal(running.inputs[0].provider, 'dynatech');
+            }
             const listed = new Set(result.localization.map(entry => entry.id));
             for (const process of result.processes) {
                 if (process.machine) assert.ok(listed.has(process.machine), process.machine);
@@ -347,6 +406,8 @@ test('pinned addon sources replay deterministically against the registry snapsho
             }
             if (addon === 'infinityexpansion') {
                 const expected = [['COPPER', 3000, 'slimefun:COPPER_INGOT'], ['ZINC', 3000, 'slimefun:ZINC_INGOT'], ['TIN', 3000, 'slimefun:TIN_INGOT'], ['ALUMINUM', 3000, 'slimefun:ALUMINUM_INGOT'], ['SILVER', 3000, 'slimefun:SILVER_INGOT'], ['MAGNESIUM', 3000, 'slimefun:MAGNESIUM_INGOT'], ['LEAD', 3000, 'slimefun:LEAD_INGOT'], ['GOLD', 2000, 'minecraft:gold_ingot'], ['IRON', 2000, 'minecraft:iron_ingot'], ['DIAMOND', 500, 'minecraft:diamond'], ['EMERALD', 500, 'minecraft:emerald'], ['NETHERITE', 200, 'minecraft:netherite_ingot'], ['COAL', 1500, 'minecraft:coal'], ['REDSTONE', 1500, 'minecraft:redstone'], ['LAPIS', 1500, 'minecraft:lapis_lazuli'], ['QUARTZ', 1500, 'minecraft:quartz'], ['INFINITY', 100, 'slimefun:INFINITE_INGOT']];
+                const infused = result.processes.filter(process => process.machine === 'slimefun:DATA_INFUSER');
+                assert.ok(infused.length && infused.every(process => process.requiredCharge === 20000 && process.chargeAfterCraft === 0));
                 const singularities = result.processes.filter(process => process.mechanism === 'ACCUMULATION');
                 const machines = [...new Set(singularities.map(process => process.machine))];
                 assert.equal(machines.length, 2);

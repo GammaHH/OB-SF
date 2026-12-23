@@ -2,7 +2,8 @@
 
 const snapshotEnvironment = Object.freeze({ schemaVersion: 1, sf5Commit: '3d284a62778991708f69274e4830c464e4aa8589',
     jarSha256: '5dca3ca6f1bc4995ed1518a8caf22da73280e6dd8ff3b4ed0ff345d4b45ff261', minecraftVersion: '26.1.2',
-    paperBuild: '26.1.2-74-e4e17fc (MC: 26.1.2)' });
+    paperBuild: '26.1.2-74-e4e17fc (MC: 26.1.2)',
+    phase: 'after-startup-postsetup-recipe-refresh' });
 
 const slimefunCore = Object.freeze({ repository: 'Slimefun5/Slimefun5', commit: '3d284a62778991708f69274e4830c464e4aa8589',
     sourcePrefix: 'core/src/main/java' });
@@ -113,7 +114,8 @@ const forwardProfiles = Object.freeze({
             StardustReactor: '926c237e9b806bc6' }),
         observe: Object.freeze([Object.freeze({ owner: 'Recipe', method: 'register' }), Object.freeze({ owner: 'TimedRecipe', method: 'register' })]),
         crossMachines: Object.freeze({ MobDataCard: Object.freeze({ provider: 'infinityexpansion',
-            infuser: 'slimefun:DATA_INFUSER', chamber: 'slimefun:MOB_SIMULATION_CHAMBER', energy: 150, interval: 20 }) }),
+            infuser: 'slimefun:DATA_INFUSER', chamber: 'slimefun:MOB_SIMULATION_CHAMBER', energy: 150, interval: 20, requiredCharge: 20000,
+            providerJar: Object.freeze({ plugin: 'InfinityExpansion', sha256: '52e426a6297aabcc019c23a1e05ae7477edd12cfb112da7c03d2688a9b3c121b' }) }) }),
         registryExecutors: Object.freeze({ holder: 'Recipes', types: Object.freeze({
             'dynatech:ovening': Object.freeze({ machine: 'slimefun:DYNATECH_COAL_COKE_OVEN', mechanism: 'MULTIBLOCK_PROCESS',
                 timing: Object.freeze({ ticks: 160 }), matching: 'CONTAINER_CONTAINS_FIRST_MATCH',

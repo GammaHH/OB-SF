@@ -30,13 +30,13 @@
 | SOURCE_VERIFIED | 是；`JAR_SOURCE_PARITY_VERIFIED` 為結構比對 |
 | REGISTRATION_VERIFIED | 物品配方是（與快照相符）；機器加工流程清單否（待探針） |
 | EXECUTION_VERIFIED | 否（NOT_RUN） |
-| INDEPENDENTLY_REVIEWED | 否（`16b2d066` 六項 REQUEST_CHANGES；修正版待差異複審） |
+| INDEPENDENTLY_REVIEWED | 否（`16b2d066` 六項 REQUEST_CHANGES；第一次差異複審 `01fdd783` 結案 F02／04／05／07／08；F01／03／06／09 再修，待複審） |
 | READY_FOR_HH_DECISION | 是（見 SOP 的決策佇列） |
 | Publication | BLOCKED：無執行證據、缺核准繁中名稱、未獨立審查 |
 
 ## 驗證
 
-- 全套 `tests/minecraft-vanilla-pipeline/*.test.cjs`：709/709（含實檔 replay，需設 `OBSF_ADDON_SOURCES`、`OBSF_ADDON_SNAPSHOT`、`OBSF_ADDON_CORE`、`OBSF_ADDON_JARS`）。
+- 全套 `tests/minecraft-vanilla-pipeline/*.test.cjs`：710/710（含實檔 replay，需設 `OBSF_ADDON_SOURCES`、`OBSF_ADDON_SNAPSHOT`、`OBSF_ADDON_CORE`、`OBSF_ADDON_JARS`）。
 - ExoticGarden／Supreme 舊 Parser 輸出與基準相同。
 - 負向控制：五項防護移除皆使對應測試失敗。
 
@@ -56,6 +56,17 @@
 | F08 語意變異存活 | 候選逐路線 golden 比對＋17 個奇點數量表 | `amount+1` 變異已被攔下 | replay 需四個環境變數，否則跳過 |
 
 另外自行發現並修正：VM 把整數傳進 `float` 參數時做整數除法，IE 9 張資料卡的掉落機率原本是錯的。
+
+### 第二輪（差異複審 `01fdd783`，裁定見 `addon-review-01fdd783/Delta.md`，SHA-256 `01161F4A…`）
+
+Codex 結案：F02、F04（靜態範圍）、F05、F07、F08。
+
+| Finding | 再修 | 永久回歸 | 限制 |
+| --- | --- | --- | --- |
+| F01 | 灌注器兩個提供者共用語意：`requiredCharge` 20000、成功後清空；模擬室滿槽遺失；`deviceProvider`／`cardProvider`／`inputs[].provider` | 欄位、replay 供應者 | 沒有 19999／20000 的執行模擬 |
+| F03 | 快照需符合 postsetup `phase`；登錄者不符記 `WRONG_PROVIDER` | 階段錯誤／缺失、登錄者錯誤／缺失 | 歷史附屬 JAR 無法證明（Codex 裁定可接受，報告已註明） |
+| F06 | 權重用相對誤差、礦場 ID 唯一、聯裝與單裝同範圍、跨附屬流程另列比對 | 小權重、重複取代、有無聯裝 | 模擬室耗電與週期不比對 |
+| F09 | 回傳值、重新賦值、未初始化宣告、陣列、明示型別 lambda、整數複合指定收窄 | 六種浮點路徑與 `int /= float` | 未寫型別的 lambda 參數不做 widening，也不會標示未解析 |
 
 ## 交付物對照
 

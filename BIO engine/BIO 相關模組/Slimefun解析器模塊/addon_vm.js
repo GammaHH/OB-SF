@@ -280,7 +280,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
         try {
             const signal = runBlock(method.body, inner);
             if (inner.maybeReturned) return unknown('回傳值取決於未確認路徑 ' + name);
-            return signal?.type === 'return' ? signal.value : null;
+            return signal?.type === 'return' ? widen(signal.value, method.returns || '') : null;
         } finally {
             uncertainty.length = depth;
             stack.pop();
@@ -291,7 +291,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
         if (fn?.k === 'methodref') return callOn(fn.target, fn.name, args, fn.frame);
         if (fn?.k !== 'lambda') return failCall('不是可呼叫的函式值', args);
         const frame = { cls: fn.frame.cls, self: fn.frame.self, scope: new Scope(fn.frame.scope), line: fn.frame.line };
-        fn.params.forEach((name, index) => frame.scope.vars.set(name, args[index]));
+        fn.params.forEach((name, index) => frame.scope.vars.set(name, widen(args[index], fn.types?.[index] || '')));
         stack.push(frame);
         try {
             const signal = runBlock(fn.body, frame);
@@ -372,8 +372,8 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
                 return null;
             }
             case 'var': {
-                let value = statement.v ? evaluate(statement.v, frame) : null;
-                value = widen(value, statement.type);
+                let value = statement.v ? widen(evaluate(statement.v, frame), statement.type)
+                    : ['float', 'double'].includes(shortType(statement.type)) ? new Dbl(0) : null;
                 frame.scope.vars.set(statement.n, value);
                 return null;
             }
@@ -545,17 +545,19 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
         return unknown('未知靜態成員 ' + type.name + '.' + name);
     }
 
+    const keepFloating = (previous, value) => (previous instanceof Dbl && Number.isInteger(value) ? new Dbl(value) : value);
+
     function writeTarget(target, value, frame) {
         if (target.k === 'name') {
             const found = nameLookup(target.n, frame);
-            if (found) found.set(value);
+            if (found) found.set(keepFloating(found.get(), value));
             return;
         }
         if (target.k === 'select') {
             const type = typeRef(target.o, frame);
-            if (type?.cls) { const found = staticField(type.cls, target.n); if (found) statics.set(staticKey(found), value); return; }
+            if (type?.cls) { const found = staticField(type.cls, target.n); if (found) statics.set(staticKey(found), keepFloating(readStatic(found), value)); return; }
             const owner = evaluate(target.o, frame);
-            if (owner?.k === 'obj') owner.fields.set(target.n, value);
+            if (owner?.k === 'obj') owner.fields.set(target.n, keepFloating(owner.fields.get(target.n), value));
             return;
         }
         if (target.k === 'index') {
@@ -563,7 +565,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
             if (array?.k !== 'array') return;
             if (!Number.isInteger(index)) { taint(array, '陣列索引未確認'); return; }
             if (index < 0 || index >= array.values.length) throw javaThrow('陣列越界 ' + index + '/' + array.values.length);
-            array.values[index] = value;
+            array.values[index] = keepFloating(array.values[index], value);
         }
     }
 
@@ -627,12 +629,14 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
                 return value;
             }
             case 'compound': {
-                const value = arithmetic(node.op.replace('_ASSIGNMENT', ''), evaluate(node.target, frame), evaluate(node.v, frame));
+                const previous = evaluate(node.target, frame);
+                const result = arithmetic(node.op.replace('_ASSIGNMENT', ''), previous, evaluate(node.v, frame));
+                const value = Number.isInteger(previous) && result instanceof Dbl ? Math.trunc(result.value) : result;
                 writeTarget(node.target, value, frame);
                 return value;
             }
             case 'newarray': {
-                if (node.init) return { k: 'array', values: node.init.map(value => evaluate(value, frame)) };
+                if (node.init) return { k: 'array', values: node.init.map(value => widen(evaluate(value, frame), String(node.type || '').replace(/\[\]$/, ''))) };
                 const size = node.dims.length === 1 ? evaluate(node.dims[0], frame) : null;
                 if (!Number.isInteger(size) || size < 0 || size > 10000) return unknown('陣列長度未確認');
                 return { k: 'array', values: Array(size).fill(fieldDefault(node.type)) };
@@ -644,7 +648,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
                 if (index < 0 || index >= array.values.length) throw javaThrow('陣列越界 ' + index + '/' + array.values.length);
                 return array.values[index];
             }
-            case 'lambda': return { k: 'lambda', params: node.params, body: node.body, frame: { ...frame } };
+            case 'lambda': return { k: 'lambda', params: node.params, types: node.types, body: node.body, frame: { ...frame } };
             case 'methodref': {
                 const type = typeRef(node.o, frame);
                 const target = type ? { k: 'class', cls: type.cls, name: type.simple } : evaluate(node.o, frame);

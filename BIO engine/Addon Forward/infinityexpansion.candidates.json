@@ -7,19 +7,19 @@
     "layer": "addon",
     "name": "addon",
     "commit": "e20f4d43c61e43e0eba57b8fcfc0cc4df6ff75f6",
-    "astSha256": "7195d1e98902391fdfdcb096c9403980719cec59452369fadd0ab9c54d99934c"
+    "astSha256": "f91bd2c1fd67d010e6009ccca40788caaa7b70d9763f2f7d1dfde533370d7823"
    },
    {
     "layer": "library",
     "name": "infinitylib",
     "commit": "dfcdfd12c69bc559486488e9f69f3832be976358",
-    "astSha256": "d1262e0f6f0b987fe05ac07883f957f1fa5251b24eee2230c16e1ea9bf566373"
+    "astSha256": "b46135891f037c9e86c52202203887490e7b2cef44cfbe60c4f07b9952db0b86"
    },
    {
     "layer": "core",
     "name": "core",
     "commit": "3d284a62778991708f69274e4830c464e4aa8589",
-    "astSha256": "a66964e057183c652284d3ba13839538267e98cbd2e184137578695e9988f01c"
+    "astSha256": "8c7297d2e22c3dbbf1af10d3fc5cea8ace28b5e02fc67622fd6f31fc3df61ce9"
    }
   ],
   "snapshot": {
@@ -31,6 +31,7 @@
    "sha256": "52e426a6297aabcc019c23a1e05ae7477edd12cfb112da7c03d2688a9b3c121b",
    "parityEvidenceSha256": "527aabc817727f8fc8376ee590148c4f3f7077fb68418ac497e6e2451872485c"
   },
+  "providerJars": {},
   "binding": {
    "snapshot": {
     "bound": true,
@@ -40,7 +41,7 @@
     "bound": true,
     "failures": []
    },
-   "snapshotAddonJar": "快照未記錄附屬 JAR 雜湊，註冊一致僅代表內容相符"
+   "snapshotAddonJar": "快照未記錄附屬 JAR 雜湊，無法證明擷取當時的附屬 JAR；今日 JAR parity 不代表歷史身分或執行證明"
   },
   "configReads": {
    "mob-simulation-options.ticks-per-output": 20,
@@ -21752,13 +21753,18 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 0,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 20000"
    ],
+   "requiredCharge": 20000,
+   "chargeAfterCraft": 0,
+   "limits": [
+    "成功合成後電量清空"
+   ],
+   "priority": 0,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -21834,13 +21840,18 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 1,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 20000"
    ],
+   "requiredCharge": 20000,
+   "chargeAfterCraft": 0,
+   "limits": [
+    "成功合成後電量清空"
+   ],
+   "priority": 1,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -21921,13 +21932,18 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 2,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 20000"
    ],
+   "requiredCharge": 20000,
+   "chargeAfterCraft": 0,
+   "limits": [
+    "成功合成後電量清空"
+   ],
+   "priority": 2,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -22008,13 +22024,18 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 3,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 20000"
    ],
+   "requiredCharge": 20000,
+   "chargeAfterCraft": 0,
+   "limits": [
+    "成功合成後電量清空"
+   ],
+   "priority": 3,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -22095,13 +22116,18 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 4,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 20000"
    ],
+   "requiredCharge": 20000,
+   "chargeAfterCraft": 0,
+   "limits": [
+    "成功合成後電量清空"
+   ],
+   "priority": 4,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -22182,13 +22208,18 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 5,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 20000"
    ],
+   "requiredCharge": 20000,
+   "chargeAfterCraft": 0,
+   "limits": [
+    "成功合成後電量清空"
+   ],
+   "priority": 5,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -22274,13 +22305,18 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 6,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 20000"
    ],
+   "requiredCharge": 20000,
+   "chargeAfterCraft": 0,
+   "limits": [
+    "成功合成後電量清空"
+   ],
+   "priority": 6,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -22366,13 +22402,18 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 7,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 20000"
    ],
+   "requiredCharge": 20000,
+   "chargeAfterCraft": 0,
+   "limits": [
+    "成功合成後電量清空"
+   ],
+   "priority": 7,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -22453,13 +22494,18 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 8,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 20000"
    ],
+   "requiredCharge": 20000,
+   "chargeAfterCraft": 0,
+   "limits": [
+    "成功合成後電量清空"
+   ],
+   "priority": 8,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -22540,13 +22586,18 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 9,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 20000"
    ],
+   "requiredCharge": 20000,
+   "chargeAfterCraft": 0,
+   "limits": [
+    "成功合成後電量清空"
+   ],
+   "priority": 9,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -22642,13 +22693,18 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 10,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 20000"
    ],
+   "requiredCharge": 20000,
+   "chargeAfterCraft": 0,
+   "limits": [
+    "成功合成後電量清空"
+   ],
+   "priority": 10,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -22734,13 +22790,18 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 11,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 20000"
    ],
+   "requiredCharge": 20000,
+   "chargeAfterCraft": 0,
+   "limits": [
+    "成功合成後電量清空"
+   ],
+   "priority": 11,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -22821,13 +22882,18 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 12,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 20000"
    ],
+   "requiredCharge": 20000,
+   "chargeAfterCraft": 0,
+   "limits": [
+    "成功合成後電量清空"
+   ],
+   "priority": 12,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -22903,13 +22969,18 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 13,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 20000"
    ],
+   "requiredCharge": 20000,
+   "chargeAfterCraft": 0,
+   "limits": [
+    "成功合成後電量清空"
+   ],
+   "priority": 13,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -22995,13 +23066,18 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 14,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 20000"
    ],
+   "requiredCharge": 20000,
+   "chargeAfterCraft": 0,
+   "limits": [
+    "成功合成後電量清空"
+   ],
+   "priority": 14,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -23102,13 +23178,18 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 15,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 20000"
    ],
+   "requiredCharge": 20000,
+   "chargeAfterCraft": 0,
+   "limits": [
+    "成功合成後電量清空"
+   ],
+   "priority": 15,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -23184,13 +23265,18 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 16,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 20000"
    ],
+   "requiredCharge": 20000,
+   "chargeAfterCraft": 0,
+   "limits": [
+    "成功合成後電量清空"
+   ],
+   "priority": 16,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -23281,13 +23367,18 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 17,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 20000"
    ],
+   "requiredCharge": 20000,
+   "chargeAfterCraft": 0,
+   "limits": [
+    "成功合成後電量清空"
+   ],
+   "priority": 17,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -23373,13 +23464,18 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 18,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 20000"
    ],
+   "requiredCharge": 20000,
+   "chargeAfterCraft": 0,
+   "limits": [
+    "成功合成後電量清空"
+   ],
+   "priority": 18,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -26157,13 +26253,14 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 0,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 10000000"
    ],
+   "requiredCharge": 10000000,
+   "priority": 0,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -26352,13 +26449,14 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 1,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 10000000"
    ],
+   "requiredCharge": 10000000,
+   "priority": 1,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -26552,13 +26650,14 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 2,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 10000000"
    ],
+   "requiredCharge": 10000000,
+   "priority": 2,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -26727,13 +26826,14 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 3,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 10000000"
    ],
+   "requiredCharge": 10000000,
+   "priority": 3,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -26932,13 +27032,14 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 4,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 10000000"
    ],
+   "requiredCharge": 10000000,
+   "priority": 4,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -27117,13 +27218,14 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 5,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 10000000"
    ],
+   "requiredCharge": 10000000,
+   "priority": 5,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -27303,13 +27405,14 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 6,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 10000000"
    ],
+   "requiredCharge": 10000000,
+   "priority": 6,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -27495,13 +27598,14 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 7,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 10000000"
    ],
+   "requiredCharge": 10000000,
+   "priority": 7,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -27690,13 +27794,14 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 8,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 10000000"
    ],
+   "requiredCharge": 10000000,
+   "priority": 8,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -27885,13 +27990,14 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 9,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 10000000"
    ],
+   "requiredCharge": 10000000,
+   "priority": 9,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -28071,13 +28177,14 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 10,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 10000000"
    ],
+   "requiredCharge": 10000000,
+   "priority": 10,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -28202,13 +28309,14 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 11,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 10000000"
    ],
+   "requiredCharge": 10000000,
+   "priority": 11,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -28363,13 +28471,14 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 12,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 10000000"
    ],
+   "requiredCharge": 10000000,
+   "priority": 12,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -28512,13 +28621,14 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 13,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 10000000"
    ],
+   "requiredCharge": 10000000,
+   "priority": 13,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -28649,13 +28759,14 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 14,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 10000000"
    ],
+   "requiredCharge": 10000000,
+   "priority": 14,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -28816,13 +28927,14 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 15,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 10000000"
    ],
+   "requiredCharge": 10000000,
+   "priority": 15,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -28952,13 +29064,14 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 16,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 10000000"
    ],
+   "requiredCharge": 10000000,
+   "priority": 16,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -29098,13 +29211,14 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 17,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 10000000"
    ],
+   "requiredCharge": 10000000,
+   "priority": 17,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -29223,13 +29337,14 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 18,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 10000000"
    ],
+   "requiredCharge": 10000000,
+   "priority": 18,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -29348,13 +29463,14 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 19,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 10000000"
    ],
+   "requiredCharge": 10000000,
+   "priority": 19,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -29470,13 +29586,14 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 20,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 10000000"
    ],
+   "requiredCharge": 10000000,
+   "priority": 20,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -29648,13 +29765,14 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 21,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 10000000"
    ],
+   "requiredCharge": 10000000,
+   "priority": 21,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -29730,11 +29848,11 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 0,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [],
+   "priority": 0,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -29810,11 +29928,11 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 1,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [],
+   "priority": 1,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -29895,11 +30013,11 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 2,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [],
+   "priority": 2,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -29985,11 +30103,11 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 3,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [],
+   "priority": 3,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -30065,11 +30183,11 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 4,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [],
+   "priority": 4,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -30262,13 +30380,14 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 22,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 10000000"
    ],
+   "requiredCharge": 10000000,
+   "priority": 22,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -30462,13 +30581,14 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 23,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 10000000"
    ],
+   "requiredCharge": 10000000,
+   "priority": 23,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -30621,13 +30741,14 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 24,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 10000000"
    ],
+   "requiredCharge": 10000000,
+   "priority": 24,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -30796,13 +30917,14 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 25,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 10000000"
    ],
+   "requiredCharge": 10000000,
+   "priority": 25,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -30971,13 +31093,14 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 26,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 10000000"
    ],
+   "requiredCharge": 10000000,
+   "priority": 26,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100
@@ -31158,13 +31281,14 @@
     }
    ],
    "matching": "SLOTWISE",
-   "priority": 27,
    "timing": {
     "trigger": "PLAYER_CLICK"
    },
    "conditions": [
     "需儲存電量 10000000"
    ],
+   "requiredCharge": 10000000,
+   "priority": 27,
    "source": {
     "file": "io/github/mooy1/infinitylib/machines/CraftingBlock.java",
     "line": 100

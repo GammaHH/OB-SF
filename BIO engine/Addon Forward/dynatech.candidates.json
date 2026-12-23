@@ -7,31 +7,31 @@
     "layer": "addon",
     "name": "addon",
     "commit": "834e896564b4338145aa50f3315c96302885e50a",
-    "astSha256": "502ca8e11fa80aa91266539be373ce972abb1bff2b663dc071c286437b70c03b"
+    "astSha256": "78e55099a5a3e1b0fd55d1d08f3a16edfd674a2955d4131208677242ec6374f8"
    },
    {
     "layer": "dependency",
     "name": "infinityexpansion",
     "commit": "e20f4d43c61e43e0eba57b8fcfc0cc4df6ff75f6",
-    "astSha256": "7195d1e98902391fdfdcb096c9403980719cec59452369fadd0ab9c54d99934c"
+    "astSha256": "f91bd2c1fd67d010e6009ccca40788caaa7b70d9763f2f7d1dfde533370d7823"
    },
    {
     "layer": "library",
     "name": "infinitylib",
     "commit": "dfcdfd12c69bc559486488e9f69f3832be976358",
-    "astSha256": "d1262e0f6f0b987fe05ac07883f957f1fa5251b24eee2230c16e1ea9bf566373"
+    "astSha256": "b46135891f037c9e86c52202203887490e7b2cef44cfbe60c4f07b9952db0b86"
    },
    {
     "layer": "dependency",
     "name": "exoticgarden",
     "commit": "ff8233cd7f02f56906387c985664fb558d54c5db",
-    "astSha256": "8915a80e4ea5a3f0f4a21aa68a26b7214fe65d1e3f1f8631b3db76274544c8e5"
+    "astSha256": "a374c3fef1571047aac717bc7c639df93ce6d8d4d38be08a01788f73c0c2588d"
    },
    {
     "layer": "core",
     "name": "core",
     "commit": "3d284a62778991708f69274e4830c464e4aa8589",
-    "astSha256": "a66964e057183c652284d3ba13839538267e98cbd2e184137578695e9988f01c"
+    "astSha256": "8c7297d2e22c3dbbf1af10d3fc5cea8ace28b5e02fc67622fd6f31fc3df61ce9"
    }
   ],
   "snapshot": {
@@ -43,6 +43,9 @@
    "sha256": "6345697813a811945c422156d85234e815683e2aa052d969b2304407843b5764",
    "parityEvidenceSha256": "527aabc817727f8fc8376ee590148c4f3f7077fb68418ac497e6e2451872485c"
   },
+  "providerJars": {
+   "InfinityExpansion": "52e426a6297aabcc019c23a1e05ae7477edd12cfb112da7c03d2688a9b3c121b"
+  },
   "binding": {
    "snapshot": {
     "bound": true,
@@ -52,7 +55,7 @@
     "bound": true,
     "failures": []
    },
-   "snapshotAddonJar": "快照未記錄附屬 JAR 雜湊，註冊一致僅代表內容相符"
+   "snapshotAddonJar": "快照未記錄附屬 JAR 雜湊，無法證明擷取當時的附屬 JAR；今日 JAR parity 不代表歷史身分或執行證明"
   },
   "configReads": {
    "options.disable-dimensionalhome-world": false,
@@ -20447,17 +20450,20 @@
     {
      "id": "slimefun:DYNATECH_VEX_GEM",
      "qty": 64,
-     "consumed": true
+     "consumed": true,
+     "provider": "dynatech"
     },
     {
      "id": "slimefun:DYNATECH_GHOSTLY_ESSENCE",
      "qty": 64,
-     "consumed": true
+     "consumed": true,
+     "provider": "dynatech"
     },
     {
      "id": "slimefun:EMPTY_DATA_CARD",
      "qty": 1,
-     "consumed": true
+     "consumed": true,
+     "provider": "infinityexpansion"
     }
    ],
    "outputs": [
@@ -20466,12 +20472,21 @@
      "qty": 1
     }
    ],
-   "matching": "POSITIONAL_FIRST_MATCH",
-   "timing": null,
+   "matching": "SLOTWISE",
+   "timing": {
+    "trigger": "PLAYER_CLICK"
+   },
    "conditions": [
-    "需安裝 infinityexpansion"
+    "需安裝 infinityexpansion",
+    "需儲存電量 20000"
    ],
-   "inputProvider": "infinityexpansion",
+   "requiredCharge": 20000,
+   "chargeAfterCraft": 0,
+   "limits": [
+    "成功合成後電量清空"
+   ],
+   "deviceProvider": "infinityexpansion",
+   "cardProvider": "dynatech",
    "crossProvider": true,
    "evidence": [
     "SOURCE_VERIFIED",
@@ -20491,7 +20506,8 @@
     {
      "id": "slimefun:VEX_DATA_CARD",
      "qty": 1,
-     "consumed": false
+     "consumed": false,
+     "provider": "dynatech"
     }
    ],
    "outputs": [
@@ -20518,9 +20534,11 @@
     "每次產出累積 2 XP"
    ],
    "limits": [
+    "輸出無空間時該次結果遺失",
     "模擬室耗電與週期取自 infinityexpansion 固定來源與預設設定"
    ],
-   "inputProvider": "infinityexpansion",
+   "deviceProvider": "infinityexpansion",
+   "cardProvider": "dynatech",
    "crossProvider": true,
    "evidence": [
     "SOURCE_VERIFIED",
@@ -20577,12 +20595,14 @@
     {
      "id": "minecraft:phantom_membrane",
      "qty": 128,
-     "consumed": true
+     "consumed": true,
+     "provider": "minecraft"
     },
     {
      "id": "slimefun:EMPTY_DATA_CARD",
      "qty": 1,
-     "consumed": true
+     "consumed": true,
+     "provider": "infinityexpansion"
     }
    ],
    "outputs": [
@@ -20591,12 +20611,21 @@
      "qty": 1
     }
    ],
-   "matching": "POSITIONAL_FIRST_MATCH",
-   "timing": null,
+   "matching": "SLOTWISE",
+   "timing": {
+    "trigger": "PLAYER_CLICK"
+   },
    "conditions": [
-    "需安裝 infinityexpansion"
+    "需安裝 infinityexpansion",
+    "需儲存電量 20000"
    ],
-   "inputProvider": "infinityexpansion",
+   "requiredCharge": 20000,
+   "chargeAfterCraft": 0,
+   "limits": [
+    "成功合成後電量清空"
+   ],
+   "deviceProvider": "infinityexpansion",
+   "cardProvider": "dynatech",
    "crossProvider": true,
    "evidence": [
     "SOURCE_VERIFIED",
@@ -20616,7 +20645,8 @@
     {
      "id": "slimefun:PHANTOM_DATA_CARD",
      "qty": 1,
-     "consumed": false
+     "consumed": false,
+     "provider": "dynatech"
     }
    ],
    "outputs": [
@@ -20637,9 +20667,11 @@
     "每次產出累積 2 XP"
    ],
    "limits": [
+    "輸出無空間時該次結果遺失",
     "模擬室耗電與週期取自 infinityexpansion 固定來源與預設設定"
    ],
-   "inputProvider": "infinityexpansion",
+   "deviceProvider": "infinityexpansion",
+   "cardProvider": "dynatech",
    "crossProvider": true,
    "evidence": [
     "SOURCE_VERIFIED",

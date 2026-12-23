@@ -25,7 +25,7 @@ Remove-Item -LiteralPath 'D:\SF5-TestServer\plugins\ObsfAddonProbe.jar'
 
 代理接手後以 `scripts/verify-addon-processing-probe.cjs` 比對；JAR SHA-256 不符時整批判為 `BINDING_FAIL`。
 
-驗證器未涵蓋（結果為 `NOT_COVERED`，維持原證據等級）：VoidHarvester、StoneworksFactory、StrainerBase、InfinityReactor、EnergyGenerator、MineralizedApiary、GearTransformer、PetalApothecary，以及任何含 `choices`（多選一）的裝置。跨附屬流程（`crossProvider`）不參與比對。
+驗證器未涵蓋（結果為 `NOT_COVERED`，維持原證據等級）：VoidHarvester、StoneworksFactory、StrainerBase、InfinityReactor、EnergyGenerator、MineralizedApiary、GearTransformer、PetalApothecary，以及任何含 `choices`（多選一）的裝置。跨附屬流程（`crossProvider`）另列一組，只與該提供者的資料卡比對，並要求 IE 的 JAR 雜湊相符。模擬室的耗電與週期不比對。
 
 探針只是指令觸發時的反射快照，沒有選方、消耗或交付事件。快照中若有欄位讀取失敗、重複 ID 或命名空間不符，該裝置不會判為相符。
 

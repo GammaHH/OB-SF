@@ -7,7 +7,7 @@ const EXECUTORS = ['process', 'tick', 'craft', 'getGeneratedOutput', 'findNextRe
 
 const EXTRA_EXECUTORS = { GearTransformer: ['update', 'getOutput', 'getType'] };
 
-const canonical = node => JSON.stringify(node, (key, value) => (key === 'line' ? undefined : value));
+const canonical = node => JSON.stringify(node, (key, value) => (key === 'line' || key === 'types' ? undefined : value));
 
 function shapeHash(vm, cls) {
     const names = [...EXECUTORS, ...(EXTRA_EXECUTORS[cls.name] || [])];
@@ -308,6 +308,11 @@ const environmental = {
     EnderEssence: 'GEO 資源，供給量依環境決定'
 };
 
+function craftingSemantics(charge, drains) {
+    return { matching: 'SLOTWISE', timing: { trigger: 'PLAYER_CLICK' }, conditions: charge === null ? [] : ['需儲存電量 ' + charge],
+        ...(charge === null ? {} : { requiredCharge: charge }), ...(drains ? { chargeAfterCraft: 0, limits: ['成功合成後電量清空'] } : {}) };
+}
+
 function sinkProcesses(vm, profile, processes, holds) {
     const priority = new Map();
     for (const call of vm.sinkCalls) {
@@ -324,8 +329,7 @@ function sinkProcesses(vm, profile, processes, holds) {
                 const slots = given.map(value => (value === null ? null : stack(value, '材料')));
                 const charge = number(object.fields.get('energy'));
                 processes.push({ machine, mechanism: 'PLAYER_CRAFT', slots, inputs: sum(slots.filter(Boolean)), outputs: [output],
-                    matching: 'SLOTWISE', priority: order, timing: { trigger: 'PLAYER_CLICK' },
-                    conditions: charge === null ? [] : ['需儲存電量 ' + charge], source: call.source });
+                    ...craftingSemantics(charge, object.type === 'MobDataInfuser'), priority: order, source: call.source });
             } else {
                 const inputs = sum(given.filter(value => value !== null).map(value => stack(value, '材料')));
                 processes.push({ machine, mechanism: 'ITEM_CONVERSION', inputs, outputs: [output], matching: 'UNORDERED_ID_SUM_FIRST_MATCH',
@@ -433,10 +437,13 @@ function injectedRecipes(snapshot, profile, processes, holds) {
     holds.push({ machine: injection.fuelMachine, code: 'INJECTION_FUEL_UNRESOLVED', reason: 'CustomFood 食物值不在快照內，料理發電機的跨附屬燃料未展開' });
 }
 
-function crossMachineRecipes(profile, events, processes, holds) {
+function crossMachineRecipes(profile, events, processes, holds, coreIds) {
     const cross = profile.crossMachines?.MobDataCard;
     if (!cross) return;
-    const shared = { inputProvider: cross.provider, crossProvider: true, evidence: ['SOURCE_VERIFIED'] };
+    const shared = { deviceProvider: cross.provider, cardProvider: profile.providerId, crossProvider: true, evidence: ['SOURCE_VERIFIED'] };
+    const own = new Set(events.map(event => event.id));
+    const owner = id => (id.startsWith('minecraft:') ? 'minecraft' : own.has(id) ? profile.providerId : coreIds.has(id) ? 'slimefun5' : cross.provider);
+    const owned = list => list.map(input => ({ ...input, provider: owner(input.id) }));
     for (const { object: card, id, slots, uncertain, source } of events) {
         if (card.type !== 'MobDataCard') continue;
         try {
@@ -444,13 +451,14 @@ function crossMachineRecipes(profile, events, processes, holds) {
             const tier = field(card, 'tier');
             const recipe = values(slots, id + ' 配方').map(value => (value === null ? null : stack(value)));
             const needs = '需安裝 ' + cross.provider;
-            processes.push({ machine: cross.infuser, mechanism: 'PLAYER_CRAFT', slots: recipe, inputs: sum(recipe.filter(Boolean)),
-                outputs: [{ id, qty: 1 }], matching: 'POSITIONAL_FIRST_MATCH', timing: null, conditions: [needs], ...shared, source });
-            processes.push({ machine: cross.chamber, mechanism: 'RANDOM_GENERATION', variant: id, inputs: [{ id, qty: 1, consumed: false }],
+            const semantics = craftingSemantics(cross.requiredCharge, true);
+            processes.push({ machine: cross.infuser, mechanism: 'PLAYER_CRAFT', slots: recipe, inputs: owned(sum(recipe.filter(Boolean))),
+                outputs: [{ id, qty: 1 }], ...semantics, conditions: [needs, ...semantics.conditions], ...shared, source });
+            processes.push({ machine: cross.chamber, mechanism: 'RANDOM_GENERATION', variant: id, inputs: owned([{ id, qty: 1, consumed: false }]),
                 outputs: weighted(field(card, 'drops'), id + ' drops'), timing: { ticks: cross.interval },
                 energyPerTick: cross.energy + integer(field(tier, 'energy'), 'tier.energy'), matching: 'CARD_ID',
                 conditions: [needs, '每次產出累積 ' + integer(field(tier, 'xp'), 'tier.xp') + ' XP'],
-                limits: ['模擬室耗電與週期取自 ' + cross.provider + ' 固定來源與預設設定'], ...shared, source });
+                limits: ['輸出無空間時該次結果遺失', '模擬室耗電與週期取自 ' + cross.provider + ' 固定來源與預設設定'], ...shared, source });
         } catch (error) {
             if (!(error instanceof Unresolved)) throw error;
             holds.push({ machine: cross.chamber, code: 'PROCESS_UNRESOLVED', reason: id + '：' + error.message, source });
@@ -484,7 +492,7 @@ function extractProcesses({ vm, profile, events = vm.events, snapshot = null, ma
     registryRecipes(vm, profile, events, processes, holds);
     injectedRecipes(snapshot, profile, processes, holds);
     sinkProcesses(vm, profile, processes, holds);
-    crossMachineRecipes(profile, events, processes, holds);
+    crossMachineRecipes(profile, events, processes, holds, vm.coreItemIds());
     foreignRegistrations(snapshot, profile, holds);
     for (const event of events) {
         const { object, id } = event;

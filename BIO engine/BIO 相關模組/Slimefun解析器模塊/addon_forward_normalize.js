@@ -51,9 +51,10 @@ function indexSnapshot(snapshot) {
 }
 const snapshotStack = value => (value ? { id: value.slimefunId ? 'slimefun:' + value.slimefunId : value.material, qty: value.amount } : null);
 
-function reconcile(entry, record) {
+function reconcile(entry, record, registrant) {
     if (!record) return { status: 'NOT_IN_SNAPSHOT', differences: [] };
     if (record.duplicate) return { status: 'DUPLICATE_RECORD', differences: [] };
+    if (record.addon !== registrant) return { status: 'WRONG_PROVIDER', differences: [] };
     if (record.state !== 'ENABLED') return { status: 'NOT_ENABLED', differences: [] };
     const differences = [];
     if (entry.type?.key !== record.recipeType) differences.push({ field: 'recipeType', source: entry.type?.key ?? null, registry: record.recipeType });
@@ -111,7 +112,7 @@ function assemble({ events, profile, source, coreIds, foreignIds = new Map(), na
         const slots = event.slots?.k === 'array' ? event.slots.values.map(slotValue) : null;
         const output = slotValue(event.output ?? { ...event.stack, k: 'item' });
         const entry = { type, slots, output };
-        if (records) reconciliation.push({ id, ...(snapshotBound ? reconcile(entry, records.get(id)) : { status: 'UNBOUND', differences: [] }) });
+        if (records) reconciliation.push({ id, ...(snapshotBound ? reconcile(entry, records.get(id), source.pluginName) : { status: 'UNBOUND', differences: [] }) });
         const fail = (code, message) => {
             item.acquisition.push('UNRESOLVED');
             report('UNSUPPORTED', code, message, { itemId: id, source: event.source });

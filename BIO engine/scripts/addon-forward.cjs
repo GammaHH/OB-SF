@@ -116,8 +116,9 @@ function build({ addon, repositories, snapshotFile, materialFile, tagRoot, coreL
             sources: sources.map(entry => ({ layer: entry.layer, name: entry.name, commit: entry.commit, astSha256: entry.sha256 })),
             snapshot: snapshotBytes ? { file: path.basename(snapshotFile), sha256: sha256(snapshotBytes) } : null,
             jar: profile.jar || null,
+            providerJars: Object.fromEntries(Object.values(profile.crossMachines || {}).map(cross => [cross.providerJar.plugin, cross.providerJar.sha256])),
             binding: { snapshot: snapshotBinding, parity: parityBinding,
-                snapshotAddonJar: '快照未記錄附屬 JAR 雜湊，註冊一致僅代表內容相符' },
+                snapshotAddonJar: '快照未記錄附屬 JAR 雜湊，無法證明擷取當時的附屬 JAR；今日 JAR parity 不代表歷史身分或執行證明' },
             configReads: Object.fromEntries(vm.configReads)
         },
         items: assembled.items,
@@ -172,6 +173,7 @@ function report(result) {
             result.processes.filter(process => process.evidence.includes(level)).length])),
         '',
         '加工流程沒有任何一筆取得 EXECUTION_VERIFIED；實機註冊快照不含機器加工配方。',
+        'REGISTRATION_VERIFIED 只限已綁定快照所觀察到的註冊內容。' + result.inputs.binding.snapshotAddonJar + '。',
         '',
         '## 加工流程（依裝置）',
         '',

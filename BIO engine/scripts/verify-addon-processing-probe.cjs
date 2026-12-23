@@ -18,7 +18,7 @@ const slotwise = list => {
 const conversion = (inputs, outputs, ticks) => total(inputs) + '>' + total(outputs) + '@' + ticks;
 const weights = (list, qtyOf = entry => entry.qty) => {
     const sum = list.reduce((value, entry) => value + entry.weight, 0);
-    return list.map(entry => bare(entry.id) + '*' + qtyOf(entry) + '~' + (entry.weight / sum).toFixed(4)).sort().join('+');
+    return list.map(entry => bare(entry.id) + '*' + qtyOf(entry) + '~' + (entry.weight / sum)).sort().join('+');
 };
 const dumpWeighted = value => value.weighted.map.map(entry => ({ ...entry.key, weight: entry.value }));
 
@@ -28,17 +28,28 @@ const oneBlockEach = list => {
     return [...blocks].map(([id, weight]) => ({ id, qty: 1, weight }));
 };
 
+const close = (left, right) => Math.abs(left - right) <= 1e-6 * Math.max(Math.abs(left), Math.abs(right));
+const NUMBER = /~([0-9.]+(?:e-?[0-9]+)?)/g;
+const sameSignature = (left, right) => {
+    if (left.replace(NUMBER, '~') !== right.replace(NUMBER, '~')) return false;
+    const expected = [...left.matchAll(NUMBER)], actual = [...right.matchAll(NUMBER)];
+    return expected.every((match, index) => close(Number(match[1]), Number(actual[index][1])));
+};
+const productOf = recipe => (Array.isArray(recipe?.output) ? recipe.output[0]?.id : recipe?.output?.id);
+
 const byClass = {
     MachineBlockRecipe: (recipe, fields) => recipe.strings.map((value, index) => key(value) + '*' + recipe.amounts[index]).sort().join('+')
         + '>' + total([recipe.output]) + '@' + fields.ticksPerOutput,
     CraftingBlockRecipe: recipe => slotwise(recipe.recipe) + '>' + total([recipe.output])
 };
 
-function actualSignatures(mechanism, machine, item, dump) {
-    const fields = item.fields;
+function actualSignatures(mechanism, machine, item, dump, inScope) {
+    const fields = Array.isArray(item.fields.recipes)
+        ? { ...item.fields, recipes: item.fields.recipes.filter(recipe => !productOf(recipe) || inScope(productOf(recipe))) }
+        : item.fields;
     const shortName = item.className.split('.').at(-1);
     if (mechanism === 'ACCUMULATION') {
-        return dump.statics['SingularityConstructor.RECIPE_LIST']?.map(recipe => conversion([{ id: recipe.input.id, qty: recipe.amount }], [recipe.output], 'sum'));
+        return dump.statics['SingularityConstructor.RECIPE_LIST']?.filter(recipe => inScope(recipe.output.id)).map(recipe => conversion([{ id: recipe.input.id, qty: recipe.amount }], [recipe.output], 'sum'));
     }
     if (mechanism === 'BLOCK_TRANSFORM') {
         return dump.statics['Orechid.oreMap']?.map.map(entry => bare(entry.key) + '>' + weights(oneBlockEach(dumpWeighted(entry.value))));
@@ -52,7 +63,7 @@ function actualSignatures(mechanism, machine, item, dump) {
         return [fields.outputs.map(bare).sort().join(',') + '|chance=' + fields.chance + '|speed=' + fields.speed];
     }
     if (shortName === 'MobSimulationChamber') {
-        return dump.items.filter(card => card.fields.drops?.weighted)
+        return dump.items.filter(card => card.fields.drops?.weighted && inScope(bare(card.id)))
             .map(card => bare(card.id) + '>' + weights(dumpWeighted(card.fields.drops)));
     }
     if (shortName === 'ResourceSynthesizer') {
@@ -111,8 +122,9 @@ function quarryStatus(processes, item, dump) {
         }
         return result;
     };
-    const same = (process, expected) => process.outputs.length === expected.size && process.outputs.every(output =>
-        output.qty === speed && Math.abs((expected.get(bare(output.id)) ?? -1) - output.probability) < 1e-9);
+    const same = (process, expected) => process.outputs.length === expected.size
+        && new Set(process.outputs.map(output => bare(output.id))).size === expected.size
+        && process.outputs.every(output => output.qty === speed && close(expected.get(bare(output.id)) ?? -1, output.probability));
     const base = processes.filter(process => !process.variant);
     const variants = processes.filter(process => process.variant);
     if (base.length !== 1 || variants.length !== oscillators.length || !same(base[0], distribution(null))) return false;
@@ -135,15 +147,22 @@ function verify(dump, candidates) {
         items.set(id, item);
     }
     const unreadable = new Set((dump.failures || []).map(failure => 'slimefun:' + String(failure).split('.')[0]));
+    const owners = new Map(dump.items.map(item => ['slimefun:' + item.id, item.addon]));
+    const providers = new Map(dump.items.map(item => ['slimefun:' + item.id, item]));
+    const providerBound = Object.entries(candidates.inputs.providerJars || {}).every(([name, sha]) => dump.jarSha256?.[name] === sha)
+        && Object.keys(candidates.inputs.providerJars || {}).length > 0;
     const groups = new Map();
     for (const process of candidates.processes) {
-        if (!process.machine || process.crossProvider || process.mechanism === 'RECIPE_TYPE_REGISTRATION') continue;
-        groups.set(process.machine, [...(groups.get(process.machine) || []), process]);
+        if (!process.machine || process.mechanism === 'RECIPE_TYPE_REGISTRATION') continue;
+        const name = process.machine + (process.crossProvider ? ' (crossProvider)' : '');
+        groups.set(name, [...(groups.get(name) || []), process]);
     }
-    const machines = [...groups].sort(([a], [b]) => (a < b ? -1 : 1)).map(([machine, processes]) => {
-        const item = items.get(machine);
-        const result = (status, detail = {}) => ({ machine, expected: processes.length, status, ...detail });
-        if (binding !== 'BOUND') return result('BINDING_FAIL');
+    const machines = [...groups].sort(([a], [b]) => (a < b ? -1 : 1)).map(([label, processes]) => {
+        const [{ machine, crossProvider }] = processes;
+        const item = crossProvider ? providers.get(machine) : items.get(machine);
+        const inScope = id => (crossProvider ? owners.get(id) === plugin : !owners.has(id) || owners.get(id) === plugin);
+        const result = (status, detail = {}) => ({ machine: label, expected: processes.length, status, ...detail });
+        if (binding !== 'BOUND' || (crossProvider && !providerBound)) return result('BINDING_FAIL');
         if (!item) return result('MISSING_IN_DUMP');
         const involved = [machine, ...processes.map(process => process.variant).filter(Boolean)];
         if (involved.some(id => duplicates.has(id))) return result('DUPLICATE_IN_DUMP');
@@ -153,13 +172,13 @@ function verify(dump, candidates) {
         try {
             if (processes.some(process => [...process.inputs, ...process.outputs].some(value => value.choices))) return result('NOT_COVERED');
             if (shortName === 'Quarry') return result(quarryStatus(processes, item, dump) ? 'MATCH' : 'MISMATCH');
-            const actual = actualSignatures(processes[0].mechanism, machine, item, dump);
+            const actual = actualSignatures(processes[0].mechanism, machine, item, dump, inScope);
             if (!actual) return result('MISSING_IN_DUMP');
             const left = processes.map(process => expectedSignature(process, shortName)).sort();
             const right = actual.sort();
             const remaining = [...right];
             const missing = left.filter(value => {
-                const index = remaining.indexOf(value);
+                const index = remaining.findIndex(other => sameSignature(value, other));
                 if (index < 0) return true;
                 remaining.splice(index, 1);
                 return false;

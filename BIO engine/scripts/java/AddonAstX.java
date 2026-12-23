@@ -59,11 +59,15 @@ public class AddonAstX {
         }
         if (tree instanceof LambdaExpressionTree t) {
             List<Object> params = new ArrayList<>();
-            for (VariableTree p : t.getParameters()) params.add(p.getName().toString());
+            List<Object> types = new ArrayList<>();
+            for (VariableTree p : t.getParameters()) {
+                params.add(p.getName().toString());
+                types.add(p.getType() == null ? null : p.getType().toString());
+            }
             Object body = t.getBodyKind() == LambdaExpressionTree.BodyKind.EXPRESSION
                 ? List.of(obj("k", "return", "v", expr(t.getBody()), "line", line(t)))
                 : statements((StatementTree) t.getBody());
-            return obj("k", "lambda", "params", params, "body", body);
+            return obj("k", "lambda", "params", params, "types", types, "body", body);
         }
         if (tree instanceof MemberReferenceTree t) return obj("k", "methodref", "o", expr(t.getQualifierExpression()), "n", t.getName().toString());
         if (tree instanceof BinaryTree t) return obj("k", "binary", "op", t.getKind().name(),
@@ -137,7 +141,8 @@ public class AddonAstX {
             for (StatementTree s : method.getBody().getStatements()) body.addAll(statements(s));
         }
         return obj("name", method.getName().toString(), "isStatic", method.getModifiers().getFlags().contains(Modifier.STATIC),
-            "params", params, "body", body, "line", line(method));
+            "params", params, "returns", method.getReturnType() == null ? null : method.getReturnType().toString(),
+            "body", body, "line", line(method));
     }
 
     static Map<String, Object> collect(ClassTree tree, String packageName, String file, String name, String superName) {
