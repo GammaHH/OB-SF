@@ -2,7 +2,7 @@
 const test=require('node:test'), assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'../..');
-const view=require('../../BIO engine/bio_review_decisions_view.js');
+const view=require('../../BIO engine/normalized_review_form.js');
 const form=require('../../BIO engine/normalized_review_form.js');
 const reader=require('../../BIO engine/BIO 相關模組/搜尋介面模塊/bio_reader_v4.js');
 const catalog=require('../../BIO engine/p5-identity.json');

@@ -215,7 +215,7 @@ test('existing BIO form distinguishes its formal default from the source review 
     assert.equal(fs.readFileSync(path.join(f.root, target), 'utf8'), original);
 });
 
-test('normalized START targets one item, preserves drafts and keeps saved decisions',t=>{
+test('normalized START targets one item, preserves drafts and keeps saved decisions',async t=>{
     const f=fixture(t);
     const data=input();
     data.items.push({
@@ -293,7 +293,22 @@ test('normalized START targets one item, preserves drafts and keeps saved decisi
     assert.equal(exists('@自動化BIO Preview'),false);
     assert.equal(read(source),JSON.stringify(data));
 
-    const reopened=cli('reopen','--target=slimefun:CARBON','--backup-current');
+    const view=require('../../BIO engine/bio_review_decisions_view.js');
+    const form=require('../../BIO engine/normalized_review_form.js');
+    const app={vault:{adapter:{read:async file=>read(file)}},workspace:{openLinkText:async page=>assert.equal(page,recipeReview)}};
+    const registry=JSON.parse(afterSave);
+    const row=view.decisionRows(registry).find(r=>r.target==='slimefun:CARBON');
+    assert.ok(row);
+    const snapshot=()=>[decisionsFile,recipeReview,baseReview,queue,source,'開發資料/review/bio-normalized-review.json'].map(read);
+    const before=snapshot();
+    await view.navigateReview(app,decisionsFile,registry,row);
+    assert.deepEqual(snapshot(),before);
+    const request=globalThis[Symbol.for('obsf.pendingReviewNavigation')].get(app.vault);
+    let reopened;
+    await form.confirmReopen(app,request,null,async (_app,_loadNode,selected)=>{
+        reopened=cli('reopen','--target='+selected.target,'--backup-current','--decision-fingerprint='+selected.fingerprint);
+        return {reopened:reopened.status===0,status:reopened.output};
+    });
     assert.equal(reopened.status,0,reopened.output);
     assert.match(reopened.output,/REOPENED: slimefun:CARBON/);
     assert.match(read(recipeReview),/- \[x\] `recipe-carbon`/);

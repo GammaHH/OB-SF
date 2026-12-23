@@ -18,7 +18,7 @@ function fixture(){
     old.change(id,rid,0,review);
     const mount=()=>{
         const doc={createElement:()=>({children:[],appendChild(x){this.children.push(x)},replaceChildren(){this.children=[]}})};
-        const ui=require('../../BIO engine/bio_review_decisions_view.js').mountDecisions(doc.createElement(),doc,open(),cat,presence);
+        const ui=require('../../BIO engine/normalized_review_form.js').mountDecisions(doc.createElement(),doc,open(),cat,presence);
         ui.item.value=id;ui.item.onchange();return ui;
     };
     return {storage,cat,state,open,old,review,mount};

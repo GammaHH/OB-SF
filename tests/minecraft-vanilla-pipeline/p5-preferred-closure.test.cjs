@@ -102,7 +102,7 @@ test('N1 UI requires explicit confirmation and keeps removed routes visible',()=
     const {open}=setup();
     const mount=cat=>{
         const doc={createElement:()=>({children:[],appendChild(x){this.children.push(x)},replaceChildren(){this.children=[]}})};
-        const ui=require('../../BIO engine/bio_review_decisions_view.js').mountDecisions(doc.createElement(),doc,open(cat),cat,()=> 'MISSING');
+        const ui=require('../../BIO engine/normalized_review_form.js').mountDecisions(doc.createElement(),doc,open(cat),cat,()=> 'MISSING');
         assert.ok(ui.item.children.some(x=>x.value===id));
         ui.item.value=id;ui.item.onchange();return ui;
     };
