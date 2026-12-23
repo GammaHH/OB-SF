@@ -46,6 +46,18 @@ const forwardProfiles = Object.freeze({
             'quarry-options.resources.netherrack': true
         }),
         calls: Object.freeze({ 'InfinityExpansion.environment': Object.freeze({ k: 'enum', type: 'Environment', name: 'LIVE' }) }),
+        shapeLocks: Object.freeze({
+            MobSimulationChamber: 'f4380c68414cb59a',
+            VoidHarvester: 'f2df1e836f7c2de4',
+            StoneworksFactory: '65b4193238927d4c',
+            SingularityConstructor: 'fb17bc4670a54582',
+            ResourceSynthesizer: '5120755cc6aa855c',
+            MaterialGenerator: 'b997e3d5c17ce8de',
+            GrowingMachine: 'e0c2446386350552',
+            Quarry: '8840f8a10aadfd09',
+            StrainerBase: '9d370789234f1153',
+            InfinityReactor: 'cc1cc289039c8d95',
+            EnergyGenerator: '0b48e58f700e575d' }),
         sinks: Object.freeze([
             Object.freeze({ owner: 'MachineBlock', method: 'addRecipe' }),
             Object.freeze({ owner: 'CraftingBlock', method: 'addRecipe' })

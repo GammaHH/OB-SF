@@ -109,8 +109,8 @@ function createVm({ sources, profile, materials, tags, sinks = [] }) {
                 value.enumName = constant.name;
                 value.ordinal = holder.constants.indexOf(constant);
                 statics.set(key, value);
-                if (constant.body) value = unknown('列舉常數自帶類別本體：' + constant.name);
-                else construct(value, holder, constant.args.map(arg => evaluate(arg, frame)), frame);
+                if (constant.body) value.overridden = new Set((constant.body.methods || []).map(method => method.name));
+                construct(value, holder, constant.args.map(arg => evaluate(arg, frame)), frame);
             } else if (field.v === null) value = null;
             else value = field.v.k === 'newarray' ? evaluate(field.v, frame) : evaluate(field.v, frame);
             if (value?.k === 'recipetype' && !value.constant) {
@@ -151,6 +151,7 @@ function createVm({ sources, profile, materials, tags, sinks = [] }) {
 
     function construct(object, cls, args, callerFrame, depth = 0) {
         if (depth > 40) { object.problem = '建構子鏈過深'; return; }
+        if (depth === 0 && !object.constructorArgs) object.constructorArgs = args;
         object.chain.push(cls.name);
         if (cls.layer === 'core' && cls.name === 'SlimefunItem') return slimefunItemBase(object, args);
         if (cls.layer === 'core' && cls.name === 'RecipeType') { object.recipeTypeArgs = args; return; }
@@ -1013,6 +1014,7 @@ function createVm({ sources, profile, materials, tags, sinks = [] }) {
 
     function objectCall(target, name, args, frame) {
         if (pluginCalls[name] && !args.length && chainOf(target.cls).some(cls => cls.name === 'AbstractAddon' || shortType(cls.extends) === 'JavaPlugin')) return pluginCalls[name](args);
+        if (target.overridden?.has(name)) return failCall('列舉常數覆寫方法 ' + target.enumName + '.' + name, args);
         if (name === 'ordinal' && target.enumName) return target.ordinal;
         if (name === 'name' && target.enumName) return target.enumName;
         const sink = methodsNamed(target.cls, name).find(method => sinks.some(value => value.owner === method.owner.name && value.method === name));
@@ -1131,7 +1133,7 @@ function createVm({ sources, profile, materials, tags, sinks = [] }) {
         return ids;
     }
 
-    return { run, coreItemIds, assumedCoreItems, unvisitedRegistrations, classOf, chainOf, methodsNamed, events, sinkCalls, diagnostics, configReads, itemObjects,
+    return { run, coreItemIds, assumedCoreItems, unvisitedRegistrations, classOf, chainOf, methodsNamed, events, enumValues: className => { const holder = classOf(className); return (holder?.constants || []).map(constant => readStatic({ holder, constant })); }, sinkCalls, diagnostics, configReads, itemObjects,
         staticValue: (className, name) => { const holder = classOf(className); const found = holder && staticField(holder, name); return found ? readStatic(found) : unknown('無此靜態欄位'); } };
 }
 
