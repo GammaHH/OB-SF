@@ -5,14 +5,17 @@ const { Dbl, isUnknown } = require('./addon_vm.js');
 
 const EXECUTORS = ['process', 'tick', 'craft', 'getGeneratedOutput', 'findNextRecipe', 'findNextFuel'];
 
+const EXTRA_EXECUTORS = { GearTransformer: ['update', 'getOutput', 'getType'] };
+
 const canonical = node => JSON.stringify(node, (key, value) => (key === 'line' ? undefined : value));
 
 function shapeHash(vm, cls) {
+    const names = [...EXECUTORS, ...(EXTRA_EXECUTORS[cls.name] || [])];
     const bodies = [];
     for (const owner of vm.chainOf(cls)) {
         if (owner.layer === 'core') break;
         for (const method of owner.methods || []) {
-            if (EXECUTORS.includes(method.name) && method.body) bodies.push([owner.name, method.name, method.params.length, method.body]);
+            if (names.includes(method.name) && method.body) bodies.push([owner.name, method.name, method.params.length, method.body]);
         }
     }
     if (!bodies.length) return null;
@@ -171,7 +174,7 @@ const families = {
         timing: { ticks: Math.ceil(integer(vm.staticValue('VoidHarvester', 'TIME'), 'TIME') / integer(field(object, 'speed'), 'speed')) },
         matching: 'NONE', conditions: ['OUTPUT_HAS_ROOM']
     }),
-    Quarry: ({ vm, object, emit }) => {
+    Quarry: ({ vm, object, events, emit }) => {
         const speed = integer(field(object, 'speed'), 'speed');
         const chance = integer(field(object, 'chance'), 'chance');
         const pool = values(field(object, 'outputs'), 'outputs').map(value => stack(value).id);
@@ -183,6 +186,39 @@ const families = {
             timing: { ticks: integer(vm.staticValue('Quarry', 'INTERVAL'), 'INTERVAL') }, matching: 'NONE',
             conditions: ['非地獄世界且設定停用時，地獄材料改出鵝卵石', '振盪器插槽會依其機率覆蓋礦物結果'],
             limits: ['未放置振盪器時的分布'] });
+        for (const { object: oscillator, id } of events) {
+            if (oscillator.type !== 'Oscillator') continue;
+            const rate = integer(field(oscillator, 'chance'), id + ' chance');
+            const chosen = 'minecraft:' + id.replace(/^slimefun:QUARRY_OSCILLATOR_/, '').toLowerCase();
+            const boosted = new Map([['minecraft:cobblestone', 1 - 1 / chance]]);
+            for (const [output, count] of counts) boosted.set(output, (boosted.get(output) || 0) + count / pool.length / chance * (1 - rate));
+            boosted.set(chosen, (boosted.get(chosen) || 0) + rate / chance);
+            emit({ mechanism: 'RANDOM_GENERATION', variant: id, inputs: [{ id, qty: 1, consumed: false }],
+                outputs: [...boosted].map(([output, probability]) => ({ id: output, qty: speed, probability })),
+                timing: { ticks: integer(vm.staticValue('Quarry', 'INTERVAL'), 'INTERVAL') }, matching: 'CARD_ID',
+                conditions: ['放置 ' + id + '；非地獄世界且設定停用時，地獄材料改出鵝卵石'] });
+        }
+    },
+    GearTransformer: ({ vm, object, emit, hold }) => {
+        const keepsSlimefun = need(vm.staticValue('GearTransformer', 'SF'), 'SF');
+        const names = name => values(vm.staticValue('GearTransformer', name), name);
+        for (const [recipe, types, materials] of [['TOOL_RECIPE', 'TOOL_TYPES', 'TOOL_MATERIALS'], ['ARMOR_RECIPE', 'ARMOR_TYPES', 'ARMOR_MATERIALS']]) {
+            const ingredients = names(recipe).map(value => stack(value));
+            const tiers = names(materials);
+            for (const type of names(types)) {
+                const gear = tiers.map(tier => ({ id: 'minecraft:' + (tier + type).toLowerCase(), qty: 1 }));
+                ingredients.forEach((ingredient, index) => {
+                    const output = { id: 'minecraft:' + (tiers[index] + type).toLowerCase(), qty: 1 };
+                    if (ingredient.id === 'minecraft:chain') {
+                        hold('MATERIAL_UNAVAILABLE', output.id + ' 的材料 XMaterial.CHAIN 在 26.1.2 沒有同名 Material，MaterialCompat.safe 的實際回傳需執行驗證');
+                        return;
+                    }
+                    emit({ mechanism: 'ITEM_CONVERSION', inputs: [{ id: null, qty: 1, consumed: true, choices: gear }, { ...ingredient, consumed: true }],
+                        outputs: [output], timing: null, matching: 'GEAR_TYPE_AND_MATERIAL', energyPerUse: integer(field(object, 'energy'), 'energy'),
+                        conditions: ['保留輸入裝備的物品資料', ...(keepsSlimefun === true ? [] : ['設定停用時不接受 Slimefun 物品'])] });
+                });
+            }
+        }
     },
     MobSimulationChamber: ({ object, events, emit }) => {
         const base = integer(field(object, 'energy'), 'energy');
@@ -246,8 +282,7 @@ const nonRecipe = {
     BandaidManager: '裝備飾帶裝卸，屬物品狀態轉換',
     ChippingGenerator: '以任意可損耗工具耐久作燃料，非固定物品配方',
     CokeOvenController: null,
-    AdvancedAnvil: '裝備附魔合併，屬物品狀態轉換',
-    GearTransformer: '裝備材質轉換，保留物品狀態',
+    AdvancedAnvil: '附魔合併的輸出由兩個輸入的附魔動態決定，無法列舉',
     MobDataInfuser: null,
     InfinityWorkbench: null,
     StorageForge: null,
@@ -424,7 +459,8 @@ function extractProcesses({ vm, profile, events = vm.events, snapshot = null }) 
         const emitted = [];
         const emit = record => emitted.push({ machine: id, energyPerTick: energyOf(object), conditions: [], ...record, source: event.source });
         try {
-            family({ vm, object, events, emit });
+            const hold = (code, reason) => holds.push({ machine: id, code, reason, source: event.source });
+            family({ vm, object, events, emit, hold });
             processes.push(...emitted);
         } catch (error) {
             if (!(error instanceof Unresolved)) throw error;

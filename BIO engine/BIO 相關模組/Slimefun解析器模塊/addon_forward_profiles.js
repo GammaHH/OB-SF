@@ -48,7 +48,7 @@ const forwardProfiles = Object.freeze({
             'quarry-options.resources.netherrack': true
         }),
         calls: Object.freeze({ 'InfinityExpansion.environment': Object.freeze({ k: 'enum', type: 'Environment', name: 'LIVE' }) }),
-        shapeLocks: Object.freeze({
+        shapeLocks: Object.freeze({ GearTransformer: 'f78d58bfafaa140a',
             MobSimulationChamber: 'f4380c68414cb59a',
             VoidHarvester: 'f2df1e836f7c2de4',
             StoneworksFactory: '65b4193238927d4c',
@@ -110,7 +110,10 @@ const forwardProfiles = Object.freeze({
             'dynatech:ovening': Object.freeze({ machine: 'slimefun:DYNATECH_COAL_COKE_OVEN', mechanism: 'MULTIBLOCK_PROCESS',
                 timing: Object.freeze({ ticks: 160 }), matching: 'CONTAINER_CONTAINS_FIRST_MATCH',
                 conditions: Object.freeze(['多方塊結構有效', '輸入與輸出容器各一']) }),
-            'dynatech:tree_growth_chamber': null, 'dynatech:petal_apothecary': null, 'dynatech:orechid': 'VIA_DEVICE' }) }),
+            'dynatech:tree_growth_chamber': null,
+            'dynatech:petal_apothecary': Object.freeze({ machine: 'slimefun:DYNATECH_PETAL_APOTHECARY', mechanism: 'DROPPED_ITEM_CRAFT',
+                timing: null, matching: 'EXACT_STACKS_UNORDERED',
+                conditions: Object.freeze(['花藥台方塊可讀到水位，每次合成水位減一', '掉落物逐一吸入，堆疊與數量須完全相符', '登錄鍵為實驗配方']) }), 'dynatech:orechid': 'VIA_DEVICE' }) }),
         injection: Object.freeze({ provider: 'exoticgarden', addon: 'ExoticGarden',
             recipeTypes: Object.freeze(['exoticgarden:harvest_bush', 'exoticgarden:harvest_tree']),
             chambers: Object.freeze([Object.freeze({ machine: 'slimefun:DYNATECH_GROWTH_CHAMBER', ticks: 60 }),

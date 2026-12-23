@@ -220,7 +220,7 @@ test('pinned addon sources replay deterministically against the registry snapsho
                 return fs.readFileSync(path.join(out, addon + '.candidates.json'), 'utf8');
             } finally { fs.rmSync(out, { recursive: true, force: true }); }
         };
-        for (const [addon, items, processes] of [['infinityexpansion', 146, 263], ['dynatech', 123, 547]]) {
+        for (const [addon, items, processes] of [['infinityexpansion', 146, 333], ['dynatech', 123, 548]]) {
             const text = run(addon);
             assert.equal(run(addon), text);
             const result = JSON.parse(text);

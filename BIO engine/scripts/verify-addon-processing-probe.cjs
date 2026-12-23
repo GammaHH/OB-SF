@@ -87,7 +87,7 @@ function expectedSignature(process, shortName) {
 }
 
 function quarryExpected(processes) {
-    const [process] = processes;
+    const [process] = processes.filter(entry => !entry.variant);
     const cobble = process.outputs.find(value => value.id === 'minecraft:cobblestone');
     return { cobbleProbability: cobble.probability, ids: process.outputs.map(value => bare(value.id)).sort(), speed: cobble.qty };
 }
@@ -101,7 +101,7 @@ function quarryStatus(processes, item) {
     return speed === expected.speed && ids.join() === expected.ids.join() && Math.abs(probability - expected.cobbleProbability) < 1e-9;
 }
 
-const NOT_COMPARABLE = new Set(['VoidHarvester', 'StoneworksFactory', 'StrainerBase', 'InfinityReactor', 'EnergyGenerator', 'MineralizedApiary']);
+const NOT_COMPARABLE = new Set(['GearTransformer', 'PetalApothecary', 'VoidHarvester', 'StoneworksFactory', 'StrainerBase', 'InfinityReactor', 'EnergyGenerator', 'MineralizedApiary']);
 
 function verify(dump, candidates) {
     if (dump.schema !== 'OB-SF Addon Processing Probe 1') throw new Error('探針輸出格式不符');
@@ -122,6 +122,7 @@ function verify(dump, candidates) {
         const shortName = item.className.split('.').at(-1);
         if (NOT_COMPARABLE.has(shortName)) return result('NOT_COVERED');
         try {
+            if (processes.some(process => process.outputs.some(output => output.choices))) return result('NOT_COVERED');
             if (shortName === 'Quarry') return result(quarryStatus(processes, item) ? 'MATCH' : 'MISMATCH');
             const actual = actualSignatures(processes[0].mechanism, machine, item, dump);
             if (!actual) return result('MISSING_IN_DUMP');
