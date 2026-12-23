@@ -38,15 +38,15 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
         if (!candidates) return null;
         if (candidates.length === 1) return candidates[0];
         const pick = list => (list.length === 1 ? list[0] : null);
-        if (from) {
-            const nested = pick(candidates.filter(cls => cls.outer === from.name && cls.file === from.file)) ||
-                pick(candidates.filter(cls => cls.file === from.file));
-            if (nested) return nested;
-        }
         if (String(name).includes('.')) {
             const owner = String(name).replace(/<.*>/g, '').split('.').slice(0, -1).join('.');
             const exact = pick(candidates.filter(cls => cls.package === owner || cls.outer === owner.split('.').at(-1)));
             if (exact) return exact;
+        }
+        if (from) {
+            const nested = pick(candidates.filter(cls => cls.outer === from.name && cls.file === from.file)) ||
+                pick(candidates.filter(cls => cls.file === from.file));
+            if (nested) return nested;
         }
         const top = candidates.filter(cls => !cls.outer);
         const best = Math.min(...top.map(cls => rank[cls.layer]));
@@ -729,6 +729,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
         LinkedHashMap: () => mapValue(),
         EnumMap: () => mapValue(),
         TreeMap: () => mapValue(),
+        ConcurrentHashMap: () => mapValue(),
         Pair: args => ({ k: 'pair', first: args[0], second: args[1] }),
         RandomizedSet: () => ({ k: 'randomized', entries: [] })
     };
@@ -841,6 +842,13 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
     };
 
     const mapMethods = {
+        putIfAbsent: (target, [key, value]) => {
+            if (isUnknown(key)) { target.tainted = key.reason; return key; }
+            const existing = target.entries.get(keyOf(key));
+            if (existing && existing[1] !== null) return existing[1];
+            target.entries.set(keyOf(key), [key, value]);
+            return null;
+        },
         put: (target, [key, value]) => {
             if (isUnknown(key)) { target.tainted = key.reason; return key; }
             const previous = target.entries.get(keyOf(key))?.[1] ?? null;
@@ -879,6 +887,9 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
     const loggingCalls = new Set(['log', 'warning', 'info', 'warn', 'severe', 'registerWiki', 'registerTranslations', 'addItemHandler']);
 
     const staticCalls = {
+        'Validate.notNull': () => null,
+        'Validate.isTrue': () => null,
+        'Preconditions.checkArgument': () => null,
         'Preconditions.checkNotNull': args => { if (args[0] === null) throw javaThrow('checkNotNull ' + stack.slice(-4).map(f => f.cls?.name + ':' + f.line).join(' > ')); return args[0]; },
         'Objects.requireNonNull': args => { if (args[0] === null) throw javaThrow('checkNotNull ' + stack.slice(-4).map(f => f.cls?.name + ':' + f.line).join(' > ')); return args[0]; },
         'Arrays.copyOf': ([source, length]) => (source?.k === 'array' && Number.isInteger(length) && length >= 0 && length <= 10000

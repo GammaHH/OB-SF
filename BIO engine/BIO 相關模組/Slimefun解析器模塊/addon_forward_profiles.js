@@ -5,6 +5,7 @@ const slimefunCore = Object.freeze({ repository: 'Slimefun5/Slimefun5', commit: 
 
 const forwardProfiles = Object.freeze({
     infinityexpansion: Object.freeze({
+        pluginName: 'InfinityExpansion',
         providerId: 'infinityexpansion',
         repository: 'Slimefun5/InfinityExpansion',
         ref: 'v1.1.3.10',
@@ -64,6 +65,7 @@ const forwardProfiles = Object.freeze({
         ])
     }),
     dynatech: Object.freeze({
+        pluginName: 'DynaTech',
         providerId: 'dynatech',
         repository: 'Slimefun5/DynaTech',
         ref: 'v1.0.3.9',
