@@ -5,7 +5,7 @@ const strategies = ['', 'early', 'mid', 'late'];
 const stageNames = { '': '通用', early: '前期', mid: '中期', late: '後期' };
 const key = name => String(name).replace(/\.md$/i, '').normalize('NFC').toLowerCase();
 
-function inspectNormalizedReview(source, index, decisions, target) {
+function inspectNormalizedReview(source, index, decisions, target, { audit = false, sourceFor } = {}) {
     const documents = new Map(index.documents.map(doc => [doc.path, doc]));
     const aliases = new Map(), overlays = new Map(), parsed = new Map();
     function indexNames(id, names) {
@@ -23,13 +23,30 @@ function inspectNormalizedReview(source, index, decisions, target) {
         const found = index.inventory.get(kind, id);
         return found.presence === 'PRESENT' ? found.matches[0].path : null;
     };
-    for (const item of source.items) {
-        const decision = decisions[item.id];
-        if (!decision?.reviewed || decision.fingerprint !== source.fingerprint) continue;
-        const id = match('item', item.id) || item.id;
-        overlays.set(id, { item, decision });
-        indexNames(id, [item.id, decision.name, item.localizedName,
-            item.id.startsWith('slimefun:') ? item.id.slice('slimefun:'.length) : null]);
+    const blocked=new Map();
+    const itemsBySource=new Map();
+    for(const [canonical,decision] of Object.entries(decisions)){
+        const own=audit && sourceFor ? sourceFor(canonical) : source;
+        const id=match('item',canonical) || canonical;
+        if(own && !itemsBySource.has(own))
+            itemsBySource.set(own,new Map(own.items.map(item=>[item.id,item])));
+        const item=itemsBySource.get(own)?.get(canonical);
+        if(audit){
+            if(index.inventory.get('item',canonical).presence==='CONFLICT')blocked.set(id,'身分衝突');
+            else if(!decision.reviewed)blocked.set(id,'需重新審核');
+            else if(!own || !decision.fingerprint)blocked.set(id,'缺少可核對的來源');
+            else if(decision.fingerprint!==own.fingerprint ||
+                (decision.provider_id && decision.provider_id!==own.provider_id))blocked.set(id,'決策版本過期');
+            else if(!item)blocked.set(id,'已失效');
+            if(blocked.has(id)){
+                indexNames(id,[canonical,decision.name]);
+                continue;
+            }
+        }
+        if(!item || !decision.reviewed || decision.fingerprint!==own.fingerprint)continue;
+        overlays.set(id,{item,decision});
+        indexNames(id,[canonical,decision.name,item.localizedName,
+            canonical.startsWith('slimefun:') ? canonical.slice('slimefun:'.length) : null]);
     }
     const resolve = name => {
         if (documents.has(name + '.md')) return name + '.md';
@@ -56,6 +73,7 @@ function inspectNormalizedReview(source, index, decisions, target) {
         return [reference(ingredient.id)];
     }
     function load(id, stage) {
+        if(blocked.has(id))return {groups:[{kind:'recipe',references:[{target:null,label:blocked.get(id)}]}]};
         const overlay = overlays.get(id);
         const keepStage = stage && documents.has(id) && routes(id).some(route => route.preferredStages?.includes(stage));
         const useFormal = overlay && documents.has(id) && (overlay.decision.preferredUpdate?.mode === 'preserve' || keepStage) &&
@@ -66,7 +84,8 @@ function inspectNormalizedReview(source, index, decisions, target) {
                 ? [pendingAcquisition(decision.obtainment)] : [] };
             const chosen = decision.stageRecipeIds?.[stage] || decision.recipeId;
             const recipe = item.recipes.find(route => route.recipeId === chosen);
-            if (!recipe) return null;
+            if (!recipe) return audit ? {override:Boolean(stage && decision.stageRecipeIds?.[stage]),
+                groups:[{kind:'recipe',references:[{target:null,label:'已失效 '+chosen}]}]} : null;
             const groups = recipe.ingredients.map(ingredient => ({
                 kind: 'material', references: normalizedReferences(ingredient)
             }));

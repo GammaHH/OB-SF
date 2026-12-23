@@ -98,14 +98,15 @@ function readDraft(text) {
         throw new Error('審核路線標記缺失或重複');
     const chosen = recipes.filter(recipe => recipe.checked).map(recipe => recipe.id);
     if (externalRows[0][1] !== ' ') chosen.push(externalRoute);
-    return { fingerprint, itemToken: start[1], start: start.index, end, block, fields, recipes, stageRecipeIds: readStageRoutes(block),
+    const parent=text.split(/^---\r?$/m)[1]?.match(/^p5CandidateParent: (sha256:[a-f0-9]{64})\r?$/m)?.[1];
+    return { fingerprint, parent, itemToken: start[1], start: start.index, end, block, fields, recipes, stageRecipeIds: readStageRoutes(block),
         preferredUpdate: readPreferredUpdate(block),
         route: chosen.length === 1 ? chosen[0] : '' };
 }
 
 function saveDraft(text, opened, values, roots) {
     const draft = readDraft(text);
-    if (draft.fingerprint !== opened.fingerprint || draft.block !== opened.block)
+    if (draft.parent !== opened.parent || draft.fingerprint !== opened.fingerprint || draft.block !== opened.block)
         throw new Error('審核內容已變更，請重新開啟頁面後再儲存');
     const fields = Object.fromEntries(Object.keys(fieldLabels).map(key => [key, values[key].trim()]));
     if ([...Object.values(fields), values.route].some(value => /[\r\n]/.test(value))) throw new Error('欄位請使用單行文字');
@@ -193,12 +194,314 @@ async function runReviewCLI(app, loadNode, opened, advance, report) {
     return (await readState()).current !== state.current;
 }
 
+function bindCandidate(opened, id, context, readCandidate) {
+    const saved=readCandidate(context,id);
+    if (opened.parent!==saved.parent || opened.itemToken!==btoa(id).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'') ||
+        !opened.recipes.some(recipe=>recipe.id===saved.recipe)) throw Error('STALE_DECISION');
+    return {
+        recipe:saved.recipe,
+        verify(route) {
+            const current=readCandidate(context,id);
+            if(route!==saved.recipe || current.revision!==saved.revision || current.recipe!==saved.recipe)
+                throw Error('STALE_DECISION');
+        }
+    };
+}
+
+async function runDecisionReopen(app, loadNode, row) {
+    const { execFile } = loadNode('node:child_process');
+    const fs = loadNode('node:fs/promises'), path = loadNode('node:path');
+    const root = app.vault.adapter.getBasePath?.() || app.vault.adapter.basePath;
+    if (!root) throw new Error('無法取得 Vault 本機路徑');
+    const args = [path.join(root, cli), 'review', 'reopen'];
+    if (row.adapter === 'minecraft') args.push(row.id, '--source=minecraft');
+    else args.push('--decision-fingerprint=' + row.fingerprint);
+    args.push('--target=' + row.target, '--backup-current');
+    const logs = path.join(root, '開發資料/logs');
+    await fs.mkdir(logs, { recursive: true });
+    const log = await fs.mkdtemp(path.join(logs, 'decision-reopen-' + new Date().toISOString().replace(/[:.]/g, '-') + '-'));
+    const { error, stdout, stderr } = await new Promise(resolve =>
+        execFile('node.exe', args, { cwd: root, encoding: 'utf8', windowsHide: true },
+            (error, stdout, stderr) => resolve({ error, stdout, stderr })));
+    await Promise.all([fs.writeFile(path.join(log, 'stdout.log'), stdout), fs.writeFile(path.join(log, 'stderr.log'), stderr)]);
+    const reopened = row.adapter === 'minecraft' ? /^Reopened (?:Recipe|Base) Decision:/m.test(stdout) :
+        stdout.split(/\r?\n/).includes('REOPENED: ' + row.target);
+    return { reopened: reopened && (!error || row.adapter === 'minecraft' && error.code === 3),
+        status: [stdout.trim(), stderr.trim(), error?.message, '日誌：' + log].filter(Boolean).join('\n') };
+}
+
+
+async function candidateContext(app,dv,parent,storage=globalThis.localStorage) {
+    const adapter=app.vault.adapter;
+    const helper={exports:{}};
+    new Function('module',await adapter.read('BIO engine/BIO 相關模組/搜尋介面模塊/bio_reader_v4.js'))(helper);
+    const reader=helper.exports;
+    const base=await reader.loadCatalog(adapter);
+    const catalog=parent===undefined || parent===base.parent ? base : await reader.loadCatalog(adapter,parent);
+    const vaultKey=adapter.getBasePath?.() || app.vault.getName();
+    if(!vaultKey || !storage)throw Error('MISSING_SCOPE');
+    function presence(id) {
+        const matches=dv.pages().array().filter(p=>!p.preview_manifest &&
+            !p.file.path.startsWith('@自動化BIO Preview/') && !/(?:^|\/)preview\//i.test(p.file.path) &&
+            reader.pageIdentity(p)===id);
+        return matches.length>1?'CONFLICT':matches.length?'PRESENT':'MISSING';
+    }
+    const log=reader.decisionLog(storage,'obsf:p5:decision:v1:'+vaultKey+':',catalog,
+        catalog===base?undefined:base,presence);
+    return {log,catalog,presence,canonicalEntry:reader.canonicalEntry};
+}
+
+function readCandidate({log,catalog,presence},id) {
+    if(!id)throw Error('請先選擇物品');
+    const saved=log.read(id);
+    if(saved.status)throw Error(saved.status);
+    if(!saved.recipe)throw Error('尚未保存候選');
+    if(!['PRESENT','MISSING'].includes(presence(id)))throw Error('BIO_CONFLICT');
+    if(saved.canonicalId!==id || saved.parent!==catalog.parent ||
+        catalog.routes[saved.recipe]?.output!==id)throw Error('STALE_DECISION');
+    return saved;
+}
+
+function mountDecisions(root,doc,log,catalog,presence,canonicalEntry=require("./BIO 相關模組/搜尋介面模塊/bio_reader_v4.js").canonicalEntry) {
+    const panel=doc.createElement('details');
+    panel.open=true;
+    root.appendChild(panel);
+    function el(tag,text='') {
+        const x=doc.createElement(tag);x.textContent=text;panel.appendChild(x);return x;
+    }
+    el('summary','HH 候選選方（本機草稿，與正式 Preferred 分開）');
+    const item=el('select'),recipe=el('select'),status=el('p');
+    const option=(select,text,value)=>{
+        const x=doc.createElement('option');x.textContent=text;x.value=value;select.appendChild(x);
+    };
+    option(item,'選擇物品','');
+    const routes=Object.entries(catalog.routes);
+    const title=id=>canonicalEntry(catalog,id)?.display || '待確認';
+    for(const id of new Set([...routes,...Object.entries(log.prior?.routes||{})].map(([,v])=>v.output)))option(item,title(id)+' · '+id,id);
+    const checks={};
+    for(const [field,label] of Object.entries({recipe_review:'配方',identity_review:'物品身分',localization_review:'繁中名稱',display_review:'顯示'})){
+        const box=el('input');box.type='checkbox';checks[field]=box;el('span',label+'已核對');
+    }
+    const ack=el('input');ack.type='checkbox';el('span','確認這次操作（不改正式 BIO）');
+    const save=el('button','儲存或修改候選'),revoke=el('button','撤銷候選');
+    const migrate=el('button','確認沿用原決策至此候選');
+    const resolve=el('button','確認解除 HOLD 並保存重選');
+    const preview=el('button','Preview · 讀取已存候選');
+    const result=el('pre');
+    result.style && (result.style.whiteSpace='pre-wrap');
+    const back=el('button','返回修改');
+    back.onclick=()=>{result.textContent='';recipe.focus?.()};
+    preview.onclick=()=>{
+        try {
+            const saved=readCandidate({log,catalog,presence},item.value);
+            const route=catalog.routes[saved.recipe];
+            const name=id=>title(id)+' ['+id+']';
+            result.textContent=[
+                '候選決策預覽 · 非正式 BIO · 修訂 '+saved.revision,
+                name(item.value)+' × '+route.qty, name(route.machine),
+                route.inputs.map(x=>name(x.id)+' × '+x.qty).join('、'),saved.recipe,
+                '請在 BIO Recipe Review 載入、核對並重新計算，再產生 BIO Preview。'
+            ].join('\n');
+        } catch(error) { result.textContent='無法預覽 · '+error.message }
+    };
+    let revision,source,token;
+    function refresh() {
+        result.textContent='';
+        for(const box of Object.values(checks))box.checked=false;
+        ack.checked=false;revision=null;source=null;token=null;resolve.disabled=true;migrate.disabled=true;recipe.replaceChildren();option(recipe,'請明確選方','');
+        const id=item.value;
+        if(!id){status.textContent='尚未選擇物品';return}
+        try{
+            const saved=log.read(id);
+            for(const [rid,r] of routes.filter(([,v])=>v.output===id)){
+                const inputs=r.inputs.map(x=>title(x.id)+' × '+x.qty).join('、');
+                option(recipe,title(r.machine)+' · '+r.machine+' · '+inputs+' → '+r.qty+' · '+rid,rid);
+            }
+            if(saved.status){
+                const bio=presence(id);
+                if(!['MISSING','PRESENT'].includes(bio)){
+                    status.textContent='HOLD · BIO '+bio+' · 保留原決策，請先處理身分衝突';
+                    return;
+                }
+                if(saved.status==='MIGRATION_REQUIRED'){
+                    source=saved.source;migrate.disabled=false;
+                    status.textContent='原決策 '+saved.recipe+' 已核對，請確認沿用 · BIO '+bio;
+                }else{
+                    token=log.snapshot(id);resolve.disabled=false;
+                    status.textContent='HOLD 原決策 '+(saved.recipe||'')+' 保留，請重新選方、核對四項並確認 · BIO '+bio;
+                }
+                return;
+            }
+            revision=saved.revision;
+            status.textContent=(saved.recipe?'已保存 '+saved.recipe:'未保存')+' · BIO '+presence(id);
+        }catch{status.textContent='紀錄無法驗證，保留原資料，請人工確認'}
+    }
+    function apply(remove) {
+        try{
+            const id=item.value,rid=remove?null:recipe.value;
+            if(id && presence(id)==='CONFLICT')throw Error('身分衝突（BIO CONFLICT）');
+            if(!id||!ack.checked||revision===null||(!remove&&!rid))throw Error('請先選擇並勾選確認');
+            const row=catalog.routes[rid];
+            if(!remove && (!canonicalEntry(catalog,row?.machine)||!row.inputs.every(x=>canonicalEntry(catalog,x.id))))throw Error('身分待確認');
+            log.change(id,rid,revision,{item:id,recipe_id:rid,bio_existence:presence(id),
+                ...Object.fromEntries(Object.entries(checks).map(([k,x])=>[k,x.checked?'APPROVED':'PENDING']))});
+            refresh();
+        }catch(e){status.textContent='未儲存，請重新核對 '+(e.message==='STALE_DECISION'?'決策版本過期（STALE_DECISION）':e.message)}
+    }
+    item.onchange=refresh;recipe.onchange=()=>{ack.checked=false;for(const box of Object.values(checks))box.checked=false};
+    resolve.onclick=()=>{
+        if(!ack.checked || !token || !recipe.value){
+            status.textContent='待確認（HOLD）· 請重新選方並勾選最後確認';
+            return;
+        }
+        try{
+            const id=item.value,rid=recipe.value;
+            log.resolveHold(id,rid,token,{item:id,recipe_id:rid,
+                ...Object.fromEntries(Object.entries(checks).map(([k,x])=>[k,x.checked?'APPROVED':'PENDING']))});
+            refresh();
+        }catch(e){status.textContent='HOLD 未解除，請重新核對 '+e.message}
+    };
+    migrate.onclick=()=>{
+        if(!ack.checked || !source){status.textContent='待確認（HOLD）· 請勾選最後確認';return;}
+        try{log.migrate(item.value,source);refresh()}
+        catch{status.textContent='HOLD 遷移未確認，請重新讀取並人工核對 BIO 衝突'}
+    };
+    save.onclick=()=>apply(false);revoke.onclick=()=>apply(true);refresh();
+    return {item,recipe,status,ack,checks,save,revoke,migrate,resolve,preview,result,back};
+}
+async function previewReviewed(context,id,registry,run) {
+    const saved=readCandidate(context,id);
+    const decision=registry.normalizedTargets?.[id];
+    if(!decision?.reviewed || decision.recipeId!==saved.recipe || !decision.sourcePath)
+        throw Error('請先在 BIO Recipe Review 載入此候選並重新計算');
+    const output=await run(['preview','--normalized='+decision.sourcePath,'--target='+id,
+        '--candidate-recipe='+saved.recipe,'--candidate-parent='+saved.parent]);
+    const latest=readCandidate(context,id);
+    if(latest.revision!==saved.revision || latest.recipe!==saved.recipe ||
+        !output.dryRun || output.fingerprint!==decision.fingerprint ||
+        output.reviewedRoutes?.length!==1 || output.reviewedRoutes[0].canonicalId!==id ||
+        output.reviewedRoutes[0].recipeId!==saved.recipe)throw Error('STALE_DECISION');
+    return output;
+}
+
+async function renderCandidates(app,dv,panel,opened,loadNode) {
+    try {
+        const context=await candidateContext(app,dv,opened.parent);
+        const {log,catalog,presence,canonicalEntry}=context;
+        panel.createEl('p',{text:'Route Decision · '+Object.keys(catalog.routes).length+' 條 · '+catalog.parent});
+        const ui=mountDecisions(panel,panel.ownerDocument,log,catalog,presence,canonicalEntry);
+        const current=atob(opened.itemToken.replace(/-/g,'+').replace(/_/g,'/'));
+        ui.item.value=current;
+        ui.item.onchange();
+        const registryPath='BIO-相關介面/BIO Review Decisions.json';
+        const generate=panel.createEl('button',{text:'BIO Preview · 預演目前已重新計算的決策'});
+        generate.addEventListener('click',async()=>{
+            const id=ui.item.value;
+            generate.disabled=true;
+            ui.result.textContent='核對已審核決策中…';
+            try {
+                const root=app.vault.adapter.getBasePath?.();
+                if(!loadNode || !root)throw Error('請使用桌面版 Obsidian');
+                const registry=JSON.parse(await app.vault.adapter.read(registryPath));
+                const result=await previewReviewed(context,id,registry,args=>new Promise((resolve,reject)=>{
+                    loadNode('node:child_process').execFile('node.exe',[cli,...args],
+                        {cwd:root,encoding:'utf8',windowsHide:true},(error,stdout,stderr)=>{
+                            if(error)return reject(Error(stderr || error.message));
+                            try{ resolve(JSON.parse(stdout)) }catch(e){ reject(e) }
+                        });
+                }));
+                if(ui.item.value!==id)throw Error('STALE_DECISION');
+                const route=result.reviewedRoutes[0];
+                ui.result.textContent=['BIO Preview · 未寫檔',id,route.recipeId,
+                    route.existingPreferred==='preserve'?'保留既有正式 Preferred':'請核對以下預演內容',
+                    result.candidatePreview ?? '無需變更既有 BIO'].join('\n');
+            } catch(error) { ui.result.textContent='無法預演 · '+error.message }
+            finally { generate.disabled=false }
+        });
+    } catch(error) {
+        panel.createEl('p',{text:'無法啟用候選選方 · '+error.message});
+    }
+}
+
+const pendingReview = globalThis[Symbol.for('obsf.pendingReviewNavigation')] ??= new WeakMap();
+const cli = 'BIO engine/scripts/ob-cli.cjs';
+
+async function confirmReopen(app, request, loadNode, execute=runDecisionReopen) {
+    const vault=app.vault;
+    if(pendingReview.get(vault)!==request)throw Error('決策版本過期');
+    const session=runningReviews.get(vault) || {busy:false};
+    if(session.busy)throw Error('另一筆審核正在執行');
+    runningReviews.set(vault,session);
+    session.busy=true;
+    try {
+        const registry=JSON.parse(await vault.adapter.read(request.registryPath));
+        const {row}=request;
+        const saved=(row.adapter==='normalized'?registry.normalizedTargets:registry.targets)?.[row.target];
+        if(!saved || JSON.stringify(saved)!==request.snapshot || pendingReview.get(vault)!==request)
+            throw Error('決策版本過期，請返回決策總覽重新核對');
+        const draft=await vault.adapter.read(activeReviewPath);
+        if(draft!==request.draft || pendingReview.get(vault)!==request)
+            throw Error('審核草稿已變更，請重新核對');
+        pendingReview.delete(vault);
+        const result=await execute(app,loadNode,row);
+        if(!result.reopened)throw Error(result.status);
+        await app.workspace.openLinkText(request.page,'',false);
+        return result.status;
+    } finally {
+        session.busy=false;
+        session.update?.();
+    }
+}
+
+function showMinecraftReturn(app,request,loadNode) {
+    const view=app.workspace.activeLeaf?.view;
+    if(view?.file?.path!==activeReviewPath || pendingReview.get(app.vault)!==request)
+        throw Error('未切換到指定審核頁或要求已過期');
+    const doc=view.containerEl.ownerDocument;
+    const dialog=doc.createElement('dialog');
+    dialog.className='modal';
+    dialog.setAttribute('aria-label','配方重新審核');
+    const cleanup=()=>{
+        if(pendingReview.get(app.vault)===request)pendingReview.delete(app.vault);
+        dialog.remove();
+    };
+    dialog.addEventListener('close',cleanup,{once:true});
+    try {
+        doc.body.appendChild(dialog);
+        showReturn(app,dialog,loadNode,()=>dialog.close());
+        dialog.showModal();
+    } catch(error){cleanup();throw error}
+}
+
+function showReturn(app,panel,loadNode,close=()=>{}) {
+    const request=pendingReview.get(app.vault);
+    if(!request)return false;
+    const {row}=request;
+    panel.createEl('p',{text:'準備重新審核 '+row.target+' ｜ '+row.detail+' ｜ '+(row.fingerprint||'來源版本待確認')});
+    panel.createEl('p',{text:'尚未變更決策。確認後會依既有流程備份及切換草稿，將目標退回審核。'});
+    const message=panel.createEl('p');
+    const confirm=panel.createEl('button',{text:'確認退回此項重新審核'});
+    confirm.disabled=!loadNode;
+    confirm.addEventListener('click',async()=>{
+        confirm.disabled=true;
+        try { message.textContent=await confirmReopen(app,request,loadNode);close() }
+        catch(error){message.textContent=error.message}
+    });
+    panel.createEl('button',{text:'取消並返回決策總覽'}).addEventListener('click',()=>{
+        if(pendingReview.get(app.vault)===request)pendingReview.delete(app.vault);
+        close();
+        return app.workspace.openLinkText('BIO-相關介面/BIO Review Decisions.md','',false);
+    });
+    return true;
+}
+
 async function renderReviewForm(app, dv, providerId, loadNode = globalThis.require, existingPanel) {
     const panel = existingPanel ?? dv.el('div', '', { cls: 'normalized-review-form' });
     if (existingPanel) panel.replaceChildren();
     const message = panel.createEl('pre', { attr: { role: 'status', style: 'white-space: pre-wrap' } });
     try {
         const path = dv.current()?.file?.path ?? activeReviewPath;
+        if(path===activeReviewPath && showReturn(app,panel,loadNode))return;
         const file = app.vault.getAbstractFileByPath(path);
         if (!file) throw new Error('找不到審核筆記：' + path);
         if (typeof app.vault.process !== 'function') throw new Error('此介面需要 Obsidian 的 Vault.process');
@@ -308,6 +611,24 @@ async function renderReviewForm(app, dv, providerId, loadNode = globalThis.requi
         session.refresh = () => renderReviewForm(app, dv, providerId, loadNode, panel);
         session.update();
         const report = text => { session.message = text; session.update(); };
+        let candidate;
+        if(providerId==='slimefun5') {
+            await renderCandidates(app,dv,panel,opened,loadNode);
+        }
+        if(providerId==='slimefun5' && opened.parent) {
+            const load=panel.createEl('button',{text:'載入本頁已存候選',attr:{type:'button'}});
+            load.addEventListener('click',async()=>{
+                if(session.busy)return;
+                try {
+                    const context=await candidateContext(app,dv,opened.parent);
+                    const id=atob(opened.itemToken.replace(/-/g,'+').replace(/_/g,'/'));
+                    candidate=bindCandidate(opened,id,context,readCandidate);
+                    route.value=candidate.recipe;
+                    showExternal();
+                    report('已載入 '+candidate.recipe+'，請核對名稱、資料夾及原 Preferred 保留方式，再重新計算。');
+                } catch(error) { report('無法載入候選 · '+error.message) }
+            });
+        }
         async function saveAndRun(action) {
             if (session.busy) return;
             if (!route.value) return report(routeMissing);
@@ -319,7 +640,10 @@ async function renderReviewForm(app, dv, providerId, loadNode = globalThis.requi
                 const values = { name: name.value, folder: folder.value, route: route.value,
                     obtainment: obtainment.value, stageRecipeIds,
                     ...(formal ? { preferredUpdate: { mode: preferredMode.value, path: formal.path, sha256: formal.sha256 } } : {}) };
-                const saved = await app.vault.process(file, text => saveDraft(text, opened, values, roots));
+                const saved = await app.vault.process(file, text => {
+                    candidate?.verify(values.route);
+                    return saveDraft(text, opened, values, roots);
+                });
                 opened = readDraft(saved);
                 if (action) {
                     if (await runReviewCLI(app, loadNode, opened, action === 'next', report)) await session.refresh();
@@ -340,5 +664,5 @@ async function renderReviewForm(app, dv, providerId, loadNode = globalThis.requi
     }
 }
 
-module.exports = { stageLabels, readStageRoutes, stageRouteLines, reviewFormBlock, readDraft, saveDraft, renderReviewForm,
+module.exports = { showMinecraftReturn, confirmReopen, showReturn, candidateContext, readCandidate, previewReviewed, mountDecisions, bindCandidate, stageLabels, readStageRoutes, stageRouteLines, reviewFormBlock, readDraft, saveDraft, renderReviewForm,
     readPreferredUpdate, preferredUpdateLines };

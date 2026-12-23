@@ -13,10 +13,14 @@ const { makeTagSnapshotLookup, tagGroupKey, verifyTagGroup } = require('./tag-re
 const { formalPreferred, validatePreferredUpdate, replacePreferred } = require('./normalized-preferred.cjs');
 const sha = text => createHash('sha256').update(text).digest('hex');
 const scalar = value => JSON.stringify(String(value));
-function generateNormalizedBatch(root, input, decisions, { write = false, targets = null, fromFormal = false, stamp = new Date().toISOString().replace(/[:.]/g,'-') } = {}) {
+function generateNormalizedBatch(root, input, decisions, { write = false, targets = null, fromFormal = false, candidate = null, stamp = new Date().toISOString().replace(/[:.]/g,'-') } = {}) {
     if (!/^[a-zA-Z0-9_-]+$/.test(stamp)) throw new Error('批次時間戳無效');
     if (fromFormal && !targets?.length) throw new Error('--from-formal 須明確指定 --target');
     const registry = normalizedSource(structuredClone(input));
+    if(candidate && (write || fromFormal || targets?.length!==1 ||
+        registry.provider_id!=='slimefun5' || !candidate.parent || registry.registryFingerprint!==candidate.parent ||
+        !candidate.recipe || decisions[targets[0]]?.recipeId!==candidate.recipe))
+        throw Error('STALE_DECISION');
     const snapshotFor = makeTagSnapshotLookup(root, registry.minecraftVersion);
     const eligible = registry.items.filter(item => targets ? targets.includes(item.id) :
         decisions[item.id]?.reviewed && decisions[item.id].fingerprint === registry.fingerprint);
@@ -49,14 +53,15 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
             aliases.set(key, identities);
         }
     }
-    const resolveName = value => {
-        if (value && reader.isManualMachine(value)) return 'manual';
-        const matches = aliases.get(normalize(value));
-        return matches?.size === 1 ? [...matches][0] : value;
-    };
+    const catalogPath=path.join(root,"BIO engine/p5-identity.json");
+    const bytes=fs.existsSync(catalogPath)?fs.readFileSync(catalogPath,"utf8").replace(/\r\n/g,"\n"):null;
+    const catalog=bytes===null?null:reader.validateCatalog(JSON.parse(bytes),sha(bytes),
+        fs.readFileSync(path.join(root,"BIO engine/p5-identity.sha256"),"utf8").trim());
     const routeKey = route => route.external ? JSON.stringify([route.provider, 'external', route.sourceText]) :
-        JSON.stringify([route.provider, routeKeys(route, resolveName).exact]);
+        JSON.stringify([route.provider, routeKeys(route, value=>resolveName(value,catalog,aliases,normalize)).exact]);
     function reference(id) {
+        if(registry.provider_id==='slimefun5' && !reader.canonicalEntry(catalog,id))throw Error('UNKNOWN_IDENTITY '+id);
+        if(!/^(minecraft:[a-z0-9_./-]+|slimefun:[A-Z0-9_.-]+)$/.test(id))throw Error("UNKNOWN_IDENTITY "+id);
         const match = inventory.get('item', id);
         if (match.presence === 'CONFLICT') throw new Error('材料 BIO 身分有歧義：' + id);
         if (match.presence === 'PRESENT') return { text: '[[' + match.matches[0].path.replace(/\.md$/i,'') + '|' + match.matches[0].name + ']]',
@@ -82,6 +87,7 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
     }
     for (const item of eligible) {
         if (!item.id.startsWith('slimefun:') && !item.id.startsWith('minecraft:')) throw new Error('此 namespace 尚未定義 BIO 身分 adapter：'+item.id);
+        if(registry.provider_id==="slimefun5"&&!reader.canonicalEntry(catalog,item.id))throw Error("UNKNOWN_OUTPUT "+item.id);
         const existing = inventory.get('item', item.id);
         if (fromFormal && existing.presence !== 'PRESENT') throw new Error('--from-formal 需要唯一正式 BIO：' + item.id);
         const queued = !fromFormal || Boolean(registry.completeness);
@@ -97,6 +103,7 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
         const target = decision.folder + '/' + decision.name + '.md';
         const providerFolder = providers.find(([folder]) => folder === decision.folder || decision.folder.startsWith(folder + '/'))?.[0];
         if (!providerFolder && existing.presence !== 'PRESENT') throw new Error('正式目的地的 Provider 與來源不符');
+        if ([...currentDocs.keys()].some(p=>p!==target && p.normalize("NFC").toLowerCase()===target.normalize("NFC").toLowerCase()))throw Error("PATH_CONFLICT");
         if (destinationPaths.has(target.toLowerCase())) throw new Error('同批正式目的地重複');
         destinationPaths.add(target.toLowerCase());
         if (existing.presence === 'PRESENT' && existing.matches[0].path !== target) throw new Error('既有 BIO 不可在生成時改名或搬移：' + item.id);
@@ -131,6 +138,10 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
             const parsed = reader.parseBIO([...headings(section), ...block].join('\n'));
             if (parsed.diagnostics.length || parsed.recipes.length !== 1) throw new Error('候選取得路線無法唯一解析：' + item.id);
             const route = parsed.recipes[0];
+            if(registry.provider_id==="slimefun5" && route.sourceRecipeId){
+                const bound=reader.canonicalView(route,catalog,item.id);
+                if(bound.identityError)throw Error(bound.identityError+" "+route.sourceRecipeId);
+            }
             if (expectedOutputs && JSON.stringify(reader.routeOutputSemantics(route)) !== JSON.stringify(expectedOutputs))
                 throw new Error('候選配方機率或副產物無法完整讀回：' + item.id);
             const ids = Array.isArray(recipeIdOrIds) ? recipeIdOrIds : recipeIdOrIds ? [recipeIdOrIds] : [];
@@ -212,11 +223,14 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
                 if (entry === 'SKIP') continue;
                 const recipe = entry || rawRecipe;
                 const ids = entry?.sourceRecipeIds || [rawRecipe.recipeId];
-                const machineId = recipe.machineId?.split(':').at(-1) || recipe.sourceType?.replace(/^RecipeType\./,'');
+                const machineId = recipe.machineId;
+                if(registry.provider_id==="slimefun5" && machineId && !/^slimefun:[A-Z0-9_.-]+$/.test(machineId))throw Error("UNKNOWN_MACHINE "+machineId);
+                const entryById=reader.canonicalEntry(catalog,machineId);
+                if(registry.provider_id==="slimefun5" && machineId && (!entryById?.machine?.mapped || !entryById.machine.classified || (entryById.machine.sourceTypes && !entryById.machine.sourceTypes.includes(recipe.sourceType))))throw Error("UNKNOWN_MACHINE "+machineId);
                 const machineLink = recipe.machineId ? reference(recipe.machineId).text : null;
                 const machine = reader.isManualMachine(recipe.machine) && recipe.machine ? recipe.machine :
                     machineLink?.startsWith('[[') ? machineLink :
-                    machineDictionary.machines.get(machineId) || recipe.machine || machineLink;
+                    entryById?.machine?.original || (registry.provider_id!=="slimefun5" && (machineDictionary.machines.get(machineId?.split(":").at(-1)) || recipe.machine)) || machineLink;
                 if (!machine || machine===recipe.machineId || /^[a-z]+:/.test(machine)) throw new Error('生產設備無法從共用 Mapping 確認：' + (recipe.machineId || recipe.sourceType));
                 const classified = classifyMachineRecipe({ machine, sourceType: recipe.sourceType, provider: provider.heading,
                     section: recipe.section || '常規' }, machineRules.rules);
@@ -281,7 +295,22 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
     for (const output of outputs) if (fs.existsSync(path.join(root,output.path))) throw new Error('輸出已存在：'+output.path);
     if (write) for (const output of outputs) { fs.mkdirSync(path.dirname(path.join(root,output.path)),{recursive:true}); fs.writeFileSync(path.join(root,output.path),output.text,{flag:'wx'}); }
     return { dryRun:!write, manifest:artifacts.length ? manifestPath : null, fingerprint:registry.fingerprint, previews:artifacts.map(value=>value.path),
+        ...(candidate ? {candidatePreview:artifacts[0]?.text ?? null,
+        reviewedRoutes:eligible.filter(item=>!fromFormal && decisions[item.id]?.recipeId)
+            .map(item=>({canonicalId:item.id,recipeId:decisions[item.id].recipeId,
+                existingPreferred:decisions[item.id].preferredUpdate?.mode ?? null}))} : {}),
         unchanged, routeDifferences,
         notSelected:registry.items.length-eligible.length, formalBIOsWritten:0 };
 }
-module.exports = { generateNormalizedBatch };
+function resolveName(value, catalog, aliases, normalize) {
+
+        if(catalog?.ambiguous.includes(normalize(value)))throw Error("AMBIGUOUS_IDENTITY "+value);
+        if (value && reader.isManualMachine(value)) return 'manual';
+        if(typeof value==="string" && value.includes(":")){
+            if(!reader.canonicalEntry(catalog,value))throw Error("UNKNOWN_IDENTITY "+value);
+            return "item:"+value;
+        }
+        const matches = aliases.get(normalize(value));
+        return matches?.size === 1 ? [...matches][0] : value;
+    }
+module.exports = { generateNormalizedBatch, resolveName };

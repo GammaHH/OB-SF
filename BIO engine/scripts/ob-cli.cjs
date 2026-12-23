@@ -292,6 +292,9 @@ function main() {
     if(command==='addon-parse') return child('addon-parser.cjs',args.slice(1));
     if(command==='review') return review();
     if(command==='preview') {
+        const candidate=option('candidate-recipe')!==undefined || option('candidate-parent')!==undefined ?
+            {recipe:option('candidate-recipe'),parent:option('candidate-parent')} : null;
+        if(candidate && (flag('write') || flag('from-formal') || !option('normalized')))throw Error('STALE_DECISION');
         if(!option('normalized')) return child('minecraft-bio-generator.cjs',args);
         const source = flag('from-formal') && JSON.parse(fs.readFileSync(inside(option('normalized')), 'utf8'));
         if(source && !source.completeness) {
@@ -302,7 +305,7 @@ function main() {
             return;
         }
         const ctx=context();
-        const result=generateNormalizedBatch(root,ctx.source,ctx.registry.normalizedTargets || {},{write:flag('write'),targets:option('target')?.split(',') || null,fromFormal:flag('from-formal')});
+        const result=generateNormalizedBatch(root,ctx.source,ctx.registry.normalizedTargets || {},{candidate,write:flag('write'),targets:option('target')?.split(',') || null,fromFormal:flag('from-formal')});
         console.log(JSON.stringify(result,null,2));
         return;
     }

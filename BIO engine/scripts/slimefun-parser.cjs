@@ -232,6 +232,10 @@ function main() {
         const { integrateApprovedP4 } = require('./lib/sf5-p4-registration-evidence.cjs');
         registry = integrateApprovedP4(registry, path.resolve(root, reconciliation), localizedNames, input.p4RegistrationEvidenceSource);
     }
+    if(option('armor-source')) {
+        const expansion=require('./lib/armor-helper.cjs')(registry,ast,fs.readFileSync(option('armor-source')),localizedNames,modernMaterialNames);
+        fs.writeFileSync(path.join(output,'ArmorDefinitions.json'),JSON.stringify(expansion,null,2),{flag:'wx'});
+    }
     const json = path.join(output,'Normalized Recipes.json'), manifest = path.join(output,'Slimefun Recipe Manifest.md');
     fs.writeFileSync(json, JSON.stringify(registry,null,2) + '\n', { flag: 'wx' });
     fs.writeFileSync(manifest, renderManifest(registry), { flag: 'wx' });

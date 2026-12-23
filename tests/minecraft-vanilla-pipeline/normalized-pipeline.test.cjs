@@ -215,7 +215,7 @@ test('existing BIO form distinguishes its formal default from the source review 
     assert.equal(fs.readFileSync(path.join(f.root, target), 'utf8'), original);
 });
 
-test('normalized START targets one item, preserves drafts and keeps saved decisions',t=>{
+test('normalized START targets one item, preserves drafts and keeps saved decisions',async t=>{
     const f=fixture(t);
     const data=input();
     data.items.push({
@@ -293,7 +293,22 @@ test('normalized START targets one item, preserves drafts and keeps saved decisi
     assert.equal(exists('@自動化BIO Preview'),false);
     assert.equal(read(source),JSON.stringify(data));
 
-    const reopened=cli('reopen','--target=slimefun:CARBON','--backup-current');
+    const view=require('../../BIO engine/bio_review_decisions_view.js');
+    const form=require('../../BIO engine/normalized_review_form.js');
+    const app={vault:{adapter:{read:async file=>read(file)}},workspace:{openLinkText:async page=>assert.equal(page,recipeReview)}};
+    const registry=JSON.parse(afterSave);
+    const row=view.decisionRows(registry).find(r=>r.target==='slimefun:CARBON');
+    assert.ok(row);
+    const snapshot=()=>[decisionsFile,recipeReview,baseReview,queue,source,'開發資料/review/bio-normalized-review.json'].map(read);
+    const before=snapshot();
+    await view.navigateReview(app,decisionsFile,registry,row);
+    assert.deepEqual(snapshot(),before);
+    const request=globalThis[Symbol.for('obsf.pendingReviewNavigation')].get(app.vault);
+    let reopened;
+    await form.confirmReopen(app,request,null,async (_app,_loadNode,selected)=>{
+        reopened=cli('reopen','--target='+selected.target,'--backup-current','--decision-fingerprint='+selected.fingerprint);
+        return {reopened:reopened.status===0,status:reopened.output};
+    });
     assert.equal(reopened.status,0,reopened.output);
     assert.match(reopened.output,/REOPENED: slimefun:CARBON/);
     assert.match(read(recipeReview),/- \[x\] `recipe-carbon`/);
@@ -596,6 +611,13 @@ test('SF5 pilot keeps registered and inherited production routes through Preview
         .map(recipe => recipe.machineId.split(':').at(-1)))];
     f.write('Recipe Mapping Draft.md', mapping.replaceAll('slimefun4', 'slimefun5').replaceAll('Slimefun4', 'Slimefun5') +
         allMachines.map(id => '| Slimefun5 | ' + id + ' | 常規 | true |\n').join(''));
+    require('../fixtures/p5-catalog.cjs')(f.write, {
+        'slimefun:BATTERY':'電池', 'slimefun:STEEL_INGOT':'鋼錠',
+        'slimefun:IRON_DUST':'鐵粉', 'slimefun:COPPER_INGOT':'銅錠', 'slimefun:SULFATE':'硫酸鹽',
+        'slimefun:ZINC_INGOT':'鋅錠', 'minecraft:redstone':'紅石', 'minecraft:iron_ingot':'鐵錠',
+        'slimefun:CARBON':'碳', 'slimefun:COMPRESSED_CARBON':'壓縮碳',
+        'minecraft:coal':'煤炭', 'minecraft:coal_block':'煤炭方塊', 'minecraft:diamond':'鑽石'
+    }, allMachines);
     for (const id of allMachines)
         f.write('SF-Test/' + id + '.md', '---\ntype: sf-item\nid: ' + id +
             '\n---\n# 合成/取得\n### 外部取得\n- 採集：測試。\n');
@@ -696,6 +718,9 @@ test('SF5 routes for a native item reuse its Minecraft BIO and link the same ite
     const f = fixture(t);
     const sf5Mapping = mapping.replaceAll('slimefun4', 'slimefun5').replaceAll('Slimefun4', 'Slimefun5');
     f.write('Recipe Mapping Draft.md', sf5Mapping);
+    require('../fixtures/p5-catalog.cjs')(f.write, {
+        'slimefun:CAN':'罐頭', 'minecraft:iron_ingot':'鐵錠', 'minecraft:raw_iron':'粗鐵'
+    });
     const data = input();
     data.provider_id = 'slimefun5';
     const nativeId = 'minecraft:iron_ingot';

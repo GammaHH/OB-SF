@@ -1,0 +1,596 @@
+[
+ {
+  "context": "freezer-true",
+  "tier": "slimefun:ELECTRIC_ORE_GRINDER",
+  "input": "minecraft:cobblestone",
+  "cases": [
+   [
+    6,
+    1,
+    [
+     [
+      "minecraft:gravel",
+      1
+     ]
+    ],
+    "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+    "/items/752/processingRecipes/6"
+   ],
+   [
+    43,
+    8,
+    [
+     [
+      "minecraft:sand",
+      1
+     ]
+    ],
+    "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+    "/items/752/processingRecipes/43"
+   ]
+  ],
+  "descending": false,
+  "setting": "NOT VERIFIED"
+ },
+ {
+  "context": "freezer-false",
+  "tier": "slimefun:ELECTRIC_ORE_GRINDER",
+  "input": "minecraft:cobblestone",
+  "cases": [
+   [
+    6,
+    1,
+    [
+     [
+      "minecraft:gravel",
+      1
+     ]
+    ],
+    "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+    "/items/752/processingRecipes/6"
+   ],
+   [
+    43,
+    8,
+    [
+     [
+      "minecraft:sand",
+      1
+     ]
+    ],
+    "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+    "/items/752/processingRecipes/43"
+   ]
+  ],
+  "descending": false,
+  "setting": "NOT VERIFIED"
+ },
+ {
+  "context": "freezer-true",
+  "tier": "slimefun:ELECTRIC_ORE_GRINDER",
+  "input": "minecraft:blackstone",
+  "cases": [
+   [
+    8,
+    1,
+    [
+     [
+      "minecraft:gravel",
+      1
+     ]
+    ],
+    "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+    "/items/752/processingRecipes/8"
+   ],
+   [
+    42,
+    8,
+    [
+     [
+      "minecraft:red_sand",
+      1
+     ]
+    ],
+    "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+    "/items/752/processingRecipes/42"
+   ]
+  ],
+  "descending": false,
+  "setting": "NOT VERIFIED"
+ },
+ {
+  "context": "freezer-false",
+  "tier": "slimefun:ELECTRIC_ORE_GRINDER",
+  "input": "minecraft:blackstone",
+  "cases": [
+   [
+    8,
+    1,
+    [
+     [
+      "minecraft:gravel",
+      1
+     ]
+    ],
+    "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+    "/items/752/processingRecipes/8"
+   ],
+   [
+    42,
+    8,
+    [
+     [
+      "minecraft:red_sand",
+      1
+     ]
+    ],
+    "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+    "/items/752/processingRecipes/42"
+   ]
+  ],
+  "descending": false,
+  "setting": "NOT VERIFIED"
+ },
+ {
+  "context": "freezer-true",
+  "tier": "slimefun:ELECTRIC_ORE_GRINDER",
+  "input": "minecraft:cobbled_deepslate",
+  "cases": [
+   [
+    20,
+    1,
+    [
+     [
+      "minecraft:gravel",
+      1
+     ]
+    ],
+    "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+    "/items/752/processingRecipes/20"
+   ],
+   [
+    59,
+    8,
+    [
+     [
+      "minecraft:sand",
+      1
+     ]
+    ],
+    "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+    "/items/752/processingRecipes/59"
+   ]
+  ],
+  "descending": false,
+  "setting": "NOT VERIFIED"
+ },
+ {
+  "context": "freezer-false",
+  "tier": "slimefun:ELECTRIC_ORE_GRINDER",
+  "input": "minecraft:cobbled_deepslate",
+  "cases": [
+   [
+    20,
+    1,
+    [
+     [
+      "minecraft:gravel",
+      1
+     ]
+    ],
+    "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+    "/items/752/processingRecipes/20"
+   ],
+   [
+    59,
+    8,
+    [
+     [
+      "minecraft:sand",
+      1
+     ]
+    ],
+    "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+    "/items/752/processingRecipes/59"
+   ]
+  ],
+  "descending": false,
+  "setting": "NOT VERIFIED"
+ },
+ {
+  "context": "freezer-true",
+  "tier": "slimefun:ELECTRIC_ORE_GRINDER_2",
+  "input": "minecraft:cobblestone",
+  "cases": [
+   [
+    6,
+    1,
+    [
+     [
+      "minecraft:gravel",
+      1
+     ]
+    ],
+    "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+    "/items/753/processingRecipes/6"
+   ],
+   [
+    43,
+    8,
+    [
+     [
+      "minecraft:sand",
+      1
+     ]
+    ],
+    "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+    "/items/753/processingRecipes/43"
+   ]
+  ],
+  "descending": false,
+  "setting": "NOT VERIFIED"
+ },
+ {
+  "context": "freezer-false",
+  "tier": "slimefun:ELECTRIC_ORE_GRINDER_2",
+  "input": "minecraft:cobblestone",
+  "cases": [
+   [
+    6,
+    1,
+    [
+     [
+      "minecraft:gravel",
+      1
+     ]
+    ],
+    "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+    "/items/753/processingRecipes/6"
+   ],
+   [
+    43,
+    8,
+    [
+     [
+      "minecraft:sand",
+      1
+     ]
+    ],
+    "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+    "/items/753/processingRecipes/43"
+   ]
+  ],
+  "descending": false,
+  "setting": "NOT VERIFIED"
+ },
+ {
+  "context": "freezer-true",
+  "tier": "slimefun:ELECTRIC_ORE_GRINDER_2",
+  "input": "minecraft:blackstone",
+  "cases": [
+   [
+    8,
+    1,
+    [
+     [
+      "minecraft:gravel",
+      1
+     ]
+    ],
+    "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+    "/items/753/processingRecipes/8"
+   ],
+   [
+    42,
+    8,
+    [
+     [
+      "minecraft:red_sand",
+      1
+     ]
+    ],
+    "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+    "/items/753/processingRecipes/42"
+   ]
+  ],
+  "descending": false,
+  "setting": "NOT VERIFIED"
+ },
+ {
+  "context": "freezer-false",
+  "tier": "slimefun:ELECTRIC_ORE_GRINDER_2",
+  "input": "minecraft:blackstone",
+  "cases": [
+   [
+    8,
+    1,
+    [
+     [
+      "minecraft:gravel",
+      1
+     ]
+    ],
+    "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+    "/items/753/processingRecipes/8"
+   ],
+   [
+    42,
+    8,
+    [
+     [
+      "minecraft:red_sand",
+      1
+     ]
+    ],
+    "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+    "/items/753/processingRecipes/42"
+   ]
+  ],
+  "descending": false,
+  "setting": "NOT VERIFIED"
+ },
+ {
+  "context": "freezer-true",
+  "tier": "slimefun:ELECTRIC_ORE_GRINDER_2",
+  "input": "minecraft:cobbled_deepslate",
+  "cases": [
+   [
+    20,
+    1,
+    [
+     [
+      "minecraft:gravel",
+      1
+     ]
+    ],
+    "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+    "/items/753/processingRecipes/20"
+   ],
+   [
+    59,
+    8,
+    [
+     [
+      "minecraft:sand",
+      1
+     ]
+    ],
+    "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+    "/items/753/processingRecipes/59"
+   ]
+  ],
+  "descending": false,
+  "setting": "NOT VERIFIED"
+ },
+ {
+  "context": "freezer-false",
+  "tier": "slimefun:ELECTRIC_ORE_GRINDER_2",
+  "input": "minecraft:cobbled_deepslate",
+  "cases": [
+   [
+    20,
+    1,
+    [
+     [
+      "minecraft:gravel",
+      1
+     ]
+    ],
+    "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+    "/items/753/processingRecipes/20"
+   ],
+   [
+    59,
+    8,
+    [
+     [
+      "minecraft:sand",
+      1
+     ]
+    ],
+    "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+    "/items/753/processingRecipes/59"
+   ]
+  ],
+  "descending": false,
+  "setting": "NOT VERIFIED"
+ },
+ {
+  "context": "freezer-true",
+  "tier": "slimefun:ELECTRIC_ORE_GRINDER_3",
+  "input": "minecraft:cobblestone",
+  "cases": [
+   [
+    6,
+    1,
+    [
+     [
+      "minecraft:gravel",
+      1
+     ]
+    ],
+    "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+    "/items/754/processingRecipes/6"
+   ],
+   [
+    43,
+    8,
+    [
+     [
+      "minecraft:sand",
+      1
+     ]
+    ],
+    "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+    "/items/754/processingRecipes/43"
+   ]
+  ],
+  "descending": false,
+  "setting": "NOT VERIFIED"
+ },
+ {
+  "context": "freezer-false",
+  "tier": "slimefun:ELECTRIC_ORE_GRINDER_3",
+  "input": "minecraft:cobblestone",
+  "cases": [
+   [
+    6,
+    1,
+    [
+     [
+      "minecraft:gravel",
+      1
+     ]
+    ],
+    "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+    "/items/754/processingRecipes/6"
+   ],
+   [
+    43,
+    8,
+    [
+     [
+      "minecraft:sand",
+      1
+     ]
+    ],
+    "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+    "/items/754/processingRecipes/43"
+   ]
+  ],
+  "descending": false,
+  "setting": "NOT VERIFIED"
+ },
+ {
+  "context": "freezer-true",
+  "tier": "slimefun:ELECTRIC_ORE_GRINDER_3",
+  "input": "minecraft:blackstone",
+  "cases": [
+   [
+    8,
+    1,
+    [
+     [
+      "minecraft:gravel",
+      1
+     ]
+    ],
+    "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+    "/items/754/processingRecipes/8"
+   ],
+   [
+    42,
+    8,
+    [
+     [
+      "minecraft:red_sand",
+      1
+     ]
+    ],
+    "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+    "/items/754/processingRecipes/42"
+   ]
+  ],
+  "descending": false,
+  "setting": "NOT VERIFIED"
+ },
+ {
+  "context": "freezer-false",
+  "tier": "slimefun:ELECTRIC_ORE_GRINDER_3",
+  "input": "minecraft:blackstone",
+  "cases": [
+   [
+    8,
+    1,
+    [
+     [
+      "minecraft:gravel",
+      1
+     ]
+    ],
+    "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+    "/items/754/processingRecipes/8"
+   ],
+   [
+    42,
+    8,
+    [
+     [
+      "minecraft:red_sand",
+      1
+     ]
+    ],
+    "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+    "/items/754/processingRecipes/42"
+   ]
+  ],
+  "descending": false,
+  "setting": "NOT VERIFIED"
+ },
+ {
+  "context": "freezer-true",
+  "tier": "slimefun:ELECTRIC_ORE_GRINDER_3",
+  "input": "minecraft:cobbled_deepslate",
+  "cases": [
+   [
+    20,
+    1,
+    [
+     [
+      "minecraft:gravel",
+      1
+     ]
+    ],
+    "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+    "/items/754/processingRecipes/20"
+   ],
+   [
+    59,
+    8,
+    [
+     [
+      "minecraft:sand",
+      1
+     ]
+    ],
+    "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+    "/items/754/processingRecipes/59"
+   ]
+  ],
+  "descending": false,
+  "setting": "NOT VERIFIED"
+ },
+ {
+  "context": "freezer-false",
+  "tier": "slimefun:ELECTRIC_ORE_GRINDER_3",
+  "input": "minecraft:cobbled_deepslate",
+  "cases": [
+   [
+    20,
+    1,
+    [
+     [
+      "minecraft:gravel",
+      1
+     ]
+    ],
+    "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+    "/items/754/processingRecipes/20"
+   ],
+   [
+    59,
+    8,
+    [
+     [
+      "minecraft:sand",
+      1
+     ]
+    ],
+    "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+    "/items/754/processingRecipes/59"
+   ]
+  ],
+  "descending": false,
+  "setting": "NOT VERIFIED"
+ }
+]

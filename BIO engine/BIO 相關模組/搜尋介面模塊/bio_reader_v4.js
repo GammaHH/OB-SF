@@ -465,7 +465,12 @@ function parseBIO(text, metadata = {}, { onRecipe, onPreferred } = {}) {
         }));
         const ordinal = duplicates.get(identity) || 0;
         duplicates.set(identity, ordinal + 1);
-        recipe.key = identity + "-" + ordinal;
+        recipe.legacyKey = identity + "-" + ordinal;
+        recipe.key = selectionId(recipe) || recipe.legacyKey;
+    }
+    for(const recipe of valid) {
+        recipe.legacyUnique = duplicates.get(recipe.legacyKey.split("-")[0])===1;
+        if(valid.filter(x=>x.key===recipe.key).length!==1 || diagnostics.some(d=>["INVALID_SOURCE_RECIPE_REFS","DUPLICATE_SOURCE_RECIPE"].includes(d.code))) recipe.identityError="AMBIGUOUS_SOURCE";
     }
     return { defaultOutput, recipes: valid, diagnostics, preferredMarkers, explicitPreferred, stageMarkers, stagePreferred };
 }
@@ -593,14 +598,27 @@ function preferredRecipe(recipes, stage) {
     return (matches.length === 1 ? matches[0] : null) || recipes.find(recipe => recipe.preferred) || recipes[0];
 }
 
+function ambiguousPreferred(recipes,stage) {
+    const designated=recipes.filter(r=>stage && r.preferredStages?.includes(stage));
+    return designated.length>1;
+}
+
 function chooseRecipe(pagePath, recipes, routeChoices, ingredientChoices,
     { isChoiceAllowed = () => true, stage, stageRouteWouldCycle = () => false } = {}) {
-    const manual = recipes.find(value => value.key === routeChoices.get(pagePath));
-    const staged = manual ? null : preferredRecipe(recipes, stage);
-    const universal = staged && preferredRecipe(recipes);
+    const saved=routeChoices.has(pagePath)?restoreChoice(recipes,routeChoices.get(pagePath)):null;
+    if(saved && !saved.route)return null;
+    const manual=saved?.route;
+
+    if (!manual && ambiguousPreferred(recipes,stage)) return null;
+    const eligible = recipes.filter(r=>!r.identityError);
+    const designated = recipes.filter(r=>stage && r.preferredStages?.includes(stage));
+    const defaults = recipes.filter(r=>r.preferred);
+    if (!manual && (designated.length ? designated : defaults).some(r=>r.identityError)) return null;
+    const staged = manual ? null : preferredRecipe(eligible, stage);
+    const universal = staged && (defaults[0] || eligible[0]);
     const stageFallback = Boolean(staged && universal !== staged && stageRouteWouldCycle(staged));
     const recipe = manual || (stageFallback ? universal : staged);
-    if (!recipe) return null;
+    if (!recipe || recipe.identityError) return null;
     let blocked = false;
     const ingredients = recipe.ingredients.map((ingredient, index) => {
         if (!ingredient.choices?.length) return ingredient;
@@ -640,8 +658,8 @@ function recipeLabel(recipe, options = {}) {
         (ingredient.label || ingredient.name.split("/").pop()) + " ×" + ingredient.qty
     ).join(" + ");
     const outcomes = outputLabel(recipe);
-    if (options.compact) return (recipe.machine || "無/手動") + " ｜ " + materials + effectLabel + outcomes;
-    return (recipe.provider ? recipe.provider + " ｜ " : "") + (recipe.section || "未分類") + " ｜ " + (recipe.machine || "無/手動") +
+    if (options.compact) return (recipe.machineLabel || recipe.machine || "無/手動") + " ｜ " + materials + effectLabel + outcomes;
+    return (recipe.provider ? recipe.provider + " ｜ " : "") + (recipe.section || "未分類") + " ｜ " + (recipe.machineLabel || recipe.machine || "無/手動") +
         " ｜ " + materials + " ｜ output " + recipe.output + "/批" + effectLabel + outcomes;
 }
 
@@ -656,7 +674,7 @@ function outputLabel(recipe) {
 function recipeRouteGroups(recipes) {
     const groups = new Map();
     for (const recipe of recipes) {
-        const materials = recipe.ingredients.map(({ label, ...ingredient }) => JSON.stringify({
+        const materials = recipe.ingredients.map(({ label, displayLabel, ...ingredient }) => JSON.stringify({
             ...ingredient,
             choices: ingredient.choices?.map(({ label, ...choice }) => choice)
         })).sort();
@@ -675,7 +693,12 @@ function recipeRouteGroups(recipes) {
         }
         groups.get(key).recipes.push(recipe);
     }
-    return [...groups.values()];
+    const result=[...groups.values()];
+    const counts=new Map();
+    for(const group of result)counts.set(group.label,(counts.get(group.label)||0)+1);
+    for(const group of result)if(counts.get(group.label)>1)
+        group.label+=" ｜ "+group.recipes.map(r=>r.sourceRecipeId||"待辨識").sort().join(",");
+    return result;
 }
 
 function recipeMenuOptions(recipes) {
@@ -687,14 +710,11 @@ function recipeMenuOptions(recipes) {
         const key = JSON.stringify([option.group, option.label]);
         counts.set(key, (counts.get(key) || 0) + 1);
     }
-    const seen = new Map();
     for (const option of options) {
         const key = JSON.stringify([option.group, option.label]);
-        if (counts.get(key) > 1 && !option.recipe.external) option.label += " ｜ 產量 " + option.recipe.output + "/批";
-        const unique = JSON.stringify([option.group, option.label]);
-        const ordinal = (seen.get(unique) || 0) + 1;
-        seen.set(unique, ordinal);
-        if (ordinal > 1) option.label += "（路線 " + ordinal + "）";
+        if (counts.get(key)>1) option.label += " ｜ 產量 " + option.recipe.output + "/批 ｜ " + (option.recipe.sourceRecipeId || "待辨識");
+        if (option.recipe.canonicalId) option.title += " ｜ "+[option.recipe.canonicalId,option.recipe.canonicalMachineId,...option.recipe.ingredients.map(i=>i.canonicalId),option.recipe.sourceRecipeId].join(" / ");
+        if(option.recipe.identityError) option.label="〔待確認〕"+option.label;
     }
     return options.map(({ recipe, ...option }) => option);
 }
@@ -704,3 +724,320 @@ function isManualMachine(value) {
 }
 
 module.exports = { parseBIO, parseChance, routeOutputSemantics, sourceRouteKey, isTagBIO, isManualMachine, inferExceptSelfGroupId, resolveRecipeExclusions, allowedRecipes, providerAllowed, chooseRecipe, preferredRecipe, isPendingAcquisition, dependencyWouldCycle, ingredientKey, recipeLabel, recipeRouteGroups, recipeMenuOptions, formatRecipeNote, recipeNoteKey, readLink };
+
+function selectionId(route) {
+    const ids = route.sourceRecipeIds || (route.sourceRecipeId ? [route.sourceRecipeId] : []);
+    if (!ids.length || !ids.every(id=>typeof id==="string" && /^[A-Za-z0-9_-]+$/.test(id)) ||
+        new Set(ids).size !== ids.length) return null;
+    return "obsf-route-v1:"+JSON.stringify([route.provider || "", [...ids].sort()]);
+}
+function restoreChoice(routes, saved) {
+    const matches=routes.filter(r=>r.key===saved || (r.legacyKey===saved && r.legacyUnique));
+    if(matches.length!==1 || matches[0].identityError || routes.filter(r=>r.key===matches[0].key).length!==1)
+        return {status:"AMBIGUOUS_OR_UNKNOWN",previous:saved};
+    return {status:matches[0].key===saved?"EXACT":"UNIQUE_LEGACY",previous:saved,key:matches[0].key,route:matches[0]};
+}
+function canonicalEntry(catalog,id) {
+    if(typeof id!=="string" || !/^(?:minecraft:[a-z0-9_./-]+|slimefun:[A-Z0-9_.-]+)$/.test(id) ||
+       !catalog || !Object.hasOwn(catalog.items,id)) return null;
+    const x=catalog.items[id];
+    return x.id===id && x.localization && !x.conflict ? x : null;
+}
+function pageIdentity(page) {
+    const raw=page?.minecraft_id || page?.id;
+    if(typeof raw!=="string")return null;
+    if(raw.includes(":"))return raw;
+    if(String(page.type).startsWith("sf-"))return "slimefun:"+raw;
+    return null;
+}
+function canonicalView(route,catalog,owner) {
+    const id=route.sourceRecipeId;
+    if(!id)return route;
+    const src=Object.hasOwn(catalog.routes,id)?catalog.routes[id]:null;
+    if(!src) return route.provider==="SF5-原版" ? {...route,identityError:"UNKNOWN_SOURCE"} : route;
+    const fail=identityError=>({...route,identityError});
+    if(route.sourceRecipeIds?.length>1 || owner!==src.output || route.sourceMachineId!==src.machine ||
+       route.output!==src.qty || route.ingredients.length!==src.inputs.length || route.provider!==src.provider)
+        return fail("SOURCE_IDENTITY");
+    const machine=canonicalEntry(catalog,src.machine),output=canonicalEntry(catalog,owner);
+    if(!machine||!output||!machine.machine || ![machine.target,machine.id,machine.machine.original].filter(Boolean).includes(route.machine))
+        return fail("MACHINE_LINK_IDENTITY");
+    const ingredients=[];
+    for(const [i,a] of route.ingredients.entries()){
+        const want=src.inputs[i], item=canonicalEntry(catalog,want.id);
+        if(!item || a.qty!==want.qty || ![item.target,item.id].filter(Boolean).includes(a.name))
+            return fail("INPUT_LINK_IDENTITY");
+        ingredients.push({...a,canonicalId:item.id,linkTarget:item.target,displayLabel:item.display,label:item.display});
+    }
+    return {...route,ingredients,canonicalId:owner,displayLabel:output.display,canonicalMachineId:machine.id,
+        machineTarget:machine.target,machineLabel:machine.display+(machine.machine.mapped&&machine.machine.classified?"":"〔待映射 "+machine.id+"〕")};
+}
+function decisionState(x){
+    const blockers=["recipe_review","identity_review","localization_review","display_review"].filter(k=>x[k]!=="APPROVED");
+    if(!["PRESENT","MISSING"].includes(x.bio_existence))blockers.push("PATH_CONFLICT_OR_UNKNOWN");
+    const ready=!blockers.length;
+    const publish=ready && x.bio_existence==="PRESENT" && x.publication_scan==="APPROVED" && x.preferred_confirmed===true;
+    return {preferred_decision:ready?"ELIGIBLE":"HOLD",publish_readiness:publish?"SCAN_APPROVED":"BLOCKED",
+        blocker_reasons:[...blockers,...(x.bio_existence==="MISSING"?["PUBLISH_ONLY_MISSING_BIO"]:[]),
+            ...(!publish?["PUBLICATION_GATE"]:[])].join("|")};
+}
+function recordDecision(store,catalog,id,rid,review){
+    if(!canonicalEntry(catalog,id)||catalog.routes[rid]?.output!==id || review.recipe_id!==rid ||
+        review.item!==id || decisionState(review).preferred_decision!=="ELIGIBLE" || store.has(id))
+        throw Error("REVIEW_REQUIRED");
+    store.set(id,{canonicalId:id,sourceRecipeId:rid});
+}
+function pageFor(index,id){
+    if(typeof id!=="string"||!/^(?:minecraft:[a-z0-9_./-]+|slimefun:[A-Z0-9_.-]+)$/.test(id))return null;
+    return index.byCanonical?.get(id)||null;
+}
+function uniqueIndex(map,key,value){
+    if(!key)return;
+    if(!map.has(key))map.set(key,value);
+    else if(map.get(key)!==value)map.set(key,null);
+}
+function choiceStore(storage,prefix){
+    let cache=new Map();
+    function persist(next){
+        if(storage.getItem(prefix)!==saved)throw Error('STALE_SELECTION');
+        const encoded=JSON.stringify([...next]);
+        storage.setItem(prefix,encoded);
+        if(storage.getItem(prefix)!==encoded)throw Error('PERSISTENCE_FAILED');
+        saved=encoded;cache=next;
+    }
+    let saved=storage.getItem(prefix);
+    const entries=saved==null?[]:JSON.parse(saved);
+    if(!Array.isArray(entries)||entries.some(row=>!Array.isArray(row)||row.length!==2))throw Error("AMBIGUOUS_SELECTION");
+    for(const [page,key] of entries){
+        if(cache.has(page)||typeof page!=="string"||typeof key!=="string")throw Error("AMBIGUOUS_SELECTION");
+        cache.set(page,key);
+    }
+    const previous=new Map();
+    for(const [raw,value] of cache){
+        if(!raw.startsWith("["))continue;
+        const [scope,id]=JSON.parse(raw);
+        if(typeof scope!=="string"||["formal","preview"].includes(scope))continue;
+        const owner=JSON.stringify(["preview",id]);
+        if(!cache.has(owner))previous.set(owner,previous.has(owner)?"AMBIGUOUS_PREVIEW":value);
+    }
+    const transient=new Map(previous);
+    return {get:p=>transient.get(p)??cache.get(p),has:p=>transient.has(p)||cache.has(p),
+        set(p,k){if(!k.startsWith("obsf-legacy-v1:")){
+            if(!k.startsWith("obsf-route-v1:")){
+            if(cache.has(p)) throw Error("RESET_REQUIRED");
+            transient.set(p,k);return;
+        }
+        }
+        persist(new Map(cache).set(p,k));transient.delete(p);},
+        delete(p){
+            const next=new Map(cache);next.delete(p);
+            for(const raw of [...cache.keys()]){
+                if(!raw.startsWith("["))continue;
+                const [scope,id]=JSON.parse(raw);
+                if(scope!=="formal"&&scope!=="preview"&&JSON.stringify(["preview",id])===p)next.delete(raw);
+            }
+            persist(next);transient.delete(p);
+        }};
+}
+Object.assign(module.exports,{selectionId,restoreChoice,canonicalEntry,canonicalView,decisionState,recordDecision,pageIdentity,pageFor,uniqueIndex,choiceStore});
+
+const baselineParent='sha256:2f65bd5ac55334b8c01442c149eabc80d4ba1a57276719df973ec8f0610170d5';
+const candidateParent='sha256:d559a3bd3dbbe0b50586cb2b7d6976b723baaef5e9ee7cb8faa45ddc4e9d7d71';
+function validateCatalog(catalog, actual, expected, parent) {
+    if (catalog?.version!==1 || catalog.parent!==(parent ?? baselineParent) ||
+        !/^[a-f0-9]{64}$/.test(expected) || actual!==expected) throw Error('CATALOG_DRIFT');
+    if (parent===undefined) return catalog;
+    const candidate=parent===candidateParent;
+    const digest=candidate?'47632b34fcd723cd497357ca5ce82beb144bae14220f4d20885cd95a5909cda0':'1018d0b6d972d2d997d1c681fad9ca0d8760b0994be1aada30dd3e11ea5492ce';
+    if ((!candidate && parent!==baselineParent) || expected!==digest ||
+        Object.keys(catalog.routes).length!==(candidate?1237:1213) ||
+        Object.keys(catalog.items).length!==(candidate?729:704)) throw Error('CATALOG_DRIFT');
+    for(const route of Object.values(catalog.routes)){
+        if(!canonicalEntry(catalog,route.output) || !canonicalEntry(catalog,route.machine)?.machine ||
+            !route.inputs.every(x=>canonicalEntry(catalog,x.id))) throw Error('CATALOG_DRIFT');
+    }
+    return catalog;
+}
+
+async function loadCatalog(adapter,parent=baselineParent) {
+    const file='BIO engine/p5-identity'+(parent===candidateParent?'-1237':'');
+    const raw=(await adapter.read(file+'.json')).replace(/\r\n/g,'\n');
+    const expected=(await adapter.read(file+'.sha256')).trim();
+    const hash=await globalThis.crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));
+    const actual=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
+    return validateCatalog(JSON.parse(raw),actual,expected,parent);
+}
+
+function analysisStore(storage,vault,parent) {
+    if(!vault || !parent)throw Error('MISSING_SCOPE');
+    const stores=new Map();
+    function store(owner){
+        const [scope]=JSON.parse(owner);
+        if(!['formal','preview'].includes(scope))throw Error('MISSING_SCOPE');
+        if(!stores.has(scope)){
+            const key=scope==='formal' && parent===baselineParent ? 'obsf:p5:route:v1:'+vault :
+                'obsf:p5:route:v2:'+JSON.stringify([vault,parent,scope]);
+            const scoped=choiceStore(storage,key);
+            if(scope==='preview' && parent===baselineParent && storage.getItem(key)===null){
+                const previous=stores.get('formal');
+                const initial=new Map();
+                const raw=storage.getItem('obsf:p5:route:v1:'+vault);
+                for(const [owner] of JSON.parse(raw??'[]')){
+                    if(!owner.startsWith('['))continue;
+                    const [kind,id]=JSON.parse(owner);
+                    const target=JSON.stringify(['preview',id]);
+                    if(kind!=='formal' && previous.has(target))initial.set(target,previous.get(target));
+                }
+                if(initial.size){
+                    storage.setItem(key,JSON.stringify([...initial]));
+                    if(storage.getItem(key)!==JSON.stringify([...initial]))throw Error('PERSISTENCE_FAILED');
+                    stores.set(scope,choiceStore(storage,key));
+                    return stores.get(scope);
+                }
+            }
+            stores.set(scope,scoped);
+        }
+        return stores.get(scope);
+    }
+    for(const scope of ['formal','preview'])store(JSON.stringify([scope]));
+    return {get:p=>store(p).get(p),has:p=>store(p).has(p),
+        set:(p,k)=>store(p).set(p,k),delete:p=>store(p).delete(p)};
+}
+
+function analysisOwner(page) {
+    const preview = page.preview_manifest || page.file.path.startsWith('@自動化BIO Preview/') ||
+        /(?:^|\/)preview\//i.test(page.file.path);
+    const id = pageIdentity(page);
+    return JSON.stringify([preview ? 'preview' : 'formal', id || page.file.path]);
+}
+
+function analysisRoutes(routes, catalog) {
+    function identity(name) {
+        if (!name) return name;
+        const key = name.normalize('NFC').replace(/\.md$/i,'').toLowerCase();
+        if (catalog.ambiguous.includes(key)) throw Error('AMBIGUOUS_IDENTITY');
+        return catalog.lookup[key] || name;
+    }
+    const mapped=routes.map(route=>{
+        if (route.identityError || selectionId(route)) return route;
+        if (route.sourceRecipeId || route.sourceRecipeIds?.length) return {...route,identityError:'INVALID_SOURCE'};
+        try {
+            const material = x=>({...x,name:identity(x.name),label:undefined,displayLabel:undefined,
+                choices:x.choices?.map(material)});
+            const key='obsf-legacy-v1:'+JSON.stringify([route.provider,route.section,identity(route.machine),
+                route.output,route.ingredients.map(material),route.sourceText,route.components,route.notes,
+                routeOutputSemantics(route),route.external]);
+            return {...route,key};
+        } catch {
+            return {...route,identityError:'AMBIGUOUS_IDENTITY'};
+        }
+    });
+    return mapped.map(r=>mapped.filter(x=>x.key===r.key).length===1?r:{...r,identityError:'AMBIGUOUS_SOURCE'});
+}
+
+function decisionLog(storage,prefix,catalog,prior,presence) {
+    const key=(parent,id)=>prefix+JSON.stringify([parent,id]);
+    const name=id=>key(catalog.parent,id);
+    const valid=(row,id,parent)=>row?.canonicalId===id && row.parent===parent &&
+        Number.isSafeInteger(row.revision) && row.revision>0 &&
+        (row.recipe===null || typeof row.recipe==='string');
+    function inherited(id) {
+        if(catalog.parent===baselineParent && !prior)return {revision:0,recipe:null};
+        const previous=key(baselineParent,id);
+        const raw=storage.getItem(previous);
+        const hold={status:'HOLD',revision:null,recipe:null};
+        if(catalog.parent!==candidateParent || prior?.parent!==baselineParent)return hold;
+        if(raw===null)return {revision:0,recipe:null};
+        let row;
+        try{row=JSON.parse(raw)}catch{return hold}
+        if(!valid(row,id,baselineParent))return hold;
+        if(row.recipe===null)return {revision:0,recipe:null};
+        const before=prior.routes[row.recipe],after=catalog.routes[row.recipe];
+        const blocked={...hold,recipe:row.recipe};
+        if(!before || before.output!==id || JSON.stringify(before)!==JSON.stringify(after))return blocked;
+        for(const ref of [id,before.machine,...before.inputs.map(x=>x.id)]){
+            const old=canonicalEntry(prior,ref),next=canonicalEntry(catalog,ref);
+            if(!old || !next || old.target!==next.target || (next.target &&
+                Object.values(catalog.items).some(x=>x.id!==ref && x.target===next.target)))return blocked;
+        }
+        return {status:'MIGRATION_REQUIRED',recipe:row.recipe,revision:row.revision,source:raw};
+    }
+    function read(id) {
+        if(prior && (catalog.parent!==candidateParent || prior.parent!==baselineParent))
+            return {status:'HOLD',revision:null,recipe:null};
+        const raw=storage.getItem(name(id));
+        if(raw===null){
+            const pending=inherited(id);
+            if(pending.status==='MIGRATION_REQUIRED' && !['MISSING','PRESENT'].includes(presence?.(id)))
+                return {...pending,status:'HOLD'};
+            return pending;
+        }
+        const row=JSON.parse(raw);
+        if(!valid(row,id,catalog.parent) || (row.recipe!==null && catalog.routes[row.recipe]?.output!==id))
+            throw Error('STALE_DECISION');
+        if(row.source!==undefined && storage.getItem(key(baselineParent,id))!==row.source)
+            return {...row,status:'HOLD'};
+        return row;
+    }
+    function snapshot(id){
+        return JSON.stringify([storage.getItem(key(baselineParent,id)),storage.getItem(name(id))]);
+    }
+    function checkedPresence(id){
+        const state=presence?.(id);
+        if(!['MISSING','PRESENT'].includes(state))throw Error('BIO_CONFLICT');
+        return state;
+    }
+    function resolveHold(id,rid,token,review){
+        if(catalog.parent!==candidateParent || prior?.parent!==baselineParent ||
+            read(id).status!=='HOLD' || token!==snapshot(id))throw Error('STALE_DECISION');
+        const [source,current]=JSON.parse(token);
+        const old=JSON.parse(source),active=JSON.parse(current);
+        if((source!==null && !valid(old,id,baselineParent)) ||
+            (current!==null && !valid(active,id,candidateParent)))throw Error('STALE_DECISION');
+        const route=catalog.routes[rid];
+        if(!route || !canonicalEntry(catalog,route.machine)?.machine)throw Error('REVIEW_REQUIRED');
+        for(const ref of [id,route.machine,...route.inputs.map(x=>x.id)]){
+            const entry=canonicalEntry(catalog,ref);
+            if(!entry || (entry.target && Object.values(catalog.items).some(x=>x.id!==ref &&
+                x.target===entry.target)))throw Error('REVIEW_REQUIRED');
+        }
+        recordDecision(new Map(),catalog,id,rid,{...review,bio_existence:checkedPresence(id)});
+        const revision=(active?.revision ?? old?.revision ?? 0)+1;
+        if(!Number.isSafeInteger(revision) || snapshot(id)!==token)throw Error('STALE_DECISION');
+        const row={canonicalId:id,parent:catalog.parent,recipe:rid,revision,source,
+            previous:active ? active.recipe : old?.recipe,holdHistory:current};
+        storage.setItem(name(id),JSON.stringify(row));
+        if(storage.getItem(name(id))!==JSON.stringify(row))throw Error('PERSISTENCE_FAILED');
+        return read(id);
+    }
+    function migrate(id,source) {
+        const row=read(id);
+        if(row.status!=='MIGRATION_REQUIRED' || row.source!==source)throw Error('STALE_DECISION');
+        checkedPresence(id);
+        const fresh=read(id);
+        if(fresh.status!=='MIGRATION_REQUIRED' || fresh.source!==source)throw Error('STALE_DECISION');
+        const value={canonicalId:id,parent:catalog.parent,recipe:row.recipe,revision:row.revision+1,source};
+        storage.setItem(name(id),JSON.stringify(value));
+        if(storage.getItem(name(id))!==JSON.stringify(value))throw Error('PERSISTENCE_FAILED');
+        return read(id);
+    }
+    function change(id,rid,revision,review) {
+        const prev=read(id);
+        if (prev.status || prev.revision!==revision)throw Error('STALE_DECISION');
+        if (rid===null) {
+            if(!prev.recipe)throw Error('NO_DECISION');
+        } else {
+            const next=new Map();
+            recordDecision(next,catalog,id,rid,review);
+            if(next.get(id)?.sourceRecipeId!==rid)throw Error('REVIEW_REQUIRED');
+        }
+        const row={canonicalId:id,parent:catalog.parent,recipe:rid,revision:revision+1,previous:prev.recipe,source:prev.source,holdHistory:prev.holdHistory};
+        storage.setItem(name(id),JSON.stringify(row));
+        const verified=read(id);
+        if(verified.revision!==row.revision || verified.recipe!==rid)throw Error('PERSISTENCE_FAILED');
+        return verified;
+    }
+    return {read,change,migrate,prior,snapshot,resolveHold};
+}
+
+Object.assign(module.exports,{ambiguousPreferred,analysisStore,loadCatalog,validateCatalog,analysisOwner,analysisRoutes,decisionLog});

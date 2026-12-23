@@ -1,0 +1,31 @@
+{
+  "sources": {
+    "../build-sf5-runtime-probe.cjs": "50e91b51c54cc7ad7fdd2d17de6a58a24dda982f3b18ddd0be6bbcebd33d1779",
+    "../java/sf5-registry/plugin.yml": "72916594251c7a081659945b55b5e628bf21209315f1b99cc928a897d05acdb1",
+    "../java/sf5-registry/probe-targets.json": "96956d7f8d7dc2bd66270f52bfea8800dea59bccdd0e2fa1c62b416e2d4e715b",
+    "../java/sf5-registry/ProbeBundle.java": "71a921b0996b00889447c75c6ec078c7d56ced348f092d40413b3f3e04083ea2",
+    "../java/sf5-registry/ProbeHooks.java": "cadd8159d06ce4df3443fc5bb97829816f613c893804c713ae61821240ee65ad",
+    "../java/sf5-registry/ProbePreflight.java": "19f1dc88e36614c24b244e6198c1c1f5908c91dd0a097581313e10980446e991",
+    "../java/sf5-registry/RuntimeProbeAgent.java": "0b667992dbc1c7ac94d220b843937033f1514344e07f3fa9fadee3c6425e39fc",
+    "../java/sf5-registry/Sf5RegistryExporter.java": "830486d87162d2c91769e2c359b1fad32ab69b8cb9a4dc39a58e033a39987b76",
+    "../lib/sf5-conditional-runtime.cjs": "3476109b42a69ee121323fb349cbf9b34dda856bc03feaa19edb1fb6df4e5eac",
+    "../lib/sf5-probe-console.cjs": "949053280e41efca13a4a2b678c3d3daea52394623edea28c9bdf0c3a99030f4",
+    "../lib/sf5-registration-trace.cjs": "bff1e3fb32d45817fda8b59f4a101b867e80b82ddaa00e56531c7752aa3c4d74",
+    "../lib/sf5-registry-runtime.cjs": "cf70a1ea14b508917c57b714072eb9d9d5651af3958bba7490ba75c3bcb97587",
+    "../lib/sf5-runtime-probe.cjs": "2dd002aa1a91652f7c3b896d140fcfb3a6ede60863a28fcd4269ced6ada27fa4",
+    "Build.md": "7b3a791b98ffd7d20070f9c7364a91268e4414399084d065953efb3b11a6def5",
+    "environment.cjs": "542e2e23736dd8e3220d0dfab91619fedad74f418e0104b505f477e3ae54c93a",
+    "pin.cjs": "831a0df4e3edc275b29c15b98797d158b378f40b4613c108ff20229ba7138a4f",
+    "pins.json": "cdc4082b2b0029ee1137c751a701083f197243a7545dedd771f51c7ce312c451",
+    "review.cjs": "1bcf005876ab6e0d61246bb7a3cc9ae315fa6dc7c9871a2099156998f6ce016c",
+    "Runtime.md": "be3fc0c0e8fd8c794226040ebb543b6d91bd95d4216e117cdd9272f70f58a9db",
+    "Sequence.csv": "a5133dc763137d3a1dc1e42804de0679a6bb965cc5425eb053663b91d0a41061",
+    "targets.cjs": "e925ff705a354a492c8aee60bbe99b150514af654124a68abfe820eb4d1ab3a2",
+    "../run-sf5-runtime-probe.cjs": "4424b66acc9d712233df7173afe264c6db4764105a9c12da7f5b94d09834dd4e"
+  },
+  "artifacts": {
+    "build-r/ObsfSf5Registry.jar": "df208a008cdff2089cb383508e825e883531018ed380e67c1e298d6603be747c",
+    "build-r/probe-hooks.jar": "73a1e0e74303aca47008baec4084ce7f8eea831ceba055676bb4c1aeb0952880",
+    "build-r/runtime-probe-agent.jar": "ed9f8a543661adc1dbc39c9bce7c32fe836343a369763b77985d6e5b43915d8d"
+  }
+}
