@@ -77,8 +77,10 @@ function build({ addon, repositories, snapshotFile, materialFile, tagRoot, coreL
             status: approved ? 'APPROVED_ZH_TW' : 'NEEDS_REVIEW' };
     });
 
+    const parity = profile.jar ? ['JAR_SOURCE_PARITY_VERIFIED'] : [];
+    for (const item of assembled.items) for (const recipe of item.recipes) recipe.evidence = [...recipe.evidence, ...parity];
     const processes = processing.processes.map(process => ({ ...process,
-        evidence: process.evidence || ['SOURCE_VERIFIED'], execution: 'NOT_VERIFIED' }));
+        evidence: [...(process.evidence || ['SOURCE_VERIFIED']), ...parity], execution: 'NOT_VERIFIED' }));
     const diagnostics = [...assembled.diagnostics, ...vm.diagnostics.filter(entry => !(entry.code === 'UNEVALUATED_STATEMENT' && UI_CALLS.test(entry.message)))];
     return {
         schema: 'OB-SF Addon Forward Candidate 1',
@@ -86,6 +88,7 @@ function build({ addon, repositories, snapshotFile, materialFile, tagRoot, coreL
         inputs: {
             sources: sources.map(entry => ({ layer: entry.layer, name: entry.name, commit: entry.commit, astSha256: entry.sha256 })),
             snapshot: snapshotBytes ? { file: path.basename(snapshotFile), sha256: sha256(snapshotBytes) } : null,
+            jar: profile.jar || null,
             configReads: Object.fromEntries(vm.configReads)
         },
         items: assembled.items,
@@ -125,7 +128,7 @@ function report(result) {
         '',
         '## 證據層級',
         '',
-        table(['層級', '註冊配方', '加工流程'], ['SOURCE_VERIFIED', 'REGISTRATION_VERIFIED', 'REGISTRATION_DERIVED', 'EXECUTION_VERIFIED'].map(level => [level,
+        table(['層級', '註冊配方', '加工流程'], ['SOURCE_VERIFIED', 'JAR_SOURCE_PARITY_VERIFIED', 'REGISTRATION_VERIFIED', 'REGISTRATION_DERIVED', 'EXECUTION_VERIFIED'].map(level => [level,
             recipes.filter(recipe => recipe.evidence.includes(level)).length,
             result.processes.filter(process => process.evidence.includes(level)).length])),
         '',

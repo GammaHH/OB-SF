@@ -6,6 +6,7 @@ const slimefunCore = Object.freeze({ repository: 'Slimefun5/Slimefun5', commit: 
 const forwardProfiles = Object.freeze({
     infinityexpansion: Object.freeze({
         pluginName: 'InfinityExpansion',
+        jar: Object.freeze({ sha256: '52e426a6297aabcc019c23a1e05ae7477edd12cfb112da7c03d2688a9b3c121b', parityEvidenceSha256: '527aabc817727f8fc8376ee590148c4f3f7077fb68418ac497e6e2451872485c' }),
         providerId: 'infinityexpansion',
         repository: 'Slimefun5/InfinityExpansion',
         ref: 'v1.1.3.10',
@@ -66,6 +67,7 @@ const forwardProfiles = Object.freeze({
     }),
     dynatech: Object.freeze({
         pluginName: 'DynaTech',
+        jar: Object.freeze({ sha256: '6345697813a811945c422156d85234e815683e2aa052d969b2304407843b5764', parityEvidenceSha256: '527aabc817727f8fc8376ee590148c4f3f7077fb68418ac497e6e2451872485c' }),
         providerId: 'dynatech',
         repository: 'Slimefun5/DynaTech',
         ref: 'v1.0.3.9',
