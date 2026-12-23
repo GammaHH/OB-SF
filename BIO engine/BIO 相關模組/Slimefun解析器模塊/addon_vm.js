@@ -361,7 +361,11 @@ function createVm({ sources, profile, materials, tags, sinks = [] }) {
         tick();
         frame.line = statement.line;
         switch (statement.k) {
-            case 'expr': evaluate(statement.v, frame); return null;
+            case 'expr': {
+                const result = evaluate(statement.v, frame);
+                if (statement.v.k === 'call' && isUnknown(result)) report('REVIEW', 'UNEVALUATED_STATEMENT', result.reason);
+                return null;
+            }
             case 'var': {
                 let value = statement.v ? evaluate(statement.v, frame) : null;
                 if (['float', 'double'].includes(shortType(statement.type)) && Number.isInteger(value)) value = new Dbl(value);
@@ -1000,6 +1004,9 @@ function createVm({ sources, profile, materials, tags, sinks = [] }) {
                 return result !== undefined ? result : failCall(target.type + '.' + name, args);
             }
             case 'obj': return objectCall(target, name, args, frame);
+            case 'lambda': case 'methodref':
+                if (['accept', 'apply', 'get', 'run', 'test'].includes(name)) return invokeLambda(target, args);
+                return failCall('函式值呼叫 ' + name, args);
             default: return failCall('呼叫 ' + name, args);
         }
     }
