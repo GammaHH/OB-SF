@@ -170,6 +170,41 @@ test('processing families stay held until the executor body matches its lock', (
     assert.ok(!rejected.processes.some(process => process.machine === 'slimefun:GENERATOR'));
 });
 
+const { verify } = require(bio + '/scripts/verify-addon-processing-probe.cjs');
+
+function probeCase({ speed = 3, sha = 'jar', chance = 3, weight = 1 } = {}) {
+    const process = (machine, mechanism, extra) => ({ machine: 'slimefun:' + machine, mechanism, inputs: [], timing: { ticks: 8 }, ...extra });
+    const candidates = { addon: 'infinityexpansion', inputs: { jar: { sha256: 'jar' } }, processes: [
+        process('GENERATOR', 'GENERATION', { outputs: [{ id: 'minecraft:sand', qty: 3 }] }),
+        process('PRESS', 'ITEM_CONVERSION', { inputs: [{ id: 'minecraft:sand', qty: 4 }], outputs: [{ id: 'minecraft:glass', qty: 1 }] }),
+        process('CHAMBER', 'RANDOM_GENERATION', { variant: 'slimefun:CARD',
+            outputs: [{ id: 'minecraft:bone', qty: 1, weight: 1 }, { id: 'minecraft:arrow', qty: 1, weight: 1 }] })
+    ] };
+    const item = (id, name, fields) => ({ id, addon: 'InfinityExpansion', className: 'demo.' + name, fields });
+    const dump = { schema: 'OB-SF Addon Processing Probe 1', jarSha256: { InfinityExpansion: sha }, statics: {}, items: [
+        item('GENERATOR', 'MaterialGenerator', { speed, material: 'minecraft:sand' }),
+        item('PRESS', 'MachineBlock', { ticksPerOutput: 8, recipes: [{ class: 'demo.MachineBlockRecipe', strings: ['SAND'],
+            amounts: [chance + 1], output: { id: 'minecraft:glass', qty: 1 } }] }),
+        item('CHAMBER', 'MobSimulationChamber', {}),
+        item('CARD', 'MobDataCard', { drops: { weighted: { map: [
+            { key: { id: 'minecraft:bone', qty: 1 }, value: 0.5 }, { key: { id: 'minecraft:arrow', qty: 1 }, value: 0.5 * weight }] } } })
+    ] };
+    return verify(dump, candidates);
+}
+
+test('probe verifier matches identical registrations and never reports execution evidence', () => {
+    const result = probeCase();
+    assert.deepEqual(result.summary, { MATCH: 3 });
+    assert.equal(result.evidenceLevel, 'REGISTRATION_ONLY');
+});
+
+test('probe verifier rejects changed quantity, weight and jar binding', () => {
+    assert.deepEqual(probeCase({ speed: 4 }).summary, { MATCH: 2, MISMATCH: 1 });
+    assert.deepEqual(probeCase({ chance: 4 }).summary, { MATCH: 2, MISMATCH: 1 });
+    assert.deepEqual(probeCase({ weight: 2 }).summary, { MATCH: 2, MISMATCH: 1 });
+    assert.deepEqual(probeCase({ sha: 'other' }).summary, { BINDING_FAIL: 3 });
+});
+
 const sources = process.env.OBSF_ADDON_SOURCES;
 const snapshotFile = process.env.OBSF_ADDON_SNAPSHOT;
 const coreRoot = process.env.OBSF_ADDON_CORE;
