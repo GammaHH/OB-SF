@@ -36,7 +36,7 @@
 
 ## 驗證
 
-- 全套 `tests/minecraft-vanilla-pipeline/*.test.cjs`：701/701（含實檔 replay，需設 `OBSF_ADDON_SOURCES`、`OBSF_ADDON_SNAPSHOT`、`OBSF_ADDON_CORE`）。
+- 全套 `tests/minecraft-vanilla-pipeline/*.test.cjs`：709/709（含實檔 replay，需設 `OBSF_ADDON_SOURCES`、`OBSF_ADDON_SNAPSHOT`、`OBSF_ADDON_CORE`、`OBSF_ADDON_JARS`）。
 - ExoticGarden／Supreme 舊 Parser 輸出與基準相同。
 - 負向控制：五項防護移除皆使對應測試失敗。
 
