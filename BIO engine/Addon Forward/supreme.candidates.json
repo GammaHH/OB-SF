@@ -75,7 +75,10 @@
    "options.lang": "en-US",
    "options.use-legacy-supremeexpansion-item-id": false,
    "options.auto-update": true,
-   "Supreme.getLocalization": null,
+   "Supreme.getLocalization": {
+    "k": "ext",
+    "type": "SupremeLocalization"
+   },
    "CompatUtils.applyEnchantment": null,
    "PdcCompat.setInt": null,
    "PdcCompat.setString": null,
@@ -143597,12 +143600,174 @@
    }
   },
   {
-   "status": "ERROR",
-   "code": "STATIC_INITIALISER_THREW",
-   "message": "靜態初始化區塊拋出例外：ItemGroups",
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
    "source": {
-    "file": "com/github/relativobr/supreme/util/ItemGroups.java",
-    "line": 15
+    "file": "io/github/thebusybiscuit/slimefun5/api/items/ItemGroup.java",
+    "line": 87
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/api/items/ItemGroup.java",
+    "line": 87
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心方法未建模 NestedItemGroup.addSubGroup",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/api/items/groups/SubItemGroup.java",
+    "line": 40
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/api/items/ItemGroup.java",
+    "line": 87
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心方法未建模 NestedItemGroup.addSubGroup",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/api/items/groups/SubItemGroup.java",
+    "line": 40
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/api/items/ItemGroup.java",
+    "line": 87
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心方法未建模 NestedItemGroup.addSubGroup",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/api/items/groups/SubItemGroup.java",
+    "line": 40
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/api/items/ItemGroup.java",
+    "line": 87
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心方法未建模 NestedItemGroup.addSubGroup",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/api/items/groups/SubItemGroup.java",
+    "line": 40
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/api/items/ItemGroup.java",
+    "line": 87
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心方法未建模 NestedItemGroup.addSubGroup",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/api/items/groups/SubItemGroup.java",
+    "line": 40
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/api/items/ItemGroup.java",
+    "line": 87
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心方法未建模 NestedItemGroup.addSubGroup",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/api/items/groups/SubItemGroup.java",
+    "line": 40
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/api/items/ItemGroup.java",
+    "line": 87
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心方法未建模 NestedItemGroup.addSubGroup",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/api/items/groups/SubItemGroup.java",
+    "line": 40
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/api/items/ItemGroup.java",
+    "line": 87
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心方法未建模 NestedItemGroup.addSubGroup",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/api/items/groups/SubItemGroup.java",
+    "line": 40
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/api/items/ItemGroup.java",
+    "line": 87
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心方法未建模 NestedItemGroup.addSubGroup",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/api/items/groups/SubItemGroup.java",
+    "line": 40
    }
   },
   {
