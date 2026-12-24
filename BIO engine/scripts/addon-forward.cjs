@@ -89,9 +89,10 @@ function build({ addon, repositories, snapshotFile, bundleDirectory = null, plug
     const sources = loaded || loadSources(profile, repositories);
     const vanilla = vanillaNames(materialFile);
     const materials = new Set([...vanilla.keys()].map(name => 'minecraft:' + name));
+    const tags = readTags(tagRoot, Object.values(profile.tagCalls || {}));
     const vm = createVm({ sources, profile, materials, sinks: profile.sinks, observe: profile.observe || [],
         stackSizes: readStackSizes(profile, path.dirname(materialFile)),
-        tags: readTags(tagRoot, Object.values(profile.tagCalls || {})) });
+        tags });
     vm.run(profile.entry.type, profile.entry.method);
 
     const snapshotBytes = snapshotFile ? fs.readFileSync(snapshotFile) : null;
@@ -107,7 +108,7 @@ function build({ addon, repositories, snapshotFile, bundleDirectory = null, plug
     const names = new Map(locales.map(locale => [locale, languageNames(repositories.addon, profile.commit, locale)]));
     const assembled = assemble({ events: vm.events, profile: { ...profile, locales }, source: { repository: profile.repository, commit: profile.commit, pluginName },
         coreIds: vm.coreItemIds(), foreignIds, names, snapshot, snapshotBound: snapshotBinding.bound, diagnostics: [] });
-    const processing = extractProcesses({ vm, profile, adapter: registry.adapters[addon] || null, snapshot: snapshotBinding.bound ? snapshot : null, materials,
+    const processing = extractProcesses({ vm, profile, adapter: registry.adapters[addon] || null, tags, snapshot: snapshotBinding.bound ? snapshot : null, materials,
         itemIds: new Set([...vm.coreItemIds(), ...foreignIds.keys(), ...assembled.items.map(entry => entry.id)]) });
 
     const coreNames = coreLanguage ? readSF5ItemNames(fs.readFileSync(coreLanguage, 'utf8')) : new Map();

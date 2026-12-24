@@ -496,7 +496,7 @@ function annotateMatchKeys(processes, materials, itemIds) {
 
 const tools = Object.freeze({ Unresolved, need, integer, number, values, entries, stack, field, sum, energyOf, weighted });
 
-function adapterProcesses({ vm, profile, adapter, events, snapshot, processes, holds, shapes }) {
+function adapterProcesses({ vm, profile, adapter, events, snapshot, processes, holds, shapes, tags, materials }) {
     if (!adapter?.derive) return;
     const locked = qualified => {
         const actual = methodHash(vm, qualified);
@@ -505,11 +505,18 @@ function adapterProcesses({ vm, profile, adapter, events, snapshot, processes, h
         holds.push({ machine: null, code: 'EXECUTOR_SHAPE_CHANGED', reason: qualified + ' 方法雜湊 ' + actual + ' 與鎖定值 ' + (profile.methodLocks?.[qualified] || '未設定') + ' 不符' });
         return false;
     };
-    adapter.derive({ vm, profile, events, snapshot, tools, locked,
+    const attempt = (machine, work) => {
+        try { work(); }
+        catch (error) {
+            if (!(error instanceof Unresolved)) throw error;
+            holds.push({ machine, code: 'PROCESS_UNRESOLVED', reason: error.message });
+        }
+    };
+    adapter.derive({ vm, profile, events, snapshot, tools, locked, attempt, tags, materials,
         emit: record => processes.push({ machine: null, conditions: [], ...record }), hold: record => holds.push({ machine: null, ...record }) });
 }
 
-function extractProcesses({ vm, profile, events = vm.events, snapshot = null, materials = new Set(), itemIds = new Set(), adapter = null }) {
+function extractProcesses({ vm, profile, events = vm.events, snapshot = null, materials = new Set(), itemIds = new Set(), adapter = null, tags = new Map() }) {
     const known = { ...families, ...(adapter?.families || {}) };
     const inert = { ...nonRecipe, ...(adapter?.nonRecipe || {}) };
     const ambient = { ...environmental, ...(adapter?.environmental || {}) };
@@ -519,7 +526,7 @@ function extractProcesses({ vm, profile, events = vm.events, snapshot = null, ma
     sinkProcesses(vm, profile, processes, holds);
     crossMachineRecipes(profile, events, processes, holds, vm.coreItemIds());
     foreignRegistrations(snapshot, profile, holds);
-    adapterProcesses({ vm, profile, adapter, events, snapshot, processes, holds, shapes });
+    adapterProcesses({ vm, profile, adapter, events, snapshot, processes, holds, shapes, tags, materials });
     for (const event of events) {
         const { object, id } = event;
         const cls = object.cls;
