@@ -7,13 +7,13 @@
     "layer": "addon",
     "name": "addon",
     "commit": "79d93f9fb4bf9c7c903ecd6fe818affb53d92bcf",
-    "astSha256": "581a852d46069e6716d6461a44f727f951f8f73dcd88ddbdd1f2e46361dc1bb9"
+    "astSha256": "35f04d1995a9337b432d8f885696bef0d0d4d23c93047a234210417a453b2f7b"
    },
    {
     "layer": "core",
     "name": "core",
     "commit": "3d284a62778991708f69274e4830c464e4aa8589",
-    "astSha256": "8c7297d2e22c3dbbf1af10d3fc5cea8ace28b5e02fc67622fd6f31fc3df61ce9"
+    "astSha256": "98ea407e83bd7bfad5dd23e437c2bac491f59318bf718c6ebbf58a5b9960483f"
    }
   ],
   "snapshot": null,
@@ -31,7 +31,7 @@
   "jar": {
    "commit": "79d93f9fb4bf9c7c903ecd6fe818affb53d92bcf",
    "sha256": "c8aedbfc6df5b80a613532253bf0c4cc81dfa55bba901183b7a6748291cfd26e",
-   "structuralParitySha256": "3bca03073c91ed416771885d5d85b5ef704798893b13b98962d1eda3c07ac57a"
+   "structuralParitySha256": "39af561ef4ea52fabb3ff8dfe9581505ff4bb94ef813359d5de261a49354f40e"
   },
   "providerJars": {},
   "binding": {
@@ -9254,6 +9254,1536 @@
   },
   {
    "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未知靜態成員 ChatColor.class",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 38
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未知靜態成員 ChatColor.class",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 38
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未知靜態成員 ChatColor.class",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 38
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未知靜態成員 ChatColor.class",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 38
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未知靜態成員 ChatColor.class",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 38
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未知靜態成員 ChatColor.class",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 38
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未知靜態成員 ChatColor.class",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 38
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未知靜態成員 ChatColor.class",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 38
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未知靜態成員 ChatColor.class",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 38
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未知靜態成員 ChatColor.class",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 38
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
+   "source": {
+    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+    "line": 61
+   }
+  },
+  {
+   "status": "REVIEW",
    "code": "UNEVALUATED_STATEMENT",
    "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
    "source": {
@@ -9340,312 +10870,6 @@
    "source": {
     "file": "io/github/sefiraat/networks/slimefun/NetworksItemGroups.java",
     "line": 75
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNRESOLVED_CONDITION",
-   "message": "未確認條件：未知靜態成員 ChatColor.class",
-   "source": {
-    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
-    "line": 38
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNRESOLVED_CONDITION",
-   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
-   "source": {
-    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
-    "line": 61
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNRESOLVED_CONDITION",
-   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
-   "source": {
-    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
-    "line": 61
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNRESOLVED_CONDITION",
-   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
-   "source": {
-    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
-    "line": 61
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNRESOLVED_CONDITION",
-   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
-   "source": {
-    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
-    "line": 61
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNRESOLVED_CONDITION",
-   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
-   "source": {
-    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
-    "line": 61
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNRESOLVED_CONDITION",
-   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
-   "source": {
-    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
-    "line": 61
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNRESOLVED_CONDITION",
-   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
-   "source": {
-    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
-    "line": 61
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNRESOLVED_CONDITION",
-   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
-   "source": {
-    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
-    "line": 61
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNRESOLVED_CONDITION",
-   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
-   "source": {
-    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
-    "line": 61
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNRESOLVED_CONDITION",
-   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
-   "source": {
-    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
-    "line": 61
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNRESOLVED_CONDITION",
-   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
-   "source": {
-    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
-    "line": 61
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNRESOLVED_CONDITION",
-   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
-   "source": {
-    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
-    "line": 61
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNRESOLVED_CONDITION",
-   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
-   "source": {
-    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
-    "line": 61
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNRESOLVED_CONDITION",
-   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
-   "source": {
-    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
-    "line": 61
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNRESOLVED_CONDITION",
-   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
-   "source": {
-    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
-    "line": 61
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNRESOLVED_CONDITION",
-   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
-   "source": {
-    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
-    "line": 61
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNRESOLVED_CONDITION",
-   "message": "未確認條件：未知靜態成員 ChatColor.class",
-   "source": {
-    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
-    "line": 38
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNRESOLVED_CONDITION",
-   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
-   "source": {
-    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
-    "line": 61
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNRESOLVED_CONDITION",
-   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
-   "source": {
-    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
-    "line": 61
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNRESOLVED_CONDITION",
-   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
-   "source": {
-    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
-    "line": 61
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNRESOLVED_CONDITION",
-   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
-   "source": {
-    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
-    "line": 61
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNRESOLVED_CONDITION",
-   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
-   "source": {
-    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
-    "line": 61
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNRESOLVED_CONDITION",
-   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
-   "source": {
-    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
-    "line": 61
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNRESOLVED_CONDITION",
-   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
-   "source": {
-    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
-    "line": 61
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNRESOLVED_CONDITION",
-   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
-   "source": {
-    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
-    "line": 61
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNRESOLVED_CONDITION",
-   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
-   "source": {
-    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
-    "line": 61
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNRESOLVED_CONDITION",
-   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
-   "source": {
-    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
-    "line": 61
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNRESOLVED_CONDITION",
-   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
-   "source": {
-    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
-    "line": 61
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNRESOLVED_CONDITION",
-   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
-   "source": {
-    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
-    "line": 61
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNRESOLVED_CONDITION",
-   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
-   "source": {
-    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
-    "line": 61
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNRESOLVED_CONDITION",
-   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
-   "source": {
-    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
-    "line": 61
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNRESOLVED_CONDITION",
-   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
-   "source": {
-    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
-    "line": 61
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNRESOLVED_CONDITION",
-   "message": "未確認條件：未支援的靜態呼叫 Math.sqrt",
-   "source": {
-    "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
-    "line": 61
    }
   },
   {

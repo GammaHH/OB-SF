@@ -2,6 +2,8 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { parseOptions } = require('./lib/cli-options.cjs');
+const { integrationFailures } = require('./lib/addon-integration.cjs');
 const { isDeepStrictEqual } = require('node:util');
 
 const modules = '../BIO 相關模組/Slimefun解析器模塊/';
@@ -103,19 +105,25 @@ function verifyAll(expectations, bundle, options) {
 }
 
 function main(argv) {
-    const options = Object.fromEntries(argv.map(argument => {
-        const match = /^--([a-z-]+)=(.*)$/.exec(argument);
-        if (!match) throw new Error('參數格式應為 --名稱=值：' + argument);
-        return [match[1], match[2]];
-    }));
+    const options = parseOptions(argv, ['expected', 'bundle', 'plugins-root', 'manifest-sha256', 'integration', 'out']);
+    if (options['manifest-sha256'] && !/^[0-9a-f]{64}$/.test(options['manifest-sha256'])) throw new Error('--manifest-sha256 必須是 64 位小寫十六進位');
+    if (options.integration && options.out && fs.existsSync(options.out)) throw new Error('集中驗收結果不覆寫既有檔案：' + options.out);
     if (!options.expected) throw new Error('缺少 --expected');
     const files = options.expected.split(',').flatMap(target => (fs.statSync(target).isDirectory()
         ? fs.readdirSync(target).filter(name => name.endsWith('.expected.json')).sort().map(name => path.join(target, name)) : [target]));
     const expectations = files.map(file => JSON.parse(fs.readFileSync(file, 'utf8')));
+    let integration = null;
+    if (options.integration) {
+        if (!fs.statSync(options.expected).isDirectory()) throw new Error('集中驗收的 --expected 必須是整合工作樹的預期表目錄');
+        const checked = integrationFailures({ expectedRoot: path.resolve(options.expected), inputFile: options.integration, scriptRoot: __dirname, addons: expectations.map(entry => entry.addon) });
+        if (checked.failures.length) throw new Error('集中驗收輸入不完整：' + checked.failures.join('；'));
+        integration = checked.scope;
+    }
     const result = verifyAll(expectations, options.bundle ? readBundle(options.bundle) : null, { pluginsRoot: options['plugins-root'] || null, manifestSha256: options['manifest-sha256'] || null });
+    result.acceptance = integration ? { mode: 'INTEGRATED', ...integration } : { mode: 'TRACK_ONLY', addons: result.addons.map(entry => entry.addon), note: '只代表列出的附屬，不是集中驗收結果' };
     if (options.out) fs.writeFileSync(options.out, JSON.stringify(result, null, 1) + '\n');
     for (const entry of result.addons) console.log(entry.verdict + ' ' + entry.addon + ' ' + JSON.stringify(entry.summary) + [...entry.failures, ...(entry.trust?.reasons || [])].map(reason => ' ' + reason).join('；'));
-    console.log(result.verdict);
+    console.log(result.verdict + ' ' + result.acceptance.mode + '（' + result.acceptance.addons.join('、') + '）');
     process.exitCode = result.verdict === 'PASS' ? 0 : 1;
 }
 

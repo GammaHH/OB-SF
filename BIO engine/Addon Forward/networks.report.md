@@ -64,7 +64,7 @@ REGISTRATION_VERIFIED 只限已綁定快照所觀察到的註冊內容。匯出�
 | 代碼 | 筆數 |
 | --- | --- |
 | UNEVALUATED_STATEMENT | 114 |
-| UNRESOLVED_CONDITION | 185 |
+| UNRESOLVED_CONDITION | 321 |
 | UNRESOLVED_LOOP | 2 |
 
 ## 待審中文名稱

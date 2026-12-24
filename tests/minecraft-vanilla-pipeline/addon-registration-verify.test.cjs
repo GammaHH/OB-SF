@@ -179,3 +179,88 @@ test('every shipped expectation is the one its profile pins', () => {
         assert.deepEqual(head, JSON.parse(JSON.stringify(expectationHead(profile))));
     }
 });
+
+const scripts = path.dirname(script), moduleRoot = path.join(scripts, '..', 'BIO 相關模組', 'Slimefun解析器模塊');
+const REQUIRED = { networks: 'C', infinityexpansion: 'C', dynatech: 'C', exoticgarden: 'A', supreme: 'B' };
+
+function integrationRepository() {
+    const root = folder(), bio = path.join(root, 'BIO engine'), expectedRoot = path.join(bio, 'Addon Forward');
+    const git = (...args) => { const run = spawnSync('git', ['-C', root, '-c', 'user.name=fixture', '-c', 'user.email=fixture@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'core.autocrlf=false', ...args], { encoding: 'utf8', windowsHide: true }); assert.equal(run.status, 0, run.stderr); return run.stdout.trim(); };
+    const write = (name, value) => { const target = path.join(root, name); fs.mkdirSync(path.dirname(target), { recursive: true }); fs.writeFileSync(target, typeof value === 'string' ? value : JSON.stringify(value)); };
+    const commit = message => { git('add', '-A'); git('commit', '-q', '-m', message); return git('rev-parse', 'HEAD'); };
+    const names = Object.keys(REQUIRED), plugins = [{ name: 'Slimefun', enabled: true, sha256: jars.core }, ...names.map(name => ({ name: 'Plugin' + name, enabled: true, sha256: sha(name) }))];
+    const sheets = Object.fromEntries(names.map(name => [name, expectation([expected('ITEM_' + name.toUpperCase())], { addon: name, pluginName: 'Plugin' + name, jars: [{ plugin: 'Plugin' + name, sha256: sha(name) }] })]));
+    const bundle = bundleFolder(names.map(name => record('ITEM_' + name.toUpperCase(), { addon: 'Plugin' + name })), { plugins });
+    git('init', '-q', '-b', 'shared');
+    for (const name of ['addon-registration-verify.cjs', 'lib/cli-options.cjs', 'lib/addon-integration.cjs']) write('BIO engine/scripts/' + name, fs.readFileSync(path.join(scripts, name), 'utf8'));
+    for (const name of ['addon_forward_evidence.js', 'addon_forward_normalize.js']) write('BIO engine/BIO 相關模組/Slimefun解析器模塊/' + name, fs.readFileSync(path.join(moduleRoot, name), 'utf8'));
+    write('BIO engine/BIO 相關模組/Slimefun解析器模塊/addon_forward_adapters.js', 'module.exports = { loadAdapters: () => ({ profiles: ' + JSON.stringify(Object.fromEntries(names.map(name => [name, profileOf(sheets[name])]))) + ' }) };');
+    const base = commit('base');
+    write('BIO engine/Addon Forward/P6-2/P6-2-INTEGRATION-SCOPE.json', { schema: 'OB-SF Integration Scope 1', base, addons: REQUIRED });
+    for (const name of names.filter(value => REQUIRED[value] === 'C')) write('BIO engine/Addon Forward/' + name + '.expected.json', sheets[name]);
+    const tracks = { C: commit('C') };
+    for (const [track, name] of [['A', 'exoticgarden'], ['B', 'supreme']]) {
+        git('checkout', '-q', '-b', 'track' + track, tracks.C);
+        write('BIO engine/Addon Forward/' + name + '.expected.json', sheets[name]);
+        tracks[track] = commit(track);
+    }
+    git('checkout', '-q', '-b', 'integration', tracks.C);
+    for (const track of ['A', 'B']) git('merge', '-q', '--no-ff', '-m', 'merge ' + track, 'track' + track);
+    const inputs = folder();
+    const run = (input = {}, ...extra) => {
+        const file = path.join(inputs, 'input-' + fs.readdirSync(inputs).length + '.json');
+        fs.writeFileSync(file, JSON.stringify({ schema: 'OB-SF Integration Input 1', base, tracks, ...input }));
+        return spawnSync(process.execPath, [path.join(bio, 'scripts', 'addon-registration-verify.cjs'), '--expected=' + expectedRoot, '--bundle=' + bundle, '--manifest-sha256=' + manifestOf(readBundle(bundle)), '--integration=' + file, ...extra], { encoding: 'utf8', windowsHide: true });
+    };
+    return { root, expectedRoot, bundle, base, tracks, git, commit, write, run, inputs, sheets };
+}
+
+test('the integrated command needs every track, addon and the fixed base', () => {
+    const made = integrationRepository(), out = path.join(made.inputs, 'result.json');
+    const passed = made.run({}, '--out=' + out);
+    assert.equal(passed.status, 0, passed.stderr);
+    assert.match(passed.stdout, /PASS INTEGRATED/);
+    const result = JSON.parse(fs.readFileSync(out, 'utf8'));
+    assert.deepEqual([result.verdict, result.acceptance.mode, result.acceptance.addons], ['PASS', 'INTEGRATED', Object.keys(REQUIRED).sort()]);
+    const refused = (run, pattern) => { assert.equal(run.status, 1); assert.match(run.stderr, pattern); assert.doesNotMatch(run.stdout, /PASS/); };
+    refused(made.run({}, '--out=' + out), /不覆寫既有檔案/);
+    refused(made.run({ base: made.tracks.C }), /基底應為/);
+    refused(made.run({ tracks: { A: made.tracks.A, C: made.tracks.C } }), /交件軌應為/);
+    refused(made.run({ tracks: { ...made.tracks, B: '0'.repeat(40) } }), /無效或不存在/);
+    refused(made.run({ tracks: { ...made.tracks, B: made.tracks.A } }), /supreme 的預期表與軌 B 交件不同/);
+    refused(made.run({ schema: 'x' }), /不支援的集中驗收格式/);
+    const file = name => path.join(made.expectedRoot, name + '.expected.json');
+    for (const name of Object.keys(REQUIRED)) {
+        const bytes = fs.readFileSync(file(name));
+        fs.rmSync(file(name));
+        refused(made.run(), new RegExp('缺少附屬預期表：' + name));
+        fs.writeFileSync(file(name), bytes);
+    }
+    fs.copyFileSync(file('supreme'), path.join(made.expectedRoot, 'copy.expected.json'));
+    refused(made.run(), /附屬預期表重複：supreme/);
+    fs.rmSync(path.join(made.expectedRoot, 'copy.expected.json'));
+    made.write('stray.txt', 'x');
+    refused(made.run(), /未提交的變更/);
+    fs.rmSync(path.join(made.root, 'stray.txt'));
+    assert.equal(made.run().status, 0);
+    made.git('checkout', '-q', 'trackA');
+    refused(made.run(), /軌 B 尚未整合進目前工作樹/);
+});
+
+test('the command line accepts an outside pin for a new bundle and refuses bad options', () => {
+    const made = integrationRepository(), out = path.join(made.inputs, 'track.json'), command = path.join(made.root, 'BIO engine', 'scripts', 'addon-registration-verify.cjs');
+    const run = (...args) => spawnSync(process.execPath, [command, '--expected=' + path.join(made.expectedRoot, 'networks.expected.json'), '--bundle=' + made.bundle, ...args], { encoding: 'utf8', windowsHide: true });
+    const pin = manifestOf(readBundle(made.bundle));
+    const passed = run('--manifest-sha256=' + pin, '--out=' + out);
+    assert.equal(passed.status, 0, passed.stderr);
+    assert.match(passed.stdout, /PASS TRACK_ONLY（networks）/);
+    assert.deepEqual([JSON.parse(fs.readFileSync(out, 'utf8')).verdict, JSON.parse(fs.readFileSync(out, 'utf8')).acceptance.mode], ['PASS', 'TRACK_ONLY']);
+    for (const other of [[], ['--manifest-sha256=' + sha('other')]]) { const result = run(...other); assert.equal(result.status, 1); assert.match(result.stdout, /CONTENT_MATCH TRACK_ONLY/); }
+    for (const [bad, pattern] of [['--manifest-sha256=' + pin.toUpperCase(), /64 位/], ['--manifest-sha256=abc', /64 位/], ['--manifest-sha256=', /沒有值/], ['--manifest-sha265=' + pin, /未知的參數/], ['--manifest', /參數格式/]]) {
+        const result = run(bad);
+        assert.equal(result.status, 1, bad);
+        assert.match(result.stderr, pattern);
+        assert.equal(result.stdout, '');
+    }
+    assert.match(run('--out=' + out, '--out=' + out).stderr, /參數重複/);
+});
