@@ -12,8 +12,22 @@
 
 | 分類 | 產物數 |
 | --- | --- |
+| ACQUISITION_CHANGED | 3 |
+| ACQUISITION_NOT_COMPARED | 2 |
 | NEW_COVERAGE | 373 |
-| UNCHANGED | 137 |
+| UNCHANGED | 132 |
+
+外部取得配方的展示格不是消耗材料，只比對取得方式、來源物品 ID 與產量；兩側任一沒有來源資料即列為 ACQUISITION_NOT_COMPARED，不算相同。
+
+### 取得來源不同或未比對
+
+| 產物 | 分類 | 舊展示來源 | 新來源 |
+| --- | --- | --- | --- |
+| slimefun:SUPREME_GENE_BERSERK | ACQUISITION_CHANGED | slimefun:SUPREME_TECH_MUTATION_I | 未記錄 |
+| slimefun:SUPREME_GENE_INTELLIGENCE | ACQUISITION_CHANGED | slimefun:SUPREME_TECH_MUTATION_I | 未記錄 |
+| slimefun:SUPREME_GENE_LUCK | ACQUISITION_CHANGED | slimefun:SUPREME_TECH_MUTATION_I | 未記錄 |
+| slimefun:SUPREME_SUPREME_NUGGET | ACQUISITION_NOT_COMPARED | 未記錄 | 未記錄 |
+| slimefun:SUPREME_THORNIUM_BIT | ACQUISITION_NOT_COMPARED | 未記錄 | 未記錄 |
 
 ### 更正
 
@@ -141,7 +155,9 @@
 | 原始碼的輸出數量是抽選權重，每次只產出其中一項 1 個 | 3 | 9 | slimefun:SUPREME_VIRTUAL_AQUARIUM_I |
 | 找到生物時先扣 1 個，沿用的 GenericMachine 開始流程再依配方扣一次，因此實際消耗 2 個 | 3 | 9 | slimefun:MOB_TECH_COLLECTOR_MACHINE |
 | 範圍內所有符合的生物都會被移除 | 3 | 9 | slimefun:MOB_TECH_COLLECTOR_MACHINE |
-| 只放 1 個空卡時，第二次扣料失敗並取消，已扣的空卡與生物不會退回 | 3 | 9 | slimefun:MOB_TECH_COLLECTOR_MACHINE |
+| 缺第二張空卡時每 tick 重試，可中途補卡；第 30 次仍缺才取消，已扣的空卡與已移除的生物都不退回 | 3 | 9 | slimefun:MOB_TECH_COLLECTOR_MACHINE |
+| 每次重試都耗電；電力不足時停在原階段，不扣電也不計次 | 3 | 9 | slimefun:MOB_TECH_COLLECTOR_MACHINE |
+| 輸出槽滿時停在完成階段並持續耗電 | 3 | 9 | slimefun:MOB_TECH_COLLECTOR_MACHINE |
 | 多種生物同時在場時，HashSet 順序未定 | 3 | 9 | slimefun:MOB_TECH_COLLECTOR_MACHINE |
 | 完成時不檢查輸出空間，放不下的產物遺失 | 7 | 546 | slimefun:SUPREME_TECH_MUTATION_I |
 | 失敗時材料消耗且無產物 | 3 | 216 | slimefun:SUPREME_TECH_MUTATION_I |

@@ -31,6 +31,7 @@ RecipeType 鍵（不是物品，不列入中文名稱）：slimefun:enhanced_cra
 | --- | --- | --- |
 | SOURCE_VERIFIED | 510 | 1686 |
 | JAR_SOURCE_PARITY_VERIFIED | 510 | 1686 |
+| JAR_SOURCE_PARITY_PARTIAL | 0 | 0 |
 | REGISTRATION_VERIFIED | 510 | 0 |
 | REGISTRATION_DERIVED | 0 | 0 |
 | EXECUTION_VERIFIED | 0 | 0 |
@@ -125,20 +126,20 @@ REGISTRATION_VERIFIED 只限已綁定快照所觀察到的註冊內容。匯出�
 
 ## 沿用核心執行器（跨 Provider 對帳）
 
-| 裝置 | 核心類別 | 覆寫方法 | 設定 |
-| --- | --- | --- | --- |
-| slimefun:SUPREME_AURUM_CAPACITOR | Capacitor |  | {} |
-| slimefun:SUPREME_TITANIUM_CAPACITOR | Capacitor |  | {} |
-| slimefun:SUPREME_ADAMANTIUM_CAPACITOR | Capacitor |  | {} |
-| slimefun:SUPREME_THORNIUM_CAPACITOR | Capacitor |  | {} |
-| slimefun:SUPREME_SUPREME_CAPACITOR | Capacitor |  | {} |
+| 裝置 | 執行器類別 | 覆寫方法 | 設定 | 限制 |
+| --- | --- | --- | --- | --- |
+| slimefun:SUPREME_AURUM_CAPACITOR | Capacitor |  | {} |  |
+| slimefun:SUPREME_TITANIUM_CAPACITOR | Capacitor |  | {} |  |
+| slimefun:SUPREME_ADAMANTIUM_CAPACITOR | Capacitor |  | {} |  |
+| slimefun:SUPREME_THORNIUM_CAPACITOR | Capacitor |  | {} |  |
+| slimefun:SUPREME_SUPREME_CAPACITOR | Capacitor |  | {} |  |
 
 ## 診斷
 
 | 代碼 | 筆數 |
 | --- | --- |
-| UNRESOLVED_CONDITION | 7 |
-| UNEVALUATED_STATEMENT | 102 |
+| UNRESOLVED_CONDITION | 18 |
+| UNEVALUATED_STATEMENT | 146 |
 
 ## 待審中文名稱
 

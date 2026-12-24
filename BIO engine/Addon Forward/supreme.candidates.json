@@ -7,7 +7,7 @@
     "layer": "addon",
     "name": "addon",
     "commit": "64e8819cc7f5c5e5b47f27d2acf63825427e33bd",
-    "astSha256": "69e348e3fd2f7f8c513a98149a77b4d585f942bedaf88edd5e88f4ffda4fd855"
+    "astSha256": "d9f474a2ef23dc00cdcd77ed1153bb82283a2a2b42244dddeb6923e920c50f10"
    },
    {
     "layer": "core",
@@ -31,7 +31,7 @@
   "jar": {
    "commit": "64e8819cc7f5c5e5b47f27d2acf63825427e33bd",
    "sha256": "b7c4086f8e79e43b3b54e43e29c725aaa7715e22f2b35d28cc9cf771fc97be3c",
-   "structuralParitySha256": "daec7ac28fcf6847965e90832663221420243b941a5cc91798890d01371ea5a7"
+   "structuralParitySha256": "2ec2c339b4af3e3b92a2ed91c15ecf532f3f2e4e3350393e8139fd177b2f50f8"
   },
   "providerJars": {},
   "binding": {
@@ -41,7 +41,9 @@
    },
    "parity": {
     "bound": true,
-    "failures": []
+    "failures": [],
+    "level": "JAR_SOURCE_PARITY_VERIFIED",
+    "notPackaged": []
    },
    "config": {
     "bound": true,
@@ -105794,10 +105796,41 @@
     "speed": 1
    },
    "matching": "SIMILAR_STACK",
+   "stages": [
+    {
+     "phase": "SEARCH",
+     "consumes": {
+      "id": "slimefun:SUPREME_EMPTY_MOBTECH",
+      "qty": 1
+     },
+     "removesEntities": true,
+     "energy": 0,
+     "refundable": false
+    },
+    {
+     "phase": "START",
+     "consumes": {
+      "id": "slimefun:SUPREME_EMPTY_MOBTECH",
+      "qty": 1
+     },
+     "maxAttempts": 30,
+     "energyPerAttempt": 200,
+     "withoutPower": "WAIT_WITHOUT_COUNTING",
+     "whenExhausted": "CANCEL_WITHOUT_REFUND"
+    },
+    {
+     "phase": "PROCESS",
+     "energyPerTick": 200,
+     "withoutPower": "WAIT",
+     "whenOutputFull": "WAIT_AND_KEEP_DRAWING_POWER"
+    }
+   ],
    "limits": [
     "找到生物時先扣 1 個，沿用的 GenericMachine 開始流程再依配方扣一次，因此實際消耗 2 個",
     "範圍內所有符合的生物都會被移除",
-    "只放 1 個空卡時，第二次扣料失敗並取消，已扣的空卡與生物不會退回",
+    "缺第二張空卡時每 tick 重試，可中途補卡；第 30 次仍缺才取消，已扣的空卡與已移除的生物都不退回",
+    "每次重試都耗電；電力不足時停在原階段，不扣電也不計次",
+    "輸出槽滿時停在完成階段並持續耗電",
     "多種生物同時在場時，HashSet 順序未定"
    ],
    "source": {
@@ -105839,10 +105872,41 @@
     "speed": 1
    },
    "matching": "SIMILAR_STACK",
+   "stages": [
+    {
+     "phase": "SEARCH",
+     "consumes": {
+      "id": "slimefun:SUPREME_EMPTY_MOBTECH",
+      "qty": 1
+     },
+     "removesEntities": true,
+     "energy": 0,
+     "refundable": false
+    },
+    {
+     "phase": "START",
+     "consumes": {
+      "id": "slimefun:SUPREME_EMPTY_MOBTECH",
+      "qty": 1
+     },
+     "maxAttempts": 30,
+     "energyPerAttempt": 200,
+     "withoutPower": "WAIT_WITHOUT_COUNTING",
+     "whenExhausted": "CANCEL_WITHOUT_REFUND"
+    },
+    {
+     "phase": "PROCESS",
+     "energyPerTick": 200,
+     "withoutPower": "WAIT",
+     "whenOutputFull": "WAIT_AND_KEEP_DRAWING_POWER"
+    }
+   ],
    "limits": [
     "找到生物時先扣 1 個，沿用的 GenericMachine 開始流程再依配方扣一次，因此實際消耗 2 個",
     "範圍內所有符合的生物都會被移除",
-    "只放 1 個空卡時，第二次扣料失敗並取消，已扣的空卡與生物不會退回",
+    "缺第二張空卡時每 tick 重試，可中途補卡；第 30 次仍缺才取消，已扣的空卡與已移除的生物都不退回",
+    "每次重試都耗電；電力不足時停在原階段，不扣電也不計次",
+    "輸出槽滿時停在完成階段並持續耗電",
     "多種生物同時在場時，HashSet 順序未定"
    ],
    "source": {
@@ -105884,10 +105948,41 @@
     "speed": 1
    },
    "matching": "SIMILAR_STACK",
+   "stages": [
+    {
+     "phase": "SEARCH",
+     "consumes": {
+      "id": "slimefun:SUPREME_EMPTY_MOBTECH",
+      "qty": 1
+     },
+     "removesEntities": true,
+     "energy": 0,
+     "refundable": false
+    },
+    {
+     "phase": "START",
+     "consumes": {
+      "id": "slimefun:SUPREME_EMPTY_MOBTECH",
+      "qty": 1
+     },
+     "maxAttempts": 30,
+     "energyPerAttempt": 200,
+     "withoutPower": "WAIT_WITHOUT_COUNTING",
+     "whenExhausted": "CANCEL_WITHOUT_REFUND"
+    },
+    {
+     "phase": "PROCESS",
+     "energyPerTick": 200,
+     "withoutPower": "WAIT",
+     "whenOutputFull": "WAIT_AND_KEEP_DRAWING_POWER"
+    }
+   ],
    "limits": [
     "找到生物時先扣 1 個，沿用的 GenericMachine 開始流程再依配方扣一次，因此實際消耗 2 個",
     "範圍內所有符合的生物都會被移除",
-    "只放 1 個空卡時，第二次扣料失敗並取消，已扣的空卡與生物不會退回",
+    "缺第二張空卡時每 tick 重試，可中途補卡；第 30 次仍缺才取消，已扣的空卡與已移除的生物都不退回",
+    "每次重試都耗電；電力不足時停在原階段，不扣電也不計次",
+    "輸出槽滿時停在完成階段並持續耗電",
     "多種生物同時在場時，HashSet 順序未定"
    ],
    "source": {
@@ -105929,10 +106024,41 @@
     "speed": 1
    },
    "matching": "SIMILAR_STACK",
+   "stages": [
+    {
+     "phase": "SEARCH",
+     "consumes": {
+      "id": "slimefun:SUPREME_EMPTY_MOBTECH",
+      "qty": 1
+     },
+     "removesEntities": true,
+     "energy": 0,
+     "refundable": false
+    },
+    {
+     "phase": "START",
+     "consumes": {
+      "id": "slimefun:SUPREME_EMPTY_MOBTECH",
+      "qty": 1
+     },
+     "maxAttempts": 30,
+     "energyPerAttempt": 200,
+     "withoutPower": "WAIT_WITHOUT_COUNTING",
+     "whenExhausted": "CANCEL_WITHOUT_REFUND"
+    },
+    {
+     "phase": "PROCESS",
+     "energyPerTick": 200,
+     "withoutPower": "WAIT",
+     "whenOutputFull": "WAIT_AND_KEEP_DRAWING_POWER"
+    }
+   ],
    "limits": [
     "找到生物時先扣 1 個，沿用的 GenericMachine 開始流程再依配方扣一次，因此實際消耗 2 個",
     "範圍內所有符合的生物都會被移除",
-    "只放 1 個空卡時，第二次扣料失敗並取消，已扣的空卡與生物不會退回",
+    "缺第二張空卡時每 tick 重試，可中途補卡；第 30 次仍缺才取消，已扣的空卡與已移除的生物都不退回",
+    "每次重試都耗電；電力不足時停在原階段，不扣電也不計次",
+    "輸出槽滿時停在完成階段並持續耗電",
     "多種生物同時在場時，HashSet 順序未定"
    ],
    "source": {
@@ -105974,10 +106100,41 @@
     "speed": 1
    },
    "matching": "SIMILAR_STACK",
+   "stages": [
+    {
+     "phase": "SEARCH",
+     "consumes": {
+      "id": "slimefun:SUPREME_EMPTY_MOBTECH",
+      "qty": 1
+     },
+     "removesEntities": true,
+     "energy": 0,
+     "refundable": false
+    },
+    {
+     "phase": "START",
+     "consumes": {
+      "id": "slimefun:SUPREME_EMPTY_MOBTECH",
+      "qty": 1
+     },
+     "maxAttempts": 30,
+     "energyPerAttempt": 200,
+     "withoutPower": "WAIT_WITHOUT_COUNTING",
+     "whenExhausted": "CANCEL_WITHOUT_REFUND"
+    },
+    {
+     "phase": "PROCESS",
+     "energyPerTick": 200,
+     "withoutPower": "WAIT",
+     "whenOutputFull": "WAIT_AND_KEEP_DRAWING_POWER"
+    }
+   ],
    "limits": [
     "找到生物時先扣 1 個，沿用的 GenericMachine 開始流程再依配方扣一次，因此實際消耗 2 個",
     "範圍內所有符合的生物都會被移除",
-    "只放 1 個空卡時，第二次扣料失敗並取消，已扣的空卡與生物不會退回",
+    "缺第二張空卡時每 tick 重試，可中途補卡；第 30 次仍缺才取消，已扣的空卡與已移除的生物都不退回",
+    "每次重試都耗電；電力不足時停在原階段，不扣電也不計次",
+    "輸出槽滿時停在完成階段並持續耗電",
     "多種生物同時在場時，HashSet 順序未定"
    ],
    "source": {
@@ -106019,10 +106176,41 @@
     "speed": 1
    },
    "matching": "SIMILAR_STACK",
+   "stages": [
+    {
+     "phase": "SEARCH",
+     "consumes": {
+      "id": "slimefun:SUPREME_EMPTY_MOBTECH",
+      "qty": 1
+     },
+     "removesEntities": true,
+     "energy": 0,
+     "refundable": false
+    },
+    {
+     "phase": "START",
+     "consumes": {
+      "id": "slimefun:SUPREME_EMPTY_MOBTECH",
+      "qty": 1
+     },
+     "maxAttempts": 30,
+     "energyPerAttempt": 200,
+     "withoutPower": "WAIT_WITHOUT_COUNTING",
+     "whenExhausted": "CANCEL_WITHOUT_REFUND"
+    },
+    {
+     "phase": "PROCESS",
+     "energyPerTick": 200,
+     "withoutPower": "WAIT",
+     "whenOutputFull": "WAIT_AND_KEEP_DRAWING_POWER"
+    }
+   ],
    "limits": [
     "找到生物時先扣 1 個，沿用的 GenericMachine 開始流程再依配方扣一次，因此實際消耗 2 個",
     "範圍內所有符合的生物都會被移除",
-    "只放 1 個空卡時，第二次扣料失敗並取消，已扣的空卡與生物不會退回",
+    "缺第二張空卡時每 tick 重試，可中途補卡；第 30 次仍缺才取消，已扣的空卡與已移除的生物都不退回",
+    "每次重試都耗電；電力不足時停在原階段，不扣電也不計次",
+    "輸出槽滿時停在完成階段並持續耗電",
     "多種生物同時在場時，HashSet 順序未定"
    ],
    "source": {
@@ -106064,10 +106252,41 @@
     "speed": 1
    },
    "matching": "SIMILAR_STACK",
+   "stages": [
+    {
+     "phase": "SEARCH",
+     "consumes": {
+      "id": "slimefun:SUPREME_EMPTY_MOBTECH",
+      "qty": 1
+     },
+     "removesEntities": true,
+     "energy": 0,
+     "refundable": false
+    },
+    {
+     "phase": "START",
+     "consumes": {
+      "id": "slimefun:SUPREME_EMPTY_MOBTECH",
+      "qty": 1
+     },
+     "maxAttempts": 30,
+     "energyPerAttempt": 200,
+     "withoutPower": "WAIT_WITHOUT_COUNTING",
+     "whenExhausted": "CANCEL_WITHOUT_REFUND"
+    },
+    {
+     "phase": "PROCESS",
+     "energyPerTick": 200,
+     "withoutPower": "WAIT",
+     "whenOutputFull": "WAIT_AND_KEEP_DRAWING_POWER"
+    }
+   ],
    "limits": [
     "找到生物時先扣 1 個，沿用的 GenericMachine 開始流程再依配方扣一次，因此實際消耗 2 個",
     "範圍內所有符合的生物都會被移除",
-    "只放 1 個空卡時，第二次扣料失敗並取消，已扣的空卡與生物不會退回",
+    "缺第二張空卡時每 tick 重試，可中途補卡；第 30 次仍缺才取消，已扣的空卡與已移除的生物都不退回",
+    "每次重試都耗電；電力不足時停在原階段，不扣電也不計次",
+    "輸出槽滿時停在完成階段並持續耗電",
     "多種生物同時在場時，HashSet 順序未定"
    ],
    "source": {
@@ -106109,10 +106328,41 @@
     "speed": 1
    },
    "matching": "SIMILAR_STACK",
+   "stages": [
+    {
+     "phase": "SEARCH",
+     "consumes": {
+      "id": "slimefun:SUPREME_EMPTY_MOBTECH",
+      "qty": 1
+     },
+     "removesEntities": true,
+     "energy": 0,
+     "refundable": false
+    },
+    {
+     "phase": "START",
+     "consumes": {
+      "id": "slimefun:SUPREME_EMPTY_MOBTECH",
+      "qty": 1
+     },
+     "maxAttempts": 30,
+     "energyPerAttempt": 200,
+     "withoutPower": "WAIT_WITHOUT_COUNTING",
+     "whenExhausted": "CANCEL_WITHOUT_REFUND"
+    },
+    {
+     "phase": "PROCESS",
+     "energyPerTick": 200,
+     "withoutPower": "WAIT",
+     "whenOutputFull": "WAIT_AND_KEEP_DRAWING_POWER"
+    }
+   ],
    "limits": [
     "找到生物時先扣 1 個，沿用的 GenericMachine 開始流程再依配方扣一次，因此實際消耗 2 個",
     "範圍內所有符合的生物都會被移除",
-    "只放 1 個空卡時，第二次扣料失敗並取消，已扣的空卡與生物不會退回",
+    "缺第二張空卡時每 tick 重試，可中途補卡；第 30 次仍缺才取消，已扣的空卡與已移除的生物都不退回",
+    "每次重試都耗電；電力不足時停在原階段，不扣電也不計次",
+    "輸出槽滿時停在完成階段並持續耗電",
     "多種生物同時在場時，HashSet 順序未定"
    ],
    "source": {
@@ -106154,10 +106404,41 @@
     "speed": 1
    },
    "matching": "SIMILAR_STACK",
+   "stages": [
+    {
+     "phase": "SEARCH",
+     "consumes": {
+      "id": "slimefun:SUPREME_EMPTY_MOBTECH",
+      "qty": 1
+     },
+     "removesEntities": true,
+     "energy": 0,
+     "refundable": false
+    },
+    {
+     "phase": "START",
+     "consumes": {
+      "id": "slimefun:SUPREME_EMPTY_MOBTECH",
+      "qty": 1
+     },
+     "maxAttempts": 30,
+     "energyPerAttempt": 200,
+     "withoutPower": "WAIT_WITHOUT_COUNTING",
+     "whenExhausted": "CANCEL_WITHOUT_REFUND"
+    },
+    {
+     "phase": "PROCESS",
+     "energyPerTick": 200,
+     "withoutPower": "WAIT",
+     "whenOutputFull": "WAIT_AND_KEEP_DRAWING_POWER"
+    }
+   ],
    "limits": [
     "找到生物時先扣 1 個，沿用的 GenericMachine 開始流程再依配方扣一次，因此實際消耗 2 個",
     "範圍內所有符合的生物都會被移除",
-    "只放 1 個空卡時，第二次扣料失敗並取消，已扣的空卡與生物不會退回",
+    "缺第二張空卡時每 tick 重試，可中途補卡；第 30 次仍缺才取消，已扣的空卡與已移除的生物都不退回",
+    "每次重試都耗電；電力不足時停在原階段，不扣電也不計次",
+    "輸出槽滿時停在完成階段並持續耗電",
     "多種生物同時在場時，HashSet 順序未定"
    ],
    "source": {
@@ -143313,6 +143594,501 @@
    "source": {
     "file": "com/github/relativobr/supreme/Supreme.java",
     "line": 153
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 ItemMetaCompat.setUnbreakable",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 113
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 ItemMetaCompat.setUnbreakable",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 117
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 ItemMetaCompat.setUnbreakable",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 121
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 ItemMetaCompat.setUnbreakable",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 125
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 ItemMetaCompat.setUnbreakable",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 129
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 ItemMetaCompat.setUnbreakable",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 133
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 ItemMetaCompat.setUnbreakable",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 137
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：instanceof 未確認",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedEnchantment.java",
+    "line": 47
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：instanceof 未確認",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedEnchantment.java",
+    "line": 47
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：instanceof 未確認",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedEnchantment.java",
+    "line": 47
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：instanceof 未確認",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedEnchantment.java",
+    "line": 47
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：instanceof 未確認",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedEnchantment.java",
+    "line": 47
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：instanceof 未確認",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedEnchantment.java",
+    "line": 47
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：instanceof 未確認",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedEnchantment.java",
+    "line": 47
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：instanceof 未確認",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedEnchantment.java",
+    "line": 47
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：instanceof 未確認",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedEnchantment.java",
+    "line": 47
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：instanceof 未確認",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedEnchantment.java",
+    "line": 47
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 288
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 290
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 291
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 292
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 293
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 296
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 297
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 299
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 300
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 301
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 302
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 305
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 306
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 308
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 309
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 310
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 311
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 314
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 315
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 317
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 318
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 319
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 320
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 328
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 329
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 331
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 332
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 333
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 334
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 337
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 338
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 340
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 341
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 342
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 343
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 580
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 584
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 853
    }
   },
   {

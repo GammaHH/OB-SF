@@ -25,8 +25,9 @@ const profile = {
     minecraftVersionConstant: 'MINECRAFT_1_26',
     materialTable: { version: '26.1.2', file: '參考資料/Minecraft/zh_tw.json', stackSizes: 'stack-sizes-26.1.2.json',
         serverJarSha256: 'bfdb3db598e2d9b066f65e7e1a3be1acc8b11b3fa38360593375e8dd1d060dac' },
-    jar: { commit: COMMIT, sha256: JAR, structuralParitySha256: 'daec7ac28fcf6847965e90832663221420243b941a5cc91798890d01371ea5a7' },
+    jar: { commit: COMMIT, sha256: JAR, structuralParitySha256: '2ec2c339b4af3e3b92a2ed91c15ecf532f3f2e4e3350393e8139fd177b2f50f8' },
     registryEvidence: testServerEvidence,
+    expectedSha256: '0c5dcb094524c33ecb774cb803014fafb5e8b4bfb5e977e5899257b2f23f9e82',
     configFiles: [{ file: 'Supreme/config.yml', sha256: '11c5899894630644af95365e274c7af5c14b8b623f65fb9dbcfc2e9609df603e' }],
     config: require('./supreme.config.json'),
     closedConfig: ['options', 'power-section', 'quarry-custom-output'],
@@ -56,10 +57,10 @@ const profile = {
     },
     methodLocks: {
         'CompatUtils.applyEnchantment': 'e2e845acbb4cf7f5',
-        'CompatUtils.getItemDamage': '20739b8a8bc6f681',
+        'CompatUtils.getItemDamage': 'ab17a4ef19181e5a',
         'CompatUtils.isEntityType': '595d5f43716f5d66',
-        'CompatUtils.isUnbreakable': 'e683b13714c9e213',
-        'CompatUtils.setItemDamage': '02b9fcbfa30a2117',
+        'CompatUtils.isUnbreakable': '64d28c22a6b6ef62',
+        'CompatUtils.setItemDamage': '8f9aaa3aa4d97c18',
         'EnchantsAndEffectsUtil.addGearBasicEnchants': '7f7be6585b6da2be',
         'EnchantsAndEffectsUtil.addGearThorniumEnchants': '57285f8ab1dde11a',
         'EnchantsAndEffectsUtil.getPotionEffects': '6fde52e590836d63',
@@ -199,12 +200,17 @@ function mobTechCollector(context) {
     const { object, profile, emit, tools } = context;
     const speed = setting(object, tools, 'setProcessingSpeed'), range = tools.integer(tools.field(object, 'mobRange'), 'mobRange');
     for (const { recipe, inputs: [card], outputs: [output], ticks } of produceSet(context, 'MobTechCollectorMachineRecipes')) {
-        const mob = predicateOf(recipe, tools, profile);
+        const mob = predicateOf(recipe, tools, profile), energy = setting(object, tools, 'setEnergyConsumption');
+        const maxAttempts = tools.integer(profile.config['options.machine-max-attempt-consumed'], 'machine-max-attempt-consumed');
         emit({ mechanism: 'MOB_COLLECTION', variant: mob.text, inputs: [{ id: card.id, qty: card.qty + 1, declaredQty: card.qty, consumed: true }], outputs: [output],
-            timing: produceTime(ticks, speed), matching: 'SIMILAR_STACK', energyPerTick: setting(object, tools, 'setEnergyConsumption'),
+            timing: produceTime(ticks, speed), matching: 'SIMILAR_STACK', energyPerTick: energy,
+            stages: [{ phase: 'SEARCH', consumes: { id: card.id, qty: 1 }, removesEntities: true, energy: 0, refundable: false },
+                { phase: 'START', consumes: { id: card.id, qty: card.qty }, maxAttempts, energyPerAttempt: energy, withoutPower: 'WAIT_WITHOUT_COUNTING', whenExhausted: 'CANCEL_WITHOUT_REFUND' },
+                { phase: 'PROCESS', energyPerTick: energy, withoutPower: 'WAIT', whenOutputFull: 'WAIT_AND_KEEP_DRAWING_POWER' }],
             conditions: ['半徑 ' + range + ' 內有 ' + mob.text],
             limits: ['找到生物時先扣 1 個，沿用的 GenericMachine 開始流程再依配方扣一次，因此實際消耗 ' + (card.qty + 1) + ' 個', '範圍內所有符合的生物都會被移除',
-                '只放 1 個空卡時，第二次扣料失敗並取消，已扣的空卡與生物不會退回', '多種生物同時在場時，HashSet 順序未定'] });
+                '缺第二張空卡時每 tick 重試，可中途補卡；第 ' + maxAttempts + ' 次仍缺才取消，已扣的空卡與已移除的生物都不退回',
+                '每次重試都耗電；電力不足時停在原階段，不扣電也不計次', '輸出槽滿時停在完成階段並持續耗電', '多種生物同時在場時，HashSet 順序未定'] });
     }
 }
 
