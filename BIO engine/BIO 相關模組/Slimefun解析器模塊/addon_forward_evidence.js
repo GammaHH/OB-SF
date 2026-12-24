@@ -39,9 +39,11 @@ const registrationsSha256 = registrations => sha256(JSON.stringify(registrations
 
 function bundleTrust(bundle, profile, manifestSha256 = null) {
     const pinned = profile.registryEvidence, reasons = [];
-    if (![pinned?.manifestSha256, manifestSha256].filter(Boolean).includes(sha256(bundle.bytes['manifest.json']))) reasons.push('匯出包 manifest 未經外部指紋釘選');
+    const actual = sha256(bundle.bytes['manifest.json']), wanted = manifestSha256 ?? pinned?.manifestSha256;
+    if (!wanted) reasons.push('匯出包 manifest 未經外部指紋釘選');
+    else if (wanted !== actual) reasons.push(manifestSha256 ? '匯出包 manifest 與本次指定的指紋不符' : '匯出包 manifest 與設定檔釘選的指紋不符');
     if (!pinned?.exporterSha256 || bundle.manifest.exporterSha256 !== pinned.exporterSha256) reasons.push('匯出器雜湊缺少或與鎖定值不符');
-    return { level: reasons.length ? 'CONTENT_ONLY' : 'PINNED', reasons, sessionLink: 'registry 不含 sessionId，只能經由釘選的 manifest 與 instrumentation 關聯' };
+    return { level: reasons.length ? 'CONTENT_ONLY' : 'PINNED', source: manifestSha256 ? 'OPERATOR' : 'PROFILE', profilePin: !pinned?.manifestSha256 ? 'NONE' : pinned.manifestSha256 === actual ? 'MATCH' : 'DIFFERENT', reasons, sessionLink: 'registry 不含 sessionId，只能經由釘選的 manifest 與 instrumentation 關聯' };
 }
 
 function bundleIntegrity(bundle) {

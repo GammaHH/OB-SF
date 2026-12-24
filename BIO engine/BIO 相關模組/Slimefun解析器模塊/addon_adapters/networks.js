@@ -21,7 +21,7 @@ const profile = {
     minecraftVersion: '26.1.2',
     minecraftVersionConstant: 'MINECRAFT_1_26',
     materialTable: { version: '26.1.2', file: '參考資料/Minecraft/zh_tw.json' },
-    jar: { commit: COMMIT, sha256: JAR, structuralParitySha256: '39af561ef4ea52fabb3ff8dfe9581505ff4bb94ef813359d5de261a49354f40e' },
+    jar: { commit: COMMIT, sha256: JAR, structuralParitySha256: 'cf2b4f657c6db199fdf3019474984aced8601a7a65871472dc7969843216b917' },
     registryEvidence: testServerEvidence,
     expectedSha256: '91c065574163fe1ce577f4913c2064f3a546f6f07c7dcdef5aee7872a0daf300',
     configFiles: [{ file: 'Networks/config.yml', sha256: 'cd513232722a69003b2dd713854eea115f12179fb8f26b9ab1d0126477ef2d91' }],
@@ -73,7 +73,7 @@ function derive({ events, tools, locked, attempt, delegate }) {
     if (all([...shared, 'NetworkAutoCrafter.craftPreFlight', 'NetworkAutoCrafter.tryCraft'])) {
         for (const event of events.filter(entry => entry.object.type === 'NetworkAutoCrafter')) attempt(event.id, () => delegate({ machine: event.id, coreClass: 'NetworkAutoCrafter',
             settings: { networkPowerPerCraft: tools.integer(tools.field(event.object, 'chargePerCraft'), 'chargePerCraft'), withholding: tools.field(event.object, 'withholding') },
-            limits: [BY_NETWORK, ONE_EACH, '需放入已編碼藍圖，且網路電量須大於每次耗電'] }));
+            limits: [BY_NETWORK, ONE_EACH, '需放入已編碼藍圖，且網路電量須大於每次耗電', '輸出格已有成品時，合併後的數量必須小於堆疊上限；剛好等於上限也不會合成'] }));
     }
     if (all([...shared, 'NetworkCraftingGrid.tryCraft'])) delegate({ machine: 'slimefun:NTW_CRAFTING_GRID', coreClass: 'NetworkCraftingGrid', limits: [BY_NETWORK, ONE_EACH, '玩家點擊合成'] });
     if (all([...shared, 'NetworkEncoder.tryEncode'])) delegate({ machine: 'slimefun:NTW_RECIPE_ENCODER', coreClass: 'NetworkEncoder', settings: { networkPowerPerEncode: 20000 },

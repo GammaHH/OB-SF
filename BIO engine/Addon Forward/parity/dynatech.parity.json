@@ -2,10 +2,10 @@
  "schema": "OB-SF Addon Parity 1",
  "addon": "dynatech",
  "commit": "834e896564b4338145aa50f3315c96302885e50a",
- "astSha256": "6b37848c3ecb1c0653bf29d8aa343bac8428164aaff33b8068ba31bb13cea723",
+ "astSha256": "9dee5ff9a9e71e27b91ef04938c6427228bf4d3d13884f2e2eb5aba6a29dc14d",
  "jarSha256": "6345697813a811945c422156d85234e815683e2aa052d969b2304407843b5764",
  "coreJarSha256": "ba24c1eb2a5b148c4387457fa4dcfc710e48b0a9281cf5868715a3fa8807c4fc",
- "method": "逐檔雙向比對 AST 與 class 檔的字串、數值、靜態常數、呼叫、建構與方法宣告；不比對運算順序與分支結構，不是位元組相同證明",
+ "method": "逐檔雙向比對 AST 與 class 檔的字串、數值、靜態常數、呼叫、建構、欄位與陣列寫入、欄位與方法宣告；多出的數值逐一對應編譯器生成規則，無法解釋即為 PARTIAL。不比對運算子、分支方向、欄位讀取與執行順序，不是行為或位元組相同證明",
  "verdict": "STRUCTURAL_MATCH",
  "summary": {
   "files": 115,
