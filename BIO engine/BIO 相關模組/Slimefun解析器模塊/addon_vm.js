@@ -188,7 +188,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [],
             }
         } catch (error) {
             if (!(error instanceof JavaThrow)) throw error;
-            report('ERROR', 'STATIC_INITIALISER_THREW', '靜態初始化區塊拋出例外：' + cls.name);
+            report('ERROR', 'STATIC_INITIALISER_THREW', '靜態初始化拋出例外：' + cls.name + '（' + (lastThrow || error.message) + '）');
             for (const constant of cls.constants) statics.set(staticKey({ holder: cls, constant }), unknown('靜態初始化失敗 ' + cls.name));
             for (const field of members) if (!field.body && !isConstantVariable({ holder: cls, field })) statics.set(keyFor(field), unknown('靜態初始化失敗 ' + cls.name));
         } finally { stack.pop(); }
