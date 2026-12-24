@@ -8,12 +8,13 @@ const { parseClass } = require('./lib/class-file.cjs');
 const { loadAdapters } = require('../BIO 相關模組/Slimefun解析器模塊/addon_forward_adapters.js');
 
 const SYNTHETIC = 0x1000, BRIDGE = 0x40;
-const GENERATED_CALLS = new Set(['valueOf', 'intValue', 'doubleValue', 'longValue', 'floatValue', 'booleanValue', 'iterator', 'hasNext', 'next',
+const GENERATED_CALLS = new Set(['valueOf', 'intValue', 'doubleValue', 'longValue', 'floatValue', 'booleanValue', 'byteValue', 'shortValue', 'iterator', 'hasNext', 'next',
     'ordinal', 'values', 'clone', '$values', 'addSuppressed', 'close', 'requireNonNull', 'hashCode', 'equals', 'getClass', 'append', '<init>']);
 const NEGATED = { UNARY_MINUS: value => -value };
 const FOLDED = { PLUS: (a, b) => a + b, MINUS: (a, b) => a - b, MULTIPLY: (a, b) => a * b };
 
 const ACCESSOR = /^access\$\d+$/;
+const UTILITY_GUARD = 'This is a utility class and cannot be instantiated';
 const PLATFORM_INLINED = new Map([['COLOR_CHAR', 0xa7], ['MAX_VALUE', 0x7fffffff], ['MIN_VALUE', -0x80000000]]);
 
 const count = list => list.reduce((counts, value) => counts.set(value, (counts.get(value) || 0) + 1), new Map());
@@ -31,10 +32,16 @@ function literalValue(node) {
 }
 
 function sourceFacts(classes) {
-    const facts = { strings: new Set(), numbers: [], names: [], constants: [], characters: new Set(), calls: [], created: [], references: [], unsupported: [], duplicated: false };
+    const facts = { strings: new Set(), numbers: [], names: [], constants: [], characters: new Set(), calls: [], created: [], references: [], cases: [], unsupported: [], duplicated: false };
     const walk = node => {
         if (Array.isArray(node)) { node.forEach(walk); return; }
         if (!node || typeof node !== 'object') return;
+        if (node.k === 'switch') {
+            const labels = node.cases.flatMap(entry => entry.labels);
+            facts.cases.push(...labels.map(literalValue).filter(value => value !== null));
+            walk([node.v, labels.filter(label => literalValue(label) === null), node.cases.map(entry => entry.body)]);
+            return;
+        }
         const value = literalValue(node);
         if (value !== null) { facts.numbers.push(comparable(value)); return; }
         if (node.k === 'lit' && node.t === 'CHAR_LITERAL') facts.characters.add(node.v);
@@ -48,21 +55,21 @@ function sourceFacts(classes) {
         if (node.k === 'call') (['super', 'this'].includes(node.n) ? [] : facts.calls).push(node.n);
         if (node.k === 'new') facts.created.push(simple(node.type.replace(/<.*$/s, '')));
         if (node.k === 'methodref') facts.references.push(node.n);
-        if (node.k === 'unsupported') facts.unsupported.push(node.syntax);
-        if (node.k === 'throw') facts.unsupported.push('THROW');
+        if (node.k === 'unsupported' && !node.body) facts.unsupported.push(node.syntax);
+        if (node.k === 'throw' && !node.v) facts.unsupported.push('THROW');
         if (node.k === 'try') facts.duplicated = true;
         Object.entries(node).forEach(([key, child]) => { if (key !== 'type' && key !== 'line') walk(child); });
     };
     for (const cls of classes) {
-        walk([cls.fields, cls.methods, cls.constructors, cls.blocks, cls.constants.map(constant => constant.args)]);
+        walk([cls.fields, cls.methods, cls.constructors, cls.blocks, cls.constants.map(constant => [constant.args, constant.body])]);
         cls.constants.forEach(constant => { facts.strings.add(constant.name); facts.names.push(constant.name); });
-        if (cls.constants.some(constant => constant.body)) facts.unsupported.push('ENUM_CONSTANT_BODY');
+        if (cls.constants.some(constant => constant.body === true)) facts.unsupported.push('ENUM_CONSTANT_BODY');
     }
     return facts;
 }
 
 function binaryFacts(classes, declared, hasLombok) {
-    const facts = { strings: [], numbers: [], statics: [], calls: [], created: [], references: [], generated: [], builders: 0 };
+    const facts = { strings: [], numbers: [], statics: [], calls: [], created: [], references: [], generated: [], cases: [], builders: 0 };
     const accessors = new Map(classes.flatMap(cls => cls.methods.filter(method => ACCESSOR.test(method.name)).map(method => [cls.name + '.' + method.name, method])));
     const resolved = (method, kind) => method.facts[kind].concat(method.facts.calls.flatMap(entry => {
         const accessor = accessors.get(entry.owner + '.' + entry.name);
@@ -74,11 +81,11 @@ function binaryFacts(classes, declared, hasLombok) {
             (typeof field.constant === 'string' ? facts.strings : facts.numbers).push(field.constant);
         for (const method of cls.methods) {
             if (method.access & BRIDGE || ACCESSOR.test(method.name)) continue;
-            if (hasLombok && !(method.access & SYNTHETIC) && !['<init>', '<clinit>'].includes(method.name) && !declared.has(method.name)) {
+            if (hasLombok && !/\$\d+$/.test(cls.name) && !(method.access & SYNTHETIC) && !['<init>', '<clinit>'].includes(method.name) && !declared.has(method.name)) {
                 facts.generated.push(simple(cls.name) + '.' + method.name);
                 continue;
             }
-            for (const key of ['strings', 'numbers', 'created']) facts[key].push(...method.facts[key]);
+            for (const key of ['strings', 'numbers', 'created', 'cases']) facts[key].push(...method.facts[key]);
             facts.statics.push(...resolved(method, 'statics').filter(entry => !entry.name.startsWith('$')).map(entry => entry.name));
             facts.calls.push(...invoked(method));
             facts.builders += method.facts.created.filter(name => name === 'java/lang/StringBuilder').length;
@@ -115,13 +122,14 @@ function compareFile(classes, binaries, inlined) {
     const relocated = (left, right) => left !== right && left.split('.').length > 2 && right.split('.').length > 2 && left.split('.').slice(-3).join('.') === right.split('.').slice(-3).join('.');
     const fragments = binary.strings.flatMap(text => text.split('\u0001')).filter(Boolean);
     for (const text of source.strings) if (text && !fragments.some(fragment => fragment.includes(text) || relocated(fragment, text))) differences.push('字串在 JAR 缺少 ' + text);
-    for (const text of new Set(fragments)) if (!segmentable(text, literals) && ![...source.strings].some(value => relocated(value, text))) differences.push('字串只存在於 JAR：' + text);
+    for (const text of new Set(fragments)) if (!(text === UTILITY_GUARD && classes.some(cls => cls.lombok?.includes('UtilityClass'))) && !segmentable(text, literals) && ![...source.strings].some(value => relocated(value, text))) differences.push('字串只存在於 JAR：' + text);
     const codes = new Set([...source.characters].map(value => value.charCodeAt(0)));
     for (const name of source.constants) if (PLATFORM_INLINED.has(name)) codes.add(PLATFORM_INLINED.get(name));
     for (const character of source.characters) if (!binary.numbers.includes(character.charCodeAt(0)) && !fragments.some(fragment => fragment.includes(character))) differences.push('字元在 JAR 缺少 ' + character);
     const pushed = binary.numbers.map(comparable);
     missing('數值', source.numbers.filter(value => value !== 0), pushed);
     extra('數值', source.numbers, pushed, value => (Number.isInteger(value) && Math.abs(value) <= 8) || inlined.numbers.has(value) || codes.has(value) || source.duplicated || classes.some(cls => usesIndex(cls, value)));
+    missing('分支標籤', source.cases, binary.cases);
     missing('常數參照', source.constants, binary.statics, value => inlined.names.has(value) || inlined.types.has(value) || PLATFORM_INLINED.has(value));
     extra('常數參照', source.names, binary.statics, () => source.duplicated);
     missing('呼叫', source.calls, binary.calls);

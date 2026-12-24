@@ -115,6 +115,9 @@ function bindConfig(profile, pluginsRoot) {
     }
     for (const [key, value] of Object.entries(profile.config || {}))
         if (actual.get(key) !== value) failures.push('設定值 ' + key + ' 應為 ' + value + '，實際為 ' + actual.get(key));
+    for (const key of actual.keys())
+        if ((profile.closedConfig || []).some(prefix => key.startsWith(prefix + '.')) && !Object.hasOwn(profile.config, key))
+            failures.push('設定檔有未鎖定的鍵 ' + key);
     return { bound: !failures.length, failures };
 }
 

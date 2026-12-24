@@ -6,7 +6,7 @@ const { forwardProfiles } = require('./addon_forward_profiles.js');
 
 const adapterRoot = path.join(__dirname, 'addon_adapters');
 const required = ['providerId', 'pluginName', 'repository', 'commit', 'sourcePrefix', 'core', 'libraries', 'entry', 'config', 'shapeLocks', 'sinks', 'jar'];
-const hooks = new Set(['families', 'nonRecipe', 'environmental', 'executorMethods', 'derive', 'summary']);
+const hooks = new Set(['families', 'nonRecipe', 'environmental', 'executorMethods', 'derive', 'dependencies', 'summary']);
 
 function loadAdapters(root = adapterRoot, base = forwardProfiles) {
     const profiles = { ...base }, adapters = {};

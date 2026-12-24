@@ -13,6 +13,12 @@ function methodHash(vm, qualified) {
     const [owner, name] = qualified.split('.');
     const cls = vm.classOf(owner);
     const bodies = (cls?.methods || []).filter(method => method.name === name && method.body).map(method => [method.params.length, method.body]);
+    for (const constant of cls?.constants || []) {
+        if (constant.body === true) return null;
+        for (const method of constant.body?.methods || []) if (method.name === name) bodies.push([constant.name, method.params.length, method.body]);
+    }
+    const opaque = node => Boolean(node) && typeof node === 'object' && ((node.k === 'unsupported' && node.text === undefined) || Object.values(node).some(opaque));
+    if (opaque(bodies)) return null;
     return bodies.length ? crypto.createHash('sha256').update(canonical(bodies)).digest('hex').slice(0, 16) : null;
 }
 
@@ -496,15 +502,21 @@ function annotateMatchKeys(processes, materials, itemIds) {
 
 const tools = Object.freeze({ Unresolved, need, integer, number, values, entries, stack, field, sum, energyOf, weighted });
 
-function adapterProcesses({ vm, profile, adapter, events, snapshot, processes, holds, shapes, tags, materials }) {
-    if (!adapter?.derive) return;
-    const locked = qualified => {
+function methodLock({ vm, profile, holds, shapes }) {
+    const known = new Map();
+    return qualified => {
+        if (known.has(qualified)) return known.get(qualified);
         const actual = methodHash(vm, qualified);
+        const matches = Boolean(actual) && profile.methodLocks?.[qualified] === actual;
         shapes[qualified] = actual;
-        if (actual && profile.methodLocks?.[qualified] === actual) return true;
-        holds.push({ machine: null, code: 'EXECUTOR_SHAPE_CHANGED', reason: qualified + ' 方法雜湊 ' + actual + ' 與鎖定值 ' + (profile.methodLocks?.[qualified] || '未設定') + ' 不符' });
-        return false;
+        known.set(qualified, matches);
+        if (!matches) holds.push({ machine: null, code: 'EXECUTOR_SHAPE_CHANGED', reason: qualified + ' 方法雜湊 ' + actual + ' 與鎖定值 ' + (profile.methodLocks?.[qualified] || '未設定') + ' 不符' });
+        return matches;
     };
+}
+
+function adapterProcesses({ vm, profile, adapter, events, snapshot, processes, holds, locked, tags, materials }) {
+    if (!adapter?.derive) return;
     const attempt = (machine, work) => {
         try { work(); }
         catch (error) {
@@ -526,7 +538,8 @@ function extractProcesses({ vm, profile, events = vm.events, snapshot = null, ma
     sinkProcesses(vm, profile, processes, holds);
     crossMachineRecipes(profile, events, processes, holds, vm.coreItemIds());
     foreignRegistrations(snapshot, profile, holds);
-    adapterProcesses({ vm, profile, adapter, events, snapshot, processes, holds, shapes, tags, materials });
+    const locked = methodLock({ vm, profile, holds, shapes });
+    adapterProcesses({ vm, profile, adapter, events, snapshot, processes, holds, locked, tags, materials });
     for (const event of events) {
         const { object, id } = event;
         const cls = object.cls;
@@ -555,6 +568,11 @@ function extractProcesses({ vm, profile, events = vm.events, snapshot = null, ma
         const expected = profile.shapeLocks?.[name];
         if (!hash || expected !== hash) {
             holds.push({ machine: id, code: 'EXECUTOR_SHAPE_CHANGED', reason: name + ' 執行方法雜湊 ' + hash + ' 與鎖定值 ' + (expected || '未設定') + ' 不符', source: event.source });
+            continue;
+        }
+        const unlocked = (adapter?.dependencies?.[name] || []).filter(method => !locked(method));
+        if (unlocked.length) {
+            holds.push({ machine: id, code: 'EXECUTOR_SHAPE_CHANGED', reason: name + ' 相依方法未鎖定：' + unlocked.join('、'), source: event.source });
             continue;
         }
         const emitted = [];

@@ -477,6 +477,24 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [],
                     }
                 } finally { frame.scope = outer; }
             }
+            case 'switch': {
+                const value = evaluate(statement.v, frame);
+                if (value === null) throw javaThrow('switch null');
+                const matches = label => (value?.enumName ? label.k === 'name' && label.n === value.enumName
+                    : value?.k === 'mat' ? label.k === 'name' && label.n.toLowerCase() === value.name : evaluate(label, frame) === value);
+                const known = value?.enumName || value?.k === 'mat' || typeof value === 'string' || Number.isInteger(value);
+                if (!known) {
+                    const reason = '未確認條件：' + (value?.reason || 'switch 值');
+                    report(JSON.stringify(statement.cases).includes('"n":"register"') ? 'UNSUPPORTED' : 'REVIEW', 'UNRESOLVED_CONDITION', reason);
+                    poisonStatements(statement.cases, frame, reason);
+                    return null;
+                }
+                let start = statement.cases.findIndex(entry => entry.labels.some(matches));
+                if (start < 0) start = statement.cases.findIndex(entry => !entry.labels.length);
+                if (start < 0) return null;
+                const signal = scoped(statement.cases.slice(start).flatMap(entry => entry.body), frame);
+                return signal?.type === 'break' ? null : signal;
+            }
             case 'try': {
                 let signal = null;
                 try { signal = scoped(statement.body, frame); }
@@ -553,6 +571,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [],
         const name = qualifiedName(node);
         if (!name) return null;
         const head = name.split('.')[0];
+        if (head === 'this') return null;
         if (frame.scope.find(head) || (frame.self && frame.self.fields.has(head))) return null;
         if (node.k === 'name' && nameLookup(head, frame)) return null;
         if (!/^[A-Z]/.test(name.split('.').at(-1))) return null;
@@ -721,6 +740,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [],
                 return item('random', 1, { choices: choices.map(value => ({ ...value })), randomClass: declared.name });
             return unknown('未建模的 ItemStack 子類別 ' + declared.name);
         }
+        if (declared.layer !== 'core' && shortType(declared.extends) === 'SlimefunItemStack') return stackSubclass(declared, args);
         const object = makeObject(declared);
         if (node.anonymous) {
             const anonymous = { ...node.anonymous, name: declared.name + '$anonymous', file: frame.cls.file, package: frame.cls.package, layer: frame.cls.layer, extends: declared.name, outer: frame.cls.name };
@@ -735,11 +755,24 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [],
         return object;
     }
 
+    function stackSubclass(cls, args) {
+        const chosen = choose(cls.constructors, args, cls);
+        const [first, ...rest] = chosen?.method.body || [];
+        if (first?.k !== 'expr' || first.v?.k !== 'call' || first.v.o !== null || first.v.n !== 'super' || rest.length)
+            return unknown('未建模的 SlimefunItemStack 子類別 ' + cls.name);
+        const inner = { cls, self: null, scope: new Scope(), line: chosen.method.line };
+        bind(inner, chosen, args);
+        stack.push(inner);
+        try { return intrinsicNew.SlimefunItemStack(first.v.args.map(arg => evaluate(arg, inner))); }
+        finally { stack.pop(); }
+    }
+
     function stackId(value) {
         return typeof value === 'string' && /^[A-Z0-9_]+$/.test(value) ? 'slimefun:' + value : null;
     }
 
     const intrinsicNew = {
+        Config: args => (args.length === 1 && (args[0]?.k === 'obj' || args[0]?.type === 'plugin') ? configRef() : unknown('設定檔來源未確認')),
         ItemStack: args => {
             const [base, qty = 1] = args;
             if (!Number.isInteger(qty)) return unknown('數量未確認');
@@ -887,6 +920,11 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [],
         get: (target, [index]) => (Number.isInteger(index) && index >= 0 && index < target.values.length ? target.values[index] : unknown('索引超出範圍')),
         size: target => target.values.length,
         isEmpty: target => !target.values.length,
+        clear: target => {
+            if (uncertainty.length) target.tainted = 'list.clear 位於未確認路徑';
+            else target.values.length = 0;
+            return null;
+        },
         contains: (target, [value]) => (isUnknown(value) ? value : target.values.some(entry => keyOf(entry) === keyOf(value))),
         remove: (target) => { target.tainted = 'list.remove 未建模'; return unknown('list.remove'); },
         toArray: target => ({ k: 'array', values: [...target.values] }),
@@ -903,7 +941,24 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [],
         },
         map: (target, [fn]) => list(target.values.map(value => invokeLambda(fn, [value]))),
         collect: (target, [collector]) => (collector?.k === 'ext' && collector.type === 'Collectors.toList' ? list([...target.values]) : unknown('stream 收集器未建模')),
-        iterator: () => unknown('iterator 未建模')
+        iterator: target => (target.tainted ? unknown(target.tainted) : { k: 'iterator', source: target, values: [...target.values], index: 0, removed: true })
+    };
+
+    const iteratorMethods = {
+        hasNext: target => target.index < target.values.length,
+        next: target => {
+            if (target.index >= target.values.length) throw javaThrow('iterator 沒有下一個元素');
+            target.removed = false;
+            return target.values[target.index++];
+        },
+        remove: target => {
+            if (target.removed) throw javaThrow('iterator.remove 狀態不合法');
+            target.removed = true;
+            const value = target.values[target.index - 1];
+            target.source.backing?.entries.delete(keyOf(value));
+            target.source.values.splice(target.source.values.indexOf(value), 1);
+            return null;
+        }
     };
 
     const mapMethods = {
@@ -928,7 +983,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [],
             return target.entries.get(keyOf(key))[1];
         },
         size: target => target.entries.size,
-        keySet: target => list([...target.entries.values()].map(([key]) => key)),
+        keySet: target => Object.assign(list([...target.entries.values()].map(([key]) => key)), { backing: target }),
         values: target => list([...target.entries.values()].map(([, value]) => value)),
         entrySet: target => list([...target.entries.values()].map(([key, value]) => ({ k: 'pair', first: key, second: value }))),
         forEach: (target, [fn]) => { for (const [key, value] of [...target.entries.values()]) invokeLambda(fn, [key, value]); return null; }
@@ -1004,7 +1059,14 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [],
     function configCall(target, name, args) {
         const path = typeof args[0] === 'string' ? (target.prefix ? target.prefix + '.' : '') + args[0] : null;
         if (path === null) return unknown('設定路徑未確認');
+        const closed = profile.closedConfig?.find(prefix => path === prefix || path.startsWith(prefix + '.'));
+        if (closed && !Object.keys(profile.config).some(key => key === path || key.startsWith(path + '.'))) {
+            if (name === 'getConfigurationSection' || (name === 'getString' && args.length === 1)) return null;
+            if (args.length > 1) return args[1];
+            return name === 'getBoolean' ? false : name === 'getInt' ? 0 : unknown('設定缺少 ' + path);
+        }
         if (name === 'getConfigurationSection') return configRef(path);
+        if (name === 'setDefaultValue') return null;
         if (name === 'getBoolean' || name === 'getInt' || name === 'getString') return config(path, {});
         if (name === 'getDouble') {
             const value = config(path, { double: true });
@@ -1061,6 +1123,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [],
                 return failCall(target.tainted, args);
             case 'list': return listMethods[name] ? listMethods[name](target, args) : failCall('List.' + name, args);
             case 'array': return name === 'clone' ? { k: 'array', values: [...target.values] } : failCall('Array.' + name, args);
+            case 'iterator': return iteratorMethods[name] ? iteratorMethods[name](target, args) : failCall('Iterator.' + name, args);
             case 'map': return mapMethods[name] ? mapMethods[name](target, args) : failCall('Map.' + name, args);
             case 'mat':
                 if (name === 'parseMaterial') return target;
@@ -1131,6 +1194,11 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [],
         if (!sink && (coreBase || !methodsNamed(target.cls, name).length)) {
             if (name === 'register' && target.isItem) return args.length === 1 ? register(target) : null;
             if (target.isItem) {
+                if (name === 'getState') {
+                    const unregistered = !events.some(event => event.object === target) && classOf('ItemState')?.constants.find(value => value.name === 'UNREGISTERED');
+                    return unregistered ? readStatic({ holder: classOf('ItemState'), constant: unregistered }) : unknown('註冊後的物品狀態');
+                }
+                if (name === 'getSpeed' && Number.isInteger(target.coreSettings?.setProcessingSpeed)) return target.coreSettings.setProcessingSpeed;
                 if (name === 'getId') return target.spec.stack?.id?.slice(9) ?? unknown('getId');
                 if (name === 'getItem') return item(target.spec.stack.id, target.spec.stack.qty);
                 if (name === 'getRecipe') return target.spec.slots;
@@ -1242,7 +1310,12 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [],
         return ids;
     }
 
-    return { run, coreItemIds, assumedCoreItems, unvisitedRegistrations, classOf, chainOf, methodsNamed, events, observed, initialiseStatics: className => { const holder = classOf(className); return (holder?.fields || []).filter(field => field.mods?.includes('static') ?? true).map(field => ({ name: field.name, value: readStatic({ holder, field }) })); }, enumValues: className => { const holder = classOf(className); return (holder?.constants || []).map(constant => readStatic({ holder, constant })); }, sinkCalls, diagnostics, configReads, itemObjects,
+    const invoke = (object, name, args = []) => {
+        const value = invokeMethod(object.cls, name, args, object, stack.at(-1));
+        return value === undefined ? unknown('無此方法 ' + object.type + '.' + name) : value;
+    };
+
+    return { run, invoke, coreItemIds, assumedCoreItems, unvisitedRegistrations, classOf, chainOf, methodsNamed, events, observed, initialiseStatics: className => { const holder = classOf(className); return (holder?.fields || []).filter(field => field.mods?.includes('static') ?? true).map(field => ({ name: field.name, value: readStatic({ holder, field }) })); }, enumValues: className => { const holder = classOf(className); return (holder?.constants || []).map(constant => readStatic({ holder, constant })); }, sinkCalls, diagnostics, configReads, itemObjects,
         staticValue: (className, name) => { const holder = classOf(className); const found = holder && staticField(holder, name); return found ? readStatic(found) : unknown('無此靜態欄位'); } };
 }
 

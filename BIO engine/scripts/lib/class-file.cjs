@@ -69,7 +69,7 @@ function parseClass(bytes) {
         for (let left = u2(); left > 0; left--) { u2(); const args = []; for (let more = u2(); more > 0; more--) args.push(u2()); bootstraps.push(args); }
     });
     for (const method of methods) {
-        const facts = method.facts = { strings: [], numbers: [], statics: [], calls: [], created: [], references: [] };
+        const facts = method.facts = { strings: [], numbers: [], statics: [], calls: [], created: [], references: [], cases: [] };
         if (method.code) scan(bytes, method.code, pool, bootstraps, facts, { member, className });
     }
     return { access, name, superName: superIndex ? className(superIndex) : null, interfaces, fields, methods };
@@ -104,6 +104,8 @@ function scan(bytes, [from, to], pool, bootstraps, facts, { member, className })
         if (code === 0xaa || code === 0xab) {
             let next = at + 1;
             while ((next - from) % 4) next++;
+            if (code === 0xaa) for (let key = bytes.readInt32BE(next + 4); key <= bytes.readInt32BE(next + 8); key++) facts.cases.push(key);
+            else for (let pair = 0; pair < bytes.readInt32BE(next + 4); pair++) facts.cases.push(bytes.readInt32BE(next + 8 + pair * 8));
             at = code === 0xaa ? next + 12 + (bytes.readInt32BE(next + 8) - bytes.readInt32BE(next + 4) + 1) * 4 : next + 8 + bytes.readInt32BE(next + 4) * 8;
         } else if (code === 0xc4) at += bytes[at + 1] === 0x84 ? 6 : 4;
         else at += WIDTHS[code];

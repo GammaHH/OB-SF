@@ -7,11 +7,12 @@ import com.sun.source.tree.*;
 import com.sun.source.util.*;
 
 public class AddonAstX {
+    static boolean strict;
     static CompilationUnitTree unit;
     static SourcePositions positions;
     static List<Object> classes = new ArrayList<>();
 
-    static final Set<String> LOMBOK = Set.of("Getter", "Setter", "Builder", "Data", "AllArgsConstructor", "NoArgsConstructor");
+    static final Set<String> LOMBOK = Set.of("Getter", "Setter", "Builder", "Data", "AllArgsConstructor", "NoArgsConstructor", "UtilityClass");
 
     static void lombok(Map<String, Object> target, ModifiersTree modifiers) {
         if (unit.getImports().stream().noneMatch(entry -> entry.getQualifiedIdentifier().toString().startsWith("lombok."))) return;
@@ -93,7 +94,9 @@ public class AddonAstX {
     }
 
     static Map<String, Object> unsupported(Tree tree) {
-        return obj("k", "unsupported", "syntax", tree.getKind().name(), "line", line(tree));
+        Map<String, Object> result = obj("k", "unsupported", "syntax", tree.getKind().name(), "line", line(tree));
+        if (strict) result.put("text", tree.toString().replaceAll("\\s+", " "));
+        return result;
     }
 
     static List<Object> statements(StatementTree tree) {
@@ -129,16 +132,28 @@ public class AddonAstX {
         } else if (tree instanceof ContinueTree t && t.getLabel() == null) {
             result.add(obj("k", "continue", "line", line(t)));
         } else if (tree instanceof ThrowTree t) {
-            result.add(obj("k", "throw", "line", line(t)));
+            Map<String, Object> thrown = obj("k", "throw", "line", line(t));
+            if (strict) thrown.put("v", expr(t.getExpression()));
+            result.add(thrown);
         } else if (tree instanceof TryTree t && t.getResources().isEmpty()) {
             List<Object> catches = new ArrayList<>();
             for (CatchTree c : t.getCatches()) catches.add(statements(c.getBlock()));
             result.add(obj("k", "try", "body", statements(t.getBlock()), "catches", catches,
                 "finalizer", statements(t.getFinallyBlock()), "line", line(t)));
+        } else if (strict && tree instanceof SwitchTree t && t.getCases().stream().allMatch(c -> c.getStatements() != null)) {
+            List<Object> cases = new ArrayList<>();
+            for (CaseTree c : t.getCases()) {
+                List<Object> body = new ArrayList<>();
+                for (StatementTree s : c.getStatements()) body.addAll(statements(s));
+                cases.add(obj("labels", exprs(c.getExpressions()), "body", body));
+            }
+            result.add(obj("k", "switch", "v", expr(t.getExpression()), "cases", cases, "line", line(t)));
         } else if (tree instanceof EmptyStatementTree) {
             return result;
         } else {
-            result.add(obj("k", "unsupported", "syntax", tree.getKind().name(), "line", line(tree)));
+            Map<String, Object> opaque = unsupported(tree);
+            if (strict && tree instanceof LabeledStatementTree t) opaque.put("body", statements(t.getStatement()));
+            result.add(opaque);
         }
         return result;
     }
@@ -177,8 +192,8 @@ public class AddonAstX {
                     && init.getIdentifier().toString().equals(name);
                 if (constant) {
                     NewClassTree init = (NewClassTree) field.getInitializer();
-                    constants.add(obj("name", field.getName().toString(), "args", exprs(init.getArguments()), "body", init.getClassBody() != null,
-                        "line", line(field)));
+                    constants.add(obj("name", field.getName().toString(), "args", exprs(init.getArguments()), "body", init.getClassBody() == null ? false
+                        : strict ? collect(init.getClassBody(), "", "", "$anonymous", name) : true, "line", line(field)));
                 } else {
                     boolean isStatic = isInterface || field.getModifiers().getFlags().contains(Modifier.STATIC);
                     Map<String, Object> entry = obj("name", field.getName().toString(), "type", field.getType().toString(),
@@ -236,6 +251,7 @@ public class AddonAstX {
 
     public static void main(String[] args) throws Exception {
         Path root = Path.of(args[0]).toRealPath(), output = Path.of(args[1]);
+        strict = args.length > 2 && args[2].equals("strict");
         List<Path> files;
         try (var walk = Files.walk(root)) {
             files = walk.filter(p -> p.toString().endsWith(".java") && Files.isRegularFile(p) && !Files.isSymbolicLink(p)).sorted().toList();

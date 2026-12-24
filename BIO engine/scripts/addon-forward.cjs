@@ -104,7 +104,7 @@ function build({ addon, repositories, snapshotFile, bundleDirectory = null, plug
     const parityBinding = bindParity(profile, jarFile, parityFile);
     const foreignIds = new Map((snapshot?.items || []).filter(item => item.addon !== pluginName && item.addon !== 'Slimefun')
         .map(item => ['slimefun:' + item.id, item.addon.toLowerCase()]));
-    const locales = ['zh-CN', 'en'];
+    const locales = profile.locales;
     const names = new Map(locales.map(locale => [locale, languageNames(repositories.addon, profile.commit, locale)]));
     const assembled = assemble({ events: vm.events, profile: { ...profile, locales }, source: { repository: profile.repository, commit: profile.commit, pluginName },
         coreIds: vm.coreItemIds(), foreignIds, names, snapshot, snapshotBound: snapshotBinding.bound, diagnostics: [] });
@@ -125,7 +125,7 @@ function build({ addon, repositories, snapshotFile, bundleDirectory = null, plug
         const own = addonItems.get(id);
         const approved = zhTw(id);
         return { id, provider: id.startsWith('minecraft:') ? 'minecraft' : own ? profile.providerId : foreignIds.get(id) || 'slimefun5',
-            zhTw: approved, zhCn: own ? names.get('zh-CN').get(bare) || null : null, en: own ? names.get('en').get(bare) || null : null,
+            zhTw: approved, zhCn: own ? names.get('zh-CN')?.get(bare) || null : null, en: own ? names.get('en')?.get(bare) || null : null,
             status: approved ? 'APPROVED_ZH_TW' : 'NEEDS_REVIEW' };
     });
 
