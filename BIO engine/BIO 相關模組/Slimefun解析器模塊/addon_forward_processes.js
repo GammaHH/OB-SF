@@ -9,8 +9,15 @@ const EXTRA_EXECUTORS = { GearTransformer: ['update', 'getOutput', 'getType'] };
 
 const canonical = node => JSON.stringify(node, (key, value) => (key === 'line' || key === 'types' ? undefined : value));
 
-function shapeHash(vm, cls) {
-    const names = [...EXECUTORS, ...(EXTRA_EXECUTORS[cls.name] || [])];
+function methodHash(vm, qualified) {
+    const [owner, name] = qualified.split('.');
+    const cls = vm.classOf(owner);
+    const bodies = (cls?.methods || []).filter(method => method.name === name && method.body).map(method => [method.params.length, method.body]);
+    return bodies.length ? crypto.createHash('sha256').update(canonical(bodies)).digest('hex').slice(0, 16) : null;
+}
+
+function shapeHash(vm, cls, adapter = null) {
+    const names = [...EXECUTORS, ...(EXTRA_EXECUTORS[cls.name] || []), ...(adapter?.executorMethods || [])];
     const bodies = [];
     for (const owner of vm.chainOf(cls)) {
         if (owner.layer === 'core') break;
@@ -487,25 +494,44 @@ function annotateMatchKeys(processes, materials, itemIds) {
     }
 }
 
-function extractProcesses({ vm, profile, events = vm.events, snapshot = null, materials = new Set(), itemIds = new Set() }) {
+const tools = Object.freeze({ Unresolved, need, integer, number, values, entries, stack, field, sum, energyOf, weighted });
+
+function adapterProcesses({ vm, profile, adapter, events, snapshot, processes, holds, shapes }) {
+    if (!adapter?.derive) return;
+    const locked = qualified => {
+        const actual = methodHash(vm, qualified);
+        shapes[qualified] = actual;
+        if (actual && profile.methodLocks?.[qualified] === actual) return true;
+        holds.push({ machine: null, code: 'EXECUTOR_SHAPE_CHANGED', reason: qualified + ' 方法雜湊 ' + actual + ' 與鎖定值 ' + (profile.methodLocks?.[qualified] || '未設定') + ' 不符' });
+        return false;
+    };
+    adapter.derive({ vm, profile, events, snapshot, tools, locked,
+        emit: record => processes.push({ machine: null, conditions: [], ...record }), hold: record => holds.push({ machine: null, ...record }) });
+}
+
+function extractProcesses({ vm, profile, events = vm.events, snapshot = null, materials = new Set(), itemIds = new Set(), adapter = null }) {
+    const known = { ...families, ...(adapter?.families || {}) };
+    const inert = { ...nonRecipe, ...(adapter?.nonRecipe || {}) };
+    const ambient = { ...environmental, ...(adapter?.environmental || {}) };
     const processes = [], holds = [], delegated = [], shapes = {};
     registryRecipes(vm, profile, events, processes, holds);
     injectedRecipes(snapshot, profile, processes, holds);
     sinkProcesses(vm, profile, processes, holds);
     crossMachineRecipes(profile, events, processes, holds, vm.coreItemIds());
     foreignRegistrations(snapshot, profile, holds);
+    adapterProcesses({ vm, profile, adapter, events, snapshot, processes, holds, shapes });
     for (const event of events) {
         const { object, id } = event;
         const cls = object.cls;
         const name = object.type;
-        if (environmental[name]) {
-            holds.push({ machine: id, code: 'ENVIRONMENT_DEPENDENT', reason: environmental[name], source: event.source });
+        if (ambient[name]) {
+            holds.push({ machine: id, code: 'ENVIRONMENT_DEPENDENT', reason: ambient[name], source: event.source });
             continue;
         }
         const chain = vm.chainOf(cls);
         const ancestor = chain.find(owner => owner.layer === 'core');
-        const hash = cls.layer === 'core' ? null : shapeHash(vm, cls);
-        if (!hash && !families[name] && ancestor && /\.items\.(electric|geo|autocrafters)\b/.test(ancestor.package)) {
+        const hash = cls.layer === 'core' ? null : shapeHash(vm, cls, adapter);
+        if (!hash && !known[name] && ancestor && /\.items\.(electric|geo|autocrafters)\b/.test(ancestor.package)) {
             const overrides = chain.slice(0, chain.indexOf(ancestor)).flatMap(owner => (owner.methods || []).map(method => method.name));
             delegated.push({ machine: id, coreClass: ancestor.name, overrides,
                 settings: Object.fromEntries(Object.entries(object.coreSettings || {}).map(([key, value]) => [key, number(value)])) });
@@ -513,10 +539,10 @@ function extractProcesses({ vm, profile, events = vm.events, snapshot = null, ma
         }
         if (cls.layer === 'core') continue;
         if (hash) shapes[name] = hash;
-        const family = families[name];
+        const family = known[name];
         if (!family) {
-            if (nonRecipe[name]) holds.push({ machine: id, code: 'NOT_A_RECIPE', reason: nonRecipe[name], source: event.source });
-            else if (hash && !(name in nonRecipe)) holds.push({ machine: id, code: 'EXECUTOR_NOT_MODELLED', reason: name + ' 的執行邏輯尚未建模', source: event.source });
+            if (inert[name]) holds.push({ machine: id, code: 'NOT_A_RECIPE', reason: inert[name], source: event.source });
+            else if (hash && !(name in inert)) holds.push({ machine: id, code: 'EXECUTOR_NOT_MODELLED', reason: name + ' 的執行邏輯尚未建模', source: event.source });
             continue;
         }
         const expected = profile.shapeLocks?.[name];
@@ -528,7 +554,7 @@ function extractProcesses({ vm, profile, events = vm.events, snapshot = null, ma
         const emit = record => emitted.push({ machine: id, energyPerTick: energyOf(object), conditions: [], ...record, source: event.source });
         try {
             const hold = (code, reason) => holds.push({ machine: id, code, reason, source: event.source });
-            family({ vm, object, events, emit, hold });
+            family({ vm, profile, object, id, events, emit, hold, tools });
             processes.push(...emitted);
         } catch (error) {
             if (!(error instanceof Unresolved)) throw error;
@@ -539,4 +565,4 @@ function extractProcesses({ vm, profile, events = vm.events, snapshot = null, ma
     return { processes, holds, delegated, shapes };
 }
 
-module.exports = { extractProcesses, shapeHash, families };
+module.exports = { extractProcesses, shapeHash, methodHash, families };

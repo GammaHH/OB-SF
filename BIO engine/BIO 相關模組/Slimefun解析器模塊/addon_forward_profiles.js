@@ -5,6 +5,12 @@ const snapshotEnvironment = Object.freeze({ schemaVersion: 1, sf5Commit: '3d284a
     paperBuild: '26.1.2-74-e4e17fc (MC: 26.1.2)',
     phase: 'after-startup-postsetup-recipe-refresh' });
 
+const testServerEvidence = Object.freeze({
+    bundle: 'bundle-2026-12-18T15-08-52.278111800Z-dee6e7eb-e639-48cf-8d15-1de02fee7441',
+    manifestSha256: '237a892fee7258ec566b7c0fbc2e4f69a9a472183118aaf1a119fabc0c2ef689',
+    environment: Object.freeze({ ...snapshotEnvironment, jarSha256: 'ba24c1eb2a5b148c4387457fa4dcfc710e48b0a9281cf5868715a3fa8807c4fc' })
+});
+
 const slimefunCore = Object.freeze({ repository: 'Slimefun5/Slimefun5', commit: '3d284a62778991708f69274e4830c464e4aa8589',
     sourcePrefix: 'core/src/main/java' });
 
@@ -12,7 +18,8 @@ const forwardProfiles = Object.freeze({
     infinityexpansion: Object.freeze({
         pluginName: 'InfinityExpansion',
         snapshotEnvironment,
-        jar: Object.freeze({ commit: 'e20f4d43c61e43e0eba57b8fcfc0cc4df6ff75f6', sha256: '52e426a6297aabcc019c23a1e05ae7477edd12cfb112da7c03d2688a9b3c121b', parityEvidenceSha256: '527aabc817727f8fc8376ee590148c4f3f7077fb68418ac497e6e2451872485c' }),
+        registryEvidence: testServerEvidence,
+        jar: Object.freeze({ commit: 'e20f4d43c61e43e0eba57b8fcfc0cc4df6ff75f6', sha256: '52e426a6297aabcc019c23a1e05ae7477edd12cfb112da7c03d2688a9b3c121b', parityEvidenceSha256: '527aabc817727f8fc8376ee590148c4f3f7077fb68418ac497e6e2451872485c', structuralParitySha256: 'd89ee0a3a2a6105a861422822d7eae7f31dcf4f5f9fc7ba842aae26082847c54' }),
         providerId: 'infinityexpansion',
         repository: 'Slimefun5/InfinityExpansion',
         ref: 'v1.1.3.10',
@@ -74,7 +81,8 @@ const forwardProfiles = Object.freeze({
     dynatech: Object.freeze({
         pluginName: 'DynaTech',
         snapshotEnvironment,
-        jar: Object.freeze({ commit: '834e896564b4338145aa50f3315c96302885e50a', sha256: '6345697813a811945c422156d85234e815683e2aa052d969b2304407843b5764', parityEvidenceSha256: '527aabc817727f8fc8376ee590148c4f3f7077fb68418ac497e6e2451872485c' }),
+        registryEvidence: testServerEvidence,
+        jar: Object.freeze({ commit: '834e896564b4338145aa50f3315c96302885e50a', sha256: '6345697813a811945c422156d85234e815683e2aa052d969b2304407843b5764', parityEvidenceSha256: '527aabc817727f8fc8376ee590148c4f3f7077fb68418ac497e6e2451872485c', structuralParitySha256: '41033ba727a4e03c9a196bccf4995d9233dd600f689b126ca1384d31cab993e4' }),
         providerId: 'dynatech',
         repository: 'Slimefun5/DynaTech',
         ref: 'v1.0.3.9',
@@ -143,4 +151,4 @@ const forwardProfiles = Object.freeze({
     })
 });
 
-module.exports = { forwardProfiles, slimefunCore };
+module.exports = { forwardProfiles, slimefunCore, testServerEvidence };

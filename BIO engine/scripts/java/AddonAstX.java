@@ -11,6 +11,18 @@ public class AddonAstX {
     static SourcePositions positions;
     static List<Object> classes = new ArrayList<>();
 
+    static final Set<String> LOMBOK = Set.of("Getter", "Setter", "Builder", "Data", "AllArgsConstructor", "NoArgsConstructor");
+
+    static void lombok(Map<String, Object> target, ModifiersTree modifiers) {
+        if (unit.getImports().stream().noneMatch(entry -> entry.getQualifiedIdentifier().toString().startsWith("lombok."))) return;
+        List<Object> names = new ArrayList<>();
+        for (AnnotationTree annotation : modifiers.getAnnotations()) {
+            String name = annotation.getAnnotationType().toString();
+            if (LOMBOK.contains(name)) names.add(name);
+        }
+        if (!names.isEmpty()) target.put("lombok", names);
+    }
+
     static long line(Tree tree) {
         long at = positions.getStartPosition(unit, tree);
         return at < 0 ? 0 : unit.getLineMap().getLineNumber(at);
@@ -169,8 +181,10 @@ public class AddonAstX {
                         "line", line(field)));
                 } else {
                     boolean isStatic = isInterface || field.getModifiers().getFlags().contains(Modifier.STATIC);
-                    fields.add(obj("name", field.getName().toString(), "type", field.getType().toString(),
-                        "v", expr(field.getInitializer()), "isStatic", isStatic, "line", line(field)));
+                    Map<String, Object> entry = obj("name", field.getName().toString(), "type", field.getType().toString(),
+                        "v", expr(field.getInitializer()), "isStatic", isStatic, "line", line(field));
+                    lombok(entry, field.getModifiers());
+                    fields.add(entry);
                 }
             } else if (member instanceof MethodTree m) {
                 (m.getName().contentEquals("<init>") ? constructors : methods).add(method(m));
@@ -178,9 +192,11 @@ public class AddonAstX {
                 blocks.add(obj("isStatic", block.isStatic(), "body", statements(block), "line", line(block)));
             }
         }
-        return obj("name", name, "kind", tree.getKind().name(), "package", packageName, "file", file, "extends", superName,
+        Map<String, Object> result = obj("name", name, "kind", tree.getKind().name(), "package", packageName, "file", file, "extends", superName,
             "interfaces", interfaces, "constants", constants, "fields", fields, "methods", methods,
             "constructors", constructors, "blocks", blocks);
+        lombok(result, tree.getModifiers());
+        return result;
     }
 
     static void json(Object value, StringBuilder out) {

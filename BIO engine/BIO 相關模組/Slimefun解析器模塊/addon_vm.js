@@ -18,7 +18,30 @@ class Scope {
     find(name) { for (let scope = this; scope; scope = scope.parent) if (scope.vars.has(name)) return scope; return null; }
 }
 
-function createVm({ sources, profile, materials, tags, sinks = [], observe = [] }) {
+function expandLombok(cls) {
+    const has = (target, ...names) => names.some(name => target.lombok?.includes(name));
+    const fields = cls.fields.filter(field => !field.isStatic);
+    const read = name => ({ k: 'select', o: { k: 'name', n: 'this' }, n: name });
+    const assign = name => ({ k: 'expr', line: cls.line, v: { k: 'assign', target: read(name), v: { k: 'name', n: name } } });
+    const param = field => ({ n: field.name, type: field.type, varargs: false });
+    const declared = new Set(cls.methods.map(method => method.name));
+    const add = (name, params, returns, body, line) => {
+        if (!declared.has(name)) cls.methods.push({ name, isStatic: false, params, returns, body, line });
+    };
+    for (const field of fields) {
+        const flag = field.type === 'boolean' && /^is[A-Z]/.test(field.name);
+        const suffix = flag ? field.name.slice(2) : field.name[0].toUpperCase() + field.name.slice(1);
+        if (has(cls, 'Getter', 'Data') || has(field, 'Getter'))
+            add((field.type === 'boolean' ? 'is' : 'get') + suffix, [], field.type, [{ k: 'return', v: read(field.name), line: field.line }], field.line);
+        if (has(cls, 'Setter', 'Data') || has(field, 'Setter'))
+            add('set' + suffix, [param(field)], 'void', [assign(field.name)], field.line);
+    }
+    if (has(cls, 'AllArgsConstructor') || (has(cls, 'Builder') && !cls.constructors.length))
+        cls.constructors.push({ name: '<init>', isStatic: false, params: fields.map(param), returns: null, body: fields.map(field => assign(field.name)), line: fields[0]?.line });
+    if (has(cls, 'NoArgsConstructor') && fields.length) cls.constructors.push({ name: '<init>', isStatic: false, params: [], returns: null, body: [], line: fields[0]?.line });
+}
+
+function createVm({ sources, profile, materials, tags, sinks = [], observe = [], stackSizes = null }) {
     const observed = [];
     const dataClasses = new Set(['MachineRecipe', 'MachineFuel']);
     const byName = new Map();
@@ -28,6 +51,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
         for (const cls of ast.classes) {
             cls.layer = layer;
             cls.origin = origin;
+            if (!cls.lombokExpanded) { cls.lombokExpanded = true; expandLombok(cls); }
             byName.set(cls.name, [...(byName.get(cls.name) || []), cls]);
         }
     }
@@ -534,6 +558,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
         if (!/^[A-Z]/.test(name.split('.').at(-1))) return null;
         const simple = name.split('.').at(-1);
         const owner = name.split('.').at(-2);
+        if (owner === 'Material' || owner === 'XMaterial') return null;
         if (owner && /^[A-Z]/.test(owner)) {
             const holder = classOf(owner, frame.cls);
             if (holder && staticField(holder, simple)) return null;
@@ -825,8 +850,14 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
         return value;
     }
 
+    const maxStackSize = name => {
+        const size = stackSizes?.get('minecraft:' + name);
+        return Number.isInteger(size) ? size : unknown('版本堆疊上限未確認：' + name);
+    };
+
     const stackMethods = {
-        item: target => item(target.id, target.qty, target.tainted ? { tainted: target.tainted } : {}),
+        item: target => item(target.id, target.qty, { ...(target.material ? { material: target.material } : {}), ...(target.tainted ? { tainted: target.tainted } : {}) }),
+        getMaxStackSize: target => maxStackSize(target.id.startsWith('minecraft:') ? target.id.slice(10) : target.material),
         clone: target => ({ ...target }),
         getAmount: target => target.qty,
         setAmount: (target, [qty]) => { if (Number.isInteger(qty)) target.qty = qty; else target.tainted = '數量未確認'; return null; },
@@ -860,7 +891,18 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
         remove: (target) => { target.tainted = 'list.remove 未建模'; return unknown('list.remove'); },
         toArray: target => ({ k: 'array', values: [...target.values] }),
         forEach: (target, [fn]) => { for (const value of [...target.values]) invokeLambda(fn, [value]); return null; },
-        stream: () => unknown('stream 未建模'),
+        stream: target => (target.tainted ? unknown(target.tainted) : list([...target.values])),
+        filter: (target, [fn]) => {
+            const kept = [];
+            for (const value of target.values) {
+                const accepted = invokeLambda(fn, [value]);
+                if (typeof accepted !== 'boolean') return unknown('stream 篩選條件未確認');
+                if (accepted) kept.push(value);
+            }
+            return list(kept);
+        },
+        map: (target, [fn]) => list(target.values.map(value => invokeLambda(fn, [value]))),
+        collect: (target, [collector]) => (collector?.k === 'ext' && collector.type === 'Collectors.toList' ? list([...target.values]) : unknown('stream 收集器未建模')),
         iterator: () => unknown('iterator 未建模')
     };
 
@@ -917,6 +959,15 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
         'Objects.requireNonNull': args => { if (args[0] === null) throw javaThrow('checkNotNull ' + stack.slice(-4).map(f => f.cls?.name + ':' + f.line).join(' > ')); return args[0]; },
         'Arrays.copyOf': ([source, length]) => (source?.k === 'array' && Number.isInteger(length) && length >= 0 && length <= 10000
             ? { k: 'array', values: Array.from({ length }, (_, index) => (index < source.values.length ? source.values[index] : null)) } : unknown('Arrays.copyOf')),
+        'Arrays.stream': ([source]) => (source?.k === 'array' ? list([...source.values]) : unknown('Arrays.stream')),
+        'Collectors.toList': () => ({ k: 'ext', type: 'Collectors.toList' }),
+        'Objects.nonNull': ([value]) => (isUnknown(value) ? value : value !== null),
+        'Objects.isNull': ([value]) => (isUnknown(value) ? value : value === null),
+        'Slimefun.getMinecraftVersion': () => {
+            const holder = classOf('MinecraftVersion');
+            const constant = holder?.constants.find(value => value.name === profile.minecraftVersionConstant);
+            return constant ? readStatic({ holder, constant }) : unknown('伺服器版本常數未提供');
+        },
         'Arrays.asList': args => list(args.length === 1 && args[0]?.k === 'array' ? [...args[0].values] : args),
         'List.of': args => list([...args]),
         'Set.of': args => Object.assign(list([...args]), { unique: true }),
@@ -993,6 +1044,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
             if (target.cls?.layer === 'core') return failCall('核心靜態呼叫未建模 ' + target.cls.name + '.' + name, args);
             if (target.cls) {
                 if (target.cls.kind === 'ENUM' && name === 'values') return { k: 'array', values: target.cls.constants.map(constant => readStatic({ holder: target.cls, constant })) };
+                if (name === 'builder' && !args.length && target.cls.lombok?.includes('Builder')) return { k: 'builder', cls: target.cls, values: new Map() };
                 const value = invokeMethod(target.cls, name, args, null, frame);
                 if (value !== undefined) return value;
             }
@@ -1014,6 +1066,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
                 if (name === 'parseMaterial') return target;
                 if (name === 'parseItem') return item('minecraft:' + target.name, 1);
                 if (name === 'name' || name === 'toString') return target.name.toUpperCase();
+                if (name === 'getMaxStackSize') return maxStackSize(target.name);
                 return failCall('Material.' + name, args);
             case 'pair':
                 if (name === 'getKey' || name === 'getFirstValue' || name === 'getFirst') return target.first;
@@ -1024,6 +1077,17 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
                 if (name === 'getNamespace') return target.ns;
                 if (name === 'toString') return target.ns + ':' + target.key;
                 return failCall('NamespacedKey.' + name, args);
+            case 'builder': {
+                const fields = target.cls.fields.filter(field => !field.isStatic);
+                if (name === 'build' && !args.length) {
+                    const object = makeObject(target.cls);
+                    construct(object, target.cls, fields.map(field => (target.values.has(field.name) ? target.values.get(field.name) : fieldDefault(field.type))), frame);
+                    return object;
+                }
+                if (args.length !== 1 || !fields.some(field => field.name === name)) return failCall('Builder.' + name, args);
+                target.values.set(name, args[0]);
+                return target;
+            }
             case 'randomized':
                 if (name === 'add') { target.entries.push([snapshot(args[0]), args[1]]); return null; }
                 return failCall('RandomizedSet.' + name, args);
@@ -1056,6 +1120,11 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
         if (target.overridden?.has(name)) return failCall('列舉常數覆寫方法 ' + target.enumName + '.' + name, args);
         if (name === 'ordinal' && target.enumName) return target.ordinal;
         if (name === 'name' && target.enumName) return target.enumName;
+        if (target.type === 'MinecraftVersion' && target.cls.layer === 'core' && args.length === 1 && args[0]?.enumName) {
+            if (target.enumName === 'UNKNOWN' || target.enumName === 'UNIT_TEST') return unknown('虛擬伺服器版本');
+            if (name === 'isAtLeast') return target.ordinal >= args[0].ordinal;
+            if (name === 'isBefore') return target.ordinal < args[0].ordinal;
+        }
         const sink = methodsNamed(target.cls, name).find(method => sinks.some(value => value.owner === method.owner.name && value.method === name));
         const declaring = methodsNamed(target.cls, name)[0]?.owner;
         const coreBase = declaring?.layer === 'core' && !dataClasses.has(declaring.name);

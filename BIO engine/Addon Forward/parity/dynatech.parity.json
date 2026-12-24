@@ -1,0 +1,1006 @@
+{
+ "schema": "OB-SF Addon Parity 1",
+ "addon": "dynatech",
+ "commit": "834e896564b4338145aa50f3315c96302885e50a",
+ "astSha256": "78e55099a5a3e1b0fd55d1d08f3a16edfd674a2955d4131208677242ec6374f8",
+ "jarSha256": "6345697813a811945c422156d85234e815683e2aa052d969b2304407843b5764",
+ "coreJarSha256": "ba24c1eb2a5b148c4387457fa4dcfc710e48b0a9281cf5868715a3fa8807c4fc",
+ "method": "逐檔雙向比對 AST 與 class 檔的字串、數值、靜態常數、呼叫、建構與方法宣告；不比對運算順序與分支結構，不是位元組相同證明",
+ "verdict": "STRUCTURAL_MATCH",
+ "summary": {
+  "files": 115,
+  "match": 98,
+  "partial": 10,
+  "different": 0,
+  "notPackaged": 7,
+  "unmatchedClasses": 0
+ },
+ "unmatched": [],
+ "bundled": {
+  "dev/walshy/sfmetrics": 3,
+  "dev/walshy/sfmetrics/bstats": 1,
+  "dev/walshy/sfmetrics/bstats/bukkit": 1,
+  "dev/walshy/sfmetrics/bstats/charts": 8,
+  "dev/walshy/sfmetrics/bstats/config": 1,
+  "dev/walshy/sfmetrics/bstats/json": 3,
+  "dev/walshy/sfmetrics/charts": 19,
+  "me/profelements/dynatech/extrautils/enchants": 1,
+  "me/profelements/dynatech/extrautils/interfaces": 2,
+  "me/profelements/dynatech/extrautils/objects": 2,
+  "me/profelements/dynatech/extrautils/utils": 4
+ },
+ "files": [
+  {
+   "file": "dev/j3fftw/extrautils/enchants/GlowEnchant.java",
+   "status": "NOT_PACKAGED",
+   "classes": 0
+  },
+  {
+   "file": "dev/j3fftw/extrautils/interfaces/InventoryBlock.java",
+   "status": "NOT_PACKAGED",
+   "classes": 0
+  },
+  {
+   "file": "dev/j3fftw/extrautils/objects/DyeItem.java",
+   "status": "NOT_PACKAGED",
+   "classes": 0
+  },
+  {
+   "file": "dev/j3fftw/extrautils/objects/NonHopperableBlock.java",
+   "status": "NOT_PACKAGED",
+   "classes": 0
+  },
+  {
+   "file": "dev/j3fftw/extrautils/utils/Constants.java",
+   "status": "NOT_PACKAGED",
+   "classes": 0
+  },
+  {
+   "file": "dev/j3fftw/extrautils/utils/LoreBuilderDynamic.java",
+   "status": "NOT_PACKAGED",
+   "classes": 0
+  },
+  {
+   "file": "dev/j3fftw/extrautils/utils/Utils.java",
+   "status": "NOT_PACKAGED",
+   "classes": 0
+  },
+  {
+   "file": "me/profelements/dynatech/DynaTech.java",
+   "status": "PARTIAL",
+   "classes": 1,
+   "unsupported": [
+    "SWITCH"
+   ],
+   "differences": [
+    "字串只存在於 JAR：generators",
+    "字串只存在於 JAR：apiaries",
+    "字串只存在於 JAR：DynaTech: Resources",
+    "字串只存在於 JAR：DynaTech: Tools",
+    "字串只存在於 JAR：DynaTech: Machines",
+    "字串只存在於 JAR：DynaTech: Generators",
+    "字串只存在於 JAR：DynaTech: Experimental",
+    "字串只存在於 JAR：DynaTech: Mineralized Apiaries",
+    "字串只存在於 JAR：DynaTech",
+    "字串只存在於 JAR：&7Alloys, scrap, gems & living bees",
+    "字串只存在於 JAR：&7Gadgets, gems & portable helpers",
+    "字串只存在於 JAR：&7Automation, growth & wireless tech",
+    "字串只存在於 JAR：&7Trade durability, food & stardust for power",
+    "字串只存在於 JAR：&7Mills, components & work-in-progress kit",
+    "字串只存在於 JAR：&7Bees that breed metal from materials",
+    "字串只存在於 JAR：&7Machines driven by motion",
+    "字串只存在於 JAR：&7The crafting backbone of DynaTech.",
+    "字串只存在於 JAR：&7Smelt &fStainless Steel&7, salvage &fMachine Scrap",
+    "字串只存在於 JAR：&7from broken tech, and condense it into the",
+    "字串只存在於 JAR：&fAncient Machine Core &7that every advanced",
+    "字串只存在於 JAR：&7machine is built around.",
+    "字串只存在於 JAR：&7Capture &6Bees &7with a Scoop and upgrade them",
+    "字串只存在於 JAR：&7into &6Robotic Bees &7for the apiaries, harvest",
+    "字串只存在於 JAR：&6Vex Gems &7and &fGhostly Essence &7from mobs, and",
+    "字串只存在於 JAR：&7geomine &6Stardust &7to fuel the Stardust Reactor.",
+    "字串只存在於 JAR：&7Click an item below for its recipe.",
+    "字串只存在於 JAR：&7Handheld gadgets and quality-of-life items.",
+    "字串只存在於 JAR：&7Carry food in a &6Picnic Basket &7that feeds you",
+    "字串只存在於 JAR：&7automatically, soar with the &6Flight Gem&7, and",
+    "字串只存在於 JAR：&7teleport to a private &6Dimensional Home&7.",
+    "字串只存在於 JAR：&7Slap an &6Item Band &7onto your gear for permanent",
+    "字串只存在於 JAR：&7Haste or Health, scoop up bees with the &6Scoop&7,",
+    "字串只存在於 JAR：&7and link Tesseracts together with the binder.",
+    "字串只存在於 JAR：&7Most powered tools charge in any Slimefun charger.",
+    "字串只存在於 JAR：&7The heart of DynaTech automation - all hungry",
+    "字串只存在於 JAR：&7for energy, so build out your generators first.",
+    "字串只存在於 JAR：&7Mass-grow crops in the four biome &aGrowth",
+    "字串只存在於 JAR：&7Chambers &7(and their 3x &lMK2 &7tiers), pull seeds",
+    "字串只存在於 JAR：&7with the &6Seed Plucker&7, and breed materials in",
+    "字串只存在於 JAR：&7the &6Material Hive&7.",
+    "字串只存在於 JAR：&7Move energy and items across the map without",
+    "字串只存在於 JAR：&7cables using the &6Tesseract&7, &6Wireless Energy",
+    "字串只存在於 JAR：&7and &6Wireless Item &7nodes, sprinkle potions, push",
+    "字串只存在於 JAR：&7mobs with &6Barbed Wire&7, and bend the &6Weather&7.",
+    "字串只存在於 JAR：&7Unconventional power sources.",
+    "字串只存在於 JAR：&7Instead of burning fuel, these convert other",
+    "字串只存在於 JAR：&7resources straight into energy.",
+    "字串只存在於 JAR：&7The &bChipping Generator &7eats tool durability,",
+    "字串只存在於 JAR：&7the &bCulinary Generator &7burns your hunger, and",
+    "字串只存在於 JAR：&7the end-game &bStardust Reactor &7devours &6Star",
+    "字串只存在於 JAR：&7Dust &7for a huge burst of power.",
+    "字串只存在於 JAR：&7Pair them with the motion mills under the",
+    "字串只存在於 JAR：&7Experimental tab for a full grid.",
+    "字串只存在於 JAR：&7Work-in-progress kit and crafting components.",
+    "字串只存在於 JAR：&7Home of the motion generators that give DynaTech",
+    "字串只存在於 JAR：&7its name: &bWater Mills&7, &bWind Mills &7and &bDragon",
+    "字串只存在於 JAR：&7Egg Mills&7, each in a basic and turbine tier that",
+    "字串只存在於 JAR：&7slowly &cdegrades &7with use.",
+    "字串只存在於 JAR：&7Also holds the &fMachine Cores&7, &fEnergy",
+    "字串只存在於 JAR：&7Components &7and &fStainless Steel &7parts that feed",
+    "字串只存在於 JAR：&7crafting, plus utility items like the &6Recipe",
+    "字串只存在於 JAR：&7Book&7, &6Inventory Filter &7and fluid bottles.",
+    "字串只存在於 JAR：&cExpect rough edges - these are still in testing.",
+    "字串只存在於 JAR：&7Bees that breed metal instead of honey.",
+    "字串只存在於 JAR：&7Each &6Mineralized Apiary &7is generated for a",
+    "字串只存在於 JAR：&7specific ingot - both Slimefun and vanilla metals",
+    "字串只存在於 JAR：&7are supported - and slowly produces that material",
+    "字串只存在於 JAR：&7using power and bees.",
+    "字串只存在於 JAR：&7Build them around the &6Material Hive &7and feed",
+    "字串只存在於 JAR：&7them &6Robotic Bees&7. The set of available apiaries",
+    "字串只存在於 JAR：&7depends on which metals are installed, so this",
+    "字串只存在於 JAR：&7list is generated fresh on every server.",
+    "字串只存在於 JAR：&cHigh radioactivity - handle with protection.",
+    "字串只存在於 JAR：&7Machines driven by motion.",
+    "字串只存在於 JAR：&7Water mills, wind mills and momentum-based",
+    "字串只存在於 JAR：&7generators, plus advanced processing machines.",
+    "字串只存在於 JAR：DYNATECH_ANCIENT_MACHINE_CORE",
+    "字串只存在於 JAR：DYNATECH_MACHINE_SCRAP",
+    "字串只存在於 JAR：DYNATECH_ADVANCED_MACHINE_SCRAP",
+    "字串只存在於 JAR：DYNATECH_VEX_GEM",
+    "字串只存在於 JAR：STARDUST_METEOR",
+    "字串只存在於 JAR：DYNATECH_STAR_DUST",
+    "字串只存在於 JAR：DYNATECH_GHOSTLY_ESSENCE",
+    "字串只存在於 JAR：DYNATECH_TESSERACTING_OBJECT",
+    "字串只存在於 JAR：DYNATECH_BEE",
+    "字串只存在於 JAR：DYNATECH_ROBOTIC_BEE",
+    "字串只存在於 JAR：DYNATECH_ADVANCED_ROBOTIC_BEE",
+    "字串只存在於 JAR：DYNATECH_PICNIC_BASKET",
+    "字串只存在於 JAR：DYNATECH_SOUL_BOUND_PICNIC_BASKET",
+    "字串只存在於 JAR：DYNATECH_ELECTRICAL_STIMULATOR",
+    "字串只存在於 JAR：DYNATECH_ANGEL_GEM",
+    "字串只存在於 JAR：DYNATECH_SCOOP",
+    "字串只存在於 JAR：DYNATECH_DIMENSIONAL_HOME",
+    "字串只存在於 JAR：DYNATECH_HASTE_ITEM_BAND",
+    "字串只存在於 JAR：DYNATECH_HEALTH_ITEM_BAND",
+    "字串只存在於 JAR：DYNATECH_TESSERACT_BINDER",
+    "字串只存在於 JAR：DYNATECH_WITHER_SKELETON_GOLEM",
+    "字串只存在於 JAR：DYNATECH_LIQUID_TANK",
+    "字串只存在於 JAR：DYNATECH_KITCHEN_AUTO_CRAFTER",
+    "字串只存在於 JAR：DYNATECH_AUTO_KITCHEN",
+    "字串只存在於 JAR：DYNATECH_GROWTH_CHAMBER",
+    "字串只存在於 JAR：DYNATECH_OCEAN_GROWTH_CHAMBER",
+    "字串只存在於 JAR：DYNATECH_NETHER_GROWTH_CHAMBER",
+    "字串只存在於 JAR：DYNATECH_END_GROWTH_CHAMBER",
+    "字串只存在於 JAR：DYNATECH_GROWTH_CHAMBER_MARK_2",
+    "字串只存在於 JAR：DYNATECH_OCEAN_GROWTH_CHAMBER_MARK_2",
+    "字串只存在於 JAR：DYNATECH_NETHER_GROWTH_CHAMBER_MARK_2",
+    "字串只存在於 JAR：DYNATECH_END_GROWTH_CHAMBER_MARK_2",
+    "字串只存在於 JAR：DYNATECH_ANTIGRAVITY_BUBBLE",
+    "字串只存在於 JAR：DYNATECH_WEATHER_CONTROLLER",
+    "字串只存在於 JAR：DYNATECH_POTION_SPRINKLER",
+    "字串只存在於 JAR：DYNATECH_BARBED_WIRE",
+    "字串只存在於 JAR：DYNATECH_MATERIAL_HIVE",
+    "字串只存在於 JAR：DYNATECH_WIRELESS_CHARGER",
+    "字串只存在於 JAR：DYNATECH_SEED_PLUCKER",
+    "字串只存在於 JAR：DYNATECH_BANDAID_MANAGER",
+    "字串只存在於 JAR：DYNATECH_ORECHID",
+    "字串只存在於 JAR：DYNATECH_WIRELESS_ENERGY_BANK",
+    "字串只存在於 JAR：DYNATECH_WIRELESS_ENERGY_POINT",
+    "字串只存在於 JAR：DYNATECH_WIRELESS_ITEM_INPUT",
+    "字串只存在於 JAR：DYNATECH_WIRELESS_ITEM_OUTPUT",
+    "字串只存在於 JAR：DYNATECH_TESSERACT",
+    "字串只存在於 JAR：DYNATECH_EXTERNAL_HEATER",
+    "字串只存在於 JAR：DYNATECH_DURABILITY_GENERATOR",
+    "字串只存在於 JAR：DYNATECH_FOOD_GENERATOR",
+    "字串只存在於 JAR：DYNATECH_STARDUST_GENERATOR",
+    "字串只存在於 JAR：DYNATECH_WATER_MILL",
+    "字串只存在於 JAR：DYNATECH_WATER_MILL_2",
+    "字串只存在於 JAR：DYNATECH_WIND_MILL",
+    "字串只存在於 JAR：DYNATECH_WIND_MILL_2",
+    "字串只存在於 JAR：DYNATECH_EGG_MILL",
+    "字串只存在於 JAR：DYNATECH_EGG_MILL_2",
+    "字串只存在於 JAR：DYNATECH_STAINLESS_STEEL_INGOT",
+    "字串只存在於 JAR：DYNATECH_STAINLESS_STEEL_ROTOR",
+    "字串只存在於 JAR：DYNATECH_COAL_COKE",
+    "字串只存在於 JAR：DYNATECH_LIVINGROCK",
+    "字串只存在於 JAR：DYNATECH_LIVINGWOOD",
+    "字串只存在於 JAR：DYNATECH_RECIPE_BOOK",
+    "字串只存在於 JAR：DYNATECH_INVENTORY_FILTER",
+    "字串只存在於 JAR：DYNATECH_PETAL_APOTHECARY",
+    "字串只存在於 JAR：&7The heart of DynaTech's advanced machinery.",
+    "字串只存在於 JAR：&7Condensed from Machine Scrap and used in almost",
+    "字串只存在於 JAR：&7every high-tier machine and wireless node.",
+    "字串只存在於 JAR：&7Salvaged remnants of broken technology.",
+    "字串只存在於 JAR：&7A base material refined into the Ancient",
+    "字串只存在於 JAR：&7Machine Core and other components.",
+    "字串只存在於 JAR：&7A refined grade of Machine Scrap.",
+    "字串只存在於 JAR：&7Used in the Stardust Reactor, wireless nodes",
+    "字串只存在於 JAR：&7and other end-game builds.",
+    "字串只存在於 JAR：&6A gem dropped by Vexes.",
+    "字串只存在於 JAR：&7An ingredient in the Mineralized Apiaries and,",
+    "字串只存在於 JAR：&7with InfinityExpansion, the Vex mob data card.",
+    "字串只存在於 JAR：&6A GEO resource mined from Mountain and",
+    "字串只存在於 JAR：&7Badlands biomes with a GEO Miner.",
+    "字串只存在於 JAR：&7Processed into Star Dust for the Stardust Reactor.",
+    "字串只存在於 JAR：&6Refined from Stardust Meteors.",
+    "字串只存在於 JAR：&7The fuel burned by the &bStardust Reactor &7for a",
+    "字串只存在於 JAR：&7massive amount of energy.",
+    "字串只存在於 JAR：&fA faint essence harvested from mobs.",
+    "字串只存在於 JAR：&7A core ingredient in the wireless transfer",
+    "字串只存在於 JAR：&7nodes and energy network blocks.",
+    "字串只存在於 JAR：&6A strange object that shimmers and shifts.",
+    "字串只存在於 JAR：&7Used in crafting the &6Tesseract &7for wireless",
+    "字串只存在於 JAR：&7item and energy transfer.",
+    "字串只存在於 JAR：&6A bee captured with the Scoop.",
+    "字串只存在於 JAR：&7The starting point of the apiary line - upgrade",
+    "字串只存在於 JAR：&7it into a Robotic Bee.",
+    "字串只存在於 JAR：&6A mechanically enhanced bee.",
+    "字串只存在於 JAR：&7Powers the Material Hive and Mineralized",
+    "字串只存在於 JAR：&7Apiaries. Upgrades further into an Advanced tier.",
+    "字串只存在於 JAR：&6The top tier of robotic bee.",
+    "字串只存在於 JAR：&7The most efficient worker for material",
+    "字串只存在於 JAR：&7production in the hives and apiaries.",
+    "字串只存在於 JAR：&6Stores up to 27 stacks of food.",
+    "字串只存在於 JAR：&7While in your inventory it automatically feeds",
+    "字串只存在於 JAR：&7you when you get hungry. Right-click to open.",
+    "字串只存在於 JAR：&6A Picnic Basket that stays with you on death.",
+    "字串只存在於 JAR：&7Auto-feeds from its 27 stored slots and is",
+    "字串只存在於 JAR：&dSoulbound&7, so you never drop it.",
+    "字串只存在於 JAR：&6Automatically feeds you using stored energy.",
+    "字串只存在於 JAR：&7Keep it charged and it tops up your hunger so",
+    "字串只存在於 JAR：&7you never have to stop to eat.",
+    "字串只存在於 JAR：&6Grants permanent creative-style flight.",
+    "字串只存在於 JAR：&7Includes adjustable flight-speed settings.",
+    "字串只存在於 JAR：&7Keep it in your inventory to stay airborne.",
+    "字串只存在於 JAR：&6Used to capture bees into items.",
+    "字串只存在於 JAR：&7Right-click a bee to scoop it up - the start",
+    "字串只存在於 JAR：&7of the robotic bee and apiary line.",
+    "字串只存在於 JAR：&7Charges like any powered tool.",
+    "字串只存在於 JAR：&6Teleports you to a private dimension and back.",
+    "字串只存在於 JAR：&7Each holder gets their own pocket home chunk.",
+    "字串只存在於 JAR：&7Right-click to travel home.",
+    "字串只存在於 JAR：&6Apply to a tool or armor piece in the",
+    "字串只存在於 JAR：&7Item Band Manager to grant permanent Haste II",
+    "字串只存在於 JAR：&7while it is worn or held.",
+    "字串只存在於 JAR：&7Item Band Manager to grant permanent Health",
+    "字串只存在於 JAR：&7Boost II while it is worn or held.",
+    "字串只存在於 JAR：&6Links two Tesseracts together.",
+    "字串只存在於 JAR：&7Right-click a Tesseract to copy its location,",
+    "字串只存在於 JAR：&7then crouch + right-click another to bind them.",
+    "字串只存在於 JAR：&6A multiblock that spawns a Wither Skeleton.",
+    "字串只存在於 JAR：&7Assemble the structure to summon the mob.",
+    "字串只存在於 JAR：&6A portable tank that holds up to 16,000mb.",
+    "字串只存在於 JAR：&7Right-click to grab a fluid, crouch-click to",
+    "字串只存在於 JAR：&7place it back down.",
+    "字串只存在於 JAR：&6Automatically crafts Kitchen recipes.",
+    "字串只存在於 JAR：&7Supply the ingredients and power; it cooks",
+    "字串只存在於 JAR：&7food items continuously. (Requires ExoticGarden.)",
+    "字串只存在於 JAR：&aAutomatically grows plants from its biome type.",
+    "字串只存在於 JAR：&7Place seeds or saplings inside and supply power;",
+    "字串只存在於 JAR：&7it grows, harvests and replants for you.",
+    "字串只存在於 JAR：&7The MK2 version runs at triple speed.",
+    "字串只存在於 JAR：&6The upgraded Growth Chamber.",
+    "字串只存在於 JAR：&73x faster production for a higher energy cost.",
+    "字串只存在於 JAR：&7Grows the same plants as its base tier.",
+    "字串只存在於 JAR：&6Grants creative flight within a 45-block radius.",
+    "字串只存在於 JAR：&7Place it, supply power, and everyone inside the",
+    "字串只存在於 JAR：&7bubble can fly freely.",
+    "字串只存在於 JAR：&6Sets the weather when given a key item.",
+    "字串只存在於 JAR：&7Insert the right item and power it to clear",
+    "字串只存在於 JAR：&7skies or summon a storm on demand.",
+    "字串只存在於 JAR：&6Applies potion effects to nearby players.",
+    "字串只存在於 JAR：&7A ranged, multi-target effect dispenser - great",
+    "字串只存在於 JAR：&7for buffing a whole base at once.",
+    "字串只存在於 JAR：&6Pushes mobs away within a radius.",
+    "字串只存在於 JAR：&7A powered defensive block that keeps hostiles",
+    "字串只存在於 JAR：&7off your base perimeter.",
+    "字串只存在於 JAR：&6Slowly generates materials using power and bees.",
+    "字串只存在於 JAR：&7The centerpiece of the apiary system - feed it",
+    "字串只存在於 JAR：&7Robotic Bees to produce resources.",
+    "字串只存在於 JAR：&4Highly radioactive; handle with protection.",
+    "字串只存在於 JAR：&6Charges energy items in your inventory.",
+    "字串只存在於 JAR：&7Stand near it while powered and your gear tops",
+    "字串只存在於 JAR：&7up without being placed inside.",
+    "字串只存在於 JAR：&6Extracts seeds from plant-based items.",
+    "字串只存在於 JAR：&7Feed it crops and it returns their seeds.",
+    "字串只存在於 JAR：&6Applies Item Bands to your tools and armor.",
+    "字串只存在於 JAR：&7Insert a band and the target item to fuse the",
+    "字串只存在於 JAR：&7band's effect onto it.",
+    "字串只存在於 JAR：&6Converts Stone or Netherrack into ores.",
+    "字串只存在於 JAR：&7Supply power and the base block; it transmutes",
+    "字串只存在於 JAR：&7them into their respective ores.",
+    "字串只存在於 JAR：&6Stores power for a Wireless Energy Point to use.",
+    "字串只存在於 JAR：&7Charge it from your grid, then draw on it",
+    "字串只存在於 JAR：&7wirelessly elsewhere.",
+    "字串只存在於 JAR：&6Pulls energy wirelessly from a Wireless Energy",
+    "字串只存在於 JAR：&7Bank. Right-click the bank to link them, then",
+    "字串只存在於 JAR：&7run cables from the point.",
+    "字串只存在於 JAR：&6Sends items wirelessly to a Wireless Item Output.",
+    "字串只存在於 JAR：&7Costs a little energy per stack moved - no cargo",
+    "字串只存在於 JAR：&7nodes or pipes between the two points needed.",
+    "字串只存在於 JAR：&6Receives items from a Wireless Item Input.",
+    "字串只存在於 JAR：&7Right-click the input to pair them and items",
+    "字串只存在於 JAR：&7flow across the map.",
+    "字串只存在於 JAR：&6Transfers items and energy wirelessly - both ways.",
+    "字串只存在於 JAR：&7Right-click another Tesseract (or use the Binder)",
+    "字串只存在於 JAR：&7to link a pair into a 2-way portal for goods.",
+    "字串只存在於 JAR：&6Heats vanilla Furnaces, Blast Furnaces and",
+    "字串只存在於 JAR：&7Smokers using energy instead of fuel.",
+    "字串只存在於 JAR：&7Powers nearby cookers for free smelting.",
+    "字串只存在於 JAR：&bExchanges tool durability for power.",
+    "字串只存在於 JAR：&7Insert damaged tools and it drains their",
+    "字串只存在於 JAR：&7remaining durability into energy.",
+    "字串只存在於 JAR：&bExchanges hunger for power.",
+    "字串只存在於 JAR：&7Feed it food items and it burns them into a",
+    "字串只存在於 JAR：&7steady trickle of energy.",
+    "字串只存在於 JAR：&bThe end-game DynaTech power source.",
+    "字串只存在於 JAR：&7Burns &6Star Dust &7for a massive 1024 J/s output.",
+    "字串只存在於 JAR：&7Built around a Nuclear Reactor and machine scrap.",
+    "字串只存在於 JAR：&bGenerates energy from flowing water around it.",
+    "字串只存在於 JAR：&7Surround it with water for output. The Hydro",
+    "字串只存在於 JAR：&7Turbine tier produces far more.",
+    "字串只存在於 JAR：&cDegrades over time and must be rebuilt.",
+    "字串只存在於 JAR：&bGenerates energy from wind at altitude.",
+    "字串只存在於 JAR：&7Output scales with height; the Wind Turbine",
+    "字串只存在於 JAR：&7tier reaches much higher rates.",
+    "字串只存在於 JAR：&bGenerates energy from a Dragon Egg's motion.",
+    "字串只存在於 JAR：&7The Dragon Egg Turbine tier produces more.",
+    "字串只存在於 JAR：&fA corrosion-resistant alloy.",
+    "字串只存在於 JAR：&7A staple crafting material for DynaTech",
+    "字串只存在於 JAR：&7machines, tanks and rotors.",
+    "字串只存在於 JAR：&fA spinning component made of Stainless Steel.",
+    "字串只存在於 JAR：&7Used in motion-based generators.",
+    "字串只存在於 JAR：&fA refined fuel baked in the Coke Oven.",
+    "字串只存在於 JAR：&7Burns hotter and longer than raw coal.",
+    "字串只存在於 JAR：&6Stone infused with natural life.",
+    "字串只存在於 JAR：&7Used in the Petal Apothecary and nature recipes.",
+    "字串只存在於 JAR：&6Wood infused with natural life.",
+    "字串只存在於 JAR：&6Look up the recipe of any item you hold.",
+    "字串只存在於 JAR：&7A handy reference tool for DynaTech machines.",
+    "字串只存在於 JAR：&6Filters dropped items off the ground.",
+    "字串只存在於 JAR：&7Items matching its inventory are blocked from",
+    "字串只存在於 JAR：&7being picked up. Right-click to configure.",
+    "字串只存在於 JAR：&dAdd sparks of nature to brew powerful flowers.",
+    "字串只存在於 JAR：&7Drop reagents into the water-filled apothecary",
+    "字串只存在於 JAR：&7to craft nature-themed items."
+   ]
+  },
+  {
+   "file": "me/profelements/dynatech/DynaTechLiquids.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/attributes/LiquidStorage.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/blocks/CokeOvenController.java",
+   "status": "PARTIAL",
+   "classes": 5,
+   "unsupported": [
+    "SWITCH"
+   ],
+   "differences": [
+    "常數參照 只存在於 JAR：NORTH（2/0）",
+    "常數參照 只存在於 JAR：EAST（2/0）",
+    "常數參照 只存在於 JAR：SOUTH（2/0）",
+    "常數參照 只存在於 JAR：WEST（2/0）",
+    "常數參照 只存在於 JAR：SELF（1/0）"
+   ]
+  },
+  {
+   "file": "me/profelements/dynatech/blocks/IMultiblock.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/compat/Pdc.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/events/PicnicBasketFeedPlayerEvent.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/fluids/FluidStack.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/fluids/FluidTank.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/fluids/FluidTankAdapter.java",
+   "status": "PARTIAL",
+   "classes": 2,
+   "unsupported": [
+    "SWITCH"
+   ],
+   "differences": [
+    "常數參照 只存在於 JAR：WATER_BUCKET（1/0）",
+    "常數參照 只存在於 JAR：MILK_BUCKET（1/0）",
+    "常數參照 只存在於 JAR：LAVA_BUCKET（1/0）",
+    "常數參照 只存在於 JAR：POTION（1/0）",
+    "常數參照 只存在於 JAR：CAULDRON（2/1）",
+    "常數參照 只存在於 JAR：WATER（2/0）",
+    "常數參照 只存在於 JAR：LAVA（1/0）",
+    "常數參照 只存在於 JAR：WATER_FLUID（4/1）",
+    "常數參照 只存在於 JAR：BUCKET_AMOUNT（5/0）",
+    "常數參照 只存在於 JAR：MILK_FLUID（1/0）",
+    "常數參照 只存在於 JAR：LAVA_FLUID（2/0）",
+    "常數參照 只存在於 JAR：BOTTLE_AMOUNT（2/0）",
+    "常數參照 只存在於 JAR：POTION_FLUID（1/0）",
+    "呼叫 只存在於 JAR：getType（6/2）",
+    "呼叫 只存在於 JAR：of（8/1）",
+    "呼叫 只存在於 JAR：getItemMeta（2/0）",
+    "呼叫 只存在於 JAR：getBasePotionData（1/0）",
+    "呼叫 只存在於 JAR：getFluidStackFromLevelled（1/0）"
+   ]
+  },
+  {
+   "file": "me/profelements/dynatech/interfaces/LiquidContainer.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/RecipeBook.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/abstracts/AbstractContainer.java",
+   "status": "MATCH",
+   "classes": 4
+  },
+  {
+   "file": "me/profelements/dynatech/items/abstracts/AbstractElectricMachine.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/abstracts/AbstractElectricTicker.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/abstracts/AbstractGenerator.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/abstracts/AbstractMachine.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/abstracts/AbstractTicker.java",
+   "status": "MATCH",
+   "classes": 4
+  },
+  {
+   "file": "me/profelements/dynatech/items/abstracts/AbstractTickingContainer.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/backpacks/PicnicBasket.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/backpacks/SoulboundPicnicBacket.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/AntigravityBubble.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/BandaidManager.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/BarbedWire.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/FurnaceController.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/KitchenAutoCrafter.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/MaterialHive.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/PotionSprinkler.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/SeedPlucker.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/WeatherController.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/WirelessCharger.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/generators/ChippingGenerator.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/generators/CulinaryGenerator.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/generators/DragonEggGenerator.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/generators/EggMill.java",
+   "status": "MATCH",
+   "classes": 3
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/generators/HydroGenerator.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/generators/StardustReactor.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/generators/WaterMill.java",
+   "status": "MATCH",
+   "classes": 3
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/generators/WindMill.java",
+   "status": "MATCH",
+   "classes": 3
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/growthchambers/GrowthChamber.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/growthchambers/GrowthChamberEnd.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/growthchambers/GrowthChamberEndMK2.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/growthchambers/GrowthChamberMK2.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/growthchambers/GrowthChamberNether.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/growthchambers/GrowthChamberNetherMK2.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/growthchambers/GrowthChamberOcean.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/growthchambers/GrowthChamberOceanMK2.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/machines/MineralizedApiary.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/machines/Orechid.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/transfer/Tesseract.java",
+   "status": "MATCH",
+   "classes": 4
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/transfer/WirelessEnergyBank.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/transfer/WirelessEnergyPoint.java",
+   "status": "MATCH",
+   "classes": 4
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/transfer/WirelessItemInput.java",
+   "status": "MATCH",
+   "classes": 4
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/transfer/WirelessItemOutput.java",
+   "status": "MATCH",
+   "classes": 6
+  },
+  {
+   "file": "me/profelements/dynatech/items/machines/PetalApothecary.java",
+   "status": "MATCH",
+   "classes": 3,
+   "unsupported": [
+    "PRIMITIVE_TYPE"
+   ]
+  },
+  {
+   "file": "me/profelements/dynatech/items/misc/Bee.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/misc/DimensionalHomeDimension.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/misc/ItemBand.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/misc/MobDropItem.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/misc/StarDustMeteor.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/misc/VexGem.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/misc/WitherGolem.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/tools/AngelGem.java",
+   "status": "PARTIAL",
+   "classes": 1,
+   "unsupported": [
+    "THROW"
+   ],
+   "differences": [
+    "字串只存在於 JAR：This item does not have any lore!"
+   ]
+  },
+  {
+   "file": "me/profelements/dynatech/items/tools/AutoInputUpgrade.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/tools/AutoOutputUpgrade.java",
+   "status": "PARTIAL",
+   "classes": 2,
+   "unsupported": [
+    "SWITCH"
+   ],
+   "differences": [
+    "字串只存在於 JAR：up",
+    "字串只存在於 JAR：down",
+    "字串只存在於 JAR：north",
+    "字串只存在於 JAR：south",
+    "字串只存在於 JAR：east",
+    "字串只存在於 JAR：west",
+    "字串只存在於 JAR：face:up",
+    "字串只存在於 JAR：face:down",
+    "字串只存在於 JAR：face:north",
+    "字串只存在於 JAR：face:south",
+    "字串只存在於 JAR：face:east",
+    "字串只存在於 JAR：face:west",
+    "常數參照 只存在於 JAR：UP（2/0）",
+    "常數參照 只存在於 JAR：DOWN（2/0）",
+    "常數參照 只存在於 JAR：NORTH（2/0）",
+    "常數參照 只存在於 JAR：SOUTH（2/0）",
+    "常數參照 只存在於 JAR：EAST（2/0）",
+    "常數參照 只存在於 JAR：WEST（2/0）",
+    "常數參照 只存在於 JAR：SELF（1/0）"
+   ]
+  },
+  {
+   "file": "me/profelements/dynatech/items/tools/DimensionalHome.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/tools/ElectricalStimulator.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/tools/InventoryFilter.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/tools/LiquidContainerItem.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/tools/LiquidTank.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/tools/Scoop.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/tools/TesseractBinder.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/listeners/BlockBreakBlockListener.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/listeners/CoalCokeListener.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/listeners/ElectricalStimulatorListener.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/listeners/ExoticGardenIntegrationListener.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/listeners/FluidTankCauldronListener.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/listeners/InventoryFilterListener.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/listeners/LiquidTankCauldronListener.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/listeners/PicnicBasketListener.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/listeners/RegistryListeners.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/listeners/UpgradesListener.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/registries/ItemGroups.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/registries/Items.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/registries/RecipeTypes.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/registries/Recipes.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/registries/Registries.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/registries/Registry.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/registries/TypedKey.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/registries/events/RegistryAddEvent.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/registries/events/RegistryFreezeEvent.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/registries/events/RegistryRemoveEvent.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/setup/DynaTechItemsSetup.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/tasks/ItemBandTask.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/utils/ChestMenuUtils.java",
+   "status": "MATCH",
+   "classes": 6
+  },
+  {
+   "file": "me/profelements/dynatech/utils/EnergyUtils.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/utils/EntityCompat.java",
+   "status": "PARTIAL",
+   "classes": 1,
+   "unsupported": [
+    "THROW"
+   ],
+   "differences": [
+    "字串只存在於 JAR：Utility Class"
+   ]
+  },
+  {
+   "file": "me/profelements/dynatech/utils/EntityTypeCompat.java",
+   "status": "PARTIAL",
+   "classes": 1,
+   "unsupported": [
+    "THROW"
+   ],
+   "differences": [
+    "字串只存在於 JAR：Utility Class"
+   ]
+  },
+  {
+   "file": "me/profelements/dynatech/utils/HeadUtils.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/utils/ItemWrapper.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/utils/Liquid.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/utils/LiquidRegistry.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/utils/MaterialCompat.java",
+   "status": "PARTIAL",
+   "classes": 1,
+   "unsupported": [
+    "THROW"
+   ],
+   "differences": [
+    "字串只存在於 JAR：Utility Class"
+   ]
+  },
+  {
+   "file": "me/profelements/dynatech/utils/Recipe.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/utils/RecipeRegistry.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/utils/SoundCompat.java",
+   "status": "PARTIAL",
+   "classes": 1,
+   "unsupported": [
+    "THROW"
+   ],
+   "differences": [
+    "字串只存在於 JAR：Utility Class"
+   ]
+  },
+  {
+   "file": "me/profelements/dynatech/utils/TagCompat.java",
+   "status": "PARTIAL",
+   "classes": 1,
+   "unsupported": [
+    "THROW"
+   ],
+   "differences": [
+    "字串只存在於 JAR：Utility Class"
+   ]
+  },
+  {
+   "file": "me/profelements/dynatech/utils/TimedRecipe.java",
+   "status": "MATCH",
+   "classes": 1
+  }
+ ]
+}

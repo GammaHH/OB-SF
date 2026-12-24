@@ -64,4 +64,6 @@ function readTags(root, names) {
     }));
 }
 
-module.exports = { loadSources, readTags, sha256 };
+const extractArchive = (archive, target) => run(tar(), ['-xf', archive, '-C', target]);
+
+module.exports = { loadSources, readTags, sha256, extractArchive };
