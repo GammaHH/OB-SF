@@ -8,6 +8,7 @@ const { checkDependencies, inspectPreferredDependencies } = require('./bio-depen
 const { makeTagSnapshotLookup, verifyTagGroup } = require('./tag-recipe-convergence.cjs');
 const { routeKeys } = require('../../BIO 相關模組/MC解析器模塊/bio/bio_update');
 const stableHash = value => createHash('sha256').update(value).digest('hex');
+const qualified = value => /^(?:#|[a-z0-9_.-]+:)/i.test(String(value));
 const key = value => String(value).replace(/\\/g, '/').replace(/\.md$/i, '').normalize('NFC').toLowerCase();
 
 const { formalRoots, isFormalPath, providerRecords } = require('../../BIO 相關模組/MC解析器模塊/bio/machine_recipe_mapping');
@@ -94,7 +95,7 @@ function vanillaBase(text) {
 
 function reviewCandidates(plan, mapping, onIssue) {
     const roots = formalRoots(mapping), providers = providerRecords(mapping);
-    const nodes = new Map(), aliases = new Map(), ids = new Map(), diagnostics = [], formal = new Map(), sources = new Map();
+    const nodes = new Map(), aliases = new Map(), canonical = new Map(), ids = new Map(), diagnostics = [], formal = new Map(), sources = new Map();
     const sourceTexts = new Map(), normalizedSources = new Map();
     const issue = (entry, code, message, affectedPaths, details) => {
         const diagnostic = { path: entry, code, message, affectedPaths, ...details };
@@ -103,8 +104,8 @@ function reviewCandidates(plan, mapping, onIssue) {
     };
     function index(index, name, file) {
         if (!name) return;
-        const list = index.get(key(name)) || new Set();
-        list.add(file); index.set(key(name), list);
+        const entry = index === canonical ? String(name) : key(name), list = index.get(entry) || new Set();
+        list.add(file); index.set(entry, list);
     }
     function add(file, text, candidate) {
         const metadata = parseFrontmatter(text);
@@ -113,7 +114,11 @@ function reviewCandidates(plan, mapping, onIssue) {
             (metadata.type === 'mc-tag' ? 'tag:custom:' + metadata.id :
                 metadata.type.startsWith('mc-') ? 'minecraft:' + String(metadata.minecraft_id || metadata.id).replace(/^minecraft:/i, '') : 'sf:' + metadata.id);
         index(ids, id, file);
-        for (const name of [file, path.posix.basename(file), metadata.id, metadata.minecraft_id, id, reader.pageIdentity(metadata), ...[].concat(metadata.aliases || [])]) index(aliases, name, file);
+        const identity = metadata.type.startsWith('sf-') ? reader.pageIdentity(metadata)
+            : id.startsWith('minecraft:') && !metadata.minecraft_id ? id.toLowerCase() : id;
+        for (const name of new Set([id, identity])) index(canonical, name, file);
+        for (const name of [file, path.posix.basename(file), metadata.id, metadata.minecraft_id, ...[].concat(metadata.aliases || [])])
+            if (!qualified(name)) index(aliases, name, file);
         if (!candidate) formal.set(file, stableHash(text));
         nodes.set(file, { metadata, text, candidate });
     }
@@ -123,10 +128,11 @@ function reviewCandidates(plan, mapping, onIssue) {
     }, root.recursive);
     for (const entry of plan.entries) add(entry.targetPath, entry.text, entry);
     const byPath = new Map([...nodes.keys()].map(file => [key(file), file]));
+    const claims = name => qualified(name) ? canonical.get(String(name)) : aliases.get(key(name));
     const resolve = name => {
-        const direct = byPath.get(key(name));
+        const direct = !qualified(name) && byPath.get(key(name));
         if (direct) return direct;
-        const matches = aliases.get(key(name));
+        const matches = claims(name);
         return matches?.size === 1 ? [...matches][0] : null;
     };
     for (const [id, paths] of ids) if (paths.size > 1 && [...paths].some(file => staged.has(key(file)))) issue([...paths].join(' / '), 'DUPLICATE_ID', id, [...paths]);
@@ -301,7 +307,7 @@ function reviewCandidates(plan, mapping, onIssue) {
         if (selected && !selected.external && !selected.tagRepresentative && !reader.isManualMachine(selected.machine)) {
             const machine = resolve(selected.machine);
             if (!machine) {
-                const matches = [...(aliases.get(key(selected.machine)) || [])].sort();
+                const matches = [...(claims(selected.machine) || [])].sort();
                 issue(file, matches.length > 1 ? 'AMBIGUOUS_MACHINE' : 'UNRESOLVED_MACHINE',
                     '生產設備無法唯一解析：' + selected.machine, undefined,
                     { machine: selected.machine, matches });
@@ -323,7 +329,7 @@ function reviewCandidates(plan, mapping, onIssue) {
                 for (const choice of alternatives) {
                     const target = resolve(choice.name);
                     if (!target) {
-                        const candidates = [...(aliases.get(key(choice.name)) || [])].sort();
+                        const candidates = [...(claims(choice.name) || [])].sort();
                         const details = { provider: route.provider, machine: route.machine };
                         if (candidates.length > 1) {
                             issue(file, 'AMBIGUOUS_MATERIAL', choice.name, undefined, { ...details, matches: candidates });
@@ -376,7 +382,7 @@ function reviewCandidates(plan, mapping, onIssue) {
             const choices = materialChoices(ingredient, file, node.metadata);
             return { kind: 'material', references: choices.length ? choices.map(choice => ({
                 target: resolve(choice.name), label: choice.name,
-                accepted: Boolean(node.candidate && choice.rawId && (aliases.get(key(choice.name))?.size ?? 0) < 2)
+                accepted: Boolean(node.candidate && choice.rawId && (claims(choice.name)?.size ?? 0) < 2)
             })) : [{ label: ingredient.name }] };
         });
         if (!recipe.external && !recipe.tagRepresentative && !reader.isManualMachine(recipe.machine)) {

@@ -747,8 +747,9 @@ function identityConflict(page) {
     const type=String(page?.type ?? ""), id=String(page?.id ?? "");
     if(type.startsWith("sf-"))return Boolean(page.minecraft_id || page.minecraft_tag || (id.includes(":") && !id.startsWith("slimefun:")));
     if(!/^mc-(?:item|drop)$/.test(type) || page.minecraft_tag || page.derived_group)return false;
-    const raw=String(page.minecraft_id || id);
-    return raw.includes(":") && !/^minecraft:/i.test(raw);
+    const names=[id,page.minecraft_id].filter(Boolean).map(value=>String(value).toLowerCase());
+    return names.some(value=>value.includes(":") && !value.startsWith("minecraft:")) ||
+        new Set(names.map(value=>value.replace(/^minecraft:/,""))).size>1;
 }
 function pageIdentity(page) {
     const raw=page?.minecraft_id || page?.id;

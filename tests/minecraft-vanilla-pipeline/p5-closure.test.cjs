@@ -923,11 +923,15 @@ test('a BIO whose type and ID belong to different namespaces is no material, mac
     const route = '# 合成/取得\n### 外部取得\n<!-- preferred -->\n- 外部取得：測試。\n';
     const page = (type, fields) => '---\ntype: ' + type + '\n' + fields + '\n---\n' + route;
     for (const [type, fields, status] of [['sf-item', 'id: PLATE', 'READY'], ['sf-item', 'id: PLATE\nminecraft_id: minecraft:stone', 'BLOCKED'],
-        ['sf-item', 'id: PLATE\nminecraft_tag: minecraft:planks', 'BLOCKED'], ['mc-item', 'id: PLATE\nminecraft_id: slimefun:PLATE', 'BLOCKED']]) {
+        ['sf-item', 'id: PLATE\nminecraft_tag: minecraft:planks', 'BLOCKED'], ['mc-item', 'id: PLATE\nminecraft_id: slimefun:PLATE', 'BLOCKED'],
+        ['mc-item', 'id: slimefun:PLATE\nminecraft_id: minecraft:stone', 'BLOCKED'], ['mc-drop', 'id: slimefun:PLATE\nminecraft_id: minecraft:stone', 'BLOCKED'],
+        ['mc-item', 'id: STONE\nminecraft_id: minecraft:stone\naliases:\n  - slimefun:PLATE', 'BLOCKED'], ['mc-tag', 'id: slimefun:PLATE', 'BLOCKED'],
+        ['sf-item', 'id: plate', 'BLOCKED'], ['sf-item', 'id: OTHER\naliases:\n  - slimefun:PLATE', 'BLOCKED'],
+        ['sf-item', 'id: PLATE\naliases:\n  - minecraft:stone\n  - 舊鐵板', 'READY']]) {
         const f = fixture(t), { run } = sf5(f);
         f.write('SF-Test/鐵板.md', page(type, fields));
         const batch = run(['slimefun:PRESS'], 'plate');
-        if (type === 'mc-item') f.write(batch.previews[0], f.read(batch.previews[0]).replace(/\[item:: slimefun:PLATE\]/, '[item:: [[SF-Test/鐵板|鐵板]]]'));
+        if (type === 'mc-item' && fields.startsWith('id: PLATE')) f.write(batch.previews[0], f.read(batch.previews[0]).replace(/\[item:: slimefun:PLATE\]/, '[item:: [[SF-Test/鐵板|鐵板]]]'));
         const scan = f.accept(batch);
         assert.equal(scan.status, status, fields + JSON.stringify(codes(scan)));
         if (status === 'READY') continue;
@@ -937,14 +941,23 @@ test('a BIO whose type and ID belong to different namespaces is no material, mac
     }
     const press = fixture(t), { run } = sf5(press);
     press.write('SF-Test/鐵板.md', page('sf-item', 'id: PLATE'));
-    press.write('SF-Test/壓床.md', page('sf-item', 'id: PRESS\nminecraft_id: minecraft:stone'));
-    assert.ok(codes(press.accept(run(['slimefun:GEAR'], 'gear'))).includes('UNRESOLVED_MACHINE'));
+    for (const [index, [type, fields]] of [['sf-item', 'id: PRESS\nminecraft_id: minecraft:stone'], ['sf-item', 'id: press'],
+        ['sf-item', 'id: OTHER\naliases:\n  - slimefun:PRESS'], ['mc-item', 'id: STONE\nminecraft_id: minecraft:stone\naliases:\n  - slimefun:PRESS']].entries()) {
+        press.write('SF-Test/壓床.md', page(type, fields));
+        const scan = press.accept(run(['slimefun:GEAR'], 'gear' + index));
+        assert.equal(scan.status, 'BLOCKED', fields);
+        assert.ok(codes(scan).includes(index ? 'NORMALIZED_MACHINE_LINK_MISMATCH' : 'UNRESOLVED_MACHINE'), fields);
+    }
+    press.write('SF-Test/壓床.md', page('sf-item', 'id: PRESS'));
+    assert.equal(press.accept(run(['slimefun:GEAR'], 'gear')).status, 'READY');
 
     const identity = value => reader.pageIdentity({ file: {}, ...value });
     for (const [value, expected] of [[{ type: 'sf-item', id: 'PLATE' }, 'slimefun:PLATE'], [{ type: 'sf-drop', id: 'slimefun:PLATE' }, 'slimefun:PLATE'],
         [{ type: 'mc-item', id: 'STONE', minecraft_id: 'minecraft:stone' }, 'minecraft:stone'],
         [{ type: 'sf-item', id: 'PLATE', minecraft_id: 'minecraft:stone' }, null], [{ type: 'sf-item', id: 'minecraft:stone' }, null],
-        [{ type: 'mc-item', id: 'STONE', minecraft_id: 'slimefun:PLATE' }, null], [{ type: 'mc-item', id: 'slimefun:PLATE' }, null]])
+        [{ type: 'mc-item', id: 'STONE', minecraft_id: 'slimefun:PLATE' }, null], [{ type: 'mc-item', id: 'slimefun:PLATE' }, null],
+        [{ type: 'mc-item', id: 'slimefun:PLATE', minecraft_id: 'minecraft:stone' }, null], [{ type: 'mc-item', id: 'DIRT', minecraft_id: 'minecraft:stone' }, null],
+        [{ type: 'mc-item', id: 'minecraft:stone', minecraft_id: 'minecraft:stone' }, 'minecraft:stone']])
         assert.equal(identity(value), expected, JSON.stringify(value));
     assert.equal(reader.identityConflict({ type: 'mc-tag', id: 'custom:planks' }), false);
 });
