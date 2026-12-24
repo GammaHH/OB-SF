@@ -146,6 +146,10 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
         const rebindable = existingRoutes.filter(route => !route.external && !route.tagRepresentative &&
             !routeIds(route).some(id => sourceIds.has(id))).map(route => ({ route, key: contentKey(route),
             withoutProvider: route.provider ? null : contentKey({ ...route, provider: provider.heading }) }));
+        const isChosen = ids => decision.preferredUpdate?.mode === 'replace' && ids.includes(decision.recipeId) ||
+            stageSelections.some(([, id]) => ids.includes(id));
+        const alternativeHold = (existingRoute, route, ids) => routeHold('選定的擇一材料與正式 BIO 目前顯示的預設材料不同，須人工確認：' + target, {
+            status: 'ALTERNATIVE_DEFAULT_HOLD', recipeId: ids, existingRoute: reader.recipeLabel(existingRoute), selectedRoute: reader.recipeLabel(route) });
         function addRoute(section, block, recipeIdOrIds, expectedOutputs) {
             const parsed = reader.parseBIO([...headings(section), ...block].join('\n'));
             if (parsed.diagnostics.length || parsed.recipes.length !== 1) throw new Error('候選取得路線無法唯一解析：' + item.id);
@@ -161,15 +165,18 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
                 const matched = ids.map(id => seenSources.get(sourceKey(route, id)));
                 const uniqueMatched = new Set(matched.filter(Boolean));
                 if (uniqueMatched.size > 1 || (uniqueMatched.size === 1 && matched.some(entry => !entry)))
-                    throw new Error('同一來源 Recipe ID 的配方內容已變更，請人工比對：' + ids[0]);
+                    throw routeHold('同一來源 Recipe ID 的配方內容已變更，請人工比對：' + ids[0], { status: 'RECIPE_CONTENT_HOLD', recipeId: ids });
                 const existingRoute = matched[0];
                 if (existingRoute) {
                     const existingIds = routeIds(existingRoute);
                     const sameIds = existingIds.length === ids.length && existingIds.every((id, index) => id === ids[index]);
-                    if (!sameIds || routeKey(existingRoute) !== routeKey(route) ||
+                    const exact = routeKey(existingRoute) === routeKey(route), key = contentKey(route);
+                    if (!sameIds || !exact && (!key || contentKey(existingRoute) !== key) ||
                         (existingRoute.sourceMachineId && existingRoute.sourceMachineId !== route.sourceMachineId))
-                        throw new Error('同一來源 Recipe ID 的配方內容已變更，請人工比對：' + ids[0] + '（' + target +
-                            '；正式 ' + reader.recipeLabel(existingRoute) + '；來源 ' + reader.recipeLabel(route) + '）');
+                        throw routeHold('同一來源 Recipe ID 的配方內容已變更，請人工比對：' + ids[0] + '（' + target +
+                            '；正式 ' + reader.recipeLabel(existingRoute) + '；來源 ' + reader.recipeLabel(route) + '）', {
+                            status: 'RECIPE_CONTENT_HOLD', recipeId: ids, existingRoute: reader.recipeLabel(existingRoute), selectedRoute: reader.recipeLabel(route) });
+                    if (!exact && isChosen(ids)) throw alternativeHold(existingRoute, route, ids);
                     confirmed.add(existingRoute);
                     for (const id of ids) bound.set(id, existingRoute);
                     return;
@@ -178,11 +185,7 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
                 const same = key && rebindable.find(entry => entry.key === key && !confirmed.has(entry.route) &&
                     (!entry.route.sourceMachineId || entry.route.sourceMachineId === route.sourceMachineId));
                 if (same) {
-                    const chosen = decision.preferredUpdate?.mode === 'replace' && ids.includes(decision.recipeId) ||
-                        stageSelections.some(([, id]) => ids.includes(id));
-                    if (chosen && routeKey(same.route) !== routeKey(route))
-                        throw routeHold('選定的擇一材料與正式 BIO 目前顯示的預設材料不同，須人工確認：' + target, {
-                            status: 'ALTERNATIVE_DEFAULT_HOLD', recipeId: ids, existingRoute: reader.recipeLabel(same.route), selectedRoute: reader.recipeLabel(route) });
+                    if (isChosen(ids) && routeKey(same.route) !== routeKey(route)) throw alternativeHold(same.route, route, ids);
                     confirmed.add(same.route);
                     for (const id of ids) bound.set(id, same.route);
                     rebound.set(same.route, { ids, machineId: route.sourceMachineId || null });

@@ -325,6 +325,7 @@ test('an alternatives route is recognised after lost receipts or renamed IDs whi
 test('alternatives with another quantity stay separate and an explicit different default is held', t => {
     const f = leafFixture(t), plain = recipe('recipe-b', 2);
     f.publish(f.generate(f.leaves('leaf-', 16, plain), 'first', { recipeId: 'leaf-spruce' }));
+    assert.throws(() => f.generate(f.leaves('leaf-', 16, plain), 'kept', { recipeId: 'recipe-b', stageRecipeIds: { early: 'leaf-oak' } }), /擇一材料.*人工確認/);
     loseReceipts(f);
     const other = f.generate(f.leaves('leaf-', 8, plain), 'quantity', { recipeId: 'recipe-b' });
     assert.equal(routesIn(f.read(other.previews[0])).length, 3);
@@ -402,6 +403,19 @@ test('a stage marker follows a renamed or receipt-less route and unprovable stag
     const scan = scanPublication(f.root, batch.manifest);
     assert.equal(scan.heldItems[0].itemId, CAN);
     assert.match(f.read(scan.materialReport), /STAGE_PREFERRED_HOLD.*slimefun:CAN.*前期/);
+    f.publish(batch);
+    assert.equal(f.read(TARGET), formal);
+});
+
+test('changed content under one recipe ID holds that item and still generates the others', t => {
+    const f = fixture(t), input = (...recipes) => ({ ...source(...recipes), items: [...source(...recipes).items, { id: 'slimefun:OTHER', name: 'Other', recipes: [recipe('recipe-o', 3)] }] });
+    f.publish(f.generate(normalizedSource(input(recipe('recipe-a', 4), recipe('recipe-b', 2))), 'first', { stageRecipeIds: { early: 'recipe-b' } }));
+    const formal = f.read(TARGET), registry = normalizedSource(input(recipe('recipe-a', 4), recipe('recipe-b', 7)));
+    const decisions = { ...decide(registry, { stageRecipeIds: { early: 'recipe-b' } }),
+        'slimefun:OTHER': { ...decide(registry)[CAN], name: '其他', recipeId: 'recipe-o' } };
+    const batch = generateNormalizedBatch(f.root, registry, decisions, { write: true, stamp: 'content' });
+    assert.deepEqual(batch.held.map(row => [row.itemId, row.status, row.recipeId]), [[CAN, 'RECIPE_CONTENT_HOLD', ['recipe-b']]]);
+    assert.equal(batch.previews.length, 1);
     f.publish(batch);
     assert.equal(f.read(TARGET), formal);
 });
