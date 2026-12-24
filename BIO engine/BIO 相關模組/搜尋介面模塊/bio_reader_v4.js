@@ -745,15 +745,19 @@ function canonicalEntry(catalog,id) {
 }
 function identityConflict(page) {
     const type=String(page?.type ?? ""), id=String(page?.id ?? "");
-    if(type.startsWith("sf-"))return Boolean(page.minecraft_id || page.minecraft_tag || (id.includes(":") && !id.startsWith("slimefun:")));
-    if(!/^mc-(?:item|drop)$/.test(type) || page.minecraft_tag || page.derived_group)return false;
+    const group=page?.derived_group, tag=page?.minecraft_tag;
+    if(type.startsWith("sf-"))return Boolean(page.minecraft_id || tag || group || (id.includes(":") && !id.startsWith("slimefun:")));
+    if(group || tag)return Boolean(group && tag || page.minecraft_id || id.includes(":")) || (group
+        ? typeof group!=="string" || !/^obsf:[a-z0-9_./-]+$/.test(group)
+        : typeof tag!=="string" || !/^#?(?:minecraft:)?[a-z0-9_./-]+$/.test(tag));
+    if(!/^mc-(?:item|drop)$/.test(type))return false;
     const names=[id,page.minecraft_id].filter(Boolean).map(value=>String(value).toLowerCase());
     return names.some(value=>value.includes(":") && !value.startsWith("minecraft:")) ||
         new Set(names.map(value=>value.replace(/^minecraft:/,""))).size>1;
 }
 function pageIdentity(page) {
     const raw=page?.minecraft_id || page?.id;
-    if(typeof raw!=="string" || identityConflict(page))return null;
+    if(typeof raw!=="string" || isTagBIO(page) || identityConflict(page))return null;
     if(raw.includes(":"))return raw;
     if(String(page.type).startsWith("sf-"))return "slimefun:"+raw;
     return null;

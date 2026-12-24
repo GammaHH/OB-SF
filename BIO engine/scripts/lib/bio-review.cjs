@@ -120,7 +120,7 @@ function reviewCandidates(plan, mapping, onIssue) {
         for (const name of [file, path.posix.basename(file), metadata.id, metadata.minecraft_id, ...[].concat(metadata.aliases || [])])
             if (!qualified(name)) index(aliases, name, file);
         if (!candidate) formal.set(file, stableHash(text));
-        nodes.set(file, { metadata, text, candidate });
+        nodes.set(file, { metadata, text, candidate, id });
     }
     const staged = new Set(plan.entries.map(entry => key(entry.targetPath)));
     for (const root of roots) walkMarkdown(plan.root, root.folder, (file, text) => {
@@ -136,6 +136,42 @@ function reviewCandidates(plan, mapping, onIssue) {
         return matches?.size === 1 ? [...matches][0] : null;
     };
     for (const [id, paths] of ids) if (paths.size > 1 && [...paths].some(file => staged.has(key(file)))) issue([...paths].join(' / '), 'DUPLICATE_ID', id, [...paths]);
+    const repeated = new Set();
+    function requireUnique(file, target) {
+        const id = nodes.get(target).id, paths = ids.get(key(id));
+        if (paths.size < 2 || repeated.has(file + '\0' + key(id))) return;
+        repeated.add(file + '\0' + key(id));
+        issue(file, 'DUPLICATE_ID', '材料或設備 ID 對應多份 BIO：' + id, [file, ...paths]);
+    }
+    function identityOf(name) {
+        const metadata = nodes.get(resolve(name))?.metadata;
+        if (!metadata || reader.identityConflict(metadata)) return null;
+        if (metadata.minecraft_tag) return '#minecraft:' + metadata.minecraft_tag.replace(/^#?(?:minecraft:)?/, '');
+        if (metadata.derived_group) return metadata.derived_group;
+        if (metadata.type === 'mc-tag') return 'tag:custom:' + metadata.id;
+        if (metadata.type.startsWith('sf-')) return 'slimefun:' + String(metadata.id).replace(/^slimefun:/, '');
+        return 'minecraft:' + String(metadata.minecraft_id || metadata.id).replace(/^minecraft:/i, '').toLowerCase();
+    }
+    const sourceIds = ingredient => ingredient.kind === 'item' ? [ingredient.id]
+        : ingredient.kind === 'tag' ? ['#' + ingredient.id, ...(ingredient.values || [])] : ingredient.alternatives.flatMap(sourceIds);
+    function matchesSource(route, recipe) {
+        const expected = new Map(), found = new Map();
+        for (const ingredient of recipe.ingredients) {
+            const ids = sourceIds(ingredient), row = expected.get(ids.join()) || { ids: new Set(ids), qty: 0 };
+            row.qty += ingredient.qty;
+            expected.set(ids.join(), row);
+        }
+        let complete = true;
+        for (const ingredient of route.ingredients) {
+            const names = (ingredient.choices?.length ? ingredient.choices : [ingredient]).map(choice => choice.name), linked = names.filter(name => resolve(name));
+            if (linked.length < names.length) complete = false;
+            const identities = linked.map(identityOf);
+            const row = [...expected].find(([, value]) => identities.every(id => value.ids.has(id)));
+            if (!row) return false;
+            found.set(row[0], (found.get(row[0]) || 0) + ingredient.qty);
+        }
+        return !complete || [...expected].every(([id, row]) => found.get(id) === row.qty);
+    }
     const pending = [...plan.entries.map(entry => entry.targetPath)];
     const visited = new Set(), dependencies = new Map(), equipmentEdges = new Set();
     const requiredMachines = new Set(), parsedNodes = new Map();
@@ -249,13 +285,7 @@ function reviewCandidates(plan, mapping, onIssue) {
                         !['SPECIAL', 'UNSUPPORTED', 'ERROR'].includes(recipe.status) && recipe.recipeKind !== 'external')
                         .map(recipe => [recipe.recipeId, recipe]));
                     const snapshotFor = makeTagSnapshotLookup(plan.root, normalizedRegistry.minecraftVersion);
-                    const materialId = name => {
-                        const metadata = nodes.get(resolve(name))?.metadata;
-                        if (metadata?.type.startsWith('sf-')) return 'slimefun:' + metadata.id;
-                        if (metadata && metadata.type !== 'mc-tag' && !metadata.derived_group)
-                            return 'minecraft:' + String(metadata.minecraft_id || metadata.id).replace(/^minecraft:/i, '').toLowerCase();
-                        return /^minecraft:[a-z0-9_]+$/.test(name) ? name : null;
-                    };
+                    const materialId = name => resolve(name) ? identityOf(name) : /^minecraft:[a-z0-9_]+$/.test(name) ? name : null;
                     for (const route of routes.filter(value => value.sourceRecipeIds?.some(id => activeRecipes.has(id)))) {
                         const group = route.sourceRecipeIds.map(id => activeRecipes.get(id));
                         const proof = group.every(Boolean) && verifyTagGroup(group, snapshotFor);
@@ -281,12 +311,11 @@ function reviewCandidates(plan, mapping, onIssue) {
                             if (!route || (recipe.machineId && recipe.machineId !== route.sourceMachineId)) {
                                 issue(file, 'NORMALIZED_RECIPE_IDENTITY_MISMATCH', '配方遺失或設備身分不符：' + recipe.recipeId);
                             } else if (recipe.machineId && !reader.isManualMachine(route.machine)) {
-                                const machineMetadata = nodes.get(resolve(route.machine))?.metadata;
-                                const machineId = machineMetadata?.type.startsWith('sf-') ? 'slimefun:' + machineMetadata.id :
-                                    machineMetadata?.minecraft_id;
-                                if (machineId !== recipe.machineId)
+                                if (identityOf(route.machine) !== recipe.machineId)
                                     issue(file, 'NORMALIZED_MACHINE_LINK_MISMATCH', '設備連結須對應 ' + recipe.machineId + '（' + recipe.recipeId + '）');
                             }
+                            if (route && !(route.sourceRecipeIds?.length > 1) && !matchesSource(route, recipe))
+                                issue(file, 'NORMALIZED_MATERIAL_LINK_MISMATCH', '材料連結的 BIO 身分或數量與來源配方不符：' + recipe.recipeId);
                         }
                     }
                 }
@@ -321,6 +350,8 @@ function reviewCandidates(plan, mapping, onIssue) {
         }
         for (const route of (candidate ? parsed.recipes : [selected].filter(Boolean))) {
             if (candidate && (!route.section || (!route.external && !route.tagRepresentative && !route.machine))) issue(file, 'INVALID_RECIPE_SECTION', '配方須位於有效三級生產體系');
+            const equipment = !route.external && !route.tagRepresentative && !reader.isManualMachine(route.machine) && resolve(route.machine);
+            if (equipment) requireUnique(file, equipment);
             for (const ingredient of route.ingredients) {
                 const alternatives = materialChoices(ingredient, file, metadata);
                 if (ingredient.excludeSelf && !alternatives.length) issue(file, 'INVALID_EXCEPT_SELF', '集合不明或沒有合法成員');
@@ -344,6 +375,7 @@ function reviewCandidates(plan, mapping, onIssue) {
                         }
                         continue;
                     }
+                    requireUnique(file, target);
                     matches.push(target);
                     if (route === selected) pending.push(target);
                 }
