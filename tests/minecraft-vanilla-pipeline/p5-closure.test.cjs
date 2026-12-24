@@ -605,6 +605,11 @@ test('an altered decision binding never passes as an update that needs no decisi
     const replaced = f.generate(wider, 'replaced', extra);
     assert.equal(f.accept(replaced).status, 'READY');
     for (const change of changes) assert.equal(attempt(replaced, change), true, String(change));
+    const reviewed = f.read(replaced.previews[0]);
+    f.write(replaced.previews[0], reviewed.replace(/^preview_formal_sha256:.*\n/m, ''));
+    assert.notEqual(f.read(replaced.previews[0]), reviewed);
+    f.decisions({});
+    assert.equal(attempt(replaced, formalUpdate), true);
     fs.rmSync(path.join(f.root, replaced.previews[0]));
 
     const staged = f.generate(wider, 'staged', { stageRecipeIds: { early: 'recipe-b' } });
@@ -614,6 +619,15 @@ test('an altered decision binding never passes as an update that needs no decisi
     const direct = generateNormalizedBatch(f.root, wider, {}, { write: true, stamp: 'direct', targets: [CAN], fromFormal: true });
     f.decisions({});
     assert.equal(f.accept(direct).status, 'READY');
+    const recordFile = '開發資料/review/normalized-formal-updates/direct.json', record = JSON.parse(f.read(recordFile));
+    assert.deepEqual(fs.readdirSync(path.dirname(path.join(f.root, recordFile))), ['direct.json']);
+    for (const change of [{ schemaVersion: 2 }, { manifest: replaced.manifest }, { normalizedSourceSHA256: 'a'.repeat(64) }, { items: {} }, { items: { [TARGET]: 'slimefun:OTHER' } }]) {
+        f.write(recordFile, JSON.stringify({ ...record, ...change }));
+        assert.equal(attempt(direct, () => {}), true, JSON.stringify(change));
+    }
+    fs.rmSync(path.join(f.root, recordFile));
+    assert.equal(attempt(direct, () => {}), true);
+    f.write(recordFile, JSON.stringify(record));
     const evidence = JSON.parse(f.read('參考資料/OB-SF Normalized/direct.json'));
     f.write('參考資料/OB-SF Normalized/complete.json', JSON.stringify({ ...evidence, completeness: { status: 'COMPLETE' } }));
     const preview = f.read(direct.previews[0]);

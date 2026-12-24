@@ -309,6 +309,8 @@ node 'BIO engine/scripts/ob-cli.cjs' review recalculate --normalized="開發資�
 
 草稿也會記錄當時的正式 BIO（`既有 BIO SHA256`）。發布或手動編輯正式 BIO 之後，請用 `review reopen --target=<物品ID> --backup-current` 重新開啟。草稿會改用目前的正式 BIO，通用預設處理回到 `preserve`，確認後再 RECALCULATE。
 
+用 `preview --from-formal` 更新既有 BIO 時不需要審核決策，產生器會在 `開發資料/review/normalized-formal-updates/` 留下紀錄。SCAN 與 PUBLISH 會核對這份紀錄。紀錄不見或不符時請重新產生 Preview，不要手動補建。
+
 重新計算改變決策或執行 REVOKE 時，原決策會另存於 `開發資料/review/normalized-decision-history/`。此資料夾不在 Git 內，移機時須一併備份。
 
 Review Queue 的 `READY` 代表：
