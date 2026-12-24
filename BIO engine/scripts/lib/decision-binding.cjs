@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { workspaceName } = require('./bio-workspace.cjs');
-const { decisionDigest } = require('./normalized-decision-history.cjs');
+const { readDecisionHistory } = require('./normalized-decision-history.cjs');
 const { activeRevocation, createGlobalBaseDecisionIndex, createGlobalAmbiguityDecisionIndex } =
     require('../../BIO 相關模組/MC解析器模塊/dependencies/review_registry');
 
@@ -35,11 +35,24 @@ function bindVanillaDecisions(registry, identities) {
     return { schemaVersion: 1, globals: state.globals, entries: Object.fromEntries(identities.map(id => [id, state.entry(id)])) };
 }
 
+const itemIdOf = entry => entry.identity.startsWith('sf:') ? 'slimefun:' + entry.identity.slice(3) : entry.identity;
+
+function provenFormalUpdate(root, entry, manifest, bound) {
+    const evidence = entry.draftMetadata.preview_evidence;
+    if (bound.mode !== 'formal-update' || Object.keys(bound).length !== 2 || !entry.sourcePath ||
+        entry.draftMetadata.preview_formal_sha256 || manifest.stageChanges?.[entry.targetPath] ||
+        !/^參考資料\/OB-SF Normalized\/[a-zA-Z0-9_-]+\.json$/.test(evidence)) return false;
+    try {
+        const text = fs.readFileSync(path.join(root, evidence), 'utf8');
+        return createHash('sha256').update(text).digest('hex') === manifest.normalizedSourceSHA256 && !JSON.parse(text).completeness;
+    } catch { return false; }
+}
+
 function createDecisionGate(root, manifest, currentInput) {
     const registry = readDecisionRegistry(root), normalized = registry.normalizedTargets || {};
     const binding = manifest.vanillaDecisions?.schemaVersion === 1 ? manifest.vanillaDecisions : null;
     const inputsUnchanged = manifest.inputFingerprint === currentInput;
-    let vanilla, changedGlobals;
+    let vanilla, changedGlobals, history;
     const missing = message => ({ code: 'REVIEW_BINDING_MISSING', message });
     const changed = message => ({ code: 'REVIEW_DECISION_CHANGED', message });
     return entry => {
@@ -47,11 +60,14 @@ function createDecisionGate(root, manifest, currentInput) {
             const source = entry.draftMetadata.preview_registry_sha256;
             if (entry.draftSource !== 'plugin' || !source && !(manifest.normalizedSourceSHA256 && entry.draftMetadata.preview_manifest)) return null;
             const sameSource = Boolean(source) && source === manifest.normalizedSourceSHA256;
-            const bound = sameSource && manifest.reviewDecisions?.[entry.targetPath];
-            if (!bound) return sameSource && inputsUnchanged ? null
+            const itemId = itemIdOf(entry), bound = sameSource && manifest.reviewDecisions?.[entry.targetPath];
+            history ??= readDecisionHistory(root);
+            if (!bound) return sameSource && inputsUnchanged && !manifest.reviewDecisions && !history.changed(itemId) ? null
                 : missing('此 Preview 缺少來源或審核決策綁定，無法確認是否過期。請依目前決策重新產生 Preview');
-            if (bound.mode === 'formal-update') return null;
-            return decisionDigest(normalized[bound.itemId]) === bound.sha256 ? null
+            if (bound.itemId === itemId && provenFormalUpdate(root, entry, manifest, bound)) return null;
+            if (bound.itemId !== itemId || typeof bound.sha256 !== 'string' || Object.keys(bound).length !== 2)
+                return missing('此 Preview 的審核決策綁定與物品或更新方式不符。請依目前決策重新產生 Preview：' + itemId);
+            return history.state(itemId, normalized[itemId]) === bound.sha256 ? null
                 : changed('產生此 Preview 後，審核決策已變更、退回或撤銷。請依目前決策重新產生 Preview：' + bound.itemId);
         }
         if (entry.kind !== 'item') return null;

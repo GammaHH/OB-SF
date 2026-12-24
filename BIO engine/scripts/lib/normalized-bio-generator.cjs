@@ -12,7 +12,7 @@ const { recipeRefs, routeSource, stripRecipeSource, publishedRecipeRefs } = requ
 const { makeTagSnapshotLookup, tagGroupKey, verifyTagGroup } = require('./tag-recipe-convergence.cjs');
 const { formalPreferred, validatePreferredUpdate, replacePreferred, updateStagePreferred } = require('./normalized-preferred.cjs');
 const { workspaceName } = require('./bio-workspace.cjs');
-const { decisionDigest } = require('./normalized-decision-history.cjs');
+const { readDecisionHistory } = require('./normalized-decision-history.cjs');
 const { compareRoutes } = require('./route-comparison.cjs');
 const REVIEW_STATUSES = ['EXISTING_ROUTE_CHANGED', 'EXISTING_ROUTE_NOT_IN_SOURCE', 'EXISTING_ROUTE_PROVIDER_UNCONFIRMED'];
 const sha = text => createHash('sha256').update(text).digest('hex');
@@ -51,6 +51,7 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
     const unchanged = [], routeDifferences = [], held = [];
     const decisionFile = path.join(root, workspaceName(root, 'decisions'));
     const storedDecisions = fs.existsSync(decisionFile) ? JSON.parse(fs.readFileSync(decisionFile, 'utf8')).normalizedTargets || {} : {};
+    const decisionHistory = readDecisionHistory(root);
     const aliases = new Map();
     const normalize = value => String(value).normalize('NFC').replace(/\.md$/i, '').toLowerCase();
     for (const entry of inventory.entries) {
@@ -376,7 +377,7 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
         if (reader.parseBIO(text, { ...metadataForParse, sourceRecipeRefs: refs }).diagnostics.length) throw new Error('產生的 BIO 來源配方索引無效');
         artifacts.push({ path: preview, text, target, refs, itemId: item.id,
             stageChanges: stageEdits.map(({ stage, action, recipeId }) => ({ stage, action, recipeId })),
-            decision: queued ? { itemId: item.id, sha256: storedDecisions[item.id] ? decisionDigest(decision) : null }
+            decision: queued ? { itemId: item.id, sha256: decisionHistory.state(item.id, storedDecisions[item.id] && decision) }
                 : { itemId: item.id, mode: 'formal-update' } });
     }
     let firstHold;

@@ -61,7 +61,7 @@ function fixture(t) {
     };
     f.cli = (normalized, action, ...args) => {
         const script = path.resolve(__dirname, '../../BIO engine/scripts/ob-cli.cjs');
-        const process = { argv: [globalThis.process.execPath, script, 'review', action, '--normalized=' + normalized, ...args] };
+        const process = { argv: [globalThis.process.execPath, script, 'review', action, ...(normalized ? ['--normalized=' + normalized] : []), ...args] };
         const out = [], log = message => out.push(message);
         vm.runInNewContext(fs.readFileSync(script, 'utf8'), { __dirname: path.join(root, 'BIO engine', 'scripts'),
             require: createRequire(script), Buffer, process, console: { log, error: log } }, { filename: script });
@@ -587,13 +587,16 @@ test('a draft opened on an older decision cannot replace, clear or restore the c
     ok(f.cli(file, 'recalculate'));
 
     const history = path.join(f.root, HISTORY);
-    fs.rmSync(history, { recursive: true });
-    fs.writeFileSync(history, 'blocked');
+    const writeFile = fs.writeFileSync;
+    t.mock.method(fs, 'writeFileSync', (target, ...rest) => {
+        if (String(target).startsWith(history)) throw new Error('history is not writable');
+        return writeFile(target, ...rest);
+    });
     fill('recipe-a', 'recipe-c');
     const kept = f.read(DECISIONS);
     assert.equal(f.cli(file, 'recalculate').status, 1);
     assert.equal(f.read(DECISIONS), kept);
-    fs.rmSync(history);
+    t.mock.restoreAll();
     ok(f.cli(file, 'recalculate'));
 
     const current = JSON.parse(f.read(DECISIONS));
@@ -601,6 +604,147 @@ test('a draft opened on an older decision cannot replace, clear or restore the c
     f.write(DECISIONS, JSON.stringify(current));
     stale();
     assert.equal(f.saved()[CAN], undefined);
+});
+
+test('a draft stays stale after the decision returned to the same content', t => {
+    const f = fixture(t), file = '參考資料/old Normalized Recipes.json';
+    f.write(file, JSON.stringify(source(recipe('recipe-a', 4), recipe('recipe-b', 2), recipe('recipe-c', 1))));
+    const pick = route => f.write(REVIEW, f.read(REVIEW).replace(/^- 中文名稱：.*$/m, '- 中文名稱：罐頭').replace(/^- 正式資料夾：.*$/m, '- 正式資料夾：SF-Test')
+        .replace(/^- \[x\]/gm, '- [ ]').replace('- [ ] `' + route + '`', '- [x] `' + route + '`'));
+    const ok = result => assert.equal(result.status, 0, result.output);
+    const save = route => { pick(route); ok(f.cli(file, 'recalculate')); };
+    const stale = (draft, route) => {
+        const before = f.read(DECISIONS), current = f.read(REVIEW);
+        f.write(REVIEW, draft);
+        const result = f.cli(file, 'recalculate');
+        assert.equal(result.status, 3, result.output);
+        assert.equal(f.read(DECISIONS), before);
+        assert.equal(f.cli(file, 'start', '--target=' + CAN).status, 1);
+        assert.equal(f.saved()[CAN]?.recipeId, route);
+        f.write(REVIEW, current);
+    };
+    ok(f.cli(file, 'start', '--target=' + CAN));
+    pick('recipe-c');
+    const beforeAny = f.read(REVIEW);
+    f.write(HISTORY + '/2026-12-25T00-00-00-000Z-other.json', JSON.stringify({ target: 'slimefun:OTHER' }));
+    save('recipe-a');
+    pick('recipe-c');
+    const old = f.read(REVIEW);
+    save('recipe-b');
+    save('recipe-a');
+    stale(old, 'recipe-a');
+    save('recipe-a');
+    ok(f.cli(null, 'revoke', CAN));
+    stale(beforeAny, undefined);
+});
+
+test('a READY Preview is refused after its decision was changed and changed back', t => {
+    const f = fixture(t), file = '參考資料/old Normalized Recipes.json', raw = source(recipe('recipe-a', 4), recipe('recipe-b', 2));
+    f.write(file, JSON.stringify(raw));
+    const save = (route, ...open) => {
+        assert.equal(f.cli(file, ...open).status, 0);
+        f.write(REVIEW, f.read(REVIEW).replace(/^- 中文名稱：.*$/m, '- 中文名稱：罐頭').replace(/^- 正式資料夾：.*$/m, '- 正式資料夾：SF-Test')
+            .replace(/^- \[x\]/gm, '- [ ]').replace('- [ ] `' + route + '`', '- [x] `' + route + '`'));
+        assert.equal(f.cli(file, 'recalculate').status, 0);
+    };
+    const generate = stamp => generateNormalizedBatch(f.root, normalizedSource(raw), f.saved(), { write: true, stamp });
+    save('recipe-a', 'start', '--target=' + CAN);
+    const old = generate('old');
+    assert.equal(f.accept(old).status, 'READY');
+    f.write(HISTORY + '/2026-12-25T00-00-00-000Z-other.json', JSON.stringify({ target: 'slimefun:OTHER' }));
+    assert.equal(scanPublication(f.root, old.manifest).status, 'READY');
+    save('recipe-b', 'reopen', '--target=' + CAN, '--backup-current');
+    save('recipe-a', 'reopen', '--target=' + CAN, '--backup-current');
+    assert.throws(() => publishBIOBatch(f.root, old.manifest, { central: true, write: true }));
+    assert.ok(scanPublication(f.root, old.manifest).diagnostics.some(issue => issue.code === 'REVIEW_DECISION_CHANGED'));
+    const unbound = JSON.parse(f.read(old.manifest));
+    delete unbound.reviewDecisions;
+    f.write(old.manifest, JSON.stringify({ ...unbound, inputFingerprint: JSON.parse(f.read(generate('probe').manifest)).inputFingerprint }));
+    assert.ok(scanPublication(f.root, old.manifest).diagnostics.some(issue => issue.code === 'REVIEW_BINDING_MISSING'));
+    assert.equal(f.exists(TARGET), false);
+    fs.rmSync(path.join(f.root, '@自動化BIO Preview/plugin'), { recursive: true });
+    f.publish(generate('fresh'));
+    assert.ok(f.exists(TARGET));
+});
+
+test('an altered decision binding never passes as an update that needs no decision', t => {
+    const f = fixture(t), first = normalizedSource(source(recipe('recipe-a', 4), recipe('recipe-b', 2)));
+    const attempt = (batch, change) => {
+        const original = f.read(batch.manifest), manifest = JSON.parse(original);
+        change(manifest);
+        f.write(batch.manifest, JSON.stringify(manifest));
+        const codes = scanPublication(f.root, batch.manifest).diagnostics.map(issue => issue.code);
+        assert.throws(() => publishBIOBatch(f.root, batch.manifest, { central: true, write: true }));
+        f.write(batch.manifest, original);
+        return codes.includes('REVIEW_BINDING_MISSING');
+    };
+    const formalUpdate = manifest => { manifest.reviewDecisions[TARGET] = { itemId: CAN, mode: 'formal-update' }; };
+    const changes = [formalUpdate, manifest => { manifest.reviewDecisions[TARGET].mode = 'formal-update'; },
+        manifest => { manifest.reviewDecisions[TARGET].itemId = 'slimefun:OTHER'; }, manifest => { manifest.reviewDecisions[TARGET].mode = 'other'; },
+        manifest => { delete manifest.reviewDecisions[TARGET].sha256; }, manifest => { delete manifest.reviewDecisions[TARGET]; }];
+    f.decisions(decide(first));
+    const created = f.generate(first, 'created');
+    assert.equal(f.accept(created).status, 'READY');
+    for (const change of changes) assert.equal(attempt(created, change), true, String(change));
+    f.publish(created);
+
+    const wider = normalizedSource(source(recipe('recipe-a', 4), recipe('recipe-b', 2), recipe('recipe-c', 1)));
+    const formal = { path: TARGET, sha256: createHash('sha256').update(f.read(TARGET)).digest('hex') };
+    const extra = { preferredUpdate: { mode: 'replace', ...formal }, recipeId: 'recipe-c' };
+    f.decisions(decide(wider, extra));
+    const replaced = f.generate(wider, 'replaced', extra);
+    assert.equal(f.accept(replaced).status, 'READY');
+    for (const change of changes) assert.equal(attempt(replaced, change), true, String(change));
+    fs.rmSync(path.join(f.root, replaced.previews[0]));
+
+    const staged = f.generate(wider, 'staged', { stageRecipeIds: { early: 'recipe-b' } });
+    assert.equal(attempt(staged, formalUpdate), true);
+    fs.rmSync(path.join(f.root, staged.previews[0]));
+
+    const direct = generateNormalizedBatch(f.root, wider, {}, { write: true, stamp: 'direct', targets: [CAN], fromFormal: true });
+    f.decisions({});
+    assert.equal(f.accept(direct).status, 'READY');
+    const evidence = JSON.parse(f.read('參考資料/OB-SF Normalized/direct.json'));
+    f.write('參考資料/OB-SF Normalized/complete.json', JSON.stringify({ ...evidence, completeness: { status: 'COMPLETE' } }));
+    const preview = f.read(direct.previews[0]);
+    f.write(direct.previews[0], preview.replace(/^preview_evidence:.*$/m, 'preview_evidence: "參考資料/OB-SF Normalized/complete.json"'));
+    assert.equal(attempt(direct, () => {}), true);
+    f.write(direct.previews[0], preview);
+    f.publish(direct);
+    assert.equal(routesIn(f.read(TARGET)).length, 3);
+});
+
+test('reopening a review after its own publication takes the current formal BIO as the baseline', t => {
+    const f = fixture(t), file = '參考資料/new Normalized Recipes.json';
+    f.publish(f.generate(normalizedSource(source(recipe('recipe-a', 4), recipe('recipe-b', 2))), 'first'));
+    const raw = source(recipe('recipe-a', 4), recipe('recipe-b', 2), recipe('recipe-c', 1));
+    f.write(file, JSON.stringify(raw));
+    const formalHash = () => createHash('sha256').update(f.read(TARGET)).digest('hex');
+    const choose = (route, mode) => f.write(REVIEW, f.read(REVIEW).replace(/^- 通用預設處理：.*$/m, '- 通用預設處理：' + mode)
+        .replace(/^- \[x\]/gm, '- [ ]').replace('- [ ] `' + route + '`', '- [x] `' + route + '`'));
+    const generate = stamp => generateNormalizedBatch(f.root, normalizedSource(raw), f.saved(), { write: true, stamp });
+    assert.equal(f.cli(file, 'start', '--target=' + CAN).status, 0);
+    choose('recipe-c', 'replace');
+    assert.equal(f.cli(file, 'recalculate').status, 0);
+    const before = formalHash();
+    f.publish(generate('replace'));
+    assert.notEqual(formalHash(), before);
+    assert.throws(() => generate('stale'), /重新開啟審核/);
+
+    assert.equal(f.cli(file, 'recalculate').status, 3);
+    assert.equal(f.cli(file, 'start', '--target=' + CAN).status, 1);
+    assert.equal(f.cli(file, 'reopen', '--target=' + CAN).status, 1);
+    assert.equal(f.saved()[CAN].preferredUpdate.sha256, before);
+    assert.equal(f.cli(file, 'reopen', '--target=' + CAN, '--backup-current').status, 0);
+    assert.equal(f.saved()[CAN].reviewed, false);
+    assert.match(f.read(REVIEW), /正式 BIO 在上次審核後已變更/);
+    assert.match(f.read(REVIEW), new RegExp('^- 通用預設處理：preserve\\n- 既有正式 BIO：.*\\n- 既有 BIO SHA256：' + formalHash() + '$', 'm'));
+    assert.equal(f.cli(file, 'recalculate').status, 0);
+    assert.deepEqual(f.saved()[CAN].preferredUpdate, { mode: 'preserve', path: TARGET, sha256: formalHash() });
+    assert.deepEqual(generate('again').unchanged, [CAN]);
+    assert.equal(routesIn(f.read(TARGET)).find(route => route.preferred).ingredients[0].qty, 1);
+    assert.equal(f.cli(file, 'reopen', '--target=' + CAN).status, 0);
+    assert.doesNotMatch(f.read(REVIEW), /正式 BIO 在上次審核後已變更/);
 });
 
 test('a Normalized Preview without its binding is accepted only while every recorded input is unchanged', t => {
