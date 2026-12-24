@@ -633,7 +633,11 @@ test('an altered decision binding never passes as an update that needs no decisi
     const preview = f.read(direct.previews[0]);
     f.write(direct.previews[0], preview.replace(/^preview_evidence:.*$/m, 'preview_evidence: "參考資料/OB-SF Normalized/complete.json"'));
     assert.equal(attempt(direct, () => {}), true);
+    f.write(direct.previews[0], preview.replace(/^preview_evidence:/m, 'preview_formal_sha256: "' + formal.sha256 + '"\npreview_evidence:'));
+    assert.notEqual(f.read(direct.previews[0]), preview);
+    assert.equal(attempt(direct, () => {}), true);
     f.write(direct.previews[0], preview);
+    assert.equal(attempt(direct, manifest => { manifest.stageChanges = { [TARGET]: [{ stage: 'early', kind: 'set', routeId: 'recipe-b' }] }; }), true);
     f.publish(direct);
     assert.equal(routesIn(f.read(TARGET)).length, 3);
 });
