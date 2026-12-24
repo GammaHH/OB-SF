@@ -15,6 +15,14 @@ function legacyRecipes(legacy) {
     return found;
 }
 
+function acquisitionStatus(id, old, now, processes) {
+    const shown = recipes => [...new Set(recipes.flatMap(recipe => recipe.slots || []).filter(Boolean).map(slot => slot.id))].sort();
+    const before = shown(old), display = shown(now);
+    const after = display.length ? display : [...new Set(processes.filter(entry => entry.outputs?.some(output => output.id === id)).flatMap(entry => entry.inputs.map(input => input.id)))].sort();
+    if (!before.length || !after.length) return 'ACQUISITION_NOT_COMPARED';
+    return JSON.stringify(before) === JSON.stringify(after) ? 'UNCHANGED' : 'ACQUISITION_CHANGED';
+}
+
 function compareHistory(result, legacy) {
     const before = legacyRecipes(legacy), known = new Map(legacy.items.map(item => [item.id, item]));
     const after = group(result.items.flatMap(item => item.recipes.map(recipe => ({ registeredAs: item.id, ...recipe }))), recipe => recipe.product?.id || recipe.registeredAs);
@@ -22,9 +30,10 @@ function compareHistory(result, legacy) {
     for (const id of [...new Set([...before.keys(), ...after.keys(), ...known.keys()])].sort()) {
         const old = before.get(id) || [], now = after.get(id) || [];
         const oldSet = old.map(signature).sort(), newSet = now.map(signature).sort();
+        const external = [...old, ...now].some(recipe => recipe.recipeKind === 'external');
         const status = !old.length && !now.length ? (registered.has(id) ? 'PRODUCT_IS_ANOTHER_ITEM' : 'STILL_WITHOUT_RECIPE') : !old.length ? 'NEW_COVERAGE' : !now.length ? 'REGRESSION'
-            : JSON.stringify(oldSet) === JSON.stringify(newSet) ? 'UNCHANGED' : oldSet.every(value => newSet.includes(value)) ? 'NEW_COVERAGE' : 'CORRECTION';
-        rows.push({ id, status, was: known.get(id)?.acquisition.join(', ') || '未收錄', old, now });
+            : JSON.stringify(oldSet) === JSON.stringify(newSet) ? (external ? acquisitionStatus(id, old, now, result.processes || []) : 'UNCHANGED') : oldSet.every(value => newSet.includes(value)) ? 'NEW_COVERAGE' : 'CORRECTION';
+        rows.push({ id, status, basis: external ? '取得方式、來源物品與產量' : '機器、九格與產量', was: known.get(id)?.acquisition.join(', ') || '未收錄', old, now });
     }
     return rows;
 }
@@ -38,6 +47,8 @@ function difference({ old: [left], now: [right] }) {
         .filter(([, a, b]) => a !== b).map(([index, a, b]) => '第 ' + (index + 1) + ' 格 ' + a + ' → ' + b).join('；');
 }
 
+const sources = recipes => [...new Set(recipes.flatMap(recipe => recipe.slots || []).filter(Boolean).map(slot => slot.id))].join('、') || '未記錄';
+
 function matrices(result, legacy = null) {
     const processes = result.processes, name = entry => entry.machine || entry.recipeType || '世界互動';
     const history = legacy ? compareHistory(result, legacy) : [];
@@ -50,6 +61,8 @@ function matrices(result, legacy = null) {
         '## 註冊對帳', '',
         table(['狀態', '筆數'], [...group(result.reconciliation, entry => entry.status)].map(([status, rows]) => [status, rows.length])), '',
         ...(legacy ? ['## 歷史差異（以產物 ID 對照舊 Parser）', '', table(['分類', '產物數'], tally), '',
+            '外部取得配方的展示格不是消耗材料，只比對取得方式、來源物品 ID 與產量；兩側任一沒有來源資料即列為 ACQUISITION_NOT_COMPARED，不算相同。', '',
+            '### 取得來源不同或未比對', '', table(['產物', '分類', '舊展示來源', '新來源'], history.filter(row => row.status.startsWith('ACQUISITION_')).map(row => [row.id, row.status, sources(row.old), sources(row.now) ])), '',
             '### 更正', '', table(['產物', '差異'], history.filter(row => row.status === 'CORRECTION').map(row => [row.id, difference(row)])), '',
             '### 新增涵蓋（依舊狀態）', '', table(['舊 Parser 狀態', '產物數', 'ID'], [...group(history.filter(row => row.status === 'NEW_COVERAGE'), row => row.was)].map(([was, rows]) => [was, rows.length, rows.map(row => row.id.replace('slimefun:', '')).join('、')])), '',
             '### 退步', '', table(['產物', '舊狀態'], history.filter(row => row.status === 'REGRESSION').map(row => [row.id, row.was])), ''] : []),

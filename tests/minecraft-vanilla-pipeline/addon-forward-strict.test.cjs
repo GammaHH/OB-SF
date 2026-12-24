@@ -40,9 +40,12 @@ const coreSource = repository([
     [core + 'api/recipes/RecipeType.java', 'package io.github.thebusybiscuit.slimefun5.api.recipes; public class RecipeType { public static final RecipeType ENHANCED_CRAFTING_TABLE = new RecipeType(new NamespacedKey(null, "enhanced_crafting_table"), SlimefunItems.TABLE); }'],
     [core + 'implementation/SlimefunItems.java', 'package io.github.thebusybiscuit.slimefun5.implementation; public class SlimefunItems { public static final SlimefunItemStack TABLE = new SlimefunItemStack("TABLE", null); }']
 ]);
-const demo = ({ label = 'total += 1;', mode = '1', helper = '1' } = {}) => [
+const demo = ({ label = 'total += 1;', mode = '1', helper = '1', last = '' } = {}) => [
+    ['demo/Fault.java', 'package demo; public class Fault extends IllegalStateException { }'],
     ['demo/NamedStack.java', 'package demo; public class NamedStack extends SlimefunItemStack { public NamedStack(String id, Material m) { super(id, m); } }'],
     ['demo/Mode.java', 'package demo; public enum Mode { ON { int value() { return ' + mode + '; } }, OFF { int value() { return 0; } }; abstract int value(); }'],
+    ['demo/Preset.java', 'package demo; public class Preset { static final int[] SIZES = { 7, Integer.MAX_VALUE }; public static final int SIZE; public static final String NAME; static int plain; static { SIZE = SIZES[0]; NAME = "PRESET"; plain += 2; } static int plain() { return plain; } }'],
+    ['demo/Broken.java', 'package demo; public class Broken { static int value; static { value = 3; if (value == 3) throw new IllegalStateException("no"); } }'],
     ['demo/Helper.java', 'package demo; public class Helper { static int work() { return ' + helper + '; } }'],
     ['demo/Machine.java', 'package demo; public class Machine extends SlimefunItem { public Machine(SlimefunItemStack s, ItemStack[] r) { super(null, s, RecipeType.ENHANCED_CRAFTING_TABLE, r); } void tick() { Helper.work(); } }'],
     ['demo/Demo.java', `package demo; public class Demo {
@@ -57,6 +60,7 @@ const demo = ({ label = 'total += 1;', mode = '1', helper = '1' } = {}) => [
             add(pick("a"), 1); add(pick("c"), 2); add(pick("z"), 3);
             add("FALL", fall(1)); add("SKIP", fall(3));
             this.Names.add("x"); this.Names.add("y"); this.Names.add("x");
+            add(Preset.NAME, Preset.SIZE); add("PLAIN", Preset.plain()); add("BROKEN", Broken.value);
             add("FIELD", this.Names.size());
             this.Names.clear(); this.Names.add("z");
             add("CLEARED", this.Names.size());
@@ -66,6 +70,7 @@ const demo = ({ label = 'total += 1;', mode = '1', helper = '1' } = {}) => [
             add("CONFIGURED", config.getInt("options.count", 9));
             add("DEFAULTED", config.getInt("options.absent", 4));
             new Machine(new NamedStack("MACHINE", Material.STONE), grid(1)).register(this);
+            ${last}
         }
     }`]
 ];
@@ -90,6 +95,14 @@ test('switches, uppercase fields, iterators and stack subclasses evaluate like t
     assert.deepEqual([found.ALPHA, found.SHARED, found.OTHER], [1, 2, 3]);
     assert.deepEqual([found.FALL, found.SKIP], [3, 4]);
     assert.deepEqual([found.FIELD, found.CLEARED, found.ITERATED], [2, 1, 11]);
+});
+
+test('static initialiser blocks run once, and a throwing one leaves its fields unknown', () => {
+    const result = strict.run(), found = quantities(result);
+    assert.deepEqual([found.PRESET, found.PLAIN, found.BROKEN], [7, 2, undefined]);
+    assert.equal(result.diagnostics.filter(entry => entry.code === 'STATIC_INITIALISER_THREW').length, 1);
+    const hash = loaded => methodHash({ classOf: wanted => loaded[0].ast.classes.find(cls => cls.name === wanted) }, 'Preset.<clinit>');
+    assert.ok(hash(strict.loaded));
 });
 
 test('an absent key uses the code default only under a closed config section', () => {
@@ -164,4 +177,49 @@ test('only an annotated utility class may add the generated constructor guard', 
     assert.equal(compare(source('@UtilityClass'), jar(guard)).verdict, 'STRUCTURAL_MATCH');
     assert.equal(compare(source(''), jar(guard)).verdict, 'DIFFERENT');
     assert.equal(compare(source('@UtilityClass'), jar('something else')).verdict, 'DIFFERENT');
+});
+
+test('an empty try drops its unreachable handlers but a filled one does not', () => {
+    const body = work => 'package demo; class Sample { static void run() { try { ' + work + ' } catch (RuntimeException e) { System.out.println("failed"); } } }';
+    const calls = 'Thread.yield();';
+    assert.equal(compare(astOf(body('')), compiled(body(''))).verdict, 'STRUCTURAL_MATCH');
+    assert.equal(compare(astOf(body(calls)), compiled(body(''))).verdict, 'DIFFERENT');
+    assert.equal(compare(astOf(body('')), compiled(body(calls))).verdict, 'DIFFERENT');
+});
+
+test('a thrown exception reaches the handler Java would choose', () => {
+    const run = last => { const result = project({ last }).run(); return { found: quantities(result), codes: result.diagnostics.map(entry => entry.code) }; };
+    const { found, codes } = run(`
+        try { throw new IllegalStateException(); } catch (IllegalArgumentException e) { add("WRONG_ORDER", 1); } catch (IllegalStateException e) { add("ORDER", 1); }
+        try { throw new Fault(); } catch (IllegalArgumentException e) { add("WRONG_OWN", 1); } catch (RuntimeException e) { add("OWN", 1); }
+        try { throw new Fault(); } catch (IllegalArgumentException | IllegalStateException e) { add("MULTI", 1); }
+        try { int x = 1 / 0; } catch (IllegalStateException e) { add("WRONG_ZERO", 1); } catch (ArithmeticException e) { add("ZERO", 1); }
+        try { try { throw new Fault(); } catch (IllegalArgumentException e) { add("WRONG_INNER", 1); } finally { add("FINALLY", 1); } add("WRONG_AFTER", 1); }
+        catch (IllegalStateException e) { add("OUTER", 1); }
+        try { try { throw new Fault(); } catch (Exception e) { throw e; } finally { add("CLEANUP", 1); } } catch (IllegalStateException e) { add("RETHROWN", 1); }
+        int turns = 0; do { turns++; } while (turns < 0); add("ONCE", turns);`);
+    for (const id of ['ORDER', 'OWN', 'MULTI', 'ZERO', 'FINALLY', 'OUTER', 'CLEANUP', 'RETHROWN', 'ONCE']) assert.equal(found[id], 1, id);
+    assert.deepEqual(Object.keys(found).filter(id => id.startsWith('WRONG')), []);
+    assert.equal(codes.includes('UNRESOLVED_CATCH'), false);
+});
+
+test('an exception of unknown type never enters a guessed handler', () => {
+    for (const thrown of ['new vendor.Strange()', 'vendor.Factory.fault()']) {
+        const result = project({ last: 'try { throw ' + thrown + '; } catch (IllegalArgumentException e) { add("WRONG", 1); } catch (IllegalStateException e) { add("WRONG_TOO", 1); } add("AFTER", 1);' }).run();
+        const found = quantities(result);
+        assert.deepEqual([found.WRONG, found.WRONG_TOO, found.AFTER], [undefined, undefined, undefined]);
+        assert.ok(result.diagnostics.some(entry => entry.code === 'UNRESOLVED_CATCH'));
+    }
+    assert.equal(quantities(project({ last: 'try { throw new vendor.Strange(); } catch (Throwable e) { add("ANY", 1); }' }).run()).ANY, 1);
+    const resource = project({ last: 'try (vendor.Stream in = vendor.Stream.open()) { add("INSIDE", 1); }' }).run();
+    assert.equal(quantities(resource).INSIDE, undefined);
+    assert.ok(resource.diagnostics.some(entry => entry.message.includes('TRY_WITH_RESOURCES')));
+});
+
+test('a source file missing from the jar is a difference while other classes still use it', () => {
+    const ast = astOf('package demo; class Sample { static int one() { return 1; } }');
+    const user = references => [{ access: 0, name: 'demo/User', superName: 'java/lang/Object', interfaces: [], fields: [], methods: [], references }];
+    assert.equal(compare(ast, user(['demo/Sample'])).files[0].status, 'DIFFERENT');
+    assert.equal(compare(ast, user(['demo/Sample$Inner'])).files[0].status, 'DIFFERENT');
+    assert.equal(compare(ast, user(['demo/SampleOther'])).files[0].status, 'NOT_PACKAGED');
 });

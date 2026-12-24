@@ -21,6 +21,8 @@ const count = list => list.reduce((counts, value) => counts.set(value, (counts.g
 const comparable = value => (Number.isInteger(value) ? value : Math.fround(value));
 const simple = name => name.slice(Math.max(name.lastIndexOf('/'), name.lastIndexOf('$'), name.lastIndexOf('.')) + 1);
 
+const isEmpty = node => node?.k === 'block' && (node.body || []).every(isEmpty);
+
 function literalValue(node) {
     if (node?.k === 'lit' && typeof node.v === 'number') return node.v;
     if (node?.k === 'unary' && NEGATED[node.op]) { const value = literalValue(node.v); return value === null ? null : NEGATED[node.op](value); }
@@ -42,6 +44,7 @@ function sourceFacts(classes) {
             walk([node.v, labels.filter(label => literalValue(label) === null), node.cases.map(entry => entry.body)]);
             return;
         }
+        if (node.k === 'try' && node.body.every(isEmpty)) { walk(node.finalizer); return; }
         const value = literalValue(node);
         if (value !== null) { facts.numbers.push(comparable(value)); return; }
         if (node.k === 'lit' && node.t === 'CHAR_LITERAL') facts.characters.add(node.v);
@@ -146,11 +149,12 @@ function compareFile(classes, binaries, inlined) {
 }
 
 function usesIndex(cls, value) {
-    let largest = 0;
+    let largest = cls.constants.length;
     const walk = node => {
         if (Array.isArray(node)) { node.forEach(walk); return; }
         if (!node || typeof node !== 'object') return;
         if (node.k === 'newarray' && node.init) largest = Math.max(largest, node.init.length);
+        if (node.k === 'switch') largest = Math.max(largest, node.cases.flatMap(entry => entry.labels).filter(label => label.k === 'name').length);
         if (node.k === 'call' || node.k === 'new') largest = Math.max(largest, node.args.length);
         Object.values(node).forEach(walk);
     };
@@ -177,7 +181,11 @@ function compare(ast, compiled, coreConstants = { strings: [], numbers: [], name
         const tops = classes.filter(cls => !cls.outer).map(cls => (cls.package ? cls.package.replaceAll('.', '/') + '/' : '') + cls.name);
         const binaries = compiled.filter(cls => tops.some(top => cls.name === top || cls.name.startsWith(top + '$')));
         binaries.forEach(cls => used.add(cls.name));
-        if (!binaries.length) { files.push({ file, status: 'NOT_PACKAGED', classes: 0 }); continue; }
+        if (!binaries.length) {
+            const users = compiled.filter(cls => cls.references.some(name => tops.some(top => name === top || name.startsWith(top + '$')))).map(cls => cls.name);
+            files.push({ file, status: users.length ? 'DIFFERENT' : 'NOT_PACKAGED', classes: 0, ...(users.length ? { differences: ['JAR 缺少仍被引用的類別：' + users.slice(0, 3).join('、')] } : {}) });
+            continue;
+        }
         const { differences, unsupported, generated } = compareFile(classes, binaries, inlined);
         const status = !differences.length ? 'MATCH' : unsupported.length && differences.every(text => /只存在於 JAR/.test(text)) ? 'PARTIAL' : 'DIFFERENT';
         files.push({ file, status, classes: binaries.length, ...(unsupported.length ? { unsupported } : {}), ...(generated.length ? { generated } : {}), ...(differences.length ? { differences } : {}) });

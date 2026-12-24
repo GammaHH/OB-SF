@@ -16,7 +16,7 @@ const current = { addon: 'demo', processes: [{ machine: 'slimefun:M', mechanism:
 test('history separates corrections, new coverage, identity splits and regressions', () => {
     const status = Object.fromEntries(compareHistory(current, legacy).map(row => [row.id.split(':')[1], row.status]));
     assert.deepEqual(status, { SAME: 'UNCHANGED', FIXED: 'CORRECTION', LOST: 'REGRESSION', OPEN: 'NEW_COVERAGE', ESSENCE: 'PRODUCT_IS_ANOTHER_ITEM',
-        HARVEST: 'UNCHANGED', BARE: 'STILL_WITHOUT_RECIPE', diamond: 'NEW_COVERAGE' });
+        HARVEST: 'ACQUISITION_NOT_COMPARED', BARE: 'STILL_WITHOUT_RECIPE', diamond: 'NEW_COVERAGE' });
 });
 
 test('the document names each difference and every behaviour that still needs a server', () => {
@@ -25,4 +25,16 @@ test('the document names each difference and every behaviour that still needs a 
     assert.match(text, /\| slimefun:LOST \| STATIC_RECIPE \|/);
     assert.match(text, /超出\\\|部分遺失 \| 1 \| 1 \| slimefun:M/);
     assert.equal(matrices(current).includes('歷史差異'), false);
+});
+
+test('external acquisition is compared by its source, not by its display grid', () => {
+    const outside = (slots, change = {}) => ({ items: [item('FRUIT', [recipe(1, { recipeKind: 'external', sourceType: 'HARVEST', slots, ...change })])] });
+    const tree = id => ({ id: 'slimefun:' + id, qty: 1 }), status = (now, old = outside([null, tree('A')])) => compareHistory(now, old)[0].status;
+    assert.equal(status(outside([tree('A'), null, null])), 'UNCHANGED');
+    assert.equal(status(outside([null, tree('B')])), 'ACQUISITION_CHANGED');
+    assert.equal(status(outside([])), 'ACQUISITION_NOT_COMPARED');
+    const grown = input => ({ ...outside([]), processes: [{ inputs: [tree(input)], outputs: [tree('FRUIT')] }] });
+    assert.equal(status(grown('A')), 'UNCHANGED');
+    assert.equal(status(grown('B')), 'ACQUISITION_CHANGED');
+    assert.equal(status(outside([null, tree('A')], { output: 2 })), 'CORRECTION');
 });

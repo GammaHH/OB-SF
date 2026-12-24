@@ -31,6 +31,7 @@ RecipeType 鍵（不是物品，不列入中文名稱）：infinityexpansion:inf
 | --- | --- | --- |
 | SOURCE_VERIFIED | 146 | 333 |
 | JAR_SOURCE_PARITY_VERIFIED | 146 | 333 |
+| JAR_SOURCE_PARITY_PARTIAL | 0 | 0 |
 | REGISTRATION_VERIFIED | 146 | 0 |
 | REGISTRATION_DERIVED | 0 | 0 |
 | EXECUTION_VERIFIED | 0 | 0 |
@@ -103,26 +104,26 @@ REGISTRATION_VERIFIED 只限已綁定快照所觀察到的註冊內容。匯出�
 
 ## 沿用核心執行器（跨 Provider 對帳）
 
-| 裝置 | 核心類別 | 覆寫方法 | 設定 |
-| --- | --- | --- | --- |
-| slimefun:INFINITY_CAPACITOR | Capacitor |  | {} |
-| slimefun:VOID_CAPACITOR | Capacitor |  | {} |
-| slimefun:ADVANCED_ENCHANTER | AutoEnchanter | getProgressBar | {"setCapacity":180,"setEnergyConsumption":180,"setProcessingSpeed":5} |
-| slimefun:ADVANCED_DISENCHANTER | AutoDisenchanter | getProgressBar | {"setCapacity":180,"setEnergyConsumption":180,"setProcessingSpeed":5} |
-| slimefun:INFINITY_ENCHANTER | AutoEnchanter | getProgressBar | {"setCapacity":12000,"setEnergyConsumption":12000,"setProcessingSpeed":75} |
-| slimefun:INFINITY_DISENCHANTER | AutoDisenchanter | getProgressBar | {"setCapacity":12000,"setEnergyConsumption":12000,"setProcessingSpeed":90} |
-| slimefun:ADVANCED_CHARGER | ChargingBench |  | {"setCapacity":180,"setEnergyConsumption":180,"setProcessingSpeed":30} |
-| slimefun:INFINITY_CHARGER | ChargingBench |  | {"setCapacity":60000,"setEnergyConsumption":60000,"setProcessingSpeed":6000} |
-| slimefun:ADVANCED_GEO_MINER | GEOMiner |  | {"setCapacity":120,"setProcessingSpeed":4,"setEnergyConsumption":120} |
-| slimefun:ADVANCED_NETHER_STAR_REACTOR | NetherStarReactor | getCapacity, getEnergyProduction, registerDefaultFuelTypes, extraTick | {} |
-| slimefun:ADVANCED_SMELTERY | ElectricSmeltery |  | {"setCapacity":240,"setProcessingSpeed":24,"setEnergyConsumption":240} |
+| 裝置 | 執行器類別 | 覆寫方法 | 設定 | 限制 |
+| --- | --- | --- | --- | --- |
+| slimefun:INFINITY_CAPACITOR | Capacitor |  | {} |  |
+| slimefun:VOID_CAPACITOR | Capacitor |  | {} |  |
+| slimefun:ADVANCED_ENCHANTER | AutoEnchanter | getProgressBar | {"setCapacity":180,"setEnergyConsumption":180,"setProcessingSpeed":5} |  |
+| slimefun:ADVANCED_DISENCHANTER | AutoDisenchanter | getProgressBar | {"setCapacity":180,"setEnergyConsumption":180,"setProcessingSpeed":5} |  |
+| slimefun:INFINITY_ENCHANTER | AutoEnchanter | getProgressBar | {"setCapacity":12000,"setEnergyConsumption":12000,"setProcessingSpeed":75} |  |
+| slimefun:INFINITY_DISENCHANTER | AutoDisenchanter | getProgressBar | {"setCapacity":12000,"setEnergyConsumption":12000,"setProcessingSpeed":90} |  |
+| slimefun:ADVANCED_CHARGER | ChargingBench |  | {"setCapacity":180,"setEnergyConsumption":180,"setProcessingSpeed":30} |  |
+| slimefun:INFINITY_CHARGER | ChargingBench |  | {"setCapacity":60000,"setEnergyConsumption":60000,"setProcessingSpeed":6000} |  |
+| slimefun:ADVANCED_GEO_MINER | GEOMiner |  | {"setCapacity":120,"setProcessingSpeed":4,"setEnergyConsumption":120} |  |
+| slimefun:ADVANCED_NETHER_STAR_REACTOR | NetherStarReactor | getCapacity, getEnergyProduction, registerDefaultFuelTypes, extraTick | {} |  |
+| slimefun:ADVANCED_SMELTERY | ElectricSmeltery |  | {"setCapacity":240,"setProcessingSpeed":24,"setEnergyConsumption":240} |  |
 
 ## 診斷
 
 | 代碼 | 筆數 |
 | --- | --- |
-| UNRESOLVED_CONDITION | 43 |
-| UNEVALUATED_STATEMENT | 139 |
+| UNRESOLVED_CONDITION | 55 |
+| UNEVALUATED_STATEMENT | 183 |
 | REGISTRATION_UNRESOLVED | 1 |
 | UNRESOLVED_LOOP | 12 |
 

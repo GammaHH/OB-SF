@@ -72,7 +72,8 @@ function parseClass(bytes) {
         const facts = method.facts = { strings: [], numbers: [], statics: [], calls: [], created: [], references: [], cases: [] };
         if (method.code) scan(bytes, method.code, pool, bootstraps, facts, { member, className });
     }
-    return { access, name, superName: superIndex ? className(superIndex) : null, interfaces, fields, methods };
+    const references = [...new Set(pool.filter(entry => entry?.tag === 7).map(entry => pool[entry.a]))];
+    return { access, name, references, superName: superIndex ? className(superIndex) : null, interfaces, fields, methods };
 }
 
 function scan(bytes, [from, to], pool, bootstraps, facts, { member, className }) {
