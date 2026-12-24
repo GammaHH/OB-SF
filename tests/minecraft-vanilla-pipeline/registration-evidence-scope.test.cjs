@@ -141,6 +141,11 @@ function generate(t, recipes, extra = {}) {
     write('MC-物品資料庫/金粉.md', '---\ntype: sf-item\nid: GOLD_DUST\n---\n# 合成/取得\n### 外部取得\n<!-- preferred -->\n- 採集：測試。\n');
     write('SF-Test/電動鑄錠機.md', '---\ntype: sf-item\nid: ELECTRIC_INGOT_FACTORY\n---\n# 合成/取得\n### 外部取得\n<!-- preferred -->\n- 採集：測試。\n');
     for (const [relative, text] of Object.entries(extra.files || {})) write(relative, text);
+    require('../fixtures/p5-catalog.cjs')(write, {
+        'slimefun:GOLD_4K':'金錠4K', 'slimefun:GOLD_DUST':'金粉',
+        'slimefun:ELECTRIC_INGOT_FACTORY':'電動鑄錠機',
+        'minecraft:oak_log':'橡木原木', 'minecraft:birch_log':'樺木原木'
+    }, ['ELECTRIC_INGOT_FACTORY']);
     const value = registry(recipes, extra.registry);
     const decisions = { 'slimefun:GOLD_4K': { fingerprint: value.fingerprint, name: '金錠4K', folder: 'SF-Test',
         recipeId: recipes[0].recipeId, reviewed: true } };

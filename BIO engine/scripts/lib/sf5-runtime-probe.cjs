@@ -267,7 +267,8 @@ function validateBundle(directory, context) {
         outcome.exitKind === 'register-throw' ? 'Exceptional Exit' :
         outcome.superEntered === 0 ? 'Returned Without Super Delegation' :
             outcome.superEntered === 1 && outcome.superReturned === 1 ? 'Super Delegation Completed' : 'Ambiguous Delegation';
-    return { schemaVersion: 1, sessionId: probe.sessionId, context: manifest.context, trace, registration, callsiteCoverage,
+    return { ...(context.includeSnapshot ? {snapshotData:{manifest,probe,registry:JSON.parse(registryBytes)}} : {}),
+        schemaVersion: 1, sessionId: probe.sessionId, context: manifest.context, trace, registration, callsiteCoverage,
         captureTrigger: manifest.captureTrigger ?? 'unspecified-legacy',
         captureTriggerVerified: exporterBound,
         execution: summarizeExecution(probe),

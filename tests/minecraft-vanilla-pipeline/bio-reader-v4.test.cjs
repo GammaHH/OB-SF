@@ -430,6 +430,7 @@ class Element {
 }
 
 async function loadView(files, pages) {
+    const storage = new Map();
     const vaultRoot = path.resolve(__dirname, "..", "..");
     const page = fs.readFileSync(path.join(vaultRoot, "黏液科技DB 搜尋介面V4.md"), "utf8");
     const code = page.match(/```dataviewjs\r?\n([\s\S]*?)\r?\n```/)[1];
@@ -465,7 +466,7 @@ async function loadView(files, pages) {
     }, {
         createElement: tag => new Element(tag),
         createTextNode: text => ({ textContent: text })
-    }, { getItem: () => null, setItem: () => {} }, function (message) { notices.push(message); }, {},
+    }, { getItem: k => storage.get(k) ?? null, setItem: (k,v) => storage.set(k,v) }, function (message) { notices.push(message); }, {},
     name => {
         assert.equal(name, "obsidian");
         

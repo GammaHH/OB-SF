@@ -291,3 +291,9 @@ P4 專用工作樹 `C:/Users/Owner/.codex/worktrees/p4-recipe-evidence/OB-SF`，
 - L4-A：`--from-run` 鎖定 baseline 身分、reconciliation 身分及已驗證的 evidence lineage，包含原始 Bundle manifest 與所需 payload 的雜湊。位元組一致性可在同版本、相同有效輸入的重播中以輸出 SHA-256 驗證。新版 Parser 會用相同證據重新投影，其輸出可隨 Parser 版本改變。現行 replay 契約沒有鎖定前次 Parser SHA 或前次輸出位元組。
 - 原 DUET 24 項變異與新增 6 項變異都由對應回歸捕捉，未變異對照組通過。真實 Windows Bundle 的 Full、可攜投影及再重播均與對應的受審版輸出雜湊一致。Structured Diff 為 4 新增、17 僅補證據、1,192 一致、0 既有語意變更、0 移除、0 重複。39 條條件路線維持阻擋。
 - 重現記錄、測試日誌、mutation 結果、Structured Diff、SHA-256 與精確 HEAD CI 收據保存於 `開發資料/logs/p4-pr34-dot-remediation-20261219-120549-412/`。真實 Bundle 證據限於 Windows 離線重播及啟動註冊，Ubuntu 回歸使用合成 Bundle。交由 dot 進行 Delta Review。
+
+## P5 隔離候選凍結 2026-12-22
+
+基準 df6151345d6fe980f60643af9d0bb5cb7455f03a。P4 維持 CLOSED。P5 身分表仍綁定 1,213 條，只有明確提供 --armor-source 才重播 24 條 ARMOR_FORGE 候選。重播結果 SHA-256 為 2b0cee5432a8b3ab6ceaf461a68cc553c803347cc847794c9c54d29071ac40cc。既有配方無移除或修改。禁止將註冊投影當成加工驗收。
+
+隔離候選 Node 697、Python 29 全數通過。正式驗收仍待同一提交的 PR CI、DUET 配方及身分審查、dot Reader 與 Probe 審查。保留 39 條條件阻塞、洗礦 8/4/0 REVIEW、砂轉鹽及四件鎖鍊甲選方待驗。未變更正式 Preferred 或發布 BIO。下一步依審查逐筆開放 HH 選方，缺少 BIO 本身不構成阻塞。原始證據與本地凍結收據分開保存於開發資料/logs/desktop-p5-1626。

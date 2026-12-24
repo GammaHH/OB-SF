@@ -498,6 +498,10 @@ function preparePublication(root, manifestRelative, options = {}) {
     const manifestPath = insidePreview(root, manifestRelative);
     const manifestBytes = fs.readFileSync(manifestPath);
     const manifest = JSON.parse(manifestBytes.toString('utf8'));
+    if (manifest.conditionalSidecar || manifest.signatures ||
+        manifest.entries?.some?.(entry=>entry?.conditionalRef || entry?.ref?.startsWith('conditional:')) ||
+        JSON.stringify(manifest.normalizedRecipeRefs || {}).includes('"conditional:'))
+        throw Error('CONDITIONAL_PUBLICATION_BLOCKED');
     if (manifest.kind !== 'obsf-bio-publication' || manifest.schemaVersion !== 1 || !Array.isArray(manifest.entries) || (!manifest.entries.length && !options.central)) throw new Error('不是完整的 BIO Publication.json');
     if (manifest.reviewOrigin === 'synthetic') throw new Error('合成 Review 的預覽不可發布');
     const batchDirectory = insidePreview(root, manifest.batchDirectory);

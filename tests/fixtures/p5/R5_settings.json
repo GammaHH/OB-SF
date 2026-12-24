@@ -1,0 +1,3230 @@
+{
+ "freezer-true": {
+  "slimefun:ADVANCEDLX_SOLAR_HELMET": [
+   {
+    "charge-amount": 50.0
+   },
+   {}
+  ],
+  "slimefun:ADVANCED_AUTO_DISENCHANTER": [
+   {
+    "use-enchant-level-limit": false,
+    "enchant-level-limit": 10
+   },
+   {
+    "getCapacity": 4096
+   }
+  ],
+  "slimefun:ADVANCED_DISENCHANTER": [
+   {
+    "use-enchant-level-limit": false,
+    "max-enchants": 10,
+    "use-max-enchants": false,
+    "use-ignored-lores": false,
+    "enchant-level-limit": 10
+   },
+   {
+    "getCapacity": 180,
+    "getEnergyConsumption": 180,
+    "getSpeed": 5
+   }
+  ],
+  "slimefun:ADVANCED_ENCHANTER": [
+   {
+    "use-max-enchants": false,
+    "max-enchants": 10,
+    "use-enchant-level-limit": false,
+    "override-existing-enchants-lvl": false,
+    "enchant-level-limit": 10,
+    "use-ignored-lores": false
+   },
+   {
+    "getCapacity": 180,
+    "getEnergyConsumption": 180,
+    "getSpeed": 5
+   }
+  ],
+  "slimefun:ADVANCED_INDUSTRIAL_MINER": [
+   {
+    "can-mine-deepslate-ores": true,
+    "can-mine-ancient-debris": false
+   },
+   {}
+  ],
+  "slimefun:ADVANCED_SOLAR_HELMET": [
+   {
+    "charge-amount": 5.0
+   },
+   {}
+  ],
+  "slimefun:ALUMINUM_PLANT": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:ANCIENT_ALTAR": [
+   {
+    "step-delay": 8
+   },
+   {}
+  ],
+  "slimefun:ARMOR_AUTO_CRAFTER": [
+   {},
+   {
+    "getCapacity": 256,
+    "getEnergyConsumption": 32
+   }
+  ],
+  "slimefun:AUTO_DISENCHANTER": [
+   {
+    "use-enchant-level-limit": false,
+    "max-enchants": 10,
+    "use-ignored-lores": false,
+    "use-max-enchants": false,
+    "enchant-level-limit": 10
+   },
+   {
+    "getCapacity": 128,
+    "getEnergyConsumption": 9,
+    "getSpeed": 1
+   }
+  ],
+  "slimefun:AUTO_DISENCHANTER_2": [
+   {
+    "enchant-level-limit": 10,
+    "use-enchant-level-limit": false,
+    "use-max-enchants": false,
+    "use-ignored-lores": false,
+    "max-enchants": 10
+   },
+   {
+    "getCapacity": 1024,
+    "getEnergyConsumption": 24,
+    "getSpeed": 3
+   }
+  ],
+  "slimefun:AUTO_ENCHANTER": [
+   {
+    "use-ignored-lores": false,
+    "enchant-level-limit": 10,
+    "max-enchants": 10,
+    "override-existing-enchants-lvl": false,
+    "use-max-enchants": false,
+    "use-enchant-level-limit": false
+   },
+   {
+    "getCapacity": 128,
+    "getEnergyConsumption": 9,
+    "getSpeed": 1
+   }
+  ],
+  "slimefun:AUTO_ENCHANTER_2": [
+   {
+    "use-max-enchants": false,
+    "max-enchants": 10,
+    "use-enchant-level-limit": false,
+    "override-existing-enchants-lvl": false,
+    "use-ignored-lores": false,
+    "enchant-level-limit": 10
+   },
+   {
+    "getCapacity": 1024,
+    "getEnergyConsumption": 24,
+    "getSpeed": 3
+   }
+  ],
+  "slimefun:BASIC_CIRCUIT_BOARD": [
+   {
+    "drop-from-golems": true,
+    "golem-drop-chance": 75
+   },
+   {}
+  ],
+  "slimefun:BEEF_JERKY": [
+   {
+    "saturation-level": 6
+   },
+   {}
+  ],
+  "slimefun:BIG_FLUFFY_BARREL": [
+   {
+    "break-only-when-empty": false,
+    "show-hologram": true,
+    "capacity": 69120000
+   },
+   {}
+  ],
+  "slimefun:BILLON_MULTI_TOOL": [
+   {
+    "mode.2.item": "STAFF_ELEMENTAL_WIND",
+    "mode.3.enabled": true,
+    "mode.2.enabled": true,
+    "mode.0.enabled": true,
+    "mode.1.item": "MAGIC_EYE_OF_ENDER",
+    "mode.3.item": "GRAPPLING_HOOK",
+    "mode.0.item": "PORTABLE_CRAFTER",
+    "mode.1.enabled": true
+   },
+   {}
+  ],
+  "slimefun:BLACKBERRY_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:BLACK_PEPPER_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:BLADE_OF_VAMPIRES": [
+   {
+    "chance": 45
+   },
+   {}
+  ],
+  "slimefun:BLUEBERRY_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:BOOK_BINDER": [
+   {
+    "bypass-vanilla-max-level": false,
+    "custom-max-level": 15,
+    "has-custom-max-level": false
+   },
+   {
+    "getCapacity": 256,
+    "getEnergyConsumption": 16,
+    "getSpeed": 1
+   }
+  ],
+  "slimefun:BOTTOMLESS_FLUFFY_BARREL": [
+   {
+    "break-only-when-empty": false,
+    "capacity": 1728000000,
+    "show-hologram": true
+   },
+   {}
+  ],
+  "slimefun:CABBAGE_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:CARBONADO_MULTI_TOOL": [
+   {
+    "mode.5.enabled": true,
+    "mode.1.item": "MAGIC_EYE_OF_ENDER",
+    "mode.0.enabled": true,
+    "mode.1.enabled": true,
+    "mode.4.enabled": true,
+    "mode.0.item": "PORTABLE_CRAFTER",
+    "mode.3.item": "GRAPPLING_HOOK",
+    "mode.4.item": "GOLD_PAN",
+    "mode.5.item": "NETHER_GOLD_PAN",
+    "mode.2.item": "STAFF_ELEMENTAL_WIND",
+    "mode.3.enabled": true,
+    "mode.2.enabled": true
+   },
+   {}
+  ],
+  "slimefun:CARBONADO_SOLAR_HELMET": [
+   {
+    "charge-amount": 10.0
+   },
+   {}
+  ],
+  "slimefun:CHERRY_SAPLING": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:CHICKEN_JERKY": [
+   {
+    "saturation-level": 6
+   },
+   {}
+  ],
+  "slimefun:CILANTRO_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:CLIMBING_PICK": [
+   {
+    "launch-amounts.WHITE_CONCRETE_POWDER": 0.6,
+    "launch-amounts.YELLOW_CONCRETE_POWDER": 0.6,
+    "launch-amounts.BLUE_TERRACOTTA": 1.0,
+    "launch-amounts.BLUE_ICE": 1.0,
+    "launch-amounts.CYAN_TERRACOTTA": 1.0,
+    "launch-amounts.CLAY": 0.6,
+    "launch-amounts.BLACKSTONE": 1.0,
+    "launch-amounts.LIGHT_BLUE_TERRACOTTA": 1.0,
+    "launch-amounts.BASALT": 1.0,
+    "launch-amounts.PURPLE_TERRACOTTA": 1.0,
+    "launch-amounts.GRANITE": 1.0,
+    "launch-amounts.FROSTED_ICE": 1.0,
+    "launch-amounts.SUSPICIOUS_SAND": 0.6,
+    "launch-amounts.BROWN_CONCRETE_POWDER": 0.6,
+    "dual-wielding": true,
+    "launch-amounts.LIME_CONCRETE_POWDER": 0.6,
+    "launch-amounts.STONE": 1.0,
+    "launch-amounts.ORANGE_TERRACOTTA": 1.0,
+    "launch-amounts.GRAVEL": 0.6,
+    "launch-amounts.YELLOW_TERRACOTTA": 1.0,
+    "launch-amounts.NETHERRACK": 1.0,
+    "launch-amounts.TERRACOTTA": 1.0,
+    "launch-amounts.PACKED_ICE": 1.0,
+    "damage-on-use": true,
+    "launch-amounts.GRAY_TERRACOTTA": 1.0,
+    "launch-amounts.ORANGE_CONCRETE_POWDER": 0.6,
+    "launch-amounts.RED_CONCRETE_POWDER": 0.6,
+    "launch-amounts.CYAN_CONCRETE_POWDER": 0.6,
+    "launch-amounts.RED_TERRACOTTA": 1.0,
+    "launch-amounts.GREEN_CONCRETE_POWDER": 0.6,
+    "launch-amounts.ANDESITE": 1.0,
+    "launch-amounts.LIME_TERRACOTTA": 1.0,
+    "launch-amounts.ICE": 1.0,
+    "launch-amounts.LIGHT_GRAY_TERRACOTTA": 1.0,
+    "launch-amounts.BLUE_CONCRETE_POWDER": 0.6,
+    "launch-amounts.GRAY_CONCRETE_POWDER": 0.6,
+    "launch-amounts.LIGHT_BLUE_CONCRETE_POWDER": 0.6,
+    "launch-amounts.BLACK_CONCRETE_POWDER": 0.6,
+    "launch-amounts.DEEPSLATE": 1.0,
+    "launch-amounts.LIGHT_GRAY_CONCRETE_POWDER": 0.6,
+    "launch-amounts.PINK_TERRACOTTA": 1.0,
+    "launch-amounts.PINK_CONCRETE_POWDER": 0.6,
+    "launch-amounts.DIORITE": 1.0,
+    "launch-amounts.WHITE_TERRACOTTA": 1.0,
+    "launch-amounts.TUFF": 1.0,
+    "launch-amounts.DRIPSTONE_BLOCK": 1.0,
+    "launch-amounts.SAND": 0.6,
+    "launch-amounts.GREEN_TERRACOTTA": 1.0,
+    "launch-amounts.SMOOTH_BASALT": 1.0,
+    "launch-amounts.MAGENTA_CONCRETE_POWDER": 0.6,
+    "launch-amounts.RED_SAND": 0.6,
+    "launch-amounts.CALCITE": 1.0,
+    "launch-amounts.PURPLE_CONCRETE_POWDER": 0.6,
+    "launch-amounts.MAGENTA_TERRACOTTA": 1.0,
+    "launch-amounts.BLACK_TERRACOTTA": 1.0,
+    "launch-amounts.BROWN_TERRACOTTA": 1.0
+   },
+   {}
+  ],
+  "slimefun:COAL_PLANT": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:COCONUT_SAPLING": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:COPPER_PLANT": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:CORN_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:COWBERRY_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:CRANBERRY_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:CRUCIBLE": [
+   {
+    "allow-water-in-nether": false
+   },
+   {}
+  ],
+  "slimefun:CURRY_LEAF_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:DAMASCUS_STEEL_MULTI_TOOL": [
+   {
+    "mode.2.item": "STAFF_ELEMENTAL_WIND",
+    "mode.3.enabled": true,
+    "mode.3.item": "GRAPPLING_HOOK",
+    "mode.0.item": "PORTABLE_CRAFTER",
+    "mode.1.item": "MAGIC_EYE_OF_ENDER",
+    "mode.0.enabled": true,
+    "mode.1.enabled": true,
+    "mode.2.enabled": true
+   },
+   {}
+  ],
+  "slimefun:DIAMOND_PLANT": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:DIRT_PLANT": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:DRAGON_FRUIT_SAPLING": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:DURALUMIN_MULTI_TOOL": [
+   {
+    "mode.1.enabled": true,
+    "mode.0.enabled": true,
+    "mode.3.enabled": true,
+    "mode.0.item": "PORTABLE_CRAFTER",
+    "mode.3.item": "GRAPPLING_HOOK",
+    "mode.1.item": "MAGIC_EYE_OF_ENDER",
+    "mode.2.item": "STAFF_ELEMENTAL_WIND",
+    "mode.2.enabled": true
+   },
+   {}
+  ],
+  "slimefun:DYNATECH_ANGEL_GEM": [
+   {
+    "max-flight-speed": 1.0,
+    "has-max-flight-speed": false
+   },
+   {}
+  ],
+  "slimefun:DYNATECH_BARBED_WIRE": [
+   {
+    "entity-push-force": 10,
+    "entity-detect-range": 9
+   },
+   {
+    "getCapacity": 1024,
+    "getEnergyConsumption": 16,
+    "getSpeed": 1
+   }
+  ],
+  "slimefun:DYNATECH_FOOD_GENERATOR": [
+   {
+    "exotic-garden-integration": true
+   },
+   {
+    "getCapacity": 256,
+    "getEnergyProduction": 16,
+    "getSpeed": -1
+   }
+  ],
+  "slimefun:DYNATECH_GHOSTLY_ESSENCE": [
+   {
+    "drop-from-mob": true
+   },
+   {}
+  ],
+  "slimefun:DYNATECH_GROWTH_CHAMBER": [
+   {
+    "exotic-garden-integration": true
+   },
+   {
+    "getCapacity": 512,
+    "getEnergyConsumption": 32,
+    "getSpeed": 1
+   }
+  ],
+  "slimefun:DYNATECH_GROWTH_CHAMBER_MARK_2": [
+   {
+    "exotic-garden-integration": true
+   },
+   {
+    "getCapacity": 1024,
+    "getEnergyConsumption": 128,
+    "getSpeed": 3
+   }
+  ],
+  "slimefun:DYNATECH_KITCHEN_AUTO_CRAFTER": [
+   {},
+   {
+    "getCapacity": 512,
+    "getEnergyConsumption": 16
+   }
+  ],
+  "slimefun:DYNATECH_SEED_PLUCKER": [
+   {
+    "exotic-garden-integration": true
+   },
+   {
+    "getCapacity": 512,
+    "getEnergyConsumption": 32,
+    "getSpeed": 1
+   }
+  ],
+  "slimefun:DYNATECH_VEX_GEM": [
+   {
+    "vex-drop-chance": 10,
+    " drop-from-vexs": true
+   },
+   {}
+  ],
+  "slimefun:ELDERBERRY_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:ELECTRIC_GOLD_PAN": [
+   {
+    "override-output-limit": false
+   },
+   {
+    "getCapacity": 128,
+    "getEnergyConsumption": 1,
+    "getSpeed": 1
+   }
+  ],
+  "slimefun:ELECTRIC_GOLD_PAN_2": [
+   {
+    "override-output-limit": false
+   },
+   {
+    "getCapacity": 128,
+    "getEnergyConsumption": 2,
+    "getSpeed": 3
+   }
+  ],
+  "slimefun:ELECTRIC_GOLD_PAN_3": [
+   {
+    "override-output-limit": false
+   },
+   {
+    "getCapacity": 512,
+    "getEnergyConsumption": 7,
+    "getSpeed": 10
+   }
+  ],
+  "slimefun:EMERALD_PLANT": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:ENDER_PLANT": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:ENERGIZED_SOLAR_HELMET": [
+   {
+    "charge-amount": 20.0
+   },
+   {}
+  ],
+  "slimefun:ENHANCED_AUTO_CRAFTER": [
+   {},
+   {
+    "getCapacity": 256,
+    "getEnergyConsumption": 16
+   }
+  ],
+  "slimefun:EXPLOSIVE_BOW": [
+   {
+    "explosion-range": 3
+   },
+   {}
+  ],
+  "slimefun:EXPLOSIVE_PICKAXE": [
+   {
+    "call-explosion-event": false,
+    "damage-on-use": true
+   },
+   {}
+  ],
+  "slimefun:EXPLOSIVE_SHOVEL": [
+   {
+    "damage-on-use": true,
+    "call-explosion-event": false
+   },
+   {}
+  ],
+  "slimefun:FISH_JERKY": [
+   {
+    "saturation-level": 6
+   },
+   {}
+  ],
+  "slimefun:FM_FAST_ANCIENT_ALTAR": [
+   {
+    "energy-capacity": 1024,
+    "energy-per-use": 8
+   },
+   {
+    "getCapacity": 1024
+   }
+  ],
+  "slimefun:FM_FAST_ARMOR_FORGE": [
+   {
+    "energy-per-use": 8,
+    "energy-capacity": 1024
+   },
+   {
+    "getCapacity": 1024
+   }
+  ],
+  "slimefun:FM_FAST_COMPOSTER": [
+   {
+    "energy-capacity": 1024,
+    "energy-per-use": 8
+   },
+   {
+    "getCapacity": 1024
+   }
+  ],
+  "slimefun:FM_FAST_COMPRESSOR": [
+   {
+    "energy-capacity": 1024,
+    "energy-per-use": 8
+   },
+   {
+    "getCapacity": 1024
+   }
+  ],
+  "slimefun:FM_FAST_CRAFTING_TABLE": [
+   {
+    "energy-per-use": 8,
+    "energy-capacity": 1024
+   },
+   {
+    "getCapacity": 1024
+   }
+  ],
+  "slimefun:FM_FAST_ENHANCED_CRAFTING_TABLE": [
+   {
+    "energy-capacity": 1024,
+    "energy-per-use": 8
+   },
+   {
+    "getCapacity": 1024
+   }
+  ],
+  "slimefun:FM_FAST_FURNACE": [
+   {
+    "energy-per-use": 8,
+    "energy-capacity": 1024
+   },
+   {
+    "getCapacity": 1024
+   }
+  ],
+  "slimefun:FM_FAST_GRIND_STONE": [
+   {
+    "energy-capacity": 1024,
+    "energy-per-use": 8
+   },
+   {
+    "getCapacity": 1024
+   }
+  ],
+  "slimefun:FM_FAST_INFINITY_WORKBENCH": [
+   {
+    "energy-capacity": 100000000,
+    "energy-per-use": 10000000
+   },
+   {
+    "getCapacity": 100000000
+   }
+  ],
+  "slimefun:FM_FAST_JUICER": [
+   {
+    "energy-capacity": 1024,
+    "energy-per-use": 8
+   },
+   {
+    "getCapacity": 1024
+   }
+  ],
+  "slimefun:FM_FAST_MAGIC_WORKBENCH": [
+   {
+    "energy-per-use": 8,
+    "energy-capacity": 1024
+   },
+   {
+    "getCapacity": 1024
+   }
+  ],
+  "slimefun:FM_FAST_MOB_DATA_INFUSER": [
+   {
+    "energy-capacity": 200000,
+    "energy-per-use": 20000
+   },
+   {
+    "getCapacity": 200000
+   }
+  ],
+  "slimefun:FM_FAST_ORE_CRUSHER": [
+   {
+    "energy-capacity": 1024,
+    "energy-per-use": 8
+   },
+   {
+    "getCapacity": 1024
+   }
+  ],
+  "slimefun:FM_FAST_ORE_WASHER": [
+   {
+    "energy-per-use": 8,
+    "energy-capacity": 1024
+   },
+   {
+    "getCapacity": 1024
+   }
+  ],
+  "slimefun:FM_FAST_PANNING_MACHINE": [
+   {
+    "energy-per-use": 8,
+    "energy-capacity": 1024
+   },
+   {
+    "getCapacity": 1024
+   }
+  ],
+  "slimefun:FM_FAST_PRESSURE_CHAMBER": [
+   {
+    "energy-capacity": 1024,
+    "energy-per-use": 8
+   },
+   {
+    "getCapacity": 1024
+   }
+  ],
+  "slimefun:FM_FAST_SMELTERY": [
+   {
+    "energy-per-use": 8,
+    "energy-capacity": 1024
+   },
+   {
+    "getCapacity": 1024
+   }
+  ],
+  "slimefun:FM_FAST_TABLE_SAW": [
+   {
+    "energy-capacity": 1024,
+    "energy-per-use": 8
+   },
+   {
+    "getCapacity": 1024
+   }
+  ],
+  "slimefun:FREEZER": [
+   {
+    "use-vanilla-ratios": true
+   },
+   {
+    "getCapacity": 256,
+    "getEnergyConsumption": 9,
+    "getSpeed": 1
+   }
+  ],
+  "slimefun:FREEZER_2": [
+   {
+    "use-vanilla-ratios": true
+   },
+   {
+    "getCapacity": 256,
+    "getEnergyConsumption": 15,
+    "getSpeed": 2
+   }
+  ],
+  "slimefun:FREEZER_3": [
+   {
+    "use-vanilla-ratios": true
+   },
+   {
+    "getCapacity": 256,
+    "getEnergyConsumption": 21,
+    "getSpeed": 3
+   }
+  ],
+  "slimefun:GARLIC_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:GLOWSTONE_PLANT": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:GOLD_PAN": [
+   {
+    "chance.IRON_NUGGET": 5,
+    "chance.SIFTED_ORE": 35,
+    "chance.CLAY": 20,
+    "chance.FLINT": 40
+   },
+   {}
+  ],
+  "slimefun:GOLD_PLANT": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:GRAPE_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:GRAPPLING_HOOK": [
+   {
+    "despawn-seconds": 60,
+    "consume-on-use": true
+   },
+   {}
+  ],
+  "slimefun:HYBRID_SOLAR_HELMET": [
+   {
+    "charge-amount": 100.0
+   },
+   {}
+  ],
+  "slimefun:INDUSTRIAL_MINER": [
+   {
+    "can-mine-deepslate-ores": true,
+    "can-mine-ancient-debris": false
+   },
+   {}
+  ],
+  "slimefun:INFINITY_BOW": [
+   {
+    "explosion-range": 3
+   },
+   {}
+  ],
+  "slimefun:INFINITY_DISENCHANTER": [
+   {
+    "enchant-level-limit": 10,
+    "use-enchant-level-limit": false,
+    "max-enchants": 10,
+    "use-max-enchants": false,
+    "use-ignored-lores": false
+   },
+   {
+    "getCapacity": 12000,
+    "getEnergyConsumption": 12000,
+    "getSpeed": 90
+   }
+  ],
+  "slimefun:INFINITY_ENCHANTER": [
+   {
+    "enchant-level-limit": 10,
+    "use-max-enchants": false,
+    "override-existing-enchants-lvl": false,
+    "use-ignored-lores": false,
+    "use-enchant-level-limit": false,
+    "max-enchants": 10
+   },
+   {
+    "getCapacity": 12000,
+    "getEnergyConsumption": 12000,
+    "getSpeed": 75
+   }
+  ],
+  "slimefun:INFUSED_HOPPER": [
+   {
+    "radius": 3.5,
+    "silent": false,
+    "toggleable-with-redstone": false
+   },
+   {}
+  ],
+  "slimefun:INFUSED_MAGNET": [
+   {
+    "pickup-radius": 6.0
+   },
+   {}
+  ],
+  "slimefun:IRON_PLANT": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:LAPIS_PLANT": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:LARGE_FLUFFY_BARREL": [
+   {
+    "break-only-when-empty": false,
+    "capacity": 138240000,
+    "show-hologram": true
+   },
+   {}
+  ],
+  "slimefun:LEAD_PLANT": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:LEMON_SAPLING": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:LETTUCE_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:LIME_SAPLING": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:MAGICIAN_TALISMAN": [
+   {
+    "allow-enchantments.minecraft.multishot.level.1": true,
+    "allow-enchantments.minecraft.frost_walker.level.2": true,
+    "allow-enchantments.minecraft.binding_curse.level.1": true,
+    "allow-enchantments.minecraft.frost_walker.level.1": true,
+    "allow-enchantments.minecraft.lure.level.3": true,
+    "allow-enchantments.minecraft.projectile_protection.level.4": true,
+    "allow-enchantments.minecraft.projectile_protection.level.3": true,
+    "allow-enchantments.minecraft.projectile_protection.level.2": true,
+    "allow-enchantments.minecraft.projectile_protection.level.1": true,
+    "allow-enchantments.minecraft.sharpness.level.5": true,
+    "allow-enchantments.minecraft.sharpness.level.4": true,
+    "allow-enchantments.minecraft.sharpness.level.1": true,
+    "allow-enchantments.minecraft.sharpness.level.3": true,
+    "allow-enchantments.minecraft.luck_of_the_sea.level.1": true,
+    "allow-enchantments.minecraft.sharpness.level.2": true,
+    "allow-enchantments.minecraft.luck_of_the_sea.level.2": true,
+    "allow-enchantments.minecraft.luck_of_the_sea.level.3": true,
+    "allow-enchantments.minecraft.fortune.level.1": true,
+    "allow-enchantments.minecraft.fortune.level.2": true,
+    "allow-enchantments.minecraft.fortune.level.3": true,
+    "allow-enchantments.minecraft.protection.level.2": true,
+    "allow-enchantments.minecraft.protection.level.3": true,
+    "allow-enchantments.minecraft.protection.level.4": true,
+    "allow-enchantments.minecraft.silk_touch.level.1": true,
+    "allow-enchantments.minecraft.protection.level.1": true,
+    "allow-enchantments.minecraft.smite.level.5": true,
+    "allow-enchantments.minecraft.respiration.level.3": true,
+    "allow-enchantments.minecraft.respiration.level.2": true,
+    "allow-enchantments.minecraft.respiration.level.1": true,
+    "allow-enchantments.minecraft.smite.level.1": true,
+    "allow-enchantments.minecraft.smite.level.2": true,
+    "allow-enchantments.minecraft.smite.level.3": true,
+    "allow-enchantments.minecraft.smite.level.4": true,
+    "allow-enchantments.minecraft.breach.level.4": true,
+    "allow-enchantments.minecraft.breach.level.2": true,
+    "allow-enchantments.minecraft.breach.level.3": true,
+    "allow-enchantments.minecraft.lunge.level.2": true,
+    "allow-enchantments.minecraft.breach.level.1": true,
+    "allow-enchantments.minecraft.lunge.level.3": true,
+    "allow-enchantments.minecraft.channeling.level.1": true,
+    "allow-enchantments.minecraft.lunge.level.1": true,
+    "allow-enchantments.minecraft.looting.level.2": true,
+    "allow-enchantments.minecraft.looting.level.1": true,
+    "allow-enchantments.minecraft.sweeping_edge.level.3": true,
+    "allow-enchantments.minecraft.sweeping_edge.level.1": true,
+    "allow-enchantments.minecraft.sweeping_edge.level.2": true,
+    "allow-enchantment-books": false,
+    "allow-enchantments.minecraft.fire_aspect.level.1": true,
+    "allow-enchantments.minecraft.fire_aspect.level.2": true,
+    "allow-enchantments.minecraft.quick_charge.level.2": true,
+    "allow-enchantments.minecraft.quick_charge.level.1": true,
+    "allow-enchantments.minecraft.punch.level.1": true,
+    "allow-enchantments.minecraft.quick_charge.level.3": true,
+    "allow-enchantments.minecraft.punch.level.2": true,
+    "allow-enchantments.minecraft.infinity.level.1": true,
+    "allow-enchantments.minecraft.fire_protection.level.1": true,
+    "allow-enchantments.minecraft.fire_protection.level.2": true,
+    "allow-enchantments.minecraft.fire_protection.level.3": true,
+    "allow-enchantments.minecraft.fire_protection.level.4": true,
+    "allow-enchantments.minecraft.bane_of_arthropods.level.4": true,
+    "allow-enchantments.minecraft.bane_of_arthropods.level.5": true,
+    "allow-enchantments.minecraft.bane_of_arthropods.level.2": true,
+    "allow-enchantments.minecraft.bane_of_arthropods.level.3": true,
+    "allow-enchantments.minecraft.bane_of_arthropods.level.1": true,
+    "allow-enchantments.minecraft.unbreaking.level.1": true,
+    "allow-enchantments.minecraft.unbreaking.level.2": true,
+    "allow-enchantments.minecraft.knockback.level.2": true,
+    "allow-enchantments.minecraft.looting.level.3": true,
+    "allow-enchantments.minecraft.feather_falling.level.1": true,
+    "allow-enchantments.minecraft.unbreaking.level.3": true,
+    "allow-enchantments.minecraft.mending.level.1": true,
+    "allow-enchantments.minecraft.feather_falling.level.4": true,
+    "allow-enchantments.minecraft.feather_falling.level.2": true,
+    "allow-enchantments.minecraft.vanishing_curse.level.1": true,
+    "allow-enchantments.minecraft.feather_falling.level.3": true,
+    "allow-enchantments.minecraft.soul_speed.level.2": true,
+    "allow-enchantments.minecraft.riptide.level.3": true,
+    "allow-enchantments.minecraft.soul_speed.level.3": true,
+    "allow-enchantments.minecraft.riptide.level.2": true,
+    "allow-enchantments.minecraft.soul_speed.level.1": true,
+    "allow-enchantments.minecraft.depth_strider.level.3": true,
+    "allow-enchantments.minecraft.depth_strider.level.2": true,
+    "allow-enchantments.minecraft.depth_strider.level.1": true,
+    "allow-enchantments.minecraft.riptide.level.1": true,
+    "allow-enchantments.minecraft.density.level.3": true,
+    "allow-enchantments.minecraft.density.level.4": true,
+    "allow-enchantments.minecraft.density.level.1": true,
+    "allow-enchantments.minecraft.density.level.2": true,
+    "allow-enchantments.minecraft.loyalty.level.3": true,
+    "allow-enchantments.minecraft.wind_burst.level.3": true,
+    "allow-enchantments.minecraft.wind_burst.level.2": true,
+    "allow-enchantments.minecraft.wind_burst.level.1": true,
+    "allow-enchantments.minecraft.loyalty.level.2": true,
+    "allow-enchantments.minecraft.loyalty.level.1": true,
+    "allow-enchantments.minecraft.power.level.1": true,
+    "allow-enchantments.minecraft.thorns.level.3": true,
+    "allow-enchantments.minecraft.power.level.2": true,
+    "allow-enchantments.minecraft.blast_protection.level.3": true,
+    "allow-enchantments.minecraft.power.level.3": true,
+    "allow-enchantments.minecraft.blast_protection.level.4": true,
+    "allow-enchantments.minecraft.power.level.4": true,
+    "allow-enchantments.minecraft.blast_protection.level.1": true,
+    "allow-enchantments.minecraft.power.level.5": true,
+    "allow-enchantments.minecraft.blast_protection.level.2": true,
+    "allow-enchantments.minecraft.density.level.5": true,
+    "allow-enchantments.minecraft.knockback.level.1": true,
+    "allow-enchantments.minecraft.impaling.level.4": true,
+    "allow-enchantments.minecraft.thorns.level.2": true,
+    "allow-enchantments.minecraft.impaling.level.5": true,
+    "allow-enchantments.minecraft.thorns.level.1": true,
+    "allow-enchantments.minecraft.lure.level.1": true,
+    "allow-enchantments.minecraft.lure.level.2": true,
+    "allow-enchantments.minecraft.efficiency.level.1": true,
+    "allow-enchantments.minecraft.efficiency.level.2": true,
+    "allow-enchantments.minecraft.efficiency.level.3": true,
+    "allow-enchantments.minecraft.efficiency.level.4": true,
+    "allow-enchantments.minecraft.efficiency.level.5": true,
+    "allow-enchantments.minecraft.flame.level.1": true,
+    "allow-enchantments.minecraft.swift_sneak.level.3": true,
+    "allow-enchantments.minecraft.piercing.level.1": true,
+    "allow-enchantments.minecraft.swift_sneak.level.1": true,
+    "allow-enchantments.minecraft.swift_sneak.level.2": true,
+    "allow-enchantments.minecraft.impaling.level.2": true,
+    "allow-enchantments.minecraft.impaling.level.3": true,
+    "allow-enchantments.minecraft.piercing.level.4": true,
+    "allow-enchantments.minecraft.piercing.level.3": true,
+    "allow-enchantments.minecraft.impaling.level.1": true,
+    "allow-enchantments.minecraft.piercing.level.2": true,
+    "allow-enchantments.minecraft.aqua_affinity.level.1": true
+   },
+   {}
+  ],
+  "slimefun:MASSIVE_FLUFFY_BARREL": [
+   {
+    "capacity": 276480000,
+    "show-hologram": true,
+    "break-only-when-empty": false
+   },
+   {}
+  ],
+  "slimefun:MEDIUM_FLUFFY_BARREL": [
+   {
+    "capacity": 34560000,
+    "show-hologram": true,
+    "break-only-when-empty": false
+   },
+   {}
+  ],
+  "slimefun:MINI_FLUFFY_BARREL": [
+   {
+    "break-only-when-empty": false,
+    "capacity": 172800,
+    "show-hologram": true
+   },
+   {}
+  ],
+  "slimefun:MUSTARD_SEED_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:MUTTON_JERKY": [
+   {
+    "saturation-level": 6
+   },
+   {}
+  ],
+  "slimefun:NETHERITE_PLANT": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:NETHER_GOLD_PAN": [
+   {
+    "chance.QUARTZ": 50,
+    "chance.NETHER_WART": 10,
+    "chance.BLAZE_POWDER": 8,
+    "chance.GOLD_NUGGET": 25,
+    "chance.GLOWSTONE_DUST": 5,
+    "chance.GHAST_TEAR": 2
+   },
+   {}
+  ],
+  "slimefun:NTW_AUTO_CRAFTER": [
+   {},
+   {}
+  ],
+  "slimefun:NTW_BEST_PUSHER": [
+   {
+    "tick_rate": 1
+   },
+   {}
+  ],
+  "slimefun:NTW_CONTROLLER": [
+   {
+    "max_nodes": 2000
+   },
+   {}
+  ],
+  "slimefun:NTW_CONTROL_V": [
+   {
+    "tick_rate": 1
+   },
+   {}
+  ],
+  "slimefun:NTW_CONTROL_X": [
+   {
+    "tick_rate": 1
+   },
+   {}
+  ],
+  "slimefun:NTW_CRAFTING_GRID": [
+   {
+    "tick_rate": 1
+   },
+   {}
+  ],
+  "slimefun:NTW_EXPORT": [
+   {
+    "tick_rate": 1
+   },
+   {}
+  ],
+  "slimefun:NTW_GRABBER": [
+   {
+    "tick_rate": 1
+   },
+   {}
+  ],
+  "slimefun:NTW_GRID": [
+   {
+    "tick_rate": 1
+   },
+   {}
+  ],
+  "slimefun:NTW_IMPORT": [
+   {
+    "tick_rate": 1
+   },
+   {}
+  ],
+  "slimefun:NTW_MONITOR": [
+   {
+    "tick_rate": 1
+   },
+   {}
+  ],
+  "slimefun:NTW_POWER_OUTLET_1": [
+   {
+    "tick_rate": 1
+   },
+   {}
+  ],
+  "slimefun:NTW_POWER_OUTLET_2": [
+   {
+    "tick_rate": 1
+   },
+   {}
+  ],
+  "slimefun:NTW_PUSHER": [
+   {
+    "tick_rate": 1
+   },
+   {}
+  ],
+  "slimefun:NTW_TRASH": [
+   {
+    "tick_rate": 1
+   },
+   {}
+  ],
+  "slimefun:NTW_VACUUM": [
+   {
+    "tick_rate": 1,
+    "vacuum_range": 2
+   },
+   {}
+  ],
+  "slimefun:NTW_VANILLA_GRABBER": [
+   {
+    "tick_rate": 1
+   },
+   {}
+  ],
+  "slimefun:NTW_VANILLA_PUSHER": [
+   {
+    "tick_rate": 1
+   },
+   {}
+  ],
+  "slimefun:OAK_APPLE_SAPLING": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:OBSIDIAN_PLANT": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:ONION_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:ORANGE_SAPLING": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:ORE_CRUSHER": [
+   {
+    "double-ores": true
+   },
+   {}
+  ],
+  "slimefun:PEACH_SAPLING": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:PEAR_SAPLING": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:PICKAXE_OF_THE_SEEKER": [
+   {
+    "max-range": 5
+   },
+   {}
+  ],
+  "slimefun:PICKAXE_OF_VEIN_MINING": [
+   {
+    "max-blocks": 16
+   },
+   {}
+  ],
+  "slimefun:PINEAPPLE_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:PLUM_SAPLING": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:POMEGRANATE_SAPLING": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:PORK_JERKY": [
+   {
+    "saturation-level": 6
+   },
+   {}
+  ],
+  "slimefun:PORTABLE_TELEPORTER": [
+   {
+    "teleportation-cost": 10
+   },
+   {}
+  ],
+  "slimefun:PRODUCE_COLLECTOR": [
+   {
+    "range": 2
+   },
+   {
+    "getCapacity": 256,
+    "getEnergyConsumption": 16,
+    "getSpeed": 1
+   }
+  ],
+  "slimefun:PROGRAMMABLE_ANDROID_MINER": [
+   {
+    "reduced-block-updates": true,
+    "trigger-event-for-generators": false
+   },
+   {}
+  ],
+  "slimefun:QUARTZ_PLANT": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:RABBIT_JERKY": [
+   {
+    "saturation-level": 6
+   },
+   {}
+  ],
+  "slimefun:RASPBERRY_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:REDSTONE_PLANT": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:RED_BELL_PEPPER_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:REINFORCED_ALLOY_MULTI_TOOL": [
+   {
+    "mode.3.item": "GRAPPLING_HOOK",
+    "mode.0.item": "PORTABLE_CRAFTER",
+    "mode.0.enabled": true,
+    "mode.3.enabled": true,
+    "mode.1.enabled": true,
+    "mode.1.item": "MAGIC_EYE_OF_ENDER",
+    "mode.2.item": "STAFF_ELEMENTAL_WIND",
+    "mode.2.enabled": true
+   },
+   {}
+  ],
+  "slimefun:REINFORCED_SPAWNER": [
+   {
+    "allow-spawn-eggs": true
+   },
+   {}
+  ],
+  "slimefun:SCROLL_OF_DIMENSIONAL_TELEPOSITION": [
+   {
+    "radius": 10
+   },
+   {}
+  ],
+  "slimefun:SILVER_PLANT": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:SLIME_PLANT": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:SMALL_FLUFFY_BARREL": [
+   {
+    "show-hologram": true,
+    "break-only-when-empty": false,
+    "capacity": 17280000
+   },
+   {}
+  ],
+  "slimefun:SMELTERY": [
+   {
+    "fire-breaking-chance": 34
+   },
+   {}
+  ],
+  "slimefun:SOLAR_GENERATOR": [
+   {
+    "other-dimensions-use-night-energy": false
+   },
+   {
+    "getCapacity": 0
+   }
+  ],
+  "slimefun:SOLAR_GENERATOR_2": [
+   {
+    "other-dimensions-use-night-energy": false
+   },
+   {
+    "getCapacity": 0
+   }
+  ],
+  "slimefun:SOLAR_GENERATOR_3": [
+   {
+    "other-dimensions-use-night-energy": false
+   },
+   {
+    "getCapacity": 0
+   }
+  ],
+  "slimefun:SOLAR_GENERATOR_4": [
+   {
+    "other-dimensions-use-night-energy": false
+   },
+   {
+    "getCapacity": 0
+   }
+  ],
+  "slimefun:SOLAR_HELMET": [
+   {
+    "charge-amount": 0.1
+   },
+   {}
+  ],
+  "slimefun:SOLDER_MULTI_TOOL": [
+   {
+    "mode.0.enabled": true,
+    "mode.1.item": "MAGIC_EYE_OF_ENDER",
+    "mode.3.item": "GRAPPLING_HOOK",
+    "mode.2.item": "STAFF_ELEMENTAL_WIND",
+    "mode.3.enabled": true,
+    "mode.2.enabled": true,
+    "mode.0.item": "PORTABLE_CRAFTER",
+    "mode.1.enabled": true
+   },
+   {}
+  ],
+  "slimefun:STAFF_ELEMENTAL_WIND": [
+   {
+    "power": 4
+   },
+   {}
+  ],
+  "slimefun:STEEL_MULTI_TOOL": [
+   {
+    "mode.2.enabled": true,
+    "mode.2.item": "STAFF_ELEMENTAL_WIND",
+    "mode.3.item": "GRAPPLING_HOOK",
+    "mode.3.enabled": true,
+    "mode.0.enabled": true,
+    "mode.0.item": "PORTABLE_CRAFTER",
+    "mode.1.enabled": true,
+    "mode.1.item": "MAGIC_EYE_OF_ENDER"
+   },
+   {}
+  ],
+  "slimefun:STRANGE_NETHER_GOO": [
+   {
+    "barter-chance": 7
+   },
+   {}
+  ],
+  "slimefun:STRAWBERRY_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:SUPERHEATED_FURNACE": [
+   {
+    "break-only-when-empty": false
+   },
+   {}
+  ],
+  "slimefun:SWEET_POTATO_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:SWORD_OF_BEHEADING": [
+   {
+    "chance.CREEPER": 40,
+    "chance.PLAYER": 70,
+    "chance.PIGLIN": 40,
+    "chance.SKELETON": 40,
+    "chance.WITHER_SKELETON": 25,
+    "chance.ZOMBIE": 40
+   },
+   {}
+  ],
+  "slimefun:TEA_LEAF_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:TIN_PLANT": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:TOMATO_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:TOOL_AXE_EXP": [
+   {
+    "damage-on-use": true,
+    "call-explosion-event": false
+   },
+   {}
+  ],
+  "slimefun:TOOL_HOE_EXP": [
+   {
+    "damage-on-use": true,
+    "call-explosion-event": false
+   },
+   {}
+  ],
+  "slimefun:TOOL_PICKAXE_EXP": [
+   {
+    "damage-on-use": true,
+    "call-explosion-event": false
+   },
+   {}
+  ],
+  "slimefun:TOOL_SHOVEL_EXP": [
+   {
+    "call-explosion-event": false,
+    "damage-on-use": true
+   },
+   {}
+  ],
+  "slimefun:TOOL_SWORD_EXP": [
+   {
+    "damage-on-use": true,
+    "call-explosion-event": false
+   },
+   {}
+  ],
+  "slimefun:ULTIMATE_SOLAR_HELMET": [
+   {
+    "charge-amount": 250.0
+   },
+   {}
+  ],
+  "slimefun:UPGRADED_EXPLOSIVE_PICKAXE": [
+   {
+    "call-explosion-event": false,
+    "break-from-center": false,
+    "trigger-other-plugins": true,
+    "damage-on-use": true
+   },
+   {}
+  ],
+  "slimefun:UPGRADED_EXPLOSIVE_SHOVEL": [
+   {
+    "call-explosion-event": false,
+    "break-from-center": false,
+    "trigger-other-plugins": true,
+    "damage-on-use": true
+   },
+   {}
+  ],
+  "slimefun:UPGRADED_LUMBER_AXE": [
+   {
+    "trigger-other-plugins": true
+   },
+   {}
+  ],
+  "slimefun:VANILLA_AUTO_CRAFTER": [
+   {},
+   {
+    "getCapacity": 256,
+    "getEnergyConsumption": 16
+   }
+  ],
+  "slimefun:WARP_PAD_CONFIGURATOR": [
+   {
+    "max-distance": 100
+   },
+   {}
+  ],
+  "slimefun:WATERING_CAN": [
+   {
+    "sugar-cane-success-chance": 0.3,
+    "tree-success-chance": 0.3,
+    "crop-success-chance": 0.3,
+    "exotic-garden-success-chance": 0.3,
+    "max-uses": 10
+   },
+   {}
+  ],
+  "slimefun:WATER_SPRINKLER": [
+   {
+    "particles": true,
+    "success-chance": 0.5
+   },
+   {
+    "getCapacity": 128,
+    "getEnergyConsumption": 16
+   }
+  ]
+ },
+ "freezer-false": {
+  "slimefun:ADVANCEDLX_SOLAR_HELMET": [
+   {
+    "charge-amount": 50.0
+   },
+   {}
+  ],
+  "slimefun:ADVANCED_AUTO_DISENCHANTER": [
+   {
+    "use-enchant-level-limit": false,
+    "enchant-level-limit": 10
+   },
+   {
+    "getCapacity": 4096
+   }
+  ],
+  "slimefun:ADVANCED_DISENCHANTER": [
+   {
+    "use-enchant-level-limit": false,
+    "max-enchants": 10,
+    "use-max-enchants": false,
+    "use-ignored-lores": false,
+    "enchant-level-limit": 10
+   },
+   {
+    "getCapacity": 180,
+    "getEnergyConsumption": 180,
+    "getSpeed": 5
+   }
+  ],
+  "slimefun:ADVANCED_ENCHANTER": [
+   {
+    "use-max-enchants": false,
+    "max-enchants": 10,
+    "use-enchant-level-limit": false,
+    "override-existing-enchants-lvl": false,
+    "enchant-level-limit": 10,
+    "use-ignored-lores": false
+   },
+   {
+    "getCapacity": 180,
+    "getEnergyConsumption": 180,
+    "getSpeed": 5
+   }
+  ],
+  "slimefun:ADVANCED_INDUSTRIAL_MINER": [
+   {
+    "can-mine-deepslate-ores": true,
+    "can-mine-ancient-debris": false
+   },
+   {}
+  ],
+  "slimefun:ADVANCED_SOLAR_HELMET": [
+   {
+    "charge-amount": 5.0
+   },
+   {}
+  ],
+  "slimefun:ALUMINUM_PLANT": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:ANCIENT_ALTAR": [
+   {
+    "step-delay": 8
+   },
+   {}
+  ],
+  "slimefun:ARMOR_AUTO_CRAFTER": [
+   {},
+   {
+    "getCapacity": 256,
+    "getEnergyConsumption": 32
+   }
+  ],
+  "slimefun:AUTO_DISENCHANTER": [
+   {
+    "use-enchant-level-limit": false,
+    "max-enchants": 10,
+    "use-ignored-lores": false,
+    "use-max-enchants": false,
+    "enchant-level-limit": 10
+   },
+   {
+    "getCapacity": 128,
+    "getEnergyConsumption": 9,
+    "getSpeed": 1
+   }
+  ],
+  "slimefun:AUTO_DISENCHANTER_2": [
+   {
+    "enchant-level-limit": 10,
+    "use-enchant-level-limit": false,
+    "use-max-enchants": false,
+    "use-ignored-lores": false,
+    "max-enchants": 10
+   },
+   {
+    "getCapacity": 1024,
+    "getEnergyConsumption": 24,
+    "getSpeed": 3
+   }
+  ],
+  "slimefun:AUTO_ENCHANTER": [
+   {
+    "use-ignored-lores": false,
+    "enchant-level-limit": 10,
+    "max-enchants": 10,
+    "override-existing-enchants-lvl": false,
+    "use-max-enchants": false,
+    "use-enchant-level-limit": false
+   },
+   {
+    "getCapacity": 128,
+    "getEnergyConsumption": 9,
+    "getSpeed": 1
+   }
+  ],
+  "slimefun:AUTO_ENCHANTER_2": [
+   {
+    "use-max-enchants": false,
+    "max-enchants": 10,
+    "use-enchant-level-limit": false,
+    "override-existing-enchants-lvl": false,
+    "use-ignored-lores": false,
+    "enchant-level-limit": 10
+   },
+   {
+    "getCapacity": 1024,
+    "getEnergyConsumption": 24,
+    "getSpeed": 3
+   }
+  ],
+  "slimefun:BASIC_CIRCUIT_BOARD": [
+   {
+    "drop-from-golems": true,
+    "golem-drop-chance": 75
+   },
+   {}
+  ],
+  "slimefun:BEEF_JERKY": [
+   {
+    "saturation-level": 6
+   },
+   {}
+  ],
+  "slimefun:BIG_FLUFFY_BARREL": [
+   {
+    "break-only-when-empty": false,
+    "show-hologram": true,
+    "capacity": 69120000
+   },
+   {}
+  ],
+  "slimefun:BILLON_MULTI_TOOL": [
+   {
+    "mode.2.item": "STAFF_ELEMENTAL_WIND",
+    "mode.3.enabled": true,
+    "mode.2.enabled": true,
+    "mode.0.enabled": true,
+    "mode.1.item": "MAGIC_EYE_OF_ENDER",
+    "mode.3.item": "GRAPPLING_HOOK",
+    "mode.0.item": "PORTABLE_CRAFTER",
+    "mode.1.enabled": true
+   },
+   {}
+  ],
+  "slimefun:BLACKBERRY_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:BLACK_PEPPER_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:BLADE_OF_VAMPIRES": [
+   {
+    "chance": 45
+   },
+   {}
+  ],
+  "slimefun:BLUEBERRY_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:BOOK_BINDER": [
+   {
+    "bypass-vanilla-max-level": false,
+    "custom-max-level": 15,
+    "has-custom-max-level": false
+   },
+   {
+    "getCapacity": 256,
+    "getEnergyConsumption": 16,
+    "getSpeed": 1
+   }
+  ],
+  "slimefun:BOTTOMLESS_FLUFFY_BARREL": [
+   {
+    "break-only-when-empty": false,
+    "capacity": 1728000000,
+    "show-hologram": true
+   },
+   {}
+  ],
+  "slimefun:CABBAGE_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:CARBONADO_MULTI_TOOL": [
+   {
+    "mode.5.enabled": true,
+    "mode.1.item": "MAGIC_EYE_OF_ENDER",
+    "mode.0.enabled": true,
+    "mode.1.enabled": true,
+    "mode.4.enabled": true,
+    "mode.0.item": "PORTABLE_CRAFTER",
+    "mode.3.item": "GRAPPLING_HOOK",
+    "mode.4.item": "GOLD_PAN",
+    "mode.5.item": "NETHER_GOLD_PAN",
+    "mode.2.item": "STAFF_ELEMENTAL_WIND",
+    "mode.3.enabled": true,
+    "mode.2.enabled": true
+   },
+   {}
+  ],
+  "slimefun:CARBONADO_SOLAR_HELMET": [
+   {
+    "charge-amount": 10.0
+   },
+   {}
+  ],
+  "slimefun:CHERRY_SAPLING": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:CHICKEN_JERKY": [
+   {
+    "saturation-level": 6
+   },
+   {}
+  ],
+  "slimefun:CILANTRO_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:CLIMBING_PICK": [
+   {
+    "launch-amounts.WHITE_CONCRETE_POWDER": 0.6,
+    "launch-amounts.YELLOW_CONCRETE_POWDER": 0.6,
+    "launch-amounts.BLUE_TERRACOTTA": 1.0,
+    "launch-amounts.BLUE_ICE": 1.0,
+    "launch-amounts.CYAN_TERRACOTTA": 1.0,
+    "launch-amounts.CLAY": 0.6,
+    "launch-amounts.BLACKSTONE": 1.0,
+    "launch-amounts.LIGHT_BLUE_TERRACOTTA": 1.0,
+    "launch-amounts.BASALT": 1.0,
+    "launch-amounts.PURPLE_TERRACOTTA": 1.0,
+    "launch-amounts.GRANITE": 1.0,
+    "launch-amounts.FROSTED_ICE": 1.0,
+    "launch-amounts.SUSPICIOUS_SAND": 0.6,
+    "launch-amounts.BROWN_CONCRETE_POWDER": 0.6,
+    "dual-wielding": true,
+    "launch-amounts.LIME_CONCRETE_POWDER": 0.6,
+    "launch-amounts.STONE": 1.0,
+    "launch-amounts.ORANGE_TERRACOTTA": 1.0,
+    "launch-amounts.GRAVEL": 0.6,
+    "launch-amounts.YELLOW_TERRACOTTA": 1.0,
+    "launch-amounts.NETHERRACK": 1.0,
+    "launch-amounts.TERRACOTTA": 1.0,
+    "launch-amounts.PACKED_ICE": 1.0,
+    "damage-on-use": true,
+    "launch-amounts.GRAY_TERRACOTTA": 1.0,
+    "launch-amounts.ORANGE_CONCRETE_POWDER": 0.6,
+    "launch-amounts.RED_CONCRETE_POWDER": 0.6,
+    "launch-amounts.CYAN_CONCRETE_POWDER": 0.6,
+    "launch-amounts.RED_TERRACOTTA": 1.0,
+    "launch-amounts.GREEN_CONCRETE_POWDER": 0.6,
+    "launch-amounts.ANDESITE": 1.0,
+    "launch-amounts.LIME_TERRACOTTA": 1.0,
+    "launch-amounts.ICE": 1.0,
+    "launch-amounts.LIGHT_GRAY_TERRACOTTA": 1.0,
+    "launch-amounts.BLUE_CONCRETE_POWDER": 0.6,
+    "launch-amounts.GRAY_CONCRETE_POWDER": 0.6,
+    "launch-amounts.LIGHT_BLUE_CONCRETE_POWDER": 0.6,
+    "launch-amounts.BLACK_CONCRETE_POWDER": 0.6,
+    "launch-amounts.DEEPSLATE": 1.0,
+    "launch-amounts.LIGHT_GRAY_CONCRETE_POWDER": 0.6,
+    "launch-amounts.PINK_TERRACOTTA": 1.0,
+    "launch-amounts.PINK_CONCRETE_POWDER": 0.6,
+    "launch-amounts.DIORITE": 1.0,
+    "launch-amounts.WHITE_TERRACOTTA": 1.0,
+    "launch-amounts.DRIPSTONE_BLOCK": 1.0,
+    "launch-amounts.TUFF": 1.0,
+    "launch-amounts.SAND": 0.6,
+    "launch-amounts.GREEN_TERRACOTTA": 1.0,
+    "launch-amounts.SMOOTH_BASALT": 1.0,
+    "launch-amounts.MAGENTA_CONCRETE_POWDER": 0.6,
+    "launch-amounts.RED_SAND": 0.6,
+    "launch-amounts.CALCITE": 1.0,
+    "launch-amounts.PURPLE_CONCRETE_POWDER": 0.6,
+    "launch-amounts.BLACK_TERRACOTTA": 1.0,
+    "launch-amounts.MAGENTA_TERRACOTTA": 1.0,
+    "launch-amounts.BROWN_TERRACOTTA": 1.0
+   },
+   {}
+  ],
+  "slimefun:COAL_PLANT": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:COCONUT_SAPLING": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:COPPER_PLANT": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:CORN_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:COWBERRY_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:CRANBERRY_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:CRUCIBLE": [
+   {
+    "allow-water-in-nether": false
+   },
+   {}
+  ],
+  "slimefun:CURRY_LEAF_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:DAMASCUS_STEEL_MULTI_TOOL": [
+   {
+    "mode.2.item": "STAFF_ELEMENTAL_WIND",
+    "mode.3.enabled": true,
+    "mode.3.item": "GRAPPLING_HOOK",
+    "mode.0.item": "PORTABLE_CRAFTER",
+    "mode.1.item": "MAGIC_EYE_OF_ENDER",
+    "mode.0.enabled": true,
+    "mode.1.enabled": true,
+    "mode.2.enabled": true
+   },
+   {}
+  ],
+  "slimefun:DIAMOND_PLANT": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:DIRT_PLANT": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:DRAGON_FRUIT_SAPLING": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:DURALUMIN_MULTI_TOOL": [
+   {
+    "mode.1.enabled": true,
+    "mode.0.enabled": true,
+    "mode.3.enabled": true,
+    "mode.0.item": "PORTABLE_CRAFTER",
+    "mode.3.item": "GRAPPLING_HOOK",
+    "mode.1.item": "MAGIC_EYE_OF_ENDER",
+    "mode.2.item": "STAFF_ELEMENTAL_WIND",
+    "mode.2.enabled": true
+   },
+   {}
+  ],
+  "slimefun:DYNATECH_ANGEL_GEM": [
+   {
+    "max-flight-speed": 1.0,
+    "has-max-flight-speed": false
+   },
+   {}
+  ],
+  "slimefun:DYNATECH_BARBED_WIRE": [
+   {
+    "entity-push-force": 10,
+    "entity-detect-range": 9
+   },
+   {
+    "getCapacity": 1024,
+    "getEnergyConsumption": 16,
+    "getSpeed": 1
+   }
+  ],
+  "slimefun:DYNATECH_FOOD_GENERATOR": [
+   {
+    "exotic-garden-integration": true
+   },
+   {
+    "getCapacity": 256,
+    "getEnergyProduction": 16,
+    "getSpeed": -1
+   }
+  ],
+  "slimefun:DYNATECH_GHOSTLY_ESSENCE": [
+   {
+    "drop-from-mob": true
+   },
+   {}
+  ],
+  "slimefun:DYNATECH_GROWTH_CHAMBER": [
+   {
+    "exotic-garden-integration": true
+   },
+   {
+    "getCapacity": 512,
+    "getEnergyConsumption": 32,
+    "getSpeed": 1
+   }
+  ],
+  "slimefun:DYNATECH_GROWTH_CHAMBER_MARK_2": [
+   {
+    "exotic-garden-integration": true
+   },
+   {
+    "getCapacity": 1024,
+    "getEnergyConsumption": 128,
+    "getSpeed": 3
+   }
+  ],
+  "slimefun:DYNATECH_KITCHEN_AUTO_CRAFTER": [
+   {},
+   {
+    "getCapacity": 512,
+    "getEnergyConsumption": 16
+   }
+  ],
+  "slimefun:DYNATECH_SEED_PLUCKER": [
+   {
+    "exotic-garden-integration": true
+   },
+   {
+    "getCapacity": 512,
+    "getEnergyConsumption": 32,
+    "getSpeed": 1
+   }
+  ],
+  "slimefun:DYNATECH_VEX_GEM": [
+   {
+    "vex-drop-chance": 10,
+    " drop-from-vexs": true
+   },
+   {}
+  ],
+  "slimefun:ELDERBERRY_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:ELECTRIC_GOLD_PAN": [
+   {
+    "override-output-limit": false
+   },
+   {
+    "getCapacity": 128,
+    "getEnergyConsumption": 1,
+    "getSpeed": 1
+   }
+  ],
+  "slimefun:ELECTRIC_GOLD_PAN_2": [
+   {
+    "override-output-limit": false
+   },
+   {
+    "getCapacity": 128,
+    "getEnergyConsumption": 2,
+    "getSpeed": 3
+   }
+  ],
+  "slimefun:ELECTRIC_GOLD_PAN_3": [
+   {
+    "override-output-limit": false
+   },
+   {
+    "getCapacity": 512,
+    "getEnergyConsumption": 7,
+    "getSpeed": 10
+   }
+  ],
+  "slimefun:EMERALD_PLANT": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:ENDER_PLANT": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:ENERGIZED_SOLAR_HELMET": [
+   {
+    "charge-amount": 20.0
+   },
+   {}
+  ],
+  "slimefun:ENHANCED_AUTO_CRAFTER": [
+   {},
+   {
+    "getCapacity": 256,
+    "getEnergyConsumption": 16
+   }
+  ],
+  "slimefun:EXPLOSIVE_BOW": [
+   {
+    "explosion-range": 3
+   },
+   {}
+  ],
+  "slimefun:EXPLOSIVE_PICKAXE": [
+   {
+    "call-explosion-event": false,
+    "damage-on-use": true
+   },
+   {}
+  ],
+  "slimefun:EXPLOSIVE_SHOVEL": [
+   {
+    "damage-on-use": true,
+    "call-explosion-event": false
+   },
+   {}
+  ],
+  "slimefun:FISH_JERKY": [
+   {
+    "saturation-level": 6
+   },
+   {}
+  ],
+  "slimefun:FM_FAST_ANCIENT_ALTAR": [
+   {
+    "energy-capacity": 1024,
+    "energy-per-use": 8
+   },
+   {
+    "getCapacity": 1024
+   }
+  ],
+  "slimefun:FM_FAST_ARMOR_FORGE": [
+   {
+    "energy-per-use": 8,
+    "energy-capacity": 1024
+   },
+   {
+    "getCapacity": 1024
+   }
+  ],
+  "slimefun:FM_FAST_COMPOSTER": [
+   {
+    "energy-capacity": 1024,
+    "energy-per-use": 8
+   },
+   {
+    "getCapacity": 1024
+   }
+  ],
+  "slimefun:FM_FAST_COMPRESSOR": [
+   {
+    "energy-capacity": 1024,
+    "energy-per-use": 8
+   },
+   {
+    "getCapacity": 1024
+   }
+  ],
+  "slimefun:FM_FAST_CRAFTING_TABLE": [
+   {
+    "energy-per-use": 8,
+    "energy-capacity": 1024
+   },
+   {
+    "getCapacity": 1024
+   }
+  ],
+  "slimefun:FM_FAST_ENHANCED_CRAFTING_TABLE": [
+   {
+    "energy-capacity": 1024,
+    "energy-per-use": 8
+   },
+   {
+    "getCapacity": 1024
+   }
+  ],
+  "slimefun:FM_FAST_FURNACE": [
+   {
+    "energy-per-use": 8,
+    "energy-capacity": 1024
+   },
+   {
+    "getCapacity": 1024
+   }
+  ],
+  "slimefun:FM_FAST_GRIND_STONE": [
+   {
+    "energy-capacity": 1024,
+    "energy-per-use": 8
+   },
+   {
+    "getCapacity": 1024
+   }
+  ],
+  "slimefun:FM_FAST_INFINITY_WORKBENCH": [
+   {
+    "energy-capacity": 100000000,
+    "energy-per-use": 10000000
+   },
+   {
+    "getCapacity": 100000000
+   }
+  ],
+  "slimefun:FM_FAST_JUICER": [
+   {
+    "energy-capacity": 1024,
+    "energy-per-use": 8
+   },
+   {
+    "getCapacity": 1024
+   }
+  ],
+  "slimefun:FM_FAST_MAGIC_WORKBENCH": [
+   {
+    "energy-per-use": 8,
+    "energy-capacity": 1024
+   },
+   {
+    "getCapacity": 1024
+   }
+  ],
+  "slimefun:FM_FAST_MOB_DATA_INFUSER": [
+   {
+    "energy-capacity": 200000,
+    "energy-per-use": 20000
+   },
+   {
+    "getCapacity": 200000
+   }
+  ],
+  "slimefun:FM_FAST_ORE_CRUSHER": [
+   {
+    "energy-capacity": 1024,
+    "energy-per-use": 8
+   },
+   {
+    "getCapacity": 1024
+   }
+  ],
+  "slimefun:FM_FAST_ORE_WASHER": [
+   {
+    "energy-per-use": 8,
+    "energy-capacity": 1024
+   },
+   {
+    "getCapacity": 1024
+   }
+  ],
+  "slimefun:FM_FAST_PANNING_MACHINE": [
+   {
+    "energy-per-use": 8,
+    "energy-capacity": 1024
+   },
+   {
+    "getCapacity": 1024
+   }
+  ],
+  "slimefun:FM_FAST_PRESSURE_CHAMBER": [
+   {
+    "energy-capacity": 1024,
+    "energy-per-use": 8
+   },
+   {
+    "getCapacity": 1024
+   }
+  ],
+  "slimefun:FM_FAST_SMELTERY": [
+   {
+    "energy-per-use": 8,
+    "energy-capacity": 1024
+   },
+   {
+    "getCapacity": 1024
+   }
+  ],
+  "slimefun:FM_FAST_TABLE_SAW": [
+   {
+    "energy-capacity": 1024,
+    "energy-per-use": 8
+   },
+   {
+    "getCapacity": 1024
+   }
+  ],
+  "slimefun:FREEZER": [
+   {
+    "use-vanilla-ratios": false
+   },
+   {
+    "getCapacity": 256,
+    "getEnergyConsumption": 9,
+    "getSpeed": 1
+   }
+  ],
+  "slimefun:FREEZER_2": [
+   {
+    "use-vanilla-ratios": false
+   },
+   {
+    "getCapacity": 256,
+    "getEnergyConsumption": 15,
+    "getSpeed": 2
+   }
+  ],
+  "slimefun:FREEZER_3": [
+   {
+    "use-vanilla-ratios": false
+   },
+   {
+    "getCapacity": 256,
+    "getEnergyConsumption": 21,
+    "getSpeed": 3
+   }
+  ],
+  "slimefun:GARLIC_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:GLOWSTONE_PLANT": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:GOLD_PAN": [
+   {
+    "chance.IRON_NUGGET": 5,
+    "chance.SIFTED_ORE": 35,
+    "chance.CLAY": 20,
+    "chance.FLINT": 40
+   },
+   {}
+  ],
+  "slimefun:GOLD_PLANT": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:GRAPE_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:GRAPPLING_HOOK": [
+   {
+    "despawn-seconds": 60,
+    "consume-on-use": true
+   },
+   {}
+  ],
+  "slimefun:HYBRID_SOLAR_HELMET": [
+   {
+    "charge-amount": 100.0
+   },
+   {}
+  ],
+  "slimefun:INDUSTRIAL_MINER": [
+   {
+    "can-mine-deepslate-ores": true,
+    "can-mine-ancient-debris": false
+   },
+   {}
+  ],
+  "slimefun:INFINITY_BOW": [
+   {
+    "explosion-range": 3
+   },
+   {}
+  ],
+  "slimefun:INFINITY_DISENCHANTER": [
+   {
+    "enchant-level-limit": 10,
+    "use-enchant-level-limit": false,
+    "max-enchants": 10,
+    "use-max-enchants": false,
+    "use-ignored-lores": false
+   },
+   {
+    "getCapacity": 12000,
+    "getEnergyConsumption": 12000,
+    "getSpeed": 90
+   }
+  ],
+  "slimefun:INFINITY_ENCHANTER": [
+   {
+    "enchant-level-limit": 10,
+    "use-max-enchants": false,
+    "override-existing-enchants-lvl": false,
+    "use-ignored-lores": false,
+    "use-enchant-level-limit": false,
+    "max-enchants": 10
+   },
+   {
+    "getCapacity": 12000,
+    "getEnergyConsumption": 12000,
+    "getSpeed": 75
+   }
+  ],
+  "slimefun:INFUSED_HOPPER": [
+   {
+    "radius": 3.5,
+    "silent": false,
+    "toggleable-with-redstone": false
+   },
+   {}
+  ],
+  "slimefun:INFUSED_MAGNET": [
+   {
+    "pickup-radius": 6.0
+   },
+   {}
+  ],
+  "slimefun:IRON_PLANT": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:LAPIS_PLANT": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:LARGE_FLUFFY_BARREL": [
+   {
+    "break-only-when-empty": false,
+    "capacity": 138240000,
+    "show-hologram": true
+   },
+   {}
+  ],
+  "slimefun:LEAD_PLANT": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:LEMON_SAPLING": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:LETTUCE_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:LIME_SAPLING": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:MAGICIAN_TALISMAN": [
+   {
+    "allow-enchantments.minecraft.multishot.level.1": true,
+    "allow-enchantments.minecraft.frost_walker.level.2": true,
+    "allow-enchantments.minecraft.binding_curse.level.1": true,
+    "allow-enchantments.minecraft.frost_walker.level.1": true,
+    "allow-enchantments.minecraft.lure.level.3": true,
+    "allow-enchantments.minecraft.projectile_protection.level.4": true,
+    "allow-enchantments.minecraft.projectile_protection.level.3": true,
+    "allow-enchantments.minecraft.projectile_protection.level.2": true,
+    "allow-enchantments.minecraft.projectile_protection.level.1": true,
+    "allow-enchantments.minecraft.sharpness.level.5": true,
+    "allow-enchantments.minecraft.sharpness.level.4": true,
+    "allow-enchantments.minecraft.sharpness.level.1": true,
+    "allow-enchantments.minecraft.sharpness.level.3": true,
+    "allow-enchantments.minecraft.luck_of_the_sea.level.1": true,
+    "allow-enchantments.minecraft.sharpness.level.2": true,
+    "allow-enchantments.minecraft.luck_of_the_sea.level.2": true,
+    "allow-enchantments.minecraft.luck_of_the_sea.level.3": true,
+    "allow-enchantments.minecraft.fortune.level.1": true,
+    "allow-enchantments.minecraft.fortune.level.2": true,
+    "allow-enchantments.minecraft.fortune.level.3": true,
+    "allow-enchantments.minecraft.protection.level.2": true,
+    "allow-enchantments.minecraft.protection.level.3": true,
+    "allow-enchantments.minecraft.protection.level.4": true,
+    "allow-enchantments.minecraft.silk_touch.level.1": true,
+    "allow-enchantments.minecraft.protection.level.1": true,
+    "allow-enchantments.minecraft.smite.level.5": true,
+    "allow-enchantments.minecraft.respiration.level.3": true,
+    "allow-enchantments.minecraft.respiration.level.2": true,
+    "allow-enchantments.minecraft.respiration.level.1": true,
+    "allow-enchantments.minecraft.smite.level.1": true,
+    "allow-enchantments.minecraft.smite.level.2": true,
+    "allow-enchantments.minecraft.smite.level.3": true,
+    "allow-enchantments.minecraft.smite.level.4": true,
+    "allow-enchantments.minecraft.breach.level.4": true,
+    "allow-enchantments.minecraft.breach.level.2": true,
+    "allow-enchantments.minecraft.breach.level.3": true,
+    "allow-enchantments.minecraft.lunge.level.2": true,
+    "allow-enchantments.minecraft.breach.level.1": true,
+    "allow-enchantments.minecraft.lunge.level.3": true,
+    "allow-enchantments.minecraft.channeling.level.1": true,
+    "allow-enchantments.minecraft.lunge.level.1": true,
+    "allow-enchantments.minecraft.looting.level.2": true,
+    "allow-enchantments.minecraft.looting.level.1": true,
+    "allow-enchantments.minecraft.sweeping_edge.level.3": true,
+    "allow-enchantments.minecraft.sweeping_edge.level.1": true,
+    "allow-enchantments.minecraft.sweeping_edge.level.2": true,
+    "allow-enchantment-books": false,
+    "allow-enchantments.minecraft.fire_aspect.level.1": true,
+    "allow-enchantments.minecraft.fire_aspect.level.2": true,
+    "allow-enchantments.minecraft.quick_charge.level.2": true,
+    "allow-enchantments.minecraft.quick_charge.level.1": true,
+    "allow-enchantments.minecraft.punch.level.1": true,
+    "allow-enchantments.minecraft.quick_charge.level.3": true,
+    "allow-enchantments.minecraft.punch.level.2": true,
+    "allow-enchantments.minecraft.infinity.level.1": true,
+    "allow-enchantments.minecraft.fire_protection.level.1": true,
+    "allow-enchantments.minecraft.fire_protection.level.2": true,
+    "allow-enchantments.minecraft.fire_protection.level.3": true,
+    "allow-enchantments.minecraft.fire_protection.level.4": true,
+    "allow-enchantments.minecraft.bane_of_arthropods.level.4": true,
+    "allow-enchantments.minecraft.bane_of_arthropods.level.5": true,
+    "allow-enchantments.minecraft.bane_of_arthropods.level.2": true,
+    "allow-enchantments.minecraft.bane_of_arthropods.level.3": true,
+    "allow-enchantments.minecraft.bane_of_arthropods.level.1": true,
+    "allow-enchantments.minecraft.unbreaking.level.1": true,
+    "allow-enchantments.minecraft.unbreaking.level.2": true,
+    "allow-enchantments.minecraft.knockback.level.2": true,
+    "allow-enchantments.minecraft.looting.level.3": true,
+    "allow-enchantments.minecraft.feather_falling.level.1": true,
+    "allow-enchantments.minecraft.unbreaking.level.3": true,
+    "allow-enchantments.minecraft.mending.level.1": true,
+    "allow-enchantments.minecraft.feather_falling.level.4": true,
+    "allow-enchantments.minecraft.feather_falling.level.2": true,
+    "allow-enchantments.minecraft.vanishing_curse.level.1": true,
+    "allow-enchantments.minecraft.feather_falling.level.3": true,
+    "allow-enchantments.minecraft.soul_speed.level.2": true,
+    "allow-enchantments.minecraft.riptide.level.3": true,
+    "allow-enchantments.minecraft.soul_speed.level.3": true,
+    "allow-enchantments.minecraft.riptide.level.2": true,
+    "allow-enchantments.minecraft.soul_speed.level.1": true,
+    "allow-enchantments.minecraft.depth_strider.level.3": true,
+    "allow-enchantments.minecraft.depth_strider.level.2": true,
+    "allow-enchantments.minecraft.depth_strider.level.1": true,
+    "allow-enchantments.minecraft.riptide.level.1": true,
+    "allow-enchantments.minecraft.density.level.3": true,
+    "allow-enchantments.minecraft.density.level.4": true,
+    "allow-enchantments.minecraft.density.level.1": true,
+    "allow-enchantments.minecraft.density.level.2": true,
+    "allow-enchantments.minecraft.loyalty.level.3": true,
+    "allow-enchantments.minecraft.wind_burst.level.3": true,
+    "allow-enchantments.minecraft.wind_burst.level.2": true,
+    "allow-enchantments.minecraft.wind_burst.level.1": true,
+    "allow-enchantments.minecraft.loyalty.level.2": true,
+    "allow-enchantments.minecraft.loyalty.level.1": true,
+    "allow-enchantments.minecraft.power.level.1": true,
+    "allow-enchantments.minecraft.thorns.level.3": true,
+    "allow-enchantments.minecraft.power.level.2": true,
+    "allow-enchantments.minecraft.blast_protection.level.3": true,
+    "allow-enchantments.minecraft.power.level.3": true,
+    "allow-enchantments.minecraft.blast_protection.level.4": true,
+    "allow-enchantments.minecraft.power.level.4": true,
+    "allow-enchantments.minecraft.blast_protection.level.1": true,
+    "allow-enchantments.minecraft.power.level.5": true,
+    "allow-enchantments.minecraft.blast_protection.level.2": true,
+    "allow-enchantments.minecraft.density.level.5": true,
+    "allow-enchantments.minecraft.knockback.level.1": true,
+    "allow-enchantments.minecraft.impaling.level.4": true,
+    "allow-enchantments.minecraft.thorns.level.2": true,
+    "allow-enchantments.minecraft.impaling.level.5": true,
+    "allow-enchantments.minecraft.thorns.level.1": true,
+    "allow-enchantments.minecraft.lure.level.1": true,
+    "allow-enchantments.minecraft.lure.level.2": true,
+    "allow-enchantments.minecraft.efficiency.level.1": true,
+    "allow-enchantments.minecraft.efficiency.level.2": true,
+    "allow-enchantments.minecraft.efficiency.level.3": true,
+    "allow-enchantments.minecraft.efficiency.level.4": true,
+    "allow-enchantments.minecraft.efficiency.level.5": true,
+    "allow-enchantments.minecraft.flame.level.1": true,
+    "allow-enchantments.minecraft.swift_sneak.level.3": true,
+    "allow-enchantments.minecraft.piercing.level.1": true,
+    "allow-enchantments.minecraft.swift_sneak.level.1": true,
+    "allow-enchantments.minecraft.swift_sneak.level.2": true,
+    "allow-enchantments.minecraft.impaling.level.2": true,
+    "allow-enchantments.minecraft.impaling.level.3": true,
+    "allow-enchantments.minecraft.piercing.level.4": true,
+    "allow-enchantments.minecraft.piercing.level.3": true,
+    "allow-enchantments.minecraft.impaling.level.1": true,
+    "allow-enchantments.minecraft.piercing.level.2": true,
+    "allow-enchantments.minecraft.aqua_affinity.level.1": true
+   },
+   {}
+  ],
+  "slimefun:MASSIVE_FLUFFY_BARREL": [
+   {
+    "capacity": 276480000,
+    "show-hologram": true,
+    "break-only-when-empty": false
+   },
+   {}
+  ],
+  "slimefun:MEDIUM_FLUFFY_BARREL": [
+   {
+    "capacity": 34560000,
+    "show-hologram": true,
+    "break-only-when-empty": false
+   },
+   {}
+  ],
+  "slimefun:MINI_FLUFFY_BARREL": [
+   {
+    "break-only-when-empty": false,
+    "capacity": 172800,
+    "show-hologram": true
+   },
+   {}
+  ],
+  "slimefun:MUSTARD_SEED_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:MUTTON_JERKY": [
+   {
+    "saturation-level": 6
+   },
+   {}
+  ],
+  "slimefun:NETHERITE_PLANT": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:NETHER_GOLD_PAN": [
+   {
+    "chance.QUARTZ": 50,
+    "chance.NETHER_WART": 10,
+    "chance.BLAZE_POWDER": 8,
+    "chance.GOLD_NUGGET": 25,
+    "chance.GLOWSTONE_DUST": 5,
+    "chance.GHAST_TEAR": 2
+   },
+   {}
+  ],
+  "slimefun:NTW_AUTO_CRAFTER": [
+   {},
+   {}
+  ],
+  "slimefun:NTW_BEST_PUSHER": [
+   {
+    "tick_rate": 1
+   },
+   {}
+  ],
+  "slimefun:NTW_CONTROLLER": [
+   {
+    "max_nodes": 2000
+   },
+   {}
+  ],
+  "slimefun:NTW_CONTROL_V": [
+   {
+    "tick_rate": 1
+   },
+   {}
+  ],
+  "slimefun:NTW_CONTROL_X": [
+   {
+    "tick_rate": 1
+   },
+   {}
+  ],
+  "slimefun:NTW_CRAFTING_GRID": [
+   {
+    "tick_rate": 1
+   },
+   {}
+  ],
+  "slimefun:NTW_EXPORT": [
+   {
+    "tick_rate": 1
+   },
+   {}
+  ],
+  "slimefun:NTW_GRABBER": [
+   {
+    "tick_rate": 1
+   },
+   {}
+  ],
+  "slimefun:NTW_GRID": [
+   {
+    "tick_rate": 1
+   },
+   {}
+  ],
+  "slimefun:NTW_IMPORT": [
+   {
+    "tick_rate": 1
+   },
+   {}
+  ],
+  "slimefun:NTW_MONITOR": [
+   {
+    "tick_rate": 1
+   },
+   {}
+  ],
+  "slimefun:NTW_POWER_OUTLET_1": [
+   {
+    "tick_rate": 1
+   },
+   {}
+  ],
+  "slimefun:NTW_POWER_OUTLET_2": [
+   {
+    "tick_rate": 1
+   },
+   {}
+  ],
+  "slimefun:NTW_PUSHER": [
+   {
+    "tick_rate": 1
+   },
+   {}
+  ],
+  "slimefun:NTW_TRASH": [
+   {
+    "tick_rate": 1
+   },
+   {}
+  ],
+  "slimefun:NTW_VACUUM": [
+   {
+    "tick_rate": 1,
+    "vacuum_range": 2
+   },
+   {}
+  ],
+  "slimefun:NTW_VANILLA_GRABBER": [
+   {
+    "tick_rate": 1
+   },
+   {}
+  ],
+  "slimefun:NTW_VANILLA_PUSHER": [
+   {
+    "tick_rate": 1
+   },
+   {}
+  ],
+  "slimefun:OAK_APPLE_SAPLING": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:OBSIDIAN_PLANT": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:ONION_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:ORANGE_SAPLING": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:ORE_CRUSHER": [
+   {
+    "double-ores": true
+   },
+   {}
+  ],
+  "slimefun:PEACH_SAPLING": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:PEAR_SAPLING": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:PICKAXE_OF_THE_SEEKER": [
+   {
+    "max-range": 5
+   },
+   {}
+  ],
+  "slimefun:PICKAXE_OF_VEIN_MINING": [
+   {
+    "max-blocks": 16
+   },
+   {}
+  ],
+  "slimefun:PINEAPPLE_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:PLUM_SAPLING": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:POMEGRANATE_SAPLING": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:PORK_JERKY": [
+   {
+    "saturation-level": 6
+   },
+   {}
+  ],
+  "slimefun:PORTABLE_TELEPORTER": [
+   {
+    "teleportation-cost": 10
+   },
+   {}
+  ],
+  "slimefun:PRODUCE_COLLECTOR": [
+   {
+    "range": 2
+   },
+   {
+    "getCapacity": 256,
+    "getEnergyConsumption": 16,
+    "getSpeed": 1
+   }
+  ],
+  "slimefun:PROGRAMMABLE_ANDROID_MINER": [
+   {
+    "reduced-block-updates": true,
+    "trigger-event-for-generators": false
+   },
+   {}
+  ],
+  "slimefun:QUARTZ_PLANT": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:RABBIT_JERKY": [
+   {
+    "saturation-level": 6
+   },
+   {}
+  ],
+  "slimefun:RASPBERRY_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:REDSTONE_PLANT": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:RED_BELL_PEPPER_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:REINFORCED_ALLOY_MULTI_TOOL": [
+   {
+    "mode.3.item": "GRAPPLING_HOOK",
+    "mode.0.item": "PORTABLE_CRAFTER",
+    "mode.0.enabled": true,
+    "mode.3.enabled": true,
+    "mode.1.enabled": true,
+    "mode.1.item": "MAGIC_EYE_OF_ENDER",
+    "mode.2.item": "STAFF_ELEMENTAL_WIND",
+    "mode.2.enabled": true
+   },
+   {}
+  ],
+  "slimefun:REINFORCED_SPAWNER": [
+   {
+    "allow-spawn-eggs": true
+   },
+   {}
+  ],
+  "slimefun:SCROLL_OF_DIMENSIONAL_TELEPOSITION": [
+   {
+    "radius": 10
+   },
+   {}
+  ],
+  "slimefun:SILVER_PLANT": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:SLIME_PLANT": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:SMALL_FLUFFY_BARREL": [
+   {
+    "show-hologram": true,
+    "break-only-when-empty": false,
+    "capacity": 17280000
+   },
+   {}
+  ],
+  "slimefun:SMELTERY": [
+   {
+    "fire-breaking-chance": 34
+   },
+   {}
+  ],
+  "slimefun:SOLAR_GENERATOR": [
+   {
+    "other-dimensions-use-night-energy": false
+   },
+   {
+    "getCapacity": 0
+   }
+  ],
+  "slimefun:SOLAR_GENERATOR_2": [
+   {
+    "other-dimensions-use-night-energy": false
+   },
+   {
+    "getCapacity": 0
+   }
+  ],
+  "slimefun:SOLAR_GENERATOR_3": [
+   {
+    "other-dimensions-use-night-energy": false
+   },
+   {
+    "getCapacity": 0
+   }
+  ],
+  "slimefun:SOLAR_GENERATOR_4": [
+   {
+    "other-dimensions-use-night-energy": false
+   },
+   {
+    "getCapacity": 0
+   }
+  ],
+  "slimefun:SOLAR_HELMET": [
+   {
+    "charge-amount": 0.1
+   },
+   {}
+  ],
+  "slimefun:SOLDER_MULTI_TOOL": [
+   {
+    "mode.0.enabled": true,
+    "mode.1.item": "MAGIC_EYE_OF_ENDER",
+    "mode.3.item": "GRAPPLING_HOOK",
+    "mode.2.item": "STAFF_ELEMENTAL_WIND",
+    "mode.3.enabled": true,
+    "mode.2.enabled": true,
+    "mode.0.item": "PORTABLE_CRAFTER",
+    "mode.1.enabled": true
+   },
+   {}
+  ],
+  "slimefun:STAFF_ELEMENTAL_WIND": [
+   {
+    "power": 4
+   },
+   {}
+  ],
+  "slimefun:STEEL_MULTI_TOOL": [
+   {
+    "mode.2.enabled": true,
+    "mode.2.item": "STAFF_ELEMENTAL_WIND",
+    "mode.3.item": "GRAPPLING_HOOK",
+    "mode.3.enabled": true,
+    "mode.0.enabled": true,
+    "mode.0.item": "PORTABLE_CRAFTER",
+    "mode.1.enabled": true,
+    "mode.1.item": "MAGIC_EYE_OF_ENDER"
+   },
+   {}
+  ],
+  "slimefun:STRANGE_NETHER_GOO": [
+   {
+    "barter-chance": 7
+   },
+   {}
+  ],
+  "slimefun:STRAWBERRY_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:SUPERHEATED_FURNACE": [
+   {
+    "break-only-when-empty": false
+   },
+   {}
+  ],
+  "slimefun:SWEET_POTATO_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:SWORD_OF_BEHEADING": [
+   {
+    "chance.CREEPER": 40,
+    "chance.PLAYER": 70,
+    "chance.PIGLIN": 40,
+    "chance.SKELETON": 40,
+    "chance.WITHER_SKELETON": 25,
+    "chance.ZOMBIE": 40
+   },
+   {}
+  ],
+  "slimefun:TEA_LEAF_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:TIN_PLANT": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:TOMATO_BUSH": [
+   {
+    "disable-bonemeal": false
+   },
+   {}
+  ],
+  "slimefun:TOOL_AXE_EXP": [
+   {
+    "damage-on-use": true,
+    "call-explosion-event": false
+   },
+   {}
+  ],
+  "slimefun:TOOL_HOE_EXP": [
+   {
+    "damage-on-use": true,
+    "call-explosion-event": false
+   },
+   {}
+  ],
+  "slimefun:TOOL_PICKAXE_EXP": [
+   {
+    "damage-on-use": true,
+    "call-explosion-event": false
+   },
+   {}
+  ],
+  "slimefun:TOOL_SHOVEL_EXP": [
+   {
+    "call-explosion-event": false,
+    "damage-on-use": true
+   },
+   {}
+  ],
+  "slimefun:TOOL_SWORD_EXP": [
+   {
+    "damage-on-use": true,
+    "call-explosion-event": false
+   },
+   {}
+  ],
+  "slimefun:ULTIMATE_SOLAR_HELMET": [
+   {
+    "charge-amount": 250.0
+   },
+   {}
+  ],
+  "slimefun:UPGRADED_EXPLOSIVE_PICKAXE": [
+   {
+    "call-explosion-event": false,
+    "break-from-center": false,
+    "trigger-other-plugins": true,
+    "damage-on-use": true
+   },
+   {}
+  ],
+  "slimefun:UPGRADED_EXPLOSIVE_SHOVEL": [
+   {
+    "call-explosion-event": false,
+    "break-from-center": false,
+    "trigger-other-plugins": true,
+    "damage-on-use": true
+   },
+   {}
+  ],
+  "slimefun:UPGRADED_LUMBER_AXE": [
+   {
+    "trigger-other-plugins": true
+   },
+   {}
+  ],
+  "slimefun:VANILLA_AUTO_CRAFTER": [
+   {},
+   {
+    "getCapacity": 256,
+    "getEnergyConsumption": 16
+   }
+  ],
+  "slimefun:WARP_PAD_CONFIGURATOR": [
+   {
+    "max-distance": 100
+   },
+   {}
+  ],
+  "slimefun:WATERING_CAN": [
+   {
+    "sugar-cane-success-chance": 0.3,
+    "tree-success-chance": 0.3,
+    "crop-success-chance": 0.3,
+    "exotic-garden-success-chance": 0.3,
+    "max-uses": 10
+   },
+   {}
+  ],
+  "slimefun:WATER_SPRINKLER": [
+   {
+    "particles": true,
+    "success-chance": 0.5
+   },
+   {
+    "getCapacity": 128,
+    "getEnergyConsumption": 16
+   }
+  ]
+ }
+}

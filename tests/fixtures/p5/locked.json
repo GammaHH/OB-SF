@@ -1,0 +1,999 @@
+{
+  "provider_id": "slimefun5",
+  "source": {
+    "repository": "Slimefun5/Slimefun5",
+    "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+    "sourcePrefix": "core/src/main/java",
+    "ref": "v5.3.3"
+  },
+  "stats": {
+    "parsedJavaFiles": 799,
+    "registrations": 559,
+    "resolvedItemIds": 489,
+    "items": 473,
+    "recipes": 1209,
+    "unresolved": 164,
+    "machineRecipes": 828,
+    "resolvedMachineCalls": 151,
+    "helperCallsResolved": 39,
+    "helperCallsSkippedByVersion": 0,
+    "helperRecipesAdded": 78,
+    "dustDispatchSources": 8,
+    "dustDispatchRecipesAdded": 40,
+    "staticListRecipesAdded": 37,
+    "staticListPendingSections": 0,
+    "tagLoopRecipesAdded": 81,
+    "refineryRecipesAdded": 1,
+    "multiBlockListRecipesAdded": 46,
+    "multiBlockListPendingSections": 0,
+    "grinderRegistrationRecipesAdded": 21,
+    "smelteryNonDustRecipesAdded": 4,
+    "machineDuplicateCandidates": 3,
+    "rgbStackDefinitionsResolved": 5,
+    "minecraftNameBackfills": 53,
+    "pendingMachineHelperSites": 0,
+    "confirmedMachineRegistrations": 32,
+    "multiOutputMachineEvidence": 2,
+    "pendingMachineCalls": 18,
+    "unresolvedRegistrationStages": {
+      "RECEIVER": 48,
+      "CONSTRUCTOR": 11,
+      "MACHINE_SEMANTICS": 30,
+      "INGREDIENTS": 4,
+      "OUTPUT": 14,
+      "SUBCLASS_BEHAVIOR": 26,
+      "RECIPE_TYPE": 2
+    },
+    "missingItemIds": 70,
+    "missingNames": 0,
+    "localizedItems": 473,
+    "missingLocalizedNames": 0,
+    "multipleRecipes": 342,
+    "missingRecipeTypes": 2,
+    "unresolvedConstructors": 11,
+    "unresolvedIngredients": 4,
+    "internalRegistrationCalls": 11,
+    "syntaxErrors": 0,
+    "OK": 0,
+    "OK_BRANCH": 0,
+    "REVIEW": 1303,
+    "UNSUPPORTED": 59,
+    "SPECIAL": 11,
+    "ERROR": 0
+  },
+  "astSHA256": "5b2e74dbefc8a3d883c2c2607ae98c7e8d9baf1c8aaea09ce784ba422ca13fac",
+  "sf5ResourceTags": {
+    "AUTO_CRAFTER_SUPPORTED_STORAGE_BLOCKS": {
+      "values": [
+        "#slimefun:shulker_boxes",
+        "minecraft:chest",
+        "minecraft:trapped_chest",
+        "minecraft:barrel"
+      ],
+      "file": "core/src/main/resources/tags/auto_crafter_supported_storage_blocks.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "8be29778c7db69103e0e95680d27bbcfbb9f6b737c246a0f789da69f18b5f051"
+    },
+    "BLOCK_PLACER_IGNORED_MATERIALS": {
+      "values": [
+        "#slimefun:sensitive_materials",
+        "#slimefun:tall_flowers",
+        "#slimefun:mushrooms",
+        "#slimefun:wool_carpets",
+        "#minecraft:beds",
+        "#minecraft:buttons",
+        "#minecraft:signs",
+        "#minecraft:doors",
+        "#minecraft:rails",
+        "#minecraft:small_flowers",
+        "#minecraft:coral_blocks",
+        "#minecraft:corals",
+        "#minecraft:banners",
+        "minecraft:sugar_cane",
+        "minecraft:cactus",
+        "minecraft:bamboo",
+        "minecraft:vine",
+        "minecraft:ladder",
+        "minecraft:chorus_plant",
+        "minecraft:chorus_flower",
+        "minecraft:snow",
+        "minecraft:lever",
+        "minecraft:repeater",
+        "minecraft:tripwire_hook",
+        "minecraft:lily_pad",
+        "minecraft:dead_bush",
+        "minecraft:fern",
+        "minecraft:sea_pickle",
+        "minecraft:nether_wart",
+        "minecraft:seagrass",
+        "minecraft:tall_seagrass",
+        "minecraft:kelp",
+        "minecraft:bell",
+        "minecraft:lantern",
+        {
+          "id": "minecraft:grass",
+          "required": false
+        },
+        {
+          "id": "minecraft:soul_lantern",
+          "required": false
+        },
+        {
+          "id": "minecraft:nether_sprouts",
+          "required": false
+        },
+        {
+          "id": "minecraft:crimson_roots",
+          "required": false
+        },
+        {
+          "id": "minecraft:twisting_vines",
+          "required": false
+        },
+        {
+          "id": "minecraft:warped_roots",
+          "required": false
+        },
+        {
+          "id": "minecraft:weeping_vines",
+          "required": false
+        },
+        {
+          "id": "minecraft:short_grass",
+          "required": false
+        }
+      ],
+      "file": "core/src/main/resources/tags/block_placer_ignored_materials.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "03a51af155c62a248e63115bf7b039c60a85fe631781703ae47432e6079235ad"
+    },
+    "CARGO_SUPPORTED_STORAGE_BLOCKS": {
+      "values": [
+        "#slimefun:shulker_boxes",
+        "minecraft:chest",
+        "minecraft:trapped_chest",
+        "minecraft:barrel",
+        "minecraft:copper_chest",
+        "minecraft:exposed_copper_chest",
+        "minecraft:weathered_copper_chest",
+        "minecraft:oxidized_copper_chest",
+        "minecraft:waxed_copper_chest",
+        "minecraft:waxed_exposed_copper_chest",
+        "minecraft:waxed_weathered_copper_chest",
+        "minecraft:waxed_oxidized_copper_chest",
+        "minecraft:furnace",
+        "minecraft:dispenser",
+        "minecraft:dropper",
+        "minecraft:hopper",
+        "minecraft:brewing_stand",
+        "minecraft:blast_furnace",
+        "minecraft:smoker"
+      ],
+      "file": "core/src/main/resources/tags/cargo_supported_storage_blocks.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "fe0a31daf711e63acec5c0561fff47645da0bc41cb783c35ab7e895b718c10a0"
+    },
+    "CAVEMAN_TALISMAN_TRIGGERS": {
+      "values": [
+        "#slimefun:ores",
+        {
+          "id": "minecraft:ancient_debris",
+          "required": false
+        }
+      ],
+      "file": "core/src/main/resources/tags/caveman_talisman_triggers.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "1dd4528dc15b0a1aad2c67220ba3d4e6e265fe64ed6cb8ebaab91a1affebec1a"
+    },
+    "CLIMBING_PICK_STRONG_SURFACES": {
+      "values": [
+        "#slimefun:ice_variants",
+        "#slimefun:terracotta",
+        "#slimefun:stone_variants",
+        "minecraft:netherrack",
+        {
+          "id": "minecraft:blackstone",
+          "required": false
+        },
+        {
+          "id": "minecraft:basalt",
+          "required": false
+        },
+        {
+          "id": "minecraft:calcite",
+          "required": false
+        },
+        {
+          "id": "minecraft:deepslate",
+          "required": false
+        },
+        {
+          "id": "minecraft:dripstone_block",
+          "required": false
+        },
+        {
+          "id": "minecraft:smooth_basalt",
+          "required": false
+        },
+        {
+          "id": "minecraft:tuff",
+          "required": false
+        }
+      ],
+      "file": "core/src/main/resources/tags/climbing_pick_strong_surfaces.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "2f0182ac178da7d096d29bffce66dcede476e7d7c07e62225ed7c2b1ac668009"
+    },
+    "CLIMBING_PICK_SURFACES": {
+      "values": [
+        "#slimefun:climbing_pick_strong_surfaces",
+        "#slimefun:climbing_pick_weak_surfaces"
+      ],
+      "file": "core/src/main/resources/tags/climbing_pick_surfaces.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "64a2fe5457cf140424453470501f8f99f4bdb752a55e87dd7714900527bdd6ad"
+    },
+    "CLIMBING_PICK_WEAK_SURFACES": {
+      "values": [
+        "#slimefun:concrete_powders",
+        "#minecraft:sand",
+        "minecraft:gravel",
+        "minecraft:clay",
+        {
+          "id": "minecraft:skulk",
+          "required": false
+        }
+      ],
+      "file": "core/src/main/resources/tags/climbing_pick_weak_surfaces.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "d2f625d64a7a5e284f3f6e4b2e483eb538e1177943b2871d06320e8a73c97fde"
+    },
+    "COMMAND_BLOCKS": {
+      "values": [
+        "minecraft:command_block",
+        "minecraft:chain_command_block",
+        "minecraft:repeating_command_block"
+      ],
+      "file": "core/src/main/resources/tags/command_blocks.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "9b663d3259f5e16c318d9ed79f9956e2a2fcd1a855d05fc93698f4129c893782"
+    },
+    "CONCRETE_POWDERS": {
+      "values": [
+        "minecraft:white_concrete_powder",
+        "minecraft:orange_concrete_powder",
+        "minecraft:magenta_concrete_powder",
+        "minecraft:light_blue_concrete_powder",
+        "minecraft:yellow_concrete_powder",
+        "minecraft:lime_concrete_powder",
+        "minecraft:pink_concrete_powder",
+        "minecraft:gray_concrete_powder",
+        "minecraft:light_gray_concrete_powder",
+        "minecraft:cyan_concrete_powder",
+        "minecraft:purple_concrete_powder",
+        "minecraft:blue_concrete_powder",
+        "minecraft:brown_concrete_powder",
+        "minecraft:green_concrete_powder",
+        "minecraft:red_concrete_powder",
+        "minecraft:black_concrete_powder"
+      ],
+      "file": "core/src/main/resources/tags/concrete_powders.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "ee19b738e1d1b63e675743a4b7844f45cca9d5935f43569452b0fef81d158404"
+    },
+    "CROP_GROWTH_ACCELERATOR_BLOCKS": {
+      "values": [
+        {
+          "id": "#minecraft:crops",
+          "required": false
+        },
+        "minecraft:beetroots",
+        "minecraft:carrots",
+        "minecraft:potatoes",
+        "minecraft:wheat",
+        "minecraft:melon_stem",
+        "minecraft:pumpkin_stem",
+        "minecraft:nether_wart",
+        "minecraft:cocoa",
+        "minecraft:sweet_berry_bush"
+      ],
+      "file": "core/src/main/resources/tags/crop_growth_accelerator_blocks.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "fed21e37bc889c75ce241fdd5479f5c3f14ad1df7d4ddcce341ca07de9c2c135"
+    },
+    "DEEPSLATE_ORES": {
+      "values": [
+        {
+          "id": "minecraft:deepslate_coal_ore",
+          "required": false
+        },
+        {
+          "id": "minecraft:deepslate_iron_ore",
+          "required": false
+        },
+        {
+          "id": "minecraft:deepslate_copper_ore",
+          "required": false
+        },
+        {
+          "id": "minecraft:deepslate_gold_ore",
+          "required": false
+        },
+        {
+          "id": "minecraft:deepslate_redstone_ore",
+          "required": false
+        },
+        {
+          "id": "minecraft:deepslate_emerald_ore",
+          "required": false
+        },
+        {
+          "id": "minecraft:deepslate_lapis_ore",
+          "required": false
+        },
+        {
+          "id": "minecraft:deepslate_diamond_ore",
+          "required": false
+        }
+      ],
+      "file": "core/src/main/resources/tags/deepslate_ores.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "9fdb4fe3a09d03d62dd18a07bebc857e5b409c696843d1821d83537b9e9556fa"
+    },
+    "DIRT_VARIANTS": {
+      "values": [
+        "minecraft:dirt",
+        "minecraft:coarse_dirt",
+        "minecraft:grass_block",
+        {
+          "id": "minecraft:grass_path",
+          "required": false
+        },
+        {
+          "id": "minecraft:dirt_path",
+          "required": false
+        },
+        {
+          "id": "minecraft:rooted_dirt",
+          "required": false
+        },
+        {
+          "id": "minecraft:mud",
+          "required": false
+        },
+        "minecraft:farmland",
+        "minecraft:podzol",
+        "minecraft:mycelium"
+      ],
+      "file": "core/src/main/resources/tags/dirt_variants.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "b2208f131f2c91109472569247f40777be20030e6c54235aeb2b21c316f38bb9"
+    },
+    "ENHANCED_FURNACE_LUCK_MATERIALS": {
+      "values": [
+        "#slimefun:ores",
+        "#slimefun:raw_metals"
+      ],
+      "file": "core/src/main/resources/tags/enhanced_furnace_luck_materials.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "55bc7e92b115d7b428419c0f9719f198301556fcfd5eb8950f74c2d9aadb2e4d"
+    },
+    "EXPLOSIVE_SHOVEL_BLOCKS": {
+      "values": [
+        "#minecraft:sand",
+        "#slimefun:concrete_powders",
+        "#slimefun:dirt_variants",
+        "minecraft:snow",
+        "minecraft:snow_block",
+        "minecraft:gravel",
+        "minecraft:clay",
+        "minecraft:soul_sand",
+        {
+          "id": "minecraft:soul_soil",
+          "required": false
+        }
+      ],
+      "file": "core/src/main/resources/tags/explosive_shovel_blocks.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "11cbc8c9dcc293a9e6030c5477c6c90030ec09db08d080de2a77cb6a02aae826"
+    },
+    "FARMER_TALISMAN_TRIGGERS": {
+      "values": [
+        {
+          "id": "#minecraft:crops",
+          "required": false
+        },
+        "minecraft:beetroots",
+        "minecraft:carrots",
+        "minecraft:potatoes",
+        "minecraft:wheat",
+        "minecraft:cocoa",
+        "minecraft:sweet_berry_bush",
+        "minecraft:melon"
+      ],
+      "file": "core/src/main/resources/tags/farmer_talisman_triggers.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "fe40f283fe7080da2d7de659123fb5a4013fa5362f68817e38554c049d07be67"
+    },
+    "FLUID_SENSITIVE_MATERIALS": {
+      "values": [
+        "#minecraft:saplings",
+        "minecraft:player_head",
+        "minecraft:player_wall_head"
+      ],
+      "file": "core/src/main/resources/tags/fluid_sensitive_materials.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "ed19f6c1861962f37b84d1458be27b1a2b44cef1983012a36ccb480139e531d9"
+    },
+    "FUNGUS_SOIL": {
+      "values": [
+        "#slimefun:dirt_variants",
+        {
+          "id": "minecraft:soul_soil",
+          "required": false
+        },
+        {
+          "id": "minecraft:crimson_nylium",
+          "required": false
+        },
+        {
+          "id": "minecraft:warped_nylium",
+          "required": false
+        }
+      ],
+      "file": "core/src/main/resources/tags/fungus_soil.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "360c1f2aab8e48c51eb9209f5abd6d656655cf0c459735b9d9e2d5c1962b5d6e"
+    },
+    "GLASS": {
+      "values": [
+        "#slimefun:glass_blocks",
+        "#slimefun:glass_panes"
+      ],
+      "file": "core/src/main/resources/tags/glass.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "79174c783b0049f42a80d0a3b2afa244837672ebb11c0db27d4c1f529b2c891d"
+    },
+    "GLASS_BLOCKS": {
+      "values": [
+        "minecraft:glass",
+        "minecraft:white_stained_glass",
+        "minecraft:orange_stained_glass",
+        "minecraft:magenta_stained_glass",
+        "minecraft:light_blue_stained_glass",
+        "minecraft:yellow_stained_glass",
+        "minecraft:lime_stained_glass",
+        "minecraft:pink_stained_glass",
+        "minecraft:gray_stained_glass",
+        "minecraft:light_gray_stained_glass",
+        "minecraft:cyan_stained_glass",
+        "minecraft:purple_stained_glass",
+        "minecraft:blue_stained_glass",
+        "minecraft:brown_stained_glass",
+        "minecraft:green_stained_glass",
+        "minecraft:red_stained_glass",
+        "minecraft:black_stained_glass",
+        {
+          "id": "minecraft:tinted_glass",
+          "required": false
+        }
+      ],
+      "file": "core/src/main/resources/tags/glass_blocks.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "b24c1c998c2a2a72518c0def42eb4dead3b1b11f21a0b3638d99c11b0705b93a"
+    },
+    "GLASS_PANES": {
+      "values": [
+        "minecraft:glass_pane",
+        "minecraft:white_stained_glass_pane",
+        "minecraft:orange_stained_glass_pane",
+        "minecraft:magenta_stained_glass_pane",
+        "minecraft:light_blue_stained_glass_pane",
+        "minecraft:yellow_stained_glass_pane",
+        "minecraft:lime_stained_glass_pane",
+        "minecraft:pink_stained_glass_pane",
+        "minecraft:gray_stained_glass_pane",
+        "minecraft:light_gray_stained_glass_pane",
+        "minecraft:cyan_stained_glass_pane",
+        "minecraft:purple_stained_glass_pane",
+        "minecraft:blue_stained_glass_pane",
+        "minecraft:brown_stained_glass_pane",
+        "minecraft:green_stained_glass_pane",
+        "minecraft:red_stained_glass_pane",
+        "minecraft:black_stained_glass_pane"
+      ],
+      "file": "core/src/main/resources/tags/glass_panes.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "6d4eb2feffc3619e4f477f0be21dc260504a494cd6c641cc816dabb55cc82c15"
+    },
+    "GRAVITY_AFFECTED_BLOCKS": {
+      "values": [
+        "minecraft:dragon_egg",
+        "minecraft:gravel",
+        "minecraft:sand",
+        "minecraft:red_sand",
+        "minecraft:scaffolding",
+        "#minecraft:anvil",
+        "#slimefun:concrete_powders",
+        {
+          "id": "minecraft:pointed_dripstone",
+          "required": false
+        }
+      ],
+      "file": "core/src/main/resources/tags/gravity_affected_blocks.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "c0622296e62307453b44f2054a59d6b615fb30b82bf3a0e699302cb46e5921ad"
+    },
+    "ICE_VARIANTS": {
+      "values": [
+        "minecraft:ice",
+        "minecraft:packed_ice",
+        "minecraft:frosted_ice",
+        "minecraft:blue_ice"
+      ],
+      "file": "core/src/main/resources/tags/ice_variants.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "2d502d10c621c72ae129ef1f7bbbe4cbb53057ab9192f3fcc9ec514208a096b8"
+    },
+    "INDUSTRIAL_MINER_ORES": {
+      "values": [
+        "#slimefun:ores",
+        {
+          "id": "minecraft:gilded_blackstone",
+          "required": false
+        }
+      ],
+      "file": "core/src/main/resources/tags/industrial_miner_ores.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "2d07054258cac9bae830e510fc223ef447b91cdea8bb9f4405967333b1c64755"
+    },
+    "LEATHER_ARMOR": {
+      "values": [
+        "minecraft:leather_helmet",
+        "minecraft:leather_chestplate",
+        "minecraft:leather_leggings",
+        "minecraft:leather_boots"
+      ],
+      "file": "core/src/main/resources/tags/leather_armor.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "2dad34683614c5b876531dfc6cbc541e31fea34a73cfc725771bb9e04bea3c75"
+    },
+    "MANGROVE_BASE_BLOCKS": {
+      "values": [
+        "#slimefun:dirt_variants",
+        "minecraft:clay",
+        {
+          "id": "minecraft:mud",
+          "required": false
+        }
+      ],
+      "file": "core/src/main/resources/tags/mangrove_base_blocks.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "44ae741f5b90016e8e63b6dd4a1f67731954a629390986e5f56e883c71f063d6"
+    },
+    "MINER_TALISMAN_TRIGGERS": {
+      "values": [
+        "#slimefun:ores",
+        {
+          "id": "minecraft:gilded_blackstone",
+          "required": false
+        }
+      ],
+      "file": "core/src/main/resources/tags/miner_talisman_triggers.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "310a9dbcb427ae051e26ea6990c1598dd5ff87a7fea1fb4355dcf9506af1adfe"
+    },
+    "MUSHROOMS": {
+      "values": [
+        "minecraft:red_mushroom",
+        "minecraft:brown_mushroom",
+        {
+          "id": "minecraft:crimson_fungus",
+          "required": false
+        },
+        {
+          "id": "minecraft:warped_fungus",
+          "required": false
+        }
+      ],
+      "file": "core/src/main/resources/tags/mushrooms.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "7ded05b27ec0220302a96c0df9288a959b5e8784cd7f2bffb8b1c933b4337d4d"
+    },
+    "NETHER_ORES": {
+      "values": [
+        "minecraft:nether_quartz_ore",
+        {
+          "id": "minecraft:nether_gold_ore",
+          "required": false
+        }
+      ],
+      "file": "core/src/main/resources/tags/nether_ores.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "4b5415e452da5743135188a28692e57e61505c0f6053eb7e969da10bd53c01a6"
+    },
+    "ORES": {
+      "values": [
+        "#slimefun:stone_ores",
+        "#slimefun:deepslate_ores",
+        "#slimefun:nether_ores"
+      ],
+      "file": "core/src/main/resources/tags/ores.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "5d3c18afda54139670f34dd134e86add6847bc58bf065f68b17030396dd65a1c"
+    },
+    "PICKAXE_OF_THE_SEEKER_BLOCKS": {
+      "values": [
+        "#slimefun:ores",
+        {
+          "id": "minecraft:ancient_debris",
+          "required": false
+        }
+      ],
+      "file": "core/src/main/resources/tags/pickaxe_of_the_seeker_blocks.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "1dd4528dc15b0a1aad2c67220ba3d4e6e265fe64ed6cb8ebaab91a1affebec1a"
+    },
+    "PICKAXE_OF_VEIN_MINING_BLOCKS": {
+      "values": [
+        "#slimefun:ores",
+        {
+          "id": "minecraft:ancient_debris",
+          "required": false
+        }
+      ],
+      "file": "core/src/main/resources/tags/pickaxe_of_vein_mining_blocks.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "1dd4528dc15b0a1aad2c67220ba3d4e6e265fe64ed6cb8ebaab91a1affebec1a"
+    },
+    "PRESSURE_PLATES": {
+      "values": [
+        "#minecraft:wooden_pressure_plates",
+        "minecraft:stone_pressure_plate",
+        "minecraft:light_weighted_pressure_plate",
+        "minecraft:heavy_weighted_pressure_plate",
+        {
+          "id": "#minecraft:pressure_plates",
+          "required": false
+        }
+      ],
+      "file": "core/src/main/resources/tags/pressure_plates.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "88b55de72de3328a6b0035ee997e056994f44fa05cdd2c53751e28fa770f278b"
+    },
+    "RAW_METALS": {
+      "values": [
+        {
+          "id": "minecraft:raw_iron",
+          "required": false
+        },
+        {
+          "id": "minecraft:raw_gold",
+          "required": false
+        },
+        {
+          "id": "minecraft:raw_copper",
+          "required": false
+        }
+      ],
+      "file": "core/src/main/resources/tags/raw_metals.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "898bebefb1f0a070af63cd9c57c7b22b0add0ea17a1b88fda9e47cfaea7f8d68"
+    },
+    "SENSITIVE_MATERIALS": {
+      "values": [
+        "#minecraft:saplings",
+        "#slimefun:torches",
+        "#slimefun:pressure_plates",
+        "minecraft:cake"
+      ],
+      "file": "core/src/main/resources/tags/sensitive_materials.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "cbf017825dea782f94b2cd958d6a17904ee0a25de045bec58546d2da4b8669dc"
+    },
+    "SHULKER_BOXES": {
+      "values": [
+        "minecraft:shulker_box",
+        "minecraft:white_shulker_box",
+        "minecraft:orange_shulker_box",
+        "minecraft:magenta_shulker_box",
+        "minecraft:light_blue_shulker_box",
+        "minecraft:yellow_shulker_box",
+        "minecraft:lime_shulker_box",
+        "minecraft:pink_shulker_box",
+        "minecraft:gray_shulker_box",
+        "minecraft:light_gray_shulker_box",
+        "minecraft:cyan_shulker_box",
+        "minecraft:purple_shulker_box",
+        "minecraft:blue_shulker_box",
+        "minecraft:brown_shulker_box",
+        "minecraft:green_shulker_box",
+        "minecraft:red_shulker_box",
+        "minecraft:black_shulker_box"
+      ],
+      "file": "core/src/main/resources/tags/shulker_boxes.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "da2c6b50bcf53892cc15b8f7f2068b217176049a3eb797b9a0c1b00d9ad33f2d"
+    },
+    "SMELTERS_PICKAXE_BLOCKS": {
+      "values": [
+        "#slimefun:ores",
+        {
+          "id": "minecraft:ancient_debris",
+          "required": false
+        }
+      ],
+      "file": "core/src/main/resources/tags/smelters_pickaxe_blocks.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "cebf6562191e6235f5296112580ee35e51b07db989b3718b8ffbdc50410bf65c"
+    },
+    "SPAWN_EGGS": {
+      "values": [
+        {
+          "id": "minecraft:axolotl_spawn_egg",
+          "required": false
+        },
+        "minecraft:bat_spawn_egg",
+        {
+          "id": "minecraft:bee_spawn_egg",
+          "required": false
+        },
+        "minecraft:blaze_spawn_egg",
+        "minecraft:cave_spider_spawn_egg",
+        "minecraft:cat_spawn_egg",
+        "minecraft:chicken_spawn_egg",
+        "minecraft:cod_spawn_egg",
+        "minecraft:cow_spawn_egg",
+        "minecraft:creeper_spawn_egg",
+        "minecraft:dolphin_spawn_egg",
+        "minecraft:donkey_spawn_egg",
+        "minecraft:drowned_spawn_egg",
+        "minecraft:elder_guardian_spawn_egg",
+        "minecraft:enderman_spawn_egg",
+        "minecraft:endermite_spawn_egg",
+        "minecraft:evoker_spawn_egg",
+        "minecraft:fox_spawn_egg",
+        "minecraft:ghast_spawn_egg",
+        {
+          "id": "minecraft:glow_squid_spawn_egg",
+          "required": false
+        },
+        {
+          "id": "minecraft:goat_spawn_egg",
+          "required": false
+        },
+        "minecraft:guardian_spawn_egg",
+        {
+          "id": "minecraft:hoglin_spawn_egg",
+          "required": false
+        },
+        "minecraft:horse_spawn_egg",
+        "minecraft:husk_spawn_egg",
+        "minecraft:llama_spawn_egg",
+        "minecraft:magma_cube_spawn_egg",
+        "minecraft:mooshroom_spawn_egg",
+        "minecraft:mule_spawn_egg",
+        "minecraft:ocelot_spawn_egg",
+        "minecraft:panda_spawn_egg",
+        "minecraft:parrot_spawn_egg",
+        "minecraft:phantom_spawn_egg",
+        "minecraft:pig_spawn_egg",
+        {
+          "id": "minecraft:piglin_spawn_egg",
+          "required": false
+        },
+        {
+          "id": "minecraft:piglin_brute_spawn_egg",
+          "required": false
+        },
+        "minecraft:pillager_spawn_egg",
+        "minecraft:polar_bear_spawn_egg",
+        "minecraft:pufferfish_spawn_egg",
+        "minecraft:rabbit_spawn_egg",
+        "minecraft:ravager_spawn_egg",
+        "minecraft:salmon_spawn_egg",
+        "minecraft:sheep_spawn_egg",
+        "minecraft:shulker_spawn_egg",
+        "minecraft:silverfish_spawn_egg",
+        "minecraft:skeleton_spawn_egg",
+        "minecraft:skeleton_horse_spawn_egg",
+        "minecraft:slime_spawn_egg",
+        "minecraft:spider_spawn_egg",
+        "minecraft:squid_spawn_egg",
+        "minecraft:stray_spawn_egg",
+        {
+          "id": "minecraft:strider_spawn_egg",
+          "required": false
+        },
+        "minecraft:trader_llama_spawn_egg",
+        "minecraft:tropical_fish_spawn_egg",
+        "minecraft:turtle_spawn_egg",
+        "minecraft:vex_spawn_egg",
+        "minecraft:villager_spawn_egg",
+        "minecraft:vindicator_spawn_egg",
+        "minecraft:wandering_trader_spawn_egg",
+        "minecraft:witch_spawn_egg",
+        "minecraft:wither_skeleton_spawn_egg",
+        "minecraft:wolf_spawn_egg",
+        {
+          "id": "minecraft:zoglin_spawn_egg",
+          "required": false
+        },
+        "minecraft:zombie_spawn_egg",
+        "minecraft:zombie_horse_spawn_egg",
+        "minecraft:zombie_villager_spawn_egg",
+        {
+          "id": "minecraft:zombified_piglin_spawn_egg",
+          "required": false
+        },
+        {
+          "id": "minecraft:zombified_piglin_spawn_egg",
+          "required": false
+        }
+      ],
+      "file": "core/src/main/resources/tags/spawn_eggs.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "d46651f59365a11c9814fc546d85ba097192c8b0475fd91fcf4a65d5d9ec6e96"
+    },
+    "STONE_ORES": {
+      "values": [
+        "minecraft:coal_ore",
+        "minecraft:iron_ore",
+        {
+          "id": "minecraft:copper_ore",
+          "required": false
+        },
+        "minecraft:gold_ore",
+        "minecraft:redstone_ore",
+        "minecraft:emerald_ore",
+        "minecraft:lapis_ore",
+        "minecraft:diamond_ore"
+      ],
+      "file": "core/src/main/resources/tags/stone_ores.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "948961d4f9fde79432e7f3502748aeddafaac956f178852a73a0b2e35bbd89c1"
+    },
+    "STONE_VARIANTS": {
+      "values": [
+        "minecraft:stone",
+        "minecraft:granite",
+        "minecraft:andesite",
+        "minecraft:diorite"
+      ],
+      "file": "core/src/main/resources/tags/stone_variants.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "1a21e122c7d0aaf14f12356d1443b2f18147d10bee5e1ab7eae419e80004a6a4"
+    },
+    "TALL_FLOWERS": {
+      "values": [
+        "minecraft:lilac",
+        "minecraft:rose_bush",
+        "minecraft:peony",
+        "minecraft:tall_grass",
+        "minecraft:large_fern",
+        "minecraft:sunflower"
+      ],
+      "file": "core/src/main/resources/tags/tall_flowers.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "c9d46ee731be46e9cc054d376558caa9ea1b6f6bd4c559849796c2ccb6160b58"
+    },
+    "TERRACOTTA": {
+      "values": [
+        "minecraft:terracotta",
+        "minecraft:white_terracotta",
+        "minecraft:orange_terracotta",
+        "minecraft:magenta_terracotta",
+        "minecraft:light_blue_terracotta",
+        "minecraft:yellow_terracotta",
+        "minecraft:lime_terracotta",
+        "minecraft:pink_terracotta",
+        "minecraft:gray_terracotta",
+        "minecraft:light_gray_terracotta",
+        "minecraft:cyan_terracotta",
+        "minecraft:purple_terracotta",
+        "minecraft:blue_terracotta",
+        "minecraft:brown_terracotta",
+        "minecraft:green_terracotta",
+        "minecraft:red_terracotta",
+        "minecraft:black_terracotta"
+      ],
+      "file": "core/src/main/resources/tags/terracotta.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "6d97a1031f0798676be8afe64be7606606b8dce15305934c51be454c09870ae3"
+    },
+    "TILE_ENTITIES": {
+      "values": [
+        "#slimefun:shulker_boxes",
+        "#minecraft:signs",
+        "#minecraft:banners",
+        "#minecraft:beds",
+        "minecraft:chest",
+        "minecraft:trapped_chest",
+        "minecraft:barrel",
+        "minecraft:furnace",
+        "minecraft:dispenser",
+        "minecraft:dropper",
+        "minecraft:hopper",
+        "minecraft:brewing_stand",
+        "minecraft:blast_furnace",
+        "minecraft:smoker",
+        "minecraft:beacon",
+        "minecraft:spawner",
+        "minecraft:note_block",
+        "minecraft:jukebox",
+        "minecraft:enchanting_table",
+        "minecraft:end_portal",
+        "minecraft:ender_chest",
+        "minecraft:command_block",
+        "minecraft:structure_block",
+        "minecraft:end_gateway",
+        "minecraft:comparator",
+        "minecraft:conduit",
+        "minecraft:bell",
+        "minecraft:daylight_detector",
+        "minecraft:player_head",
+        "minecraft:player_wall_head",
+        {
+          "id": "minecraft:soul_campfire",
+          "required": false
+        },
+        {
+          "id": "minecraft:lectern",
+          "required": false
+        }
+      ],
+      "file": "core/src/main/resources/tags/tile_entities.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "0c0e6045cf98cb2ca035653cddb54c0b5e54b14a9d3ecadce59cb0c8064f76d0"
+    },
+    "TORCHES": {
+      "values": [
+        "minecraft:torch",
+        "minecraft:redstone_torch",
+        {
+          "id": "minecraft:soul_torch",
+          "required": false
+        }
+      ],
+      "file": "core/src/main/resources/tags/torches.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "0871f229a358bd8fcee9811aac6351eea7530c39634f228de162bf3761f1b9dd"
+    },
+    "UNBREAKABLE_MATERIALS": {
+      "values": [
+        "#slimefun:command_blocks",
+        "minecraft:bedrock",
+        "minecraft:barrier",
+        "minecraft:nether_portal",
+        "minecraft:end_portal",
+        "minecraft:end_portal_frame",
+        "minecraft:end_gateway",
+        "minecraft:structure_block",
+        "minecraft:structure_void",
+        {
+          "id": "minecraft:jigsaw",
+          "required": false
+        }
+      ],
+      "file": "core/src/main/resources/tags/unbreakable_materials.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "46a28e40c3e8f761275e58528a7a601e6ba3fc394c0cee84fa135a2099e6177f"
+    },
+    "WOOL_CARPETS": {
+      "values": [
+        {
+          "id": "#minecraft:carpets",
+          "required": false
+        },
+        {
+          "id": "#minecraft:wool_carpets",
+          "required": false
+        }
+      ],
+      "file": "core/src/main/resources/tags/wool_carpets.json",
+      "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "sha256": "fc953ad1f68a26d9dd5f04d7363778074be58e2addb034089e64bf32094a9dc8"
+    }
+  },
+  "sf5ResourceTagsSHA256": "bd7860be24e8d2f65302fb7bc9321cbe567e46d569c8ffb2a9483f4a91d0d714"
+}

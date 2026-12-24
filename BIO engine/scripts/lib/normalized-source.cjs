@@ -5,6 +5,7 @@ const { parseChance } = require('../../BIO 相關模組/搜尋介面模塊/bio_r
 const { scopeLine, compatibilityLine } = require('./registration-evidence-scope.cjs');
 const digest = value => 'sha256:' + createHash('sha256').update(JSON.stringify(value)).digest('hex');
 function normalizedSource(input) {
+    if(input?.conditionalSidecar || input?.signatures)throw Error('CONDITIONAL_ISOLATION');
     if (input?.schemaVersion !== undefined && input.schemaVersion !== 1) throw new Error('不支援的 Normalized schemaVersion');
     if (!['OB-SF Normalized Recipe V1','OB-SF Minecraft Normalized Recipe V1'].includes(input?.schema) || !Array.isArray(input.items))
         throw new Error('不支援的 Normalized Recipe schema');
@@ -26,6 +27,8 @@ function normalizedSource(input) {
         ids.add(item.id);
         const recipes = new Set();
         for (const recipe of item.recipes) {
+            if (recipe.ref?.startsWith('conditional:') || recipe.scope==='REGISTRATION_ONLY' && recipe.expr ||
+                recipe.conditionalSidecar || recipe.conditionalRef) throw Error('CONDITIONAL_ISOLATION');
             if (Object.hasOwn(recipe, 'chance')) {
                 const { numerator, denominator } = recipe.chance || {};
                 const chance = Number.isSafeInteger(numerator) && Number.isSafeInteger(denominator)
@@ -69,6 +72,8 @@ function renderNormalizedReview(registry, existing = {}, { sourcePath, formalInd
     const lines = ['---','type: bio-recipe-review','source_adapter: normalized', 'sourceFingerprint: ' + registry.fingerprint,'---','',
         '# BIO Recipe Review','', '逐項填入名稱與正式資料夾，並選一條路線。勾選配方表示已閱讀來源、layout 與 warnings；不會把未知配方自動當作 Base。', '',
         '重新計算後，到 [[BIO Base Material Review]] 查看材料、設備與循環診斷。', ''];
+    if (registry.provider_id==='slimefun5' && /^sha256:[0-9a-f]{64}$/.test(registry.registryFingerprint))
+        lines.splice(4,0,'p5CandidateParent: '+registry.registryFingerprint);
     if (sourcePath) lines.push('來源：`' + sourcePath + '`', '');
     if (registry.items.length === 1) lines.push(...reviewFormBlock(registry.provider_id), '');
     for (const item of registry.items) {

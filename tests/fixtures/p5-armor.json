@@ -1,0 +1,422 @@
+[
+  {
+    "output": "minecraft:chainmail_boots",
+    "entry": {
+      "id": "minecraft:chainmail_boots",
+      "display": "鎖鏈靴子",
+      "localization": "鎖鏈靴子",
+      "title": "鎖鏈靴子",
+      "target": "MC-物品資料庫/鎖鏈靴子",
+      "existingAliases": [
+        "鎖鏈靴子",
+        "minecraft:chainmail_boots"
+      ],
+      "approvedAlias": [],
+      "aliasFlags": [],
+      "conflict": false
+    },
+    "display": "鎖鏈靴子",
+    "selection": "obsf-route-v1:[\"SF5-原版\",[\"recipe-44752b83b5eb2db7b56f8761\"]]",
+    "id": "recipe-44752b83b5eb2db7b56f8761"
+  },
+  {
+    "output": "minecraft:chainmail_chestplate",
+    "entry": {
+      "id": "minecraft:chainmail_chestplate",
+      "display": "鎖鏈胸甲",
+      "localization": "鎖鏈胸甲",
+      "title": "鎖鏈胸甲",
+      "target": "MC-物品資料庫/鎖鏈胸甲",
+      "existingAliases": [
+        "鎖鏈胸甲",
+        "minecraft:chainmail_chestplate"
+      ],
+      "approvedAlias": [],
+      "aliasFlags": [],
+      "conflict": false
+    },
+    "display": "鎖鏈胸甲",
+    "selection": "obsf-route-v1:[\"SF5-原版\",[\"recipe-4f31c081bd290651fe7c6a8c\"]]",
+    "id": "recipe-4f31c081bd290651fe7c6a8c"
+  },
+  {
+    "output": "minecraft:chainmail_helmet",
+    "entry": {
+      "id": "minecraft:chainmail_helmet",
+      "display": "鎖鏈頭盔",
+      "localization": "鎖鏈頭盔",
+      "title": "鎖鏈頭盔",
+      "target": "MC-物品資料庫/鎖鏈頭盔",
+      "existingAliases": [
+        "鎖鏈頭盔",
+        "minecraft:chainmail_helmet"
+      ],
+      "approvedAlias": [],
+      "aliasFlags": [],
+      "conflict": false
+    },
+    "display": "鎖鏈頭盔",
+    "selection": "obsf-route-v1:[\"SF5-原版\",[\"recipe-d17959dccd2b47e9a6226f0d\"]]",
+    "id": "recipe-d17959dccd2b47e9a6226f0d"
+  },
+  {
+    "output": "minecraft:chainmail_leggings",
+    "entry": {
+      "id": "minecraft:chainmail_leggings",
+      "display": "鎖鏈護腿",
+      "localization": "鎖鏈護腿",
+      "title": "鎖鏈護腿",
+      "target": "MC-物品資料庫/鎖鏈護腿",
+      "existingAliases": [
+        "鎖鏈護腿",
+        "minecraft:chainmail_leggings"
+      ],
+      "approvedAlias": [],
+      "aliasFlags": [],
+      "conflict": false
+    },
+    "display": "鎖鏈護腿",
+    "selection": "obsf-route-v1:[\"SF5-原版\",[\"recipe-309dd6aee59b679b4aa21c4b\"]]",
+    "id": "recipe-309dd6aee59b679b4aa21c4b"
+  },
+  {
+    "output": "slimefun:CACTUS_BOOTS",
+    "entry": {
+      "id": "slimefun:CACTUS_BOOTS",
+      "display": "仙人掌靴子",
+      "localization": "仙人掌靴子",
+      "title": "",
+      "target": null,
+      "existingAliases": [],
+      "approvedAlias": [],
+      "aliasFlags": [],
+      "conflict": false
+    },
+    "display": "仙人掌靴子",
+    "selection": "obsf-route-v1:[\"SF5-原版\",[\"recipe-bce88c044afb78529c1363f8\"]]",
+    "id": "recipe-bce88c044afb78529c1363f8"
+  },
+  {
+    "output": "slimefun:CACTUS_CHESTPLATE",
+    "entry": {
+      "id": "slimefun:CACTUS_CHESTPLATE",
+      "display": "仙人掌胸甲",
+      "localization": "仙人掌胸甲",
+      "title": "",
+      "target": null,
+      "existingAliases": [],
+      "approvedAlias": [],
+      "aliasFlags": [],
+      "conflict": false
+    },
+    "display": "仙人掌胸甲",
+    "selection": "obsf-route-v1:[\"SF5-原版\",[\"recipe-59f96182f72d33900e95fadb\"]]",
+    "id": "recipe-59f96182f72d33900e95fadb"
+  },
+  {
+    "output": "slimefun:CACTUS_HELMET",
+    "entry": {
+      "id": "slimefun:CACTUS_HELMET",
+      "display": "仙人掌頭盔",
+      "localization": "仙人掌頭盔",
+      "title": "",
+      "target": null,
+      "existingAliases": [],
+      "approvedAlias": [],
+      "aliasFlags": [],
+      "conflict": false
+    },
+    "display": "仙人掌頭盔",
+    "selection": "obsf-route-v1:[\"SF5-原版\",[\"recipe-046a049eb93bedad0aca6db7\"]]",
+    "id": "recipe-046a049eb93bedad0aca6db7"
+  },
+  {
+    "output": "slimefun:CACTUS_LEGGINGS",
+    "entry": {
+      "id": "slimefun:CACTUS_LEGGINGS",
+      "display": "仙人掌護腿",
+      "localization": "仙人掌護腿",
+      "title": "",
+      "target": null,
+      "existingAliases": [],
+      "approvedAlias": [],
+      "aliasFlags": [],
+      "conflict": false
+    },
+    "display": "仙人掌護腿",
+    "selection": "obsf-route-v1:[\"SF5-原版\",[\"recipe-23cff4d3d60a988006a0be95\"]]",
+    "id": "recipe-23cff4d3d60a988006a0be95"
+  },
+  {
+    "output": "slimefun:DAMASCUS_STEEL_BOOTS",
+    "entry": {
+      "id": "slimefun:DAMASCUS_STEEL_BOOTS",
+      "display": "大馬士革鋼靴",
+      "localization": "大馬士革鋼靴",
+      "title": "",
+      "target": null,
+      "existingAliases": [],
+      "approvedAlias": [],
+      "aliasFlags": [],
+      "conflict": false
+    },
+    "display": "大馬士革鋼靴",
+    "selection": "obsf-route-v1:[\"SF5-原版\",[\"recipe-8263d6d56e7ca2fbfb222914\"]]",
+    "id": "recipe-8263d6d56e7ca2fbfb222914"
+  },
+  {
+    "output": "slimefun:DAMASCUS_STEEL_CHESTPLATE",
+    "entry": {
+      "id": "slimefun:DAMASCUS_STEEL_CHESTPLATE",
+      "display": "大馬士革鋼胸甲",
+      "localization": "大馬士革鋼胸甲",
+      "title": "",
+      "target": null,
+      "existingAliases": [],
+      "approvedAlias": [],
+      "aliasFlags": [],
+      "conflict": false
+    },
+    "display": "大馬士革鋼胸甲",
+    "selection": "obsf-route-v1:[\"SF5-原版\",[\"recipe-ff9af39ed8410888afe0bfc0\"]]",
+    "id": "recipe-ff9af39ed8410888afe0bfc0"
+  },
+  {
+    "output": "slimefun:DAMASCUS_STEEL_HELMET",
+    "entry": {
+      "id": "slimefun:DAMASCUS_STEEL_HELMET",
+      "display": "大馬士革鋼頭盔",
+      "localization": "大馬士革鋼頭盔",
+      "title": "",
+      "target": null,
+      "existingAliases": [],
+      "approvedAlias": [],
+      "aliasFlags": [],
+      "conflict": false
+    },
+    "display": "大馬士革鋼頭盔",
+    "selection": "obsf-route-v1:[\"SF5-原版\",[\"recipe-8ba96d62a35d93c485e51999\"]]",
+    "id": "recipe-8ba96d62a35d93c485e51999"
+  },
+  {
+    "output": "slimefun:DAMASCUS_STEEL_LEGGINGS",
+    "entry": {
+      "id": "slimefun:DAMASCUS_STEEL_LEGGINGS",
+      "display": "大馬士革鋼護腿",
+      "localization": "大馬士革鋼護腿",
+      "title": "",
+      "target": null,
+      "existingAliases": [],
+      "approvedAlias": [],
+      "aliasFlags": [],
+      "conflict": false
+    },
+    "display": "大馬士革鋼護腿",
+    "selection": "obsf-route-v1:[\"SF5-原版\",[\"recipe-5642d12cd5311aa68b8086aa\"]]",
+    "id": "recipe-5642d12cd5311aa68b8086aa"
+  },
+  {
+    "output": "slimefun:GILDED_IRON_BOOTS",
+    "entry": {
+      "id": "slimefun:GILDED_IRON_BOOTS",
+      "display": "鍍金鐵靴子",
+      "localization": "鍍金鐵靴子",
+      "title": "",
+      "target": null,
+      "existingAliases": [],
+      "approvedAlias": [],
+      "aliasFlags": [],
+      "conflict": false
+    },
+    "display": "鍍金鐵靴子",
+    "selection": "obsf-route-v1:[\"SF5-原版\",[\"recipe-0751f8f53662b0cc47fb6654\"]]",
+    "id": "recipe-0751f8f53662b0cc47fb6654"
+  },
+  {
+    "output": "slimefun:GILDED_IRON_CHESTPLATE",
+    "entry": {
+      "id": "slimefun:GILDED_IRON_CHESTPLATE",
+      "display": "鍍金鐵胸甲",
+      "localization": "鍍金鐵胸甲",
+      "title": "",
+      "target": null,
+      "existingAliases": [],
+      "approvedAlias": [],
+      "aliasFlags": [],
+      "conflict": false
+    },
+    "display": "鍍金鐵胸甲",
+    "selection": "obsf-route-v1:[\"SF5-原版\",[\"recipe-91eb6798119451983f1de36e\"]]",
+    "id": "recipe-91eb6798119451983f1de36e"
+  },
+  {
+    "output": "slimefun:GILDED_IRON_HELMET",
+    "entry": {
+      "id": "slimefun:GILDED_IRON_HELMET",
+      "display": "鍍金鐵頭盔",
+      "localization": "鍍金鐵頭盔",
+      "title": "",
+      "target": null,
+      "existingAliases": [],
+      "approvedAlias": [],
+      "aliasFlags": [],
+      "conflict": false
+    },
+    "display": "鍍金鐵頭盔",
+    "selection": "obsf-route-v1:[\"SF5-原版\",[\"recipe-5c9b2c87df5bda93d2c858dd\"]]",
+    "id": "recipe-5c9b2c87df5bda93d2c858dd"
+  },
+  {
+    "output": "slimefun:GILDED_IRON_LEGGINGS",
+    "entry": {
+      "id": "slimefun:GILDED_IRON_LEGGINGS",
+      "display": "鍍金鐵護腿",
+      "localization": "鍍金鐵護腿",
+      "title": "",
+      "target": null,
+      "existingAliases": [],
+      "approvedAlias": [],
+      "aliasFlags": [],
+      "conflict": false
+    },
+    "display": "鍍金鐵護腿",
+    "selection": "obsf-route-v1:[\"SF5-原版\",[\"recipe-f41370e9e40f0300b2103cfa\"]]",
+    "id": "recipe-f41370e9e40f0300b2103cfa"
+  },
+  {
+    "output": "slimefun:GOLD_12K_BOOTS",
+    "entry": {
+      "id": "slimefun:GOLD_12K_BOOTS",
+      "display": "黃金靴子 (12克拉)",
+      "localization": "黃金靴子 (12克拉)",
+      "title": "",
+      "target": null,
+      "existingAliases": [],
+      "approvedAlias": [],
+      "aliasFlags": [],
+      "conflict": false
+    },
+    "display": "黃金靴子 (12克拉)",
+    "selection": "obsf-route-v1:[\"SF5-原版\",[\"recipe-733b7b906deb93cb6598cb7c\"]]",
+    "id": "recipe-733b7b906deb93cb6598cb7c"
+  },
+  {
+    "output": "slimefun:GOLD_12K_CHESTPLATE",
+    "entry": {
+      "id": "slimefun:GOLD_12K_CHESTPLATE",
+      "display": "黃金胸甲 (12克拉)",
+      "localization": "黃金胸甲 (12克拉)",
+      "title": "",
+      "target": null,
+      "existingAliases": [],
+      "approvedAlias": [],
+      "aliasFlags": [],
+      "conflict": false
+    },
+    "display": "黃金胸甲 (12克拉)",
+    "selection": "obsf-route-v1:[\"SF5-原版\",[\"recipe-efda4e9892b86e356620db59\"]]",
+    "id": "recipe-efda4e9892b86e356620db59"
+  },
+  {
+    "output": "slimefun:GOLD_12K_HELMET",
+    "entry": {
+      "id": "slimefun:GOLD_12K_HELMET",
+      "display": "黃金頭盔 (12克拉)",
+      "localization": "黃金頭盔 (12克拉)",
+      "title": "",
+      "target": null,
+      "existingAliases": [],
+      "approvedAlias": [],
+      "aliasFlags": [],
+      "conflict": false
+    },
+    "display": "黃金頭盔 (12克拉)",
+    "selection": "obsf-route-v1:[\"SF5-原版\",[\"recipe-ebbb0f9414f812f7874c2396\"]]",
+    "id": "recipe-ebbb0f9414f812f7874c2396"
+  },
+  {
+    "output": "slimefun:GOLD_12K_LEGGINGS",
+    "entry": {
+      "id": "slimefun:GOLD_12K_LEGGINGS",
+      "display": "黃金護腿 (12克拉)",
+      "localization": "黃金護腿 (12克拉)",
+      "title": "",
+      "target": null,
+      "existingAliases": [],
+      "approvedAlias": [],
+      "aliasFlags": [],
+      "conflict": false
+    },
+    "display": "黃金護腿 (12克拉)",
+    "selection": "obsf-route-v1:[\"SF5-原版\",[\"recipe-5c3412c0dc5d78984010e762\"]]",
+    "id": "recipe-5c3412c0dc5d78984010e762"
+  },
+  {
+    "output": "slimefun:REINFORCED_ALLOY_BOOTS",
+    "entry": {
+      "id": "slimefun:REINFORCED_ALLOY_BOOTS",
+      "display": "強化合金靴",
+      "localization": "強化合金靴",
+      "title": "",
+      "target": null,
+      "existingAliases": [],
+      "approvedAlias": [],
+      "aliasFlags": [],
+      "conflict": false
+    },
+    "display": "強化合金靴",
+    "selection": "obsf-route-v1:[\"SF5-原版\",[\"recipe-43bbbcf34570fbe75fe72337\"]]",
+    "id": "recipe-43bbbcf34570fbe75fe72337"
+  },
+  {
+    "output": "slimefun:REINFORCED_ALLOY_CHESTPLATE",
+    "entry": {
+      "id": "slimefun:REINFORCED_ALLOY_CHESTPLATE",
+      "display": "強化合金胸甲",
+      "localization": "強化合金胸甲",
+      "title": "",
+      "target": null,
+      "existingAliases": [],
+      "approvedAlias": [],
+      "aliasFlags": [],
+      "conflict": false
+    },
+    "display": "強化合金胸甲",
+    "selection": "obsf-route-v1:[\"SF5-原版\",[\"recipe-b7844ec347cd749ad4d6fbbd\"]]",
+    "id": "recipe-b7844ec347cd749ad4d6fbbd"
+  },
+  {
+    "output": "slimefun:REINFORCED_ALLOY_HELMET",
+    "entry": {
+      "id": "slimefun:REINFORCED_ALLOY_HELMET",
+      "display": "強化合金頭盔",
+      "localization": "強化合金頭盔",
+      "title": "",
+      "target": null,
+      "existingAliases": [],
+      "approvedAlias": [],
+      "aliasFlags": [],
+      "conflict": false
+    },
+    "display": "強化合金頭盔",
+    "selection": "obsf-route-v1:[\"SF5-原版\",[\"recipe-c5c06a2b8b92e60036816a73\"]]",
+    "id": "recipe-c5c06a2b8b92e60036816a73"
+  },
+  {
+    "output": "slimefun:REINFORCED_ALLOY_LEGGINGS",
+    "entry": {
+      "id": "slimefun:REINFORCED_ALLOY_LEGGINGS",
+      "display": "強化合金護腿",
+      "localization": "強化合金護腿",
+      "title": "",
+      "target": null,
+      "existingAliases": [],
+      "approvedAlias": [],
+      "aliasFlags": [],
+      "conflict": false
+    },
+    "display": "強化合金護腿",
+    "selection": "obsf-route-v1:[\"SF5-原版\",[\"recipe-914e603d1f67ac8510b7862f\"]]",
+    "id": "recipe-914e603d1f67ac8510b7862f"
+  }
+]

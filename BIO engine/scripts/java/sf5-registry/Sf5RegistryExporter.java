@@ -73,7 +73,7 @@ public final class Sf5RegistryExporter extends JavaPlugin implements Listener {
     }
 
     private void writeCapture(CommandSender sender) throws Exception {
-        var evidence=capture();
+        var evidence=new LinkedHashMap<String,Object>(capture());
         var gson=new GsonBuilder().serializeNulls().setPrettyPrinting().create();
         String json=gson.toJson(evidence)+"\n";
         Path directory=getDataFolder().toPath(); Files.createDirectories(directory);
@@ -107,7 +107,31 @@ public final class Sf5RegistryExporter extends JavaPlugin implements Listener {
         manifest.put("plugins",pluginInventory);
         manifest.put("effectiveSettingsSource","registry.json#/items");
         manifest.put("layers",List.of("Registry","Instrumentation","Machine Execution","Player Interaction"));
+        var trace=gson.fromJson(instrumentation,com.google.gson.JsonObject.class);
+        String session=trace.get("sessionId").getAsString();
+        String captureId=UUID.randomUUID().toString();
+        trace.addProperty("captureId",captureId);
+        var events=trace.getAsJsonArray("events");
+        for(var element:events) {
+            var event=element.getAsJsonObject();
+            event.addProperty("sessionId",session);
+            event.addProperty("captureId",captureId);
+        }
+        instrumentation=gson.toJson(trace);
+        manifest.put("sessionId",session); manifest.put("captureId",captureId);
+        manifest.put("paperSha256",HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(Path.of("paper.jar")))));
+        evidence.put("sessionId",session); evidence.put("captureId",captureId);
+        var lookup=new LinkedHashMap<String,String>();
+        for(String piece:List.of("HELMET","CHESTPLATE","LEGGINGS","BOOTS")) {
+            var stack=new ItemStack(org.bukkit.Material.valueOf("CHAINMAIL_"+piece));
+            var item=SlimefunItem.getByItem(stack);
+            lookup.put(piece,item==null?"NO_MATCH":item.getId());
+        }
+        evidence.put("plainChainmailLookup",lookup);
+        json=gson.toJson(evidence)+"\n";
+        getLogger().info("P5-R session="+session+" capture="+captureId+" used="+events.size()+" remaining="+(50000-events.size()));
         Path bundle=ProbeBundle.write(directory,suffix,json,instrumentation,manifest,gson::toJson);
+        getLogger().info("P5-R manifestSha256="+HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(bundle.resolve("manifest.json")))));
         getLogger().info("SF5 Runtime Probe bundle: "+bundle.toAbsolutePath());
         if(sender!=null) sender.sendMessage("SF5 Runtime Probe bundle: "+bundle.toAbsolutePath());
     }
