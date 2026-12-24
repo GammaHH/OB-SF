@@ -133,14 +133,77 @@ test('a formal route missing from the new source is retained, diagnosed and appr
     assert.equal(routesIn(f.read(TARGET)).length, 3);
 });
 
-test('changed content under one recipe ID stops the target and shows both versions', t => {
+const receipts = f => fs.readdirSync(path.join(f.root, '開發資料/review/bio-publications')).filter(name => name.endsWith('.json')).sort()
+    .map(name => JSON.parse(f.read('開發資料/review/bio-publications/' + name)));
+const formalHash = f => ({ mode: 'replace', path: TARGET, sha256: createHash('sha256').update(f.read(TARGET)).digest('hex') });
+
+test('changed Preferred content under one ID gives a side-by-side Preview that needs a new approval', t => {
+    const f = fixture(t);
+    f.publish(f.generate(normalizedSource(source(recipe('recipe-a', 4), recipe('recipe-b', 2))), 'first'));
+    const manual = f.read(TARGET).replace('# 用途\n', '# 用途\n\n人工攻略 ![[圖.png]]\n');
+    f.write(TARGET, manual);
+    const changedSource = normalizedSource(source(recipe('recipe-a', 5, 6), recipe('recipe-b', 2)));
+    const batch = f.generate(changedSource, 'changed');
+    const row = batch.routeDifferences.find(value => value.status === 'EXISTING_ROUTE_CHANGED');
+    assert.deepEqual(row.changes, [{ field: '材料', before: '鐵錠 ×4', after: '鐵錠 ×5' }, { field: '批產量', before: '8', after: '6' }]);
+    assert.equal(row.preferred, true);
+    const preview = f.read(batch.previews[0]);
+    assert.deepEqual(routesIn(preview).map(route => [route.ingredients[0].qty, route.output, route.preferred]),
+        [[4, 8, true], [2, 8, false], [5, 6, false]]);
+    assert.match(preview, /人工攻略 !\[\[圖\.png\]\]/);
+    assert.equal(f.read(TARGET), manual);
+
+    const scan = f.accept(batch);
+    assert.equal(scan.pending.status, 'REVIEW');
+    assert.deepEqual(scan.pending.diagnostics.map(issue => issue.code), ['PREFERRED_ROUTE_CHANGED', 'PREFERRED_CHANGE_REVIEW']);
+    assert.match(f.read(scan.materialReport), /材料 · 正式 鐵錠 ×4 → 來源 鐵錠 ×5[\s\S]*批產量 · 正式 8 → 來源 6/);
+    f.write(batch.previews[0], f.read(batch.previews[0]) + '\n補充\n');
+    assert.equal(scanPublication(f.root, batch.manifest).status, 'REVIEW');
+    f.publish(batch);
+    const refs = receipts(f).at(-1).files.find(file => file.path === TARGET).sourceRecipeRefs;
+    const bound = reader.parseBIO(f.read(TARGET), { sourceRecipeRefs: refs }).recipes;
+    assert.deepEqual(bound.map(route => [route.ingredients[0].qty, route.sourceRecipeId || null, route.preferred]),
+        [[4, null, true], [2, 'recipe-b', false], [5, 'recipe-a', false]]);
+    const again = f.generate(changedSource, 'again');
+    assert.deepEqual(again.routeDifferences.map(value => [value.status, value.preferred]), [['EXISTING_ROUTE_NOT_IN_SOURCE', true]]);
+    assert.equal(routesIn(f.read(again.previews[0])).length, 3);
+});
+
+test('an explicit replace decision moves Preferred to the changed version only in the Preview', t => {
     const f = fixture(t);
     f.publish(f.generate(normalizedSource(source(recipe('recipe-a', 4))), 'first'));
     const formal = f.read(TARGET);
-    assert.throws(() => f.generate(normalizedSource(source(recipe('recipe-a', 4, 6))), 'changed'),
-        error => /配方內容已變更/.test(error.message) && /output 8\/批/.test(error.message) && /output 6\/批/.test(error.message));
+    const batch = f.generate(normalizedSource(source(recipe('recipe-a', 4, 6))), 'changed', { preferredUpdate: formalHash(f) });
+    assert.deepEqual(routesIn(f.read(batch.previews[0])).map(route => [route.output, route.preferred]), [[8, false], [6, true]]);
+    const scan = f.accept(batch);
+    assert.deepEqual(scan.pending.diagnostics.map(issue => issue.code).sort(), ['EXISTING_ROUTE_CHANGED', 'PREFERRED_CHANGE_REVIEW']);
     assert.equal(f.read(TARGET), formal);
-    assert.equal(f.exists('@自動化BIO Preview/batch/normalized-changed'), false);
+});
+
+test('changed stage routes keep the stage on the old version and other targets are not stopped', t => {
+    const f = fixture(t);
+    const first = f.generate(normalizedSource(source(recipe('recipe-a', 4), recipe('recipe-b', 2))), 'first', { stageRecipeIds: { early: 'recipe-b' } });
+    f.publish(first);
+    const batch = f.generate(normalizedSource(source(recipe('recipe-a', 4), recipe('recipe-b', 3))), 'changed', { stageRecipeIds: { early: 'recipe-b' } });
+    const routes = routesIn(f.read(batch.previews[0]));
+    assert.deepEqual(routes.map(route => [route.ingredients[0].qty, route.preferredStages || []]), [[4, []], [2, ['early']], [3, []]]);
+    const pending = f.accept(batch).pending;
+    assert.ok(pending.diagnostics.some(issue => issue.code === 'PREFERRED_ROUTE_CHANGED' && /early/.test(issue.message)));
+});
+
+test('removing the old version in the Preview still needs approval and leaves one version', t => {
+    const f = fixture(t);
+    f.publish(f.generate(normalizedSource(source(recipe('recipe-a', 4), recipe('recipe-b', 2))), 'first'));
+    const batch = f.generate(normalizedSource(source(recipe('recipe-a', 4), recipe('recipe-b', 3))), 'changed');
+    const preview = f.read(batch.previews[0]);
+    const old = preview.split('- **生產設備**').find(part => part.includes('(qty:: 2)'));
+    const removed = '- **生產設備**' + old.slice(0, old.indexOf('[output:: 8]') + '[output:: 8]'.length) + '\n';
+    assert.ok(preview.includes(removed));
+    f.write(batch.previews[0], preview.replace(removed, ''));
+    const scan = f.publish(batch);
+    assert.ok(scan.pending.diagnostics.some(issue => issue.code === 'EXISTING_ROUTE_CHANGED' && /已移除/.test(issue.message)));
+    assert.ok(scan.pending.diagnostics.some(issue => issue.code === 'PREVIEW_CONTENT_MISSING'));
+    assert.deepEqual(routesIn(f.read(TARGET)).map(route => route.ingredients[0].qty), [4, 3]);
 });
 
 test('recalculate on another source never drops saved stage choices without an explicit clear', t => {
@@ -410,17 +473,44 @@ test('a stage marker follows a renamed or receipt-less route and unprovable stag
     assert.equal(f.read(TARGET), formal);
 });
 
-test('changed content under one recipe ID holds that item and still generates the others', t => {
+test('a changed machine binding with the same text holds that item and still generates the others', t => {
+    const machine = (value, id) => ({ ...value, machineId: 'slimefun:' + id });
     const f = fixture(t), input = (...recipes) => ({ ...source(...recipes), items: [...source(...recipes).items, { id: 'slimefun:OTHER', name: 'Other', recipes: [recipe('recipe-o', 3)] }] });
-    f.publish(f.generate(normalizedSource(input(recipe('recipe-a', 4), recipe('recipe-b', 2))), 'first', { stageRecipeIds: { early: 'recipe-b' } }));
-    const formal = f.read(TARGET), registry = normalizedSource(input(recipe('recipe-a', 4), recipe('recipe-b', 7)));
-    const decisions = { ...decide(registry, { stageRecipeIds: { early: 'recipe-b' } }),
-        'slimefun:OTHER': { ...decide(registry)[CAN], name: '其他', recipeId: 'recipe-o' } };
-    const batch = generateNormalizedBatch(f.root, registry, decisions, { write: true, stamp: 'content' });
+    f.publish(f.generate(normalizedSource(input(recipe('recipe-a', 4), machine(recipe('recipe-b', 2), 'PRESS_A'))), 'first'));
+    const formal = f.read(TARGET), registry = normalizedSource(input(recipe('recipe-a', 4), machine(recipe('recipe-b', 2), 'PRESS_B')));
+    const decisions = { ...decide(registry), 'slimefun:OTHER': { ...decide(registry)[CAN], name: '其他', recipeId: 'recipe-o' } };
+    const batch = generateNormalizedBatch(f.root, registry, decisions, { write: true, stamp: 'binding' });
     assert.deepEqual(batch.held.map(row => [row.itemId, row.status, row.recipeId]), [[CAN, 'RECIPE_CONTENT_HOLD', ['recipe-b']]]);
     assert.equal(batch.previews.length, 1);
     f.publish(batch);
     assert.equal(f.read(TARGET), formal);
+});
+
+test('a stage kept on the old version is held until it is cleared, then can take the new version', t => {
+    const f = fixture(t), stages = () => routesIn(f.read(TARGET)).map(route => [route.ingredients[0].qty, route.preferredStages || []]);
+    f.publish(f.generate(normalizedSource(source(recipe('recipe-a', 4), recipe('recipe-b', 2))), 'first', { stageRecipeIds: { early: 'recipe-b' } }));
+    const changed = normalizedSource(source(recipe('recipe-a', 4), recipe('recipe-b', 3)));
+    f.publish(f.generate(changed, 'changed', { stageRecipeIds: { early: 'recipe-b' } }));
+    assert.deepEqual(stages(), [[4, []], [2, ['early']], [3, []]]);
+    assert.throws(() => f.generate(changed, 'held', { stageRecipeIds: { early: 'recipe-b' } }), /前期預設.*人工確認/);
+    f.publish(f.generate(changed, 'clear', { clearedStages: ['early'] }));
+    f.publish(f.generate(changed, 'set', { stageRecipeIds: { early: 'recipe-b' } }));
+    assert.deepEqual(stages(), [[4, []], [2, []], [3, ['early']]]);
+});
+
+test('removing the old version beside an identical route keeps that route bound', t => {
+    for (const changed of ['recipe-b1', 'recipe-b2']) {
+        const f = fixture(t), qty = id => id === changed ? 7 : 2;
+        f.publish(f.generate(normalizedSource(source(recipe('recipe-a', 4), recipe('recipe-b1', 2), recipe('recipe-b2', 2))), 'first'));
+        const next = normalizedSource(source(recipe('recipe-a', 4), recipe('recipe-b1', qty('recipe-b1')), recipe('recipe-b2', qty('recipe-b2'))));
+        const batch = f.generate(next, 'changed');
+        f.write(batch.previews[0], f.read(batch.previews[0]).replace(/- \*\*生產設備\*\*[^\n]*\n[^\n]*\(qty:: 2\)\n[^\n]*output[^\n]*\n/, ''));
+        f.publish(batch);
+        assert.deepEqual(routesIn(f.read(TARGET)).map(route => route.ingredients[0].qty), [4, 2, 7]);
+        const again = f.generate(next, 'after');
+        assert.deepEqual(again.unchanged, [CAN]);
+        assert.deepEqual(again.routeDifferences, []);
+    }
 });
 
 test('clearing a stage goes through decision, Preview, SCAN and Publication before another route can take it', t => {

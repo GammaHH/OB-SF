@@ -63,9 +63,10 @@ function preferredChanges(before, after, resolveName) {
         const wasExplicit = stage ? previous.preferredStages?.includes(stage) === true : previous.preferred;
         const isExplicit = stage ? current.preferredStages?.includes(stage) === true : current.preferred;
         if (identity(previous) === identity(current) && wasExplicit === isExplicit) return [];
+        const unbound = (previous.sourceRecipeId || previous.sourceRecipeIds) && !current.sourceRecipeId && !current.sourceRecipeIds && !current.external;
         return [{ stage: { '': '通用', early: '前期', mid: '中期', late: '後期' }[stage],
             before: reader.recipeLabel(previous) + (wasExplicit ? '（已指定）' : '（未設標記）'),
-            after: reader.recipeLabel(current) + (isExplicit ? '（已指定）' : '（未設標記）') }];
+            after: reader.recipeLabel(current) + (isExplicit ? '（已指定）' : '（未設標記）') + (unbound ? '（已無對應的來源 ID）' : '') }];
     });
 }
 

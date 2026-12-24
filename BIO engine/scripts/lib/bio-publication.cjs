@@ -10,7 +10,7 @@ const { metadataIsAdditive, extractLegacyRecipeReviews } = require('../../BIO �
 const { formalRoots, isFormalPath, readStandalonePreviews, vanillaBase, reviewCandidates } = require('./bio-review.cjs');
 const { RECIPE_MAPPING_FILE, parseMachineRecipeMappings } = require('../../BIO 相關模組/MC解析器模塊/bio/machine_recipe_mapping');
 const { publicationBlockingTags, stripManagedBIOtags } = require('../../BIO 相關模組/MC解析器模塊/bio/bio_tags');
-const { publishedRecipeRefs, removedMissingRoutes, withoutRetiredRefs, stripRecipeSource } = require('./normalized-recipe-refs.cjs');
+const { publishedRecipeRefs, removedRoutes, withoutRemovedRefs, stripRecipeSource } = require('./normalized-recipe-refs.cjs');
 const reader = require('../../BIO 相關模組/搜尋介面模塊/bio_reader_v4');
 const { colorFamily } = require('../../BIO 相關模組/MC解析器模塊/bio/bio_group_mapping');
 const { resolveTranslatedName } = require('../../BIO 相關模組/MC解析器模塊/bio/bio_generator');
@@ -648,9 +648,9 @@ function preparePublication(root, manifestRelative, options = {}) {
         let metadata = parseFrontmatter(text);
         if ('output' in metadata) throw new Error('預覽仍含 YAML output：' + entry.identity);
         const routeReviews = entry.draftSource === 'plugin' && manifest.routeReviews?.[entry.targetPath] || [];
-        entry.retiredRoutes = routeReviews.length ? removedMissingRoutes(routeReviews, reader.parseBIO(text, metadata).recipes) : [];
-        if (entry.retiredRoutes.length && entry.sourceRecipeRefs)
-            entry.sourceRecipeRefs = withoutRetiredRefs(entry.sourceRecipeRefs, entry.retiredRoutes);
+        const removed = routeReviews.length ? removedRoutes(routeReviews, reader.parseBIO(text, metadata).recipes) : [];
+        entry.retiredRoutes = removed.filter(row => row.status === 'EXISTING_ROUTE_NOT_IN_SOURCE');
+        if (removed.length && entry.sourceRecipeRefs) entry.sourceRecipeRefs = withoutRemovedRefs(entry.sourceRecipeRefs, removed);
         const parsed = reader.parseBIO(text, { ...metadata, base_material: metadata.base_material === 'true',
             sourceRecipeRefs: entry.sourceRecipeRefs });
         if (parsed.diagnostics.length) throw new Error('預覽配方未完整解析：' + entry.identity + ' ' + JSON.stringify(parsed.diagnostics));
@@ -689,6 +689,17 @@ function preparePublication(root, manifestRelative, options = {}) {
                 affectedPaths: [entry.targetPath], ...issue }, entry);
             if (entry.levelIssue) onDifference(entry.levelIssue);
             for (const row of routeReviews) {
+                if (row.status === 'EXISTING_ROUTE_CHANGED') {
+                    const kept = parsed.recipes.filter(route => reader.sourceRouteKey(route) === row.previousRouteKey);
+                    const held = [...(kept.some(route => route.preferred) ? ['通用'] : []),
+                        ...['early', 'mid', 'late'].filter(stage => kept.some(route => route.preferredStages?.includes(stage)))];
+                    onDifference({ code: held.length ? 'PREFERRED_ROUTE_CHANGED' : row.status, recipeId: row.recipeId, message: (held.length
+                        ? '來源已改變目前 Preferred 的配方內容（' + held.join('、') + '）。Preferred 仍指向舊版，請在 Preview 改選，或確認保留舊版：'
+                        : kept.length ? '同一來源 ID 的配方內容已變更，新舊兩版並列。請確認保留兩者，或在 Preview 移除舊版：'
+                            : '同一來源 ID 的配方內容已變更，Preview 已移除或改寫舊版，請確認採用新版：') + [].concat(row.recipeId).join('、'),
+                    comparison: [{ field: '完整配方', before: row.before, after: row.after }, ...row.changes] });
+                    continue;
+                }
                 const missing = row.status === 'EXISTING_ROUTE_NOT_IN_SOURCE', retired = entry.retiredRoutes.includes(row);
                 const marks = [...(row.preferred ? ['通用'] : []), ...(row.preferredStages || [])];
                 onDifference({ code: retired ? 'EXISTING_ROUTE_RETIRED' : row.status, recipeId: row.recipeId, message: (retired
@@ -729,7 +740,7 @@ function readPreviewApprovals(markdown) {
 }
 
 const editableIssues = new Set(['PREVIEW_CONTENT_MISSING', 'YAML_DIFF', 'REVIEW_REQUIRED', 'PREFERRED_CHANGE_REVIEW',
-    'EXISTING_ROUTE_NOT_IN_SOURCE', 'EXISTING_ROUTE_RETIRED', 'EXISTING_ROUTE_PROVIDER_UNCONFIRMED']);
+    'EXISTING_ROUTE_NOT_IN_SOURCE', 'EXISTING_ROUTE_RETIRED', 'EXISTING_ROUTE_PROVIDER_UNCONFIRMED', 'EXISTING_ROUTE_CHANGED', 'PREFERRED_ROUTE_CHANGED']);
 const identityFields = new Set(['id', 'minecraft_id', 'minecraft_tag', 'tag_identity', 'derived_group']);
 
 function setIssueApprovalKey(issue, entry, currentInput) {
@@ -766,7 +777,7 @@ function reviewSnapshot(plan, checked, onIssue) {
         else issues.push(issue);
     }
     const requiresReview = issue => ['REVIEW_REQUIRED', 'RAW_ID_REVIEW', 'PREFERRED_CHANGE_REVIEW',
-        'EXISTING_ROUTE_NOT_IN_SOURCE', 'EXISTING_ROUTE_RETIRED', 'EXISTING_ROUTE_PROVIDER_UNCONFIRMED'].includes(issue.code);
+        'EXISTING_ROUTE_NOT_IN_SOURCE', 'EXISTING_ROUTE_RETIRED', 'EXISTING_ROUTE_PROVIDER_UNCONFIRMED', 'EXISTING_ROUTE_CHANGED', 'PREFERRED_ROUTE_CHANGED'].includes(issue.code);
     const blockedPaths = new Set(issues.filter(issue => !requiresReview(issue)).flatMap(issue => issue.affectedPaths || [issue.path]));
     const awaitingPaths = new Set(issues.filter(requiresReview).flatMap(issue => issue.affectedPaths || [issue.path]));
     const counts = { READY: 0, REVIEW: 0, BLOCKED: 0 };
@@ -1022,6 +1033,8 @@ function scanPublication(root, manifestRelative, { lookupVanilla, issueLimit = P
                     for (const change of issue.changes)
                         lines.push('  - ' + display(change.stage) + ' · 舊 ' + display(change.before) + ' → 新 ' + display(change.after));
                 }
+                for (const change of issue.comparison || [])
+                    lines.push('  - ' + display(change.field) + ' · 正式 ' + display(change.before) + ' → 來源 ' + display(change.after));
                 if (issue.code === 'AMBIGUOUS_MATERIAL')
                     lines.push(...issue.matches.map(file => '  - 候選 BIO · ' + noteLink(file)));
                 if (issue.code === 'EQUIPMENT_DEPENDENCY_CYCLE' || issue.code === 'STAGE_DEPENDENCY_CYCLE')

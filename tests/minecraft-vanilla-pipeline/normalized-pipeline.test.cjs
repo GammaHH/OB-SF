@@ -1220,9 +1220,16 @@ test('Tag recipe convergence: merges verified groups, blocks invalid merges, tra
         makeLeafRecipe('recipe-b2', 'slimefun:ELECTRIFIED_CRUCIBLE_2', 'minecraft:spruce_leaves', { count: 3 }),
         makeLeafRecipe('recipe-b3', 'slimefun:ELECTRIFIED_CRUCIBLE_2', 'minecraft:birch_leaves', { count: 3 })
     ]);
-    assert.throws(() => generateNormalizedBatch(f.root, updatedSource, {}, {
+    const beforeUpdate = fs.readFileSync(path.join(f.root, target), 'utf8');
+    const widened = generateNormalizedBatch(f.root, updatedSource, {}, {
         write: true, fromFormal: true, targets: ['minecraft:water_bucket'], stamp: 'updated-tag'
-    }), /同一來源 Recipe ID 的配方內容已變更/);
+    });
+    const changed = widened.routeDifferences.filter(row => row.status === 'EXISTING_ROUTE_CHANGED');
+    assert.deepEqual(changed.map(row => [row.previousRecipeId.length, row.recipeId.length]), [[2, 3], [2, 3]]);
+    assert.deepEqual(changed[0].changes.map(change => change.field), ['材料']);
+    assert.equal(reader.parseBIO(fs.readFileSync(path.join(f.root, widened.previews[0]), 'utf8')).recipes
+        .filter(route => route.provider === 'Slimefun4').length, 4);
+    assert.equal(fs.readFileSync(path.join(f.root, target), 'utf8'), beforeUpdate);
 
     
     const legacyText = '---\ntype: mc-item\n---\n# 合成/取得\n### 常規\n##### Slimefun4\n<!-- preferred -->\n- **生產設備**：(Machine:: [[電動坩堝]])\n\t- [item:: [[MC-物品資料庫/鐵桶|鐵桶]]] (qty:: 1)\n\t- [output:: 1]\n<!-- obsf:source-recipe recipe-legacy-1 -->\n';
