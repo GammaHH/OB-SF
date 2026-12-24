@@ -11,6 +11,8 @@ const { normalizedSource, validateStageRecipes } = require('./normalized-source.
 const { recipeRefs, stripRecipeSource, publishedRecipeRefs } = require('./normalized-recipe-refs.cjs');
 const { makeTagSnapshotLookup, tagGroupKey, verifyTagGroup } = require('./tag-recipe-convergence.cjs');
 const { formalPreferred, validatePreferredUpdate, replacePreferred } = require('./normalized-preferred.cjs');
+const { workspaceName } = require('./bio-workspace.cjs');
+const { decisionDigest } = require('./normalized-decision-history.cjs');
 const sha = text => createHash('sha256').update(text).digest('hex');
 const scalar = value => JSON.stringify(String(value));
 function generateNormalizedBatch(root, input, decisions, { write = false, targets = null, fromFormal = false, candidate = null, stamp = new Date().toISOString().replace(/[:.]/g,'-') } = {}) {
@@ -41,6 +43,8 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
     const evidenceText = JSON.stringify(registry,null,2) + '\n';
     const artifacts = [], destinationPaths = new Set(), currentDocs = new Map(documents.map(value=>[value.path,value]));
     const unchanged = [], routeDifferences = [];
+    const decisionFile = path.join(root, workspaceName(root, 'decisions'));
+    const storedDecisions = fs.existsSync(decisionFile) ? JSON.parse(fs.readFileSync(decisionFile, 'utf8')).normalizedTargets || {} : {};
     const aliases = new Map();
     const normalize = value => String(value).normalize('NFC').replace(/\.md$/i, '').toLowerCase();
     for (const entry of inventory.entries) {
@@ -134,6 +138,14 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
                 throw new Error('現有正式 BIO 的階段預設須在更新 Preview 中人工確認：' + stage + ' ' + target);
         }
         const seenUnidentified = new Set(existingRoutes.filter(route => !route.sourceRecipeId).map(routeKey));
+        const sourceIds = new Set(item.recipes.map(recipe => recipe.recipeId));
+        const confirmed = new Set(), rebound = new Map();
+        const contentKey = route => {
+            try { return routeKey(route); } catch { return null; }
+        };
+        const rebindable = existingRoutes.filter(route => !route.external && !route.tagRepresentative &&
+            !routeIds(route).some(id => sourceIds.has(id))).map(route => ({ route, key: contentKey(route),
+            withoutProvider: route.provider ? null : contentKey({ ...route, provider: provider.heading }) }));
         function addRoute(section, block, recipeIdOrIds, expectedOutputs) {
             const parsed = reader.parseBIO([...headings(section), ...block].join('\n'));
             if (parsed.diagnostics.length || parsed.recipes.length !== 1) throw new Error('候選取得路線無法唯一解析：' + item.id);
@@ -156,8 +168,28 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
                     const sameIds = existingIds.length === ids.length && existingIds.every((id, index) => id === ids[index]);
                     if (!sameIds || routeKey(existingRoute) !== routeKey(route) ||
                         (existingRoute.sourceMachineId && existingRoute.sourceMachineId !== route.sourceMachineId))
-                        throw new Error('同一來源 Recipe ID 的配方內容已變更，請人工比對：' + ids[0]);
+                        throw new Error('同一來源 Recipe ID 的配方內容已變更，請人工比對：' + ids[0] + '（' + target +
+                            '；正式 ' + reader.recipeLabel(existingRoute) + '；來源 ' + reader.recipeLabel(route) + '）');
+                    confirmed.add(existingRoute);
                     return;
+                }
+                const key = contentKey(route);
+                const same = key && rebindable.find(entry => entry.key === key && !confirmed.has(entry.route) &&
+                    (!entry.route.sourceMachineId || entry.route.sourceMachineId === route.sourceMachineId));
+                if (same) {
+                    confirmed.add(same.route);
+                    rebound.set(same.route, { ids, machineId: route.sourceMachineId || null });
+                    const previous = routeIds(same.route);
+                    routeDifferences.push({ itemId: item.id, provider: registry.provider_id, recipeId: ids.length > 1 ? ids : ids[0],
+                        previousRecipeId: previous.length > 1 ? previous : previous[0] ?? null,
+                        status: 'EXISTING_ROUTE_REBOUND', existingRoutesRetained: true });
+                    return;
+                }
+                const unlabelled = key && rebindable.find(entry => entry.withoutProvider === key && !confirmed.has(entry.route));
+                if (unlabelled) {
+                    confirmed.add(unlabelled.route);
+                    routeDifferences.push({ itemId: item.id, provider: registry.provider_id, recipeId: ids.length > 1 ? ids : ids[0],
+                        status: 'EXISTING_ROUTE_PROVIDER_UNCONFIRMED', route: reader.recipeLabel(unlabelled.route), existingRoutesRetained: true });
                 }
                 for (const id of ids) seenSources.set(sourceKey(route, id), route);
             } else {
@@ -252,6 +284,13 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
                     ...(recipe.machineId ? ['<!-- obsf:source-machine ' + recipe.machineId + ' -->'] : [])],
                     ids.length > 1 ? ids : ids[0], expectedOutputs);
             }
+            for (const { route } of rebindable) {
+                if (confirmed.has(route) || route.provider !== provider.heading) continue;
+                const ids = routeIds(route);
+                routeDifferences.push({ itemId: item.id, provider: registry.provider_id, recipeId: ids.length > 1 ? ids : ids[0] ?? null,
+                    status: 'EXISTING_ROUTE_NOT_IN_SOURCE', route: reader.recipeLabel(route), preferred: Boolean(route.preferred),
+                    preferredStages: route.preferredStages || [], existingRoutesRetained: true });
+            }
         }
         if (!sections.size && !switchPreferred) { unchanged.push(item.id); continue; }
         const lines = [...sections].flatMap(([section, block]) => [...headings(section), ...block, '']);
@@ -277,19 +316,25 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
                 ...(sf?{}:{minecraft_id:item.id}), provider_id:registry.provider_id, generated_by:'obsf-normalized-generator', ...metadata };
             text = '---\n'+Object.entries(fields).map(([key,value])=>key+': '+scalar(value)).join('\n')+'\n---\n\n#未人工檢查\n#需攻略補充\n\n# 合成/取得\n\n'+lines.join('\n')+'\n# 用途\n\n- \n\n# 產物\n\n- \n';
         }
-        const metadataForParse = { ...parseFrontmatter(text), sourceRecipeRefs: publishedRefs.get(target) };
+        const metadataForParse = { ...parseFrontmatter(text), sourceRecipeRefs: reboundRefs(existingRoutes, publishedRefs.get(target), rebound) };
         if (switchPreferred) text = replacePreferred(text, metadataForParse, selectedPreferred);
         const parsed = reader.parseBIO(text, metadataForParse);
         if (parsed.diagnostics.length) throw new Error('產生的 BIO 未通過配方解析');
         const refs = recipeRefs(parsed.recipes);
         text = stripRecipeSource(text);
         if (reader.parseBIO(text, { ...metadataForParse, sourceRecipeRefs: refs }).diagnostics.length) throw new Error('產生的 BIO 來源配方索引無效');
-        artifacts.push({ path: preview, text, target, refs });
+        artifacts.push({ path: preview, text, target, refs, itemId: item.id,
+            ...(queued && storedDecisions[item.id] ? { decisionSHA256: decisionDigest(decision) } : {}) });
     }
     const manifest = { schemaVersion:1, kind:'obsf-bio-publication', batchDirectory:batch, inputFingerprint:inputFingerprint(root),
         ...(eligible.some(item => decisions[item.id]?.synthetic) ? { reviewOrigin: 'synthetic' } : {}),
         normalizedSourceSHA256:sha(evidenceText), normalizedFingerprint:registry.fingerprint, entries:[],
-        normalizedRecipeRefs: Object.fromEntries(artifacts.filter(value => value.refs).map(value => [value.target,value.refs])) };
+        normalizedRecipeRefs: Object.fromEntries(artifacts.filter(value => value.refs).map(value => [value.target,value.refs])),
+        reviewDecisions: Object.fromEntries(artifacts.filter(value => value.decisionSHA256)
+            .map(value => [value.target, { itemId: value.itemId, sha256: value.decisionSHA256 }])),
+        routeReviews: Object.fromEntries(artifacts.map(value => [value.target, routeDifferences.filter(row =>
+            row.itemId === value.itemId && ['EXISTING_ROUTE_NOT_IN_SOURCE', 'EXISTING_ROUTE_PROVIDER_UNCONFIRMED'].includes(row.status))])
+            .filter(([, rows]) => rows.length)) };
     const outputs = artifacts.length ? [{path:evidence,text:evidenceText}, ...artifacts,
         {path:manifestPath,text:JSON.stringify(manifest,null,2)+'\n'}] : [];
     for (const output of outputs) if (fs.existsSync(path.join(root,output.path))) throw new Error('輸出已存在：'+output.path);
@@ -301,6 +346,18 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
                 existingPreferred:decisions[item.id].preferredUpdate?.mode ?? null}))} : {}),
         unchanged, routeDifferences,
         notSelected:registry.items.length-eligible.length, formalBIOsWritten:0 };
+}
+function reboundRefs(routes, published, rebound) {
+    if (!rebound.size) return published;
+    const counts = new Map(), refs = new Map((published || []).map(ref => [JSON.stringify(ref.slice(0, 2)), ref]));
+    for (const route of routes) {
+        if (route.external || route.tagRepresentative) continue;
+        const key = reader.sourceRouteKey(route), index = counts.get(key) || 0;
+        counts.set(key, index + 1);
+        const next = rebound.get(route);
+        if (next) refs.set(JSON.stringify([key, index]), [key, index, next.ids.length > 1 ? next.ids : next.ids[0], next.machineId]);
+    }
+    return [...refs.values()];
 }
 function resolveName(value, catalog, aliases, normalize) {
 

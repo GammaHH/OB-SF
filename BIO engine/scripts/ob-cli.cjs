@@ -4,6 +4,8 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { names, workspaceName, collectionTexts } = require('./lib/bio-workspace.cjs');
 const { normalizedSource, renderNormalizedReview, parseNormalizedReview } = require('./lib/normalized-source.cjs');
+const { stageLabels } = require('../normalized_review_form.js');
+const { recordDecisionChange } = require('./lib/normalized-decision-history.cjs');
 const { inspectNormalizedReview, renderNormalizedBaseReview, stageNames } = require('./lib/normalized-review-dependencies.cjs');
 const { formalBIOIndex } = require('./lib/formal-bio-index.cjs');
 const { collectBIODocuments } = require('./lib/bio-documents.cjs');
@@ -235,7 +237,16 @@ function review() {
         }
         const result=parseNormalizedReview(fs.readFileSync(path.join(root,names.recipeReview),'utf8'),{...ctx.source,items:[item]},ctx.index.roots,ctx.index);
         if(result.pending.length) { console.log(JSON.stringify(result.pending,null,2)); process.exitCode=3; return; }
-        result.decisions[item.id].sourcePath=ctx.relative;
+        const next=result.decisions[item.id];
+        const dropped=Object.entries(prior?.stageRecipeIds || {}).filter(([stage])=>
+            !next.stageRecipeIds?.[stage] && !result.clearedStages[item.id]?.includes(stage));
+        if(dropped.length) {
+            console.log('既有階段預設尚未處理，決策未變更。請重選配方，或選「清除既有預設」。頁面沒有此選項時，在該階段欄位填入 :clear：');
+            for(const [stage,id] of dropped) console.log('- '+stageLabels[stage]+'：'+id);
+            process.exitCode=3;
+            return;
+        }
+        next.sourcePath=ctx.relative;
         const decisions={...(ctx.registry.normalizedTargets || {}),...result.decisions};
         const dependencies=inspectNormalizedReview(ctx.source, ctx.index, decisions, item.id);
         write(names.baseReview,renderNormalizedBaseReview(item.id, dependencies));
@@ -246,6 +257,7 @@ function review() {
             if (trace.gaps.length) console.log(stageNames[trace.stage] + '有 ' + trace.gaps.length + ' 項依賴待確認，見 ' + names.baseReview);
         }
         if (dependencies.some(trace => trace.witness)) { process.exitCode=3; return; }
+        recordDecisionChange(root,'recalculate',item.id,prior,next);
         ctx.registry.normalizedTargets=decisions;
         writeReviewDecisionStore(ctx.registry,ctx.paths);
         queue(ctx);
@@ -258,9 +270,10 @@ function review() {
     } else if(action==='revoke') {
         const id=args[2];
         if(!ctx.registry.normalizedTargets?.[id]) throw new Error('沒有此 Normalized 決策');
+        const saved=recordDecisionChange(root,'revoke',id,ctx.registry.normalizedTargets[id],null);
         delete ctx.registry.normalizedTargets[id];
         writeReviewDecisionStore(ctx.registry,ctx.paths); queue(ctx);
-        console.log('Revoked: '+id);
+        console.log('Revoked: '+id+'，原決策保存於 '+saved);
     } else throw new Error('Normalized review 支援 scan / start / next / recalculate / revoke');
 }
 function main() {

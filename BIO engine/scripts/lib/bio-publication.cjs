@@ -17,6 +17,7 @@ const { resolveTranslatedName } = require('../../BIO 相關模組/MC解析器模
 const { previewRoot, previewRoots, rootForPreview } = require('./bio-preview-paths.cjs');
 const { workspaceName, collectionTexts } = require('./bio-workspace.cjs');
 const { formalBIOIndex } = require('./formal-bio-index.cjs');
+const { decisionDigest } = require('./normalized-decision-history.cjs');
 const hash = value => createHash('sha256').update(value).digest('hex');
 const slash = value => value.replaceAll('\\', '/');
 const withoutMD = value => value.replace(/\.md$/i, '');
@@ -526,6 +527,9 @@ function preparePublication(root, manifestRelative, options = {}) {
         preservationIssues.push(issue);
         options.onIssue?.(issue, entry, currentInput);
     }
+    const decisionFile = path.join(root, workspaceName(root, 'decisions'));
+    const currentDecisions = manifest.reviewDecisions && fs.existsSync(decisionFile)
+        ? JSON.parse(fs.readFileSync(decisionFile, 'utf8')).normalizedTargets || {} : {};
     const standalone = options.central ? readStandalonePreviews(root)
         .filter(draft => !draft.metadata.preview_manifest || draft.metadata.preview_manifest === manifestRelative).map(draft => ({
         identity: draft.metadata.type?.startsWith('sf-') ? 'sf:' + draft.metadata.id : identity(draft.metadata),
@@ -582,6 +586,10 @@ function preparePublication(root, manifestRelative, options = {}) {
         const previewPath = slash(path.relative(root, preview));
         const reportDifference = issue => recordPreservationIssue({ path: previewPath, sourcePath: entry.sourcePath,
             affectedPaths: [entry.targetPath], ...issue }, entry);
+        const reviewed = entry.draftSource === 'plugin' && manifest.reviewDecisions?.[entry.targetPath];
+        if (reviewed && decisionDigest(currentDecisions[reviewed.itemId]) !== reviewed.sha256)
+            reportDifference({ code: 'REVIEW_DECISION_CHANGED',
+                message: '產生此 Preview 後，審核決策已變更、退回或撤銷。請依目前決策重新產生 Preview：' + reviewed.itemId });
         const tags = publicationBlockingTags(text);
         if (tags.length) {
             const message = 'Preview 仍有待審查標籤：' + tags.join('、');
@@ -675,6 +683,14 @@ function preparePublication(root, manifestRelative, options = {}) {
             const onDifference = issue => recordPreservationIssue({ path: previewPath, sourcePath: entry.sourcePath,
                 affectedPaths: [entry.targetPath], ...issue }, entry);
             if (entry.levelIssue) onDifference(entry.levelIssue);
+            for (const row of entry.draftSource === 'plugin' && manifest.routeReviews?.[entry.targetPath] || []) {
+                const missing = row.status === 'EXISTING_ROUTE_NOT_IN_SOURCE';
+                const marks = [...(row.preferred ? ['通用'] : []), ...(row.preferredStages || [])];
+                onDifference({ code: row.status, recipeId: row.recipeId, message: (missing
+                    ? '新來源沒有這條正式路線，已保留。來源缺少不代表已退役，請確認保留，或在 Preview 移除：'
+                    : '正式 BIO 有相同內容但未標示來源插件的路線，請確認保留兩者，或在 Preview 移除重複項：') + row.route +
+                    (marks.length ? '（目前 Preferred：' + marks.join('、') + '）' : '') });
+            }
             if (!retainsContent(original, text, mappings.rules, resolveName, {
                 vanillaBase: deriveBase, ignoreUpdated: options.central, allowCreatedAddition: true, previewText: entry.text,
                 normalizedRecipeRefs: entry.sourceRecipeRefs,
@@ -705,7 +721,8 @@ function readPreviewApprovals(markdown) {
     return new Set([...checkedRows, ...markdown.matchAll(hiddenPreservationApproval)].map(match => match[1]));
 }
 
-const editableIssues = new Set(['PREVIEW_CONTENT_MISSING', 'YAML_DIFF', 'REVIEW_REQUIRED', 'PREFERRED_CHANGE_REVIEW']);
+const editableIssues = new Set(['PREVIEW_CONTENT_MISSING', 'YAML_DIFF', 'REVIEW_REQUIRED', 'PREFERRED_CHANGE_REVIEW',
+    'EXISTING_ROUTE_NOT_IN_SOURCE', 'EXISTING_ROUTE_PROVIDER_UNCONFIRMED']);
 const identityFields = new Set(['id', 'minecraft_id', 'minecraft_tag', 'tag_identity', 'derived_group']);
 
 function setIssueApprovalKey(issue, entry, currentInput) {
@@ -741,7 +758,8 @@ function reviewSnapshot(plan, checked, onIssue) {
         if (issue.approvalKey && checked.has(issue.approvalKey)) approvedIssues.push(issue);
         else issues.push(issue);
     }
-    const requiresReview = issue => ['REVIEW_REQUIRED', 'RAW_ID_REVIEW', 'PREFERRED_CHANGE_REVIEW'].includes(issue.code);
+    const requiresReview = issue => ['REVIEW_REQUIRED', 'RAW_ID_REVIEW', 'PREFERRED_CHANGE_REVIEW',
+        'EXISTING_ROUTE_NOT_IN_SOURCE', 'EXISTING_ROUTE_PROVIDER_UNCONFIRMED'].includes(issue.code);
     const blockedPaths = new Set(issues.filter(issue => !requiresReview(issue)).flatMap(issue => issue.affectedPaths || [issue.path]));
     const awaitingPaths = new Set(issues.filter(requiresReview).flatMap(issue => issue.affectedPaths || [issue.path]));
     const counts = { READY: 0, REVIEW: 0, BLOCKED: 0 };

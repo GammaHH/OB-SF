@@ -301,6 +301,10 @@ node 'BIO engine/scripts/ob-cli.cjs' review recalculate --normalized="開發資�
 
 各審核操作應持續指定**同一份 Normalized JSON**。
 
+已儲存的決策有前／中／後期預設，而草稿沒有處理時，RECALCULATE 以退出碼 3 停止，決策不變。草稿會列出「既有前期預設」等欄位。請重選配方，或在表單選「清除既有預設」（Markdown 欄位值為 `:clear`）。表單的「留空」只保留正式 BIO 的階段標記，不代表清除決策。
+
+重新計算改變決策或執行 REVOKE 時，原決策會另存於 `開發資料/review/normalized-decision-history/`。此資料夾不在 Git 內，移機時須一併備份。
+
 Review Queue 的 `READY` 代表：
 
 **配方決策完成，可以進入 Preview Generator，但還不能正式發布。**
@@ -384,7 +388,10 @@ node 'BIO engine/scripts/ob-cli.cjs' preview --normalized="開發資料/review/p
 - 保留 Preferred。
 - 保留人工圖文與備註。
 - 依 Provider 與配方語意比對。
-- 避免加入相同 Provider 的重複配方。
+- 避免加入相同 Provider 的重複配方。發布收據遺失，或來源 Recipe ID 改名而內容相同時，沿用原路線並重新綁定 ID（`EXISTING_ROUTE_REBOUND`）。
+- 新來源沒有的正式路線會保留，並在 SCAN 列為 `EXISTING_ROUTE_NOT_IN_SOURCE`。來源缺少不代表已退役，由人工確認保留或在 Preview 移除。
+- 相同內容但未標示來源插件的舊路線，列為 `EXISTING_ROUTE_PROVIDER_UNCONFIRMED`，由人工確認是否移除重複項。
+- 相同 Recipe ID 的內容變更時停止產生，並列出正式與來源兩個版本。
 - 新的取得方式作為候選加入 Preview。
 
 如果原本只有一條有效配方，新增後變成多條但沒有 Preferred，應交由人工決定。
@@ -540,6 +547,7 @@ node 'BIO engine/scripts/ob-cli.cjs' scan-publication --manifest="$Manifest"
 - 依賴關係。
 - 設備循環。
 - 發布條件。
+- 審核決策是否仍與產生 Preview 時相同。已變更、退回或撤銷時顯示 `REVIEW_DECISION_CHANGED`，須重新產生 Preview。
 
 此指令沒有 `--write` 模式。
 

@@ -1,5 +1,5 @@
 const { createHash } = require('node:crypto');
-const { reviewFormBlock, stageLabels, readStageRoutes, stageRouteLines, readPreferredUpdate, preferredUpdateLines } = require('../../normalized_review_form');
+const { reviewFormBlock, stageLabels, clearStage, readStageRoutes, stageRouteLines, priorStageLines, readPreferredUpdate, preferredUpdateLines } = require('../../normalized_review_form');
 const { formalPreferred, validatePreferredUpdate } = require('./normalized-preferred.cjs');
 const { parseChance } = require('../../BIO 相關模組/搜尋介面模塊/bio_reader_v4');
 const { scopeLine, compatibilityLine } = require('./registration-evidence-scope.cjs');
@@ -85,6 +85,7 @@ function renderNormalizedReview(registry, existing = {}, { sourcePath, formalInd
             '- 外部取得說明：' + (prior.obtainment || ''),
             ...preferredUpdateLines(preferredUpdate),
             ...stageRouteLines(prior.stageRecipeIds),
+            ...priorStageLines(existing[item.id]?.stageRecipeIds),
             '- [' + (prior.external ? 'x' : ' ') + '] 改採人工確認的外部取得 <!-- obsf:normalized-external -->');
         for (const recipe of item.recipes) {
             lines.push('- [' + (prior.recipeId === recipe.recipeId && !prior.external ? 'x' : ' ') + '] `' + recipe.recipeId + '` ' +
@@ -106,7 +107,7 @@ function renderNormalizedReview(registry, existing = {}, { sourcePath, formalInd
 }
 function parseNormalizedReview(text, registry, roots, formalIndex) {
     if (!text.includes('sourceFingerprint: ' + registry.fingerprint)) throw new Error('Review 來源已變更，請重新 scan');
-    const decisions = {}, pending = [];
+    const decisions = {}, pending = [], clearedStages = {};
     for (const item of registry.items) {
         const start = '<!-- obsf:normalized-item ' + token(item.id) + ' -->';
         const index = text.indexOf(start);
@@ -129,7 +130,9 @@ function parseNormalizedReview(text, registry, roots, formalIndex) {
         else if (!external && (!recipe || ['SPECIAL','UNSUPPORTED','ERROR'].includes(recipe.status) || recipe.recipeKind === 'external')) reason = '此路線須以 Mini Parser 或外部取得補完';
         if (!reason) {
             try {
-                stageRecipeIds = readStageRoutes(body);
+                const stages = Object.entries(readStageRoutes(body));
+                clearedStages[item.id] = stages.filter(([, id]) => id === clearStage).map(([stage]) => stage);
+                stageRecipeIds = Object.fromEntries(stages.filter(([, id]) => id !== clearStage));
                 validateStageRecipes(item, stageRecipeIds, external);
                 preferredUpdate = readPreferredUpdate(body);
                 if (preferredUpdate && formalIndex) validatePreferredUpdate(preferredUpdate, formalPreferred(formalIndex, item.id));
@@ -142,6 +145,6 @@ function parseNormalizedReview(text, registry, roots, formalIndex) {
             ...(preferredUpdate ? { preferredUpdate } : {}),
             ...(Object.keys(stageRecipeIds).length ? { stageRecipeIds } : {}) };
     }
-    return { decisions, pending };
+    return { decisions, pending, clearedStages };
 }
 module.exports = { normalizedSource, renderNormalizedReview, parseNormalizedReview, validateStageRecipes };

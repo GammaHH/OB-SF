@@ -47,6 +47,7 @@ SF5 翻譯工具的工作目錄由本機設定，操作見 [[SF5-翻譯計畫/Sl
 - 在 [[OB-CLI]] 選擇「Normalized JSON → BIO Preview」，先預演，再寫入 Preview。預設只產生當前來源中已完成 Review 的目標。
 - Mini Parser：`@自動化BIO Preview/mini`；Normalized Generator：`@自動化BIO Preview/plugin`，共用根目錄。
 - 既有 BIO 的原配方、Preferred、圖文保留，新來源路線附加供人工比較，不直接寫回正式檔。
+- 新來源沒有的正式路線保留並列入 SCAN 審核，不自動視為退役。產生 Preview 後改變或撤銷該物品的決策時，須重新產生。
 - Normalized Generator 的 `--from-formal`、Vanilla 的 `--update-existing` 與 `refresh-batch` 都採追加方式，保留舊路線與 Preferred。Vanilla 的兩個入口共用同一套比對。候選新增第二條有效路線時，若仍沒有 Preferred，由人工指定。
 - **Review Queue READY → Preview Generator。Publication SCAN READY → PUBLISH。** 中間必須完成 Preview、Preferred Audit 與人工審核。
 - 記錄本批 `BIO Publication.json`；後續 SCAN／PUBLISH／ARCHIVE 明確選擇同一 manifest。
