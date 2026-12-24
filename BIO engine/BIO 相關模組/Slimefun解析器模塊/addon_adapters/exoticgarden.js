@@ -1,0 +1,123 @@
+'use strict';
+
+const { slimefunCore, testServerEvidence } = require('../addon_forward_profiles.js');
+
+const COMMIT = 'ff8233cd7f02f56906387c985664fb558d54c5db';
+const JAR = 'f7df6cb957c547c22bac261d1ec4140adc7ec7f3f66e62f084b77f8345ef21b7';
+const GRASS_CHANCE = 6 / 100, SAPLING_CHANCE = 25 / 100;
+const grassKeys = ['MELON_SEEDS', 'OAK_SAPLING', 'RASPBERRY_BUSH', 'BLUEBERRY_BUSH', 'PLUM_SAPLING', 'ONION_BUSH', 'CORN_BUSH', 'SWEET POTATO_BUSH',
+    'ORANGE_SAPLING', 'CILANTRO_BUSH', 'PEACH_SAPLING', 'PALE_OAK_SAPLING', 'GRASS_SEEDS', 'WHEAT_SEEDS', 'CURRY LEAF_BUSH', 'BLACKBERRY_BUSH',
+    'CHERRY_SAPLING', 'DARK_OAK_SAPLING', 'TOMATO_BUSH', 'OAK_APPLE_SAPLING', 'ACACIA_SAPLING', 'TEA LEAF_BUSH', 'BIRCH_SAPLING', 'DRAGON_FRUIT_SAPLING',
+    'ELDERBERRY_BUSH', 'RED BELL PEPPER_BUSH', 'POMEGRANATE_SAPLING', 'JUNGLE_SAPLING', 'CABBAGE_BUSH', 'LETTUCE_BUSH', 'COCONUT_SAPLING', 'LIME_SAPLING',
+    'CRANBERRY_BUSH', 'PUMPKIN_SEEDS', 'BLACK PEPPER_BUSH', 'COWBERRY_BUSH', 'LEMON_SAPLING', 'GARLIC_BUSH', 'PINEAPPLE_BUSH', 'FLOWERING_AZALEA',
+    'STRAWBERRY_BUSH', 'MUSTARD SEED_BUSH', 'PEAR_SAPLING', 'MANGROVE_PROPAGULE', 'GRAPE_BUSH', 'SPRUCE_SAPLING', 'AZALEA'];
+
+const profile = {
+    providerId: 'exoticgarden',
+    pluginName: 'ExoticGarden',
+    repository: 'Slimefun5/ExoticGarden',
+    ref: 'v1.7.3.7',
+    commit: COMMIT,
+    sourcePrefix: 'src/main/java',
+    strictBodies: true,
+    languageRoot: 'src/main/resources/languages',
+    locales: ['zh-CN', 'en'],
+    core: slimefunCore,
+    libraries: [],
+    entry: { type: 'ExoticGarden', method: 'onEnable' },
+    minecraftVersion: '26.1.2',
+    minecraftVersionConstant: 'MINECRAFT_1_26',
+    materialTable: { version: '26.1.2', file: '參考資料/Minecraft/zh_tw.json' },
+    jar: { commit: COMMIT, sha256: JAR, structuralParitySha256: 'a2e8f76ffd1968679276ea9cd908c37cdb1f0c3802d54ebbf4bdaf2d0fd7287d' },
+    registryEvidence: testServerEvidence,
+    configFiles: [{ file: 'ExoticGarden/config.yml', sha256: '935441ca6d6a49fb856d0409a7a1bf8ddc3812adec4d4bf52a6516a4848d7c13' }],
+    config: Object.fromEntries(grassKeys.map(key => ['grass-drops.' + key, true])),
+    calls: {},
+    tagCalls: { 'SAPLINGS.getValues': 'block/saplings', 'ExoticGarden.leaves': 'block/leaves' },
+    externalTypes: { 'exoticgarden:breaking_grass': 'WORLD_DROP', 'exoticgarden:harvest_tree': 'WORLD_HARVEST', 'exoticgarden:harvest_bush': 'WORLD_HARVEST' },
+    shapeLocks: {},
+    methodLocks: {
+        'Berry.getItem': 'a26e4e720daca770',
+        'Berry.toBush': '03180cbf1f2eba5d',
+        'Crook.getItemHandler': '1db0ba8d6ac98d06',
+        'ExoticGarden.harvestFruit': '7ec276f174f398c9',
+        'ExoticGarden.harvestPlant': '3adf21322cc96ae8',
+        'GrassSeeds.getItemHandler': 'd38e104aa1b5089d',
+        'Kitchen.onInteract': '3da1e21cd9add4ba',
+        'PlantsListener.dropFruitFromTree': '1074f823a0665065',
+        'PlantsListener.growStructure': '81838a9897295e4b',
+        'PlantsListener.onHarvest': '96b3d48ac6f02906'
+    },
+    sinks: []
+};
+
+function derive({ vm, events, tools, locked, attempt, emit, hold, tags, materials }) {
+    const { stack, field, entries, values, need, Unresolved } = tools;
+    const plugin = need(vm.staticValue('ExoticGarden', 'instance'), 'ExoticGarden.instance');
+    const registered = new Set(events.map(event => event.id));
+    const own = id => { if (!registered.has(id)) throw new Unresolved('未註冊的物品 ' + id); return id; };
+
+    const all = (...names) => names.map(locked).every(Boolean);
+
+    if (all('ExoticGarden.harvestPlant', 'PlantsListener.onHarvest', 'PlantsListener.growStructure', 'Berry.getItem', 'Berry.toBush')) {
+        for (const berry of values(field(plugin, 'berries'), 'berries')) attempt(null, () => {
+            const id = field(berry, 'id'), type = field(berry, 'type').enumName, ore = type === 'ORE_PLANT';
+            const plant = own('slimefun:' + (ore ? id.replace('_ESSENCE', '_PLANT') : id + '_BUSH'));
+            const fruit = ore ? stack(field(berry, 'item')) : { id: own('slimefun:' + id), qty: 1 };
+            if (fruit.id !== 'slimefun:' + id) throw new Unresolved('收割比對 ID ' + id + ' 與放置物品 ' + fruit.id + ' 不同');
+            emit({ mechanism: 'WORLD_HARVEST', recipeType: 'exoticgarden:harvest_plant', variant: type, inputs: [{ id: plant, qty: 1, consumed: false }], outputs: [fruit],
+                timing: null, matching: 'PLACED_BLOCK_ID', conditions: ['植株已成熟', '玩家具有破壞權限；進階農業機器人亦可收割'],
+                limits: ['收割後還原為 ' + plant + ' 並可再次成長，植株不消耗', '成長時間由原版樹苗隨機刻與骨粉決定，無固定週期'] });
+        });
+    }
+    if (all('ExoticGarden.harvestFruit', 'PlantsListener.dropFruitFromTree')) {
+        for (const tree of values(field(plugin, 'trees'), 'trees')) attempt(null, () => emit({
+            mechanism: 'WORLD_HARVEST', recipeType: 'exoticgarden:harvest_tree', variant: 'TREE',
+            inputs: [{ id: own('slimefun:' + field(tree, 'sapling')), qty: 1, consumed: true }],
+            outputs: [{ id: own('slimefun:' + field(tree, 'fruit')), qty: 1 }], timing: null, matching: 'PLACED_BLOCK_ID',
+            conditions: ['果樹已長成', '玩家具有破壞權限'],
+            limits: ['樹苗長成後消耗，產量 1 為每個果實方塊；每棵樹的果實數由 schematic 決定，未換算成每株樹苗產量', '果實採收後不會再生'] }));
+    }
+    if (locked('PlantsListener.onHarvest')) attempt(null, () => {
+        const drops = entries(field(plugin, 'items'), '草地掉落表').map(([, value]) => stack(value));
+        if (!drops.length) throw new Unresolved('草地掉落表為空');
+        emit({ mechanism: 'WORLD_DROP', recipeType: 'exoticgarden:breaking_grass', inputs: [{ id: 'minecraft:short_grass', qty: 1, consumed: true }],
+            outputs: drops.map(drop => ({ ...drop, probability: GRASS_CHANCE / drops.length })), timing: null, matching: 'BLOCK_MATERIAL',
+            conditions: ['玩家破壞矮草且非創造模式', '每次有 6% 機率從 ' + drops.length + ' 項中均勻抽一項'], limits: ['機率依 grass-drops 設定的啟用項目計算'] });
+    });
+    if (locked('Crook.getItemHandler')) for (const leaf of tags.get('block/leaves')) {
+        const sapling = 'minecraft:' + leaf.replace('leaves', 'sapling');
+        if (sapling === 'minecraft:' + leaf || !materials.has(sapling)) {
+            hold({ machine: 'slimefun:CROOK', code: 'MATERIAL_UNAVAILABLE', reason: leaf + ' 沒有同名樹苗；原始碼會以空材質建立物品，實際結果需執行驗證' });
+            continue;
+        }
+        emit({ machine: 'slimefun:CROOK', mechanism: 'TOOL_COLLECTION', inputs: [{ id: 'slimefun:CROOK', qty: 1, consumed: false, wears: true }, { id: 'minecraft:' + leaf, qty: 1, consumed: true }],
+            outputs: [{ id: sapling, qty: 1, probability: SAPLING_CHANCE }], timing: null, matching: 'BLOCK_MATERIAL', conditions: ['玩家以工具破壞樹葉'],
+            limits: ['僅為額外掉落，不含樹葉原本的掉落物'] });
+    }
+    if (locked('GrassSeeds.getItemHandler')) emit({ machine: null, recipeType: 'exoticgarden:grass_seeds_use', mechanism: 'BLOCK_TRANSFORM',
+        inputs: [{ id: own('slimefun:GRASS_SEEDS'), qty: 1, consumed: true }, { id: 'minecraft:dirt', qty: 1, consumed: true }], outputs: [{ id: 'minecraft:grass_block', qty: 1 }],
+        timing: null, matching: 'BLOCK_MATERIAL', conditions: ['對泥土方塊按右鍵；創造模式不消耗種子'], limits: ['產物是世界方塊，上方為空氣時另長出矮草，兩者皆非物品輸出'] });
+
+    if (locked('Kitchen.onInteract')) {
+        const seen = new Map();
+        for (const event of events.filter(entry => entry.recipeType?.type === 'RecipeType' ? kitchenKey(entry) : entry.recipeType?.key === 'exoticgarden:kitchen')) attempt('slimefun:KITCHEN', () => {
+            if (event.uncertain.length) throw new Unresolved(event.id + ' 註冊條件未確認');
+            const slots = values(event.slots, event.id + ' 配方').map(value => (value === null ? null : stack(value)));
+            const output = event.output ? stack(event.output) : { id: event.stack.id, qty: event.stack.qty };
+            const key = JSON.stringify(slots);
+            if (seen.has(key)) throw new Unresolved(output.id + ' 與 ' + seen.get(key) + ' 的格位完全相同，後者會被遮蔽');
+            seen.set(key, output.id);
+            const over = slots.filter(slot => slot && slot.qty !== 1);
+            if (over.length) throw new Unresolved(output.id + ' 要求數量大於 1，但廚房每格只扣 1');
+            const milk = slots.filter(slot => slot?.id === 'minecraft:milk_bucket').length;
+            emit({ machine: 'slimefun:KITCHEN', mechanism: 'MULTIBLOCK_CRAFT', slots, inputs: tools.sum(slots.filter(Boolean)),
+                outputs: [output, ...(milk ? [{ id: 'minecraft:bucket', qty: milk, byProduct: true }] : [])], timing: { trigger: 'PLAYER_CLICK' }, matching: 'SLOTWISE_EXACT',
+                conditions: ['廚房多方塊結構完整', '熔爐成品槽為空，或同物品合計不超過 64'], limits: milk ? ['牛奶桶在發射器原格位還原為空桶'] : [], source: event.source });
+        });
+    }
+}
+
+const kitchenKey = event => event.recipeType.recipeTypeArgs?.some(value => value?.k === 'nskey' && value.key === 'kitchen');
+
+module.exports = { profile, adapter: { derive } };

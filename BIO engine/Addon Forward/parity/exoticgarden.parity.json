@@ -1,0 +1,221 @@
+{
+ "schema": "OB-SF Addon Parity 1",
+ "addon": "exoticgarden",
+ "commit": "ff8233cd7f02f56906387c985664fb558d54c5db",
+ "astSha256": "93b5daab9f075ecfbb6718ea802fe494407b332ee533eca7de696a8544e95268",
+ "jarSha256": "f7df6cb957c547c22bac261d1ec4140adc7ec7f3f66e62f084b77f8345ef21b7",
+ "coreJarSha256": "ba24c1eb2a5b148c4387457fa4dcfc710e48b0a9281cf5868715a3fa8807c4fc",
+ "method": "逐檔雙向比對 AST 與 class 檔的字串、數值、靜態常數、呼叫、建構與方法宣告；不比對運算順序與分支結構，不是位元組相同證明",
+ "verdict": "STRUCTURAL_MATCH",
+ "summary": {
+  "files": 36,
+  "match": 34,
+  "partial": 2,
+  "different": 0,
+  "notPackaged": 0,
+  "unmatchedClasses": 0
+ },
+ "unmatched": [],
+ "bundled": {},
+ "files": [
+  {
+   "file": "io/github/thebusybiscuit/exoticgarden/Berry.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/thebusybiscuit/exoticgarden/CustomPotion.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/thebusybiscuit/exoticgarden/ExoticGarden.java",
+   "status": "PARTIAL",
+   "classes": 2,
+   "unsupported": [
+    "TRY"
+   ],
+   "differences": [
+    "字串只存在於 JAR：/schematics/",
+    "字串只存在於 JAR：.schematic",
+    "字串只存在於 JAR：Failed to load file: \"",
+    "字串只存在於 JAR：.schematic\""
+   ]
+  },
+  {
+   "file": "io/github/thebusybiscuit/exoticgarden/ExoticGardenRecipeTypes.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/thebusybiscuit/exoticgarden/MaterialCompat.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/thebusybiscuit/exoticgarden/PlantType.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/thebusybiscuit/exoticgarden/Tree.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/thebusybiscuit/exoticgarden/items/BonemealableItem.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/thebusybiscuit/exoticgarden/items/Crook.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/thebusybiscuit/exoticgarden/items/CustomFood.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/thebusybiscuit/exoticgarden/items/ExoticGardenFruit.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "io/github/thebusybiscuit/exoticgarden/items/FoodRegistry.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/thebusybiscuit/exoticgarden/items/GrassSeeds.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/thebusybiscuit/exoticgarden/items/Kitchen.java",
+   "status": "MATCH",
+   "classes": 1,
+   "unsupported": [
+    "CONTINUE"
+   ]
+  },
+  {
+   "file": "io/github/thebusybiscuit/exoticgarden/items/MagicalEssence.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/thebusybiscuit/exoticgarden/listeners/AndroidListener.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/thebusybiscuit/exoticgarden/listeners/BlockExplodeListener.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/thebusybiscuit/exoticgarden/listeners/BonemealListener.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/thebusybiscuit/exoticgarden/listeners/PlantsListener.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "io/github/thebusybiscuit/exoticgarden/schematics/Schematic.java",
+   "status": "PARTIAL",
+   "classes": 1,
+   "unsupported": [
+    "TRY"
+   ],
+   "differences": [
+    "字串只存在於 JAR：Schematic",
+    "字串只存在於 JAR：Tag \"Schematic\" does not exist or is not first"
+   ]
+  },
+  {
+   "file": "io/github/thebusybiscuit/exoticgarden/schematics/org/jnbt/ByteArrayTag.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/thebusybiscuit/exoticgarden/schematics/org/jnbt/ByteTag.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/thebusybiscuit/exoticgarden/schematics/org/jnbt/CompoundTag.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/thebusybiscuit/exoticgarden/schematics/org/jnbt/DoubleTag.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/thebusybiscuit/exoticgarden/schematics/org/jnbt/EndTag.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/thebusybiscuit/exoticgarden/schematics/org/jnbt/FloatTag.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/thebusybiscuit/exoticgarden/schematics/org/jnbt/IntTag.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/thebusybiscuit/exoticgarden/schematics/org/jnbt/ListTag.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/thebusybiscuit/exoticgarden/schematics/org/jnbt/LongTag.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/thebusybiscuit/exoticgarden/schematics/org/jnbt/NBTConstants.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/thebusybiscuit/exoticgarden/schematics/org/jnbt/NBTInputStream.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/thebusybiscuit/exoticgarden/schematics/org/jnbt/NBTOutputStream.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/thebusybiscuit/exoticgarden/schematics/org/jnbt/NBTUtils.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/thebusybiscuit/exoticgarden/schematics/org/jnbt/ShortTag.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/thebusybiscuit/exoticgarden/schematics/org/jnbt/StringTag.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/thebusybiscuit/exoticgarden/schematics/org/jnbt/Tag.java",
+   "status": "MATCH",
+   "classes": 1
+  }
+ ]
+}
