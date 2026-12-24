@@ -25,7 +25,7 @@ const profile = {
     minecraftVersionConstant: 'MINECRAFT_1_26',
     materialTable: { version: '26.1.2', file: '參考資料/Minecraft/zh_tw.json', stackSizes: 'stack-sizes-26.1.2.json',
         serverJarSha256: 'bfdb3db598e2d9b066f65e7e1a3be1acc8b11b3fa38360593375e8dd1d060dac' },
-    jar: { commit: COMMIT, sha256: JAR, structuralParitySha256: '67e7939bc4cc9d25b303f661a6e909d8975497db5d1f2d5abdf2a3279c354968' },
+    jar: { commit: COMMIT, sha256: JAR, structuralParitySha256: 'faec70e8e1edbf8712b36bfec53f80a77eca1057aa988cace4a31c6575465e7d' },
     registryEvidence: testServerEvidence,
     expectedSha256: '0c5dcb094524c33ecb774cb803014fafb5e8b4bfb5e977e5899257b2f23f9e82',
     configFiles: [{ file: 'Supreme/config.yml', sha256: '11c5899894630644af95365e274c7af5c14b8b623f65fb9dbcfc2e9609df603e' }],
