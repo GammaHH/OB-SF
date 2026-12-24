@@ -7,7 +7,7 @@
     "layer": "addon",
     "name": "addon",
     "commit": "ff8233cd7f02f56906387c985664fb558d54c5db",
-    "astSha256": "93b5daab9f075ecfbb6718ea802fe494407b332ee533eca7de696a8544e95268"
+    "astSha256": "d576939c9558f1514dfbc88ff66b935ad02e1df3ac841d427a824edb44c2a620"
    },
    {
     "layer": "core",
@@ -31,7 +31,7 @@
   "jar": {
    "commit": "ff8233cd7f02f56906387c985664fb558d54c5db",
    "sha256": "f7df6cb957c547c22bac261d1ec4140adc7ec7f3f66e62f084b77f8345ef21b7",
-   "structuralParitySha256": "a2e8f76ffd1968679276ea9cd908c37cdb1f0c3802d54ebbf4bdaf2d0fd7287d"
+   "structuralParitySha256": "4b711a29ee8f79fb1f1af59f74d8c4e62711f7c5585a4158f25a8b461671bf05"
   },
   "providerJars": {},
   "binding": {
@@ -41,7 +41,9 @@
    },
    "parity": {
     "bound": true,
-    "failures": []
+    "failures": [],
+    "level": "JAR_SOURCE_PARITY_VERIFIED",
+    "notPackaged": []
    },
    "config": {
     "bound": true,
@@ -23357,7 +23359,326 @@
   {
    "machine": null,
    "conditions": [
-    "果樹已長成",
+    "樹苗種在有效土壤並長成"
+   ],
+   "mechanism": "WORLD_GROWTH",
+   "recipeType": "exoticgarden:grow_tree",
+   "variant": "TREE",
+   "inputs": [
+    {
+     "id": "slimefun:OAK_APPLE_SAPLING",
+     "qty": 1,
+     "consumed": true
+    }
+   ],
+   "outputs": [],
+   "timing": null,
+   "matching": "PLACED_BLOCK_ID",
+   "limits": [
+    "產物是世界中的果樹，不是物品；果實方塊為 slimefun:OAK_APPLE",
+    "長成的每個樹葉方塊有 25% 機率帶有 slimefun:OAK_APPLE_SAPLING，可再取回樹苗",
+    "既有的實心方塊不會被覆蓋，受阻時果實較少"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "樹苗種在有效土壤並長成"
+   ],
+   "mechanism": "WORLD_GROWTH",
+   "recipeType": "exoticgarden:grow_tree",
+   "variant": "TREE",
+   "inputs": [
+    {
+     "id": "slimefun:COCONUT_SAPLING",
+     "qty": 1,
+     "consumed": true
+    }
+   ],
+   "outputs": [],
+   "timing": null,
+   "matching": "PLACED_BLOCK_ID",
+   "limits": [
+    "產物是世界中的果樹，不是物品；果實方塊為 slimefun:COCONUT",
+    "長成的每個樹葉方塊有 25% 機率帶有 slimefun:COCONUT_SAPLING，可再取回樹苗",
+    "既有的實心方塊不會被覆蓋，受阻時果實較少"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "樹苗種在有效土壤並長成"
+   ],
+   "mechanism": "WORLD_GROWTH",
+   "recipeType": "exoticgarden:grow_tree",
+   "variant": "TREE",
+   "inputs": [
+    {
+     "id": "slimefun:CHERRY_SAPLING",
+     "qty": 1,
+     "consumed": true
+    }
+   ],
+   "outputs": [],
+   "timing": null,
+   "matching": "PLACED_BLOCK_ID",
+   "limits": [
+    "產物是世界中的果樹，不是物品；果實方塊為 slimefun:CHERRY",
+    "長成的每個樹葉方塊有 25% 機率帶有 slimefun:CHERRY_SAPLING，可再取回樹苗",
+    "既有的實心方塊不會被覆蓋，受阻時果實較少"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "樹苗種在有效土壤並長成"
+   ],
+   "mechanism": "WORLD_GROWTH",
+   "recipeType": "exoticgarden:grow_tree",
+   "variant": "TREE",
+   "inputs": [
+    {
+     "id": "slimefun:POMEGRANATE_SAPLING",
+     "qty": 1,
+     "consumed": true
+    }
+   ],
+   "outputs": [],
+   "timing": null,
+   "matching": "PLACED_BLOCK_ID",
+   "limits": [
+    "產物是世界中的果樹，不是物品；果實方塊為 slimefun:POMEGRANATE",
+    "長成的每個樹葉方塊有 25% 機率帶有 slimefun:POMEGRANATE_SAPLING，可再取回樹苗",
+    "既有的實心方塊不會被覆蓋，受阻時果實較少"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "樹苗種在有效土壤並長成"
+   ],
+   "mechanism": "WORLD_GROWTH",
+   "recipeType": "exoticgarden:grow_tree",
+   "variant": "TREE",
+   "inputs": [
+    {
+     "id": "slimefun:LEMON_SAPLING",
+     "qty": 1,
+     "consumed": true
+    }
+   ],
+   "outputs": [],
+   "timing": null,
+   "matching": "PLACED_BLOCK_ID",
+   "limits": [
+    "產物是世界中的果樹，不是物品；果實方塊為 slimefun:LEMON",
+    "長成的每個樹葉方塊有 25% 機率帶有 slimefun:LEMON_SAPLING，可再取回樹苗",
+    "既有的實心方塊不會被覆蓋，受阻時果實較少"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "樹苗種在有效土壤並長成"
+   ],
+   "mechanism": "WORLD_GROWTH",
+   "recipeType": "exoticgarden:grow_tree",
+   "variant": "TREE",
+   "inputs": [
+    {
+     "id": "slimefun:PLUM_SAPLING",
+     "qty": 1,
+     "consumed": true
+    }
+   ],
+   "outputs": [],
+   "timing": null,
+   "matching": "PLACED_BLOCK_ID",
+   "limits": [
+    "產物是世界中的果樹，不是物品；果實方塊為 slimefun:PLUM",
+    "長成的每個樹葉方塊有 25% 機率帶有 slimefun:PLUM_SAPLING，可再取回樹苗",
+    "既有的實心方塊不會被覆蓋，受阻時果實較少"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "樹苗種在有效土壤並長成"
+   ],
+   "mechanism": "WORLD_GROWTH",
+   "recipeType": "exoticgarden:grow_tree",
+   "variant": "TREE",
+   "inputs": [
+    {
+     "id": "slimefun:LIME_SAPLING",
+     "qty": 1,
+     "consumed": true
+    }
+   ],
+   "outputs": [],
+   "timing": null,
+   "matching": "PLACED_BLOCK_ID",
+   "limits": [
+    "產物是世界中的果樹，不是物品；果實方塊為 slimefun:LIME",
+    "長成的每個樹葉方塊有 25% 機率帶有 slimefun:LIME_SAPLING，可再取回樹苗",
+    "既有的實心方塊不會被覆蓋，受阻時果實較少"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "樹苗種在有效土壤並長成"
+   ],
+   "mechanism": "WORLD_GROWTH",
+   "recipeType": "exoticgarden:grow_tree",
+   "variant": "TREE",
+   "inputs": [
+    {
+     "id": "slimefun:ORANGE_SAPLING",
+     "qty": 1,
+     "consumed": true
+    }
+   ],
+   "outputs": [],
+   "timing": null,
+   "matching": "PLACED_BLOCK_ID",
+   "limits": [
+    "產物是世界中的果樹，不是物品；果實方塊為 slimefun:ORANGE",
+    "長成的每個樹葉方塊有 25% 機率帶有 slimefun:ORANGE_SAPLING，可再取回樹苗",
+    "既有的實心方塊不會被覆蓋，受阻時果實較少"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "樹苗種在有效土壤並長成"
+   ],
+   "mechanism": "WORLD_GROWTH",
+   "recipeType": "exoticgarden:grow_tree",
+   "variant": "TREE",
+   "inputs": [
+    {
+     "id": "slimefun:PEACH_SAPLING",
+     "qty": 1,
+     "consumed": true
+    }
+   ],
+   "outputs": [],
+   "timing": null,
+   "matching": "PLACED_BLOCK_ID",
+   "limits": [
+    "產物是世界中的果樹，不是物品；果實方塊為 slimefun:PEACH",
+    "長成的每個樹葉方塊有 25% 機率帶有 slimefun:PEACH_SAPLING，可再取回樹苗",
+    "既有的實心方塊不會被覆蓋，受阻時果實較少"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "樹苗種在有效土壤並長成"
+   ],
+   "mechanism": "WORLD_GROWTH",
+   "recipeType": "exoticgarden:grow_tree",
+   "variant": "TREE",
+   "inputs": [
+    {
+     "id": "slimefun:PEAR_SAPLING",
+     "qty": 1,
+     "consumed": true
+    }
+   ],
+   "outputs": [],
+   "timing": null,
+   "matching": "PLACED_BLOCK_ID",
+   "limits": [
+    "產物是世界中的果樹，不是物品；果實方塊為 slimefun:PEAR",
+    "長成的每個樹葉方塊有 25% 機率帶有 slimefun:PEAR_SAPLING，可再取回樹苗",
+    "既有的實心方塊不會被覆蓋，受阻時果實較少"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "樹苗種在有效土壤並長成"
+   ],
+   "mechanism": "WORLD_GROWTH",
+   "recipeType": "exoticgarden:grow_tree",
+   "variant": "TREE",
+   "inputs": [
+    {
+     "id": "slimefun:DRAGON_FRUIT_SAPLING",
+     "qty": 1,
+     "consumed": true
+    }
+   ],
+   "outputs": [],
+   "timing": null,
+   "matching": "PLACED_BLOCK_ID",
+   "limits": [
+    "產物是世界中的果樹，不是物品；果實方塊為 slimefun:DRAGON_FRUIT",
+    "長成的每個樹葉方塊有 25% 機率帶有 slimefun:DRAGON_FRUIT_SAPLING，可再取回樹苗",
+    "既有的實心方塊不會被覆蓋，受阻時果實較少"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "果樹已由樹苗長成，或為世界生成的野生果樹",
     "玩家具有破壞權限"
    ],
    "mechanism": "WORLD_HARVEST",
@@ -23367,7 +23688,7 @@
     {
      "id": "slimefun:OAK_APPLE_SAPLING",
      "qty": 1,
-     "consumed": true
+     "consumed": false
     }
    ],
    "outputs": [
@@ -23379,8 +23700,9 @@
    "timing": null,
    "matching": "PLACED_BLOCK_ID",
    "limits": [
-    "樹苗長成後消耗，產量 1 為每個果實方塊；每棵樹的果實數由 schematic 決定，未換算成每株樹苗產量",
-    "果實採收後不會再生"
+    "產量 1 為每個果實方塊；樹苗在生長階段已扣除，採收同一棵樹的多個果實不再扣樹苗",
+    "果實採收後不會再生",
+    "破壞樹葉或果實時，周圍 3×3×3 內的果實會一併掉落"
    ],
    "evidence": [
     "SOURCE_VERIFIED",
@@ -23391,7 +23713,7 @@
   {
    "machine": null,
    "conditions": [
-    "果樹已長成",
+    "果樹已由樹苗長成，或為世界生成的野生果樹",
     "玩家具有破壞權限"
    ],
    "mechanism": "WORLD_HARVEST",
@@ -23401,7 +23723,7 @@
     {
      "id": "slimefun:COCONUT_SAPLING",
      "qty": 1,
-     "consumed": true
+     "consumed": false
     }
    ],
    "outputs": [
@@ -23413,8 +23735,9 @@
    "timing": null,
    "matching": "PLACED_BLOCK_ID",
    "limits": [
-    "樹苗長成後消耗，產量 1 為每個果實方塊；每棵樹的果實數由 schematic 決定，未換算成每株樹苗產量",
-    "果實採收後不會再生"
+    "產量 1 為每個果實方塊；樹苗在生長階段已扣除，採收同一棵樹的多個果實不再扣樹苗",
+    "果實採收後不會再生",
+    "破壞樹葉或果實時，周圍 3×3×3 內的果實會一併掉落"
    ],
    "evidence": [
     "SOURCE_VERIFIED",
@@ -23425,7 +23748,7 @@
   {
    "machine": null,
    "conditions": [
-    "果樹已長成",
+    "果樹已由樹苗長成，或為世界生成的野生果樹",
     "玩家具有破壞權限"
    ],
    "mechanism": "WORLD_HARVEST",
@@ -23435,7 +23758,7 @@
     {
      "id": "slimefun:CHERRY_SAPLING",
      "qty": 1,
-     "consumed": true
+     "consumed": false
     }
    ],
    "outputs": [
@@ -23447,8 +23770,9 @@
    "timing": null,
    "matching": "PLACED_BLOCK_ID",
    "limits": [
-    "樹苗長成後消耗，產量 1 為每個果實方塊；每棵樹的果實數由 schematic 決定，未換算成每株樹苗產量",
-    "果實採收後不會再生"
+    "產量 1 為每個果實方塊；樹苗在生長階段已扣除，採收同一棵樹的多個果實不再扣樹苗",
+    "果實採收後不會再生",
+    "破壞樹葉或果實時，周圍 3×3×3 內的果實會一併掉落"
    ],
    "evidence": [
     "SOURCE_VERIFIED",
@@ -23459,7 +23783,7 @@
   {
    "machine": null,
    "conditions": [
-    "果樹已長成",
+    "果樹已由樹苗長成，或為世界生成的野生果樹",
     "玩家具有破壞權限"
    ],
    "mechanism": "WORLD_HARVEST",
@@ -23469,7 +23793,7 @@
     {
      "id": "slimefun:POMEGRANATE_SAPLING",
      "qty": 1,
-     "consumed": true
+     "consumed": false
     }
    ],
    "outputs": [
@@ -23481,8 +23805,9 @@
    "timing": null,
    "matching": "PLACED_BLOCK_ID",
    "limits": [
-    "樹苗長成後消耗，產量 1 為每個果實方塊；每棵樹的果實數由 schematic 決定，未換算成每株樹苗產量",
-    "果實採收後不會再生"
+    "產量 1 為每個果實方塊；樹苗在生長階段已扣除，採收同一棵樹的多個果實不再扣樹苗",
+    "果實採收後不會再生",
+    "破壞樹葉或果實時，周圍 3×3×3 內的果實會一併掉落"
    ],
    "evidence": [
     "SOURCE_VERIFIED",
@@ -23493,7 +23818,7 @@
   {
    "machine": null,
    "conditions": [
-    "果樹已長成",
+    "果樹已由樹苗長成，或為世界生成的野生果樹",
     "玩家具有破壞權限"
    ],
    "mechanism": "WORLD_HARVEST",
@@ -23503,7 +23828,7 @@
     {
      "id": "slimefun:LEMON_SAPLING",
      "qty": 1,
-     "consumed": true
+     "consumed": false
     }
    ],
    "outputs": [
@@ -23515,8 +23840,9 @@
    "timing": null,
    "matching": "PLACED_BLOCK_ID",
    "limits": [
-    "樹苗長成後消耗，產量 1 為每個果實方塊；每棵樹的果實數由 schematic 決定，未換算成每株樹苗產量",
-    "果實採收後不會再生"
+    "產量 1 為每個果實方塊；樹苗在生長階段已扣除，採收同一棵樹的多個果實不再扣樹苗",
+    "果實採收後不會再生",
+    "破壞樹葉或果實時，周圍 3×3×3 內的果實會一併掉落"
    ],
    "evidence": [
     "SOURCE_VERIFIED",
@@ -23527,7 +23853,7 @@
   {
    "machine": null,
    "conditions": [
-    "果樹已長成",
+    "果樹已由樹苗長成，或為世界生成的野生果樹",
     "玩家具有破壞權限"
    ],
    "mechanism": "WORLD_HARVEST",
@@ -23537,7 +23863,7 @@
     {
      "id": "slimefun:PLUM_SAPLING",
      "qty": 1,
-     "consumed": true
+     "consumed": false
     }
    ],
    "outputs": [
@@ -23549,8 +23875,9 @@
    "timing": null,
    "matching": "PLACED_BLOCK_ID",
    "limits": [
-    "樹苗長成後消耗，產量 1 為每個果實方塊；每棵樹的果實數由 schematic 決定，未換算成每株樹苗產量",
-    "果實採收後不會再生"
+    "產量 1 為每個果實方塊；樹苗在生長階段已扣除，採收同一棵樹的多個果實不再扣樹苗",
+    "果實採收後不會再生",
+    "破壞樹葉或果實時，周圍 3×3×3 內的果實會一併掉落"
    ],
    "evidence": [
     "SOURCE_VERIFIED",
@@ -23561,7 +23888,7 @@
   {
    "machine": null,
    "conditions": [
-    "果樹已長成",
+    "果樹已由樹苗長成，或為世界生成的野生果樹",
     "玩家具有破壞權限"
    ],
    "mechanism": "WORLD_HARVEST",
@@ -23571,7 +23898,7 @@
     {
      "id": "slimefun:LIME_SAPLING",
      "qty": 1,
-     "consumed": true
+     "consumed": false
     }
    ],
    "outputs": [
@@ -23583,8 +23910,9 @@
    "timing": null,
    "matching": "PLACED_BLOCK_ID",
    "limits": [
-    "樹苗長成後消耗，產量 1 為每個果實方塊；每棵樹的果實數由 schematic 決定，未換算成每株樹苗產量",
-    "果實採收後不會再生"
+    "產量 1 為每個果實方塊；樹苗在生長階段已扣除，採收同一棵樹的多個果實不再扣樹苗",
+    "果實採收後不會再生",
+    "破壞樹葉或果實時，周圍 3×3×3 內的果實會一併掉落"
    ],
    "evidence": [
     "SOURCE_VERIFIED",
@@ -23595,7 +23923,7 @@
   {
    "machine": null,
    "conditions": [
-    "果樹已長成",
+    "果樹已由樹苗長成，或為世界生成的野生果樹",
     "玩家具有破壞權限"
    ],
    "mechanism": "WORLD_HARVEST",
@@ -23605,7 +23933,7 @@
     {
      "id": "slimefun:ORANGE_SAPLING",
      "qty": 1,
-     "consumed": true
+     "consumed": false
     }
    ],
    "outputs": [
@@ -23617,8 +23945,9 @@
    "timing": null,
    "matching": "PLACED_BLOCK_ID",
    "limits": [
-    "樹苗長成後消耗，產量 1 為每個果實方塊；每棵樹的果實數由 schematic 決定，未換算成每株樹苗產量",
-    "果實採收後不會再生"
+    "產量 1 為每個果實方塊；樹苗在生長階段已扣除，採收同一棵樹的多個果實不再扣樹苗",
+    "果實採收後不會再生",
+    "破壞樹葉或果實時，周圍 3×3×3 內的果實會一併掉落"
    ],
    "evidence": [
     "SOURCE_VERIFIED",
@@ -23629,7 +23958,7 @@
   {
    "machine": null,
    "conditions": [
-    "果樹已長成",
+    "果樹已由樹苗長成，或為世界生成的野生果樹",
     "玩家具有破壞權限"
    ],
    "mechanism": "WORLD_HARVEST",
@@ -23639,7 +23968,7 @@
     {
      "id": "slimefun:PEACH_SAPLING",
      "qty": 1,
-     "consumed": true
+     "consumed": false
     }
    ],
    "outputs": [
@@ -23651,8 +23980,9 @@
    "timing": null,
    "matching": "PLACED_BLOCK_ID",
    "limits": [
-    "樹苗長成後消耗，產量 1 為每個果實方塊；每棵樹的果實數由 schematic 決定，未換算成每株樹苗產量",
-    "果實採收後不會再生"
+    "產量 1 為每個果實方塊；樹苗在生長階段已扣除，採收同一棵樹的多個果實不再扣樹苗",
+    "果實採收後不會再生",
+    "破壞樹葉或果實時，周圍 3×3×3 內的果實會一併掉落"
    ],
    "evidence": [
     "SOURCE_VERIFIED",
@@ -23663,7 +23993,7 @@
   {
    "machine": null,
    "conditions": [
-    "果樹已長成",
+    "果樹已由樹苗長成，或為世界生成的野生果樹",
     "玩家具有破壞權限"
    ],
    "mechanism": "WORLD_HARVEST",
@@ -23673,7 +24003,7 @@
     {
      "id": "slimefun:PEAR_SAPLING",
      "qty": 1,
-     "consumed": true
+     "consumed": false
     }
    ],
    "outputs": [
@@ -23685,8 +24015,9 @@
    "timing": null,
    "matching": "PLACED_BLOCK_ID",
    "limits": [
-    "樹苗長成後消耗，產量 1 為每個果實方塊；每棵樹的果實數由 schematic 決定，未換算成每株樹苗產量",
-    "果實採收後不會再生"
+    "產量 1 為每個果實方塊；樹苗在生長階段已扣除，採收同一棵樹的多個果實不再扣樹苗",
+    "果實採收後不會再生",
+    "破壞樹葉或果實時，周圍 3×3×3 內的果實會一併掉落"
    ],
    "evidence": [
     "SOURCE_VERIFIED",
@@ -23697,7 +24028,7 @@
   {
    "machine": null,
    "conditions": [
-    "果樹已長成",
+    "果樹已由樹苗長成，或為世界生成的野生果樹",
     "玩家具有破壞權限"
    ],
    "mechanism": "WORLD_HARVEST",
@@ -23707,7 +24038,7 @@
     {
      "id": "slimefun:DRAGON_FRUIT_SAPLING",
      "qty": 1,
-     "consumed": true
+     "consumed": false
     }
    ],
    "outputs": [
@@ -23719,8 +24050,9 @@
    "timing": null,
    "matching": "PLACED_BLOCK_ID",
    "limits": [
-    "樹苗長成後消耗，產量 1 為每個果實方塊；每棵樹的果實數由 schematic 決定，未換算成每株樹苗產量",
-    "果實採收後不會再生"
+    "產量 1 為每個果實方塊；樹苗在生長階段已扣除，採收同一棵樹的多個果實不再扣樹苗",
+    "果實採收後不會再生",
+    "破壞樹葉或果實時，周圍 3×3×3 內的果實會一併掉落"
    ],
    "evidence": [
     "SOURCE_VERIFIED",
@@ -32035,6 +32367,16 @@
  ],
  "holds": [
   {
+   "machine": null,
+   "code": "YIELD_PER_SAPLING_UNKNOWN",
+   "reason": "每株樹苗的果實數取決於伺服器上的 schematic 與周圍方塊，未推定"
+  },
+  {
+   "machine": null,
+   "code": "DROP_KEY_OVERWRITTEN",
+   "reason": "slimefun:CHERRY_SAPLING 標示由破壞草地取得，但同名掉落鍵已被另一項物品取代，實際掉落表不含它"
+  },
+  {
    "machine": "slimefun:CROOK",
    "code": "MATERIAL_UNAVAILABLE",
    "reason": "azalea_leaves 沒有同名樹苗；原始碼會以空材質建立物品，實際結果需執行驗證"
@@ -36138,6 +36480,7 @@
  "recipeTypeKeys": [
   "exoticgarden:breaking_grass",
   "exoticgarden:grass_seeds_use",
+  "exoticgarden:grow_tree",
   "exoticgarden:harvest_bush",
   "exoticgarden:harvest_plant",
   "exoticgarden:harvest_tree",
@@ -36344,6 +36687,501 @@
    "source": {
     "file": "io/github/thebusybiscuit/exoticgarden/ExoticGarden.java",
     "line": 411
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 ItemMetaCompat.setUnbreakable",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 113
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 ItemMetaCompat.setUnbreakable",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 117
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 ItemMetaCompat.setUnbreakable",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 121
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 ItemMetaCompat.setUnbreakable",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 125
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 ItemMetaCompat.setUnbreakable",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 129
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 ItemMetaCompat.setUnbreakable",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 133
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 ItemMetaCompat.setUnbreakable",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 137
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：instanceof 未確認",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedEnchantment.java",
+    "line": 47
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：instanceof 未確認",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedEnchantment.java",
+    "line": 47
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：instanceof 未確認",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedEnchantment.java",
+    "line": 47
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：instanceof 未確認",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedEnchantment.java",
+    "line": 47
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：instanceof 未確認",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedEnchantment.java",
+    "line": 47
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：instanceof 未確認",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedEnchantment.java",
+    "line": 47
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：instanceof 未確認",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedEnchantment.java",
+    "line": 47
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：instanceof 未確認",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedEnchantment.java",
+    "line": 47
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：instanceof 未確認",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedEnchantment.java",
+    "line": 47
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：instanceof 未確認",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedEnchantment.java",
+    "line": 47
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 288
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 290
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 291
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 292
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 293
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 296
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 297
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 299
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 300
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 301
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 302
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 305
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 306
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 308
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 309
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 310
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 311
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 314
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 315
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 317
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 318
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 319
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 320
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 328
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 329
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 331
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 332
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 333
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 334
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 337
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 338
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 340
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 341
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 342
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 343
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 580
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 584
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 853
    }
   },
   {

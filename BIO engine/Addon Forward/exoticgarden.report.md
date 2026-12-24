@@ -10,8 +10,8 @@
 | 與實機註冊一致 | 264 |
 | 與實機註冊不一致 | 0 |
 | 實機有、原始碼未解析 | 0 |
-| 加工配方／機器流程 | 170 |
-| HOLD（含非配方與環境依賴） | 3 |
+| 加工配方／機器流程 | 181 |
+| HOLD（含非配方與環境依賴） | 5 |
 | 沿用核心執行器的裝置 | 0 |
 | 待審中文名稱 | 264 |
 
@@ -23,14 +23,15 @@
 | minecraft | 66 |
 | slimefun5 | 15 |
 
-RecipeType 鍵（不是物品，不列入中文名稱）：exoticgarden:breaking_grass、exoticgarden:grass_seeds_use、exoticgarden:harvest_bush、exoticgarden:harvest_plant、exoticgarden:harvest_tree、exoticgarden:kitchen、slimefun:enhanced_crafting_table、slimefun:grind_stone、slimefun:juicer、slimefun:multiblock
+RecipeType 鍵（不是物品，不列入中文名稱）：exoticgarden:breaking_grass、exoticgarden:grass_seeds_use、exoticgarden:grow_tree、exoticgarden:harvest_bush、exoticgarden:harvest_plant、exoticgarden:harvest_tree、exoticgarden:kitchen、slimefun:enhanced_crafting_table、slimefun:grind_stone、slimefun:juicer、slimefun:multiblock
 
 ## 證據層級
 
 | 層級 | 註冊配方 | 加工流程 |
 | --- | --- | --- |
-| SOURCE_VERIFIED | 264 | 170 |
-| JAR_SOURCE_PARITY_VERIFIED | 264 | 170 |
+| SOURCE_VERIFIED | 264 | 181 |
+| JAR_SOURCE_PARITY_VERIFIED | 264 | 181 |
+| JAR_SOURCE_PARITY_PARTIAL | 0 | 0 |
 | REGISTRATION_VERIFIED | 264 | 0 |
 | REGISTRATION_DERIVED | 0 | 0 |
 | EXECUTION_VERIFIED | 0 | 0 |
@@ -44,6 +45,7 @@ REGISTRATION_VERIFIED 只限已綁定快照所觀察到的註冊內容。匯出�
 | --- | --- | --- |
 | exoticgarden:breaking_grass | WORLD_DROP | 1 |
 | exoticgarden:grass_seeds_use | BLOCK_TRANSFORM | 1 |
+| exoticgarden:grow_tree | WORLD_GROWTH | 11 |
 | exoticgarden:harvest_plant | WORLD_HARVEST | 41 |
 | exoticgarden:harvest_tree | WORLD_HARVEST | 11 |
 | slimefun:CROOK | TOOL_COLLECTION | 8 |
@@ -53,21 +55,23 @@ REGISTRATION_VERIFIED 只限已綁定快照所觀察到的註冊內容。匯出�
 
 | 代碼 | 裝置 | 原因 |
 | --- | --- | --- |
+| YIELD_PER_SAPLING_UNKNOWN |  | 每株樹苗的果實數取決於伺服器上的 schematic 與周圍方塊，未推定 |
+| DROP_KEY_OVERWRITTEN |  | slimefun:CHERRY_SAPLING 標示由破壞草地取得，但同名掉落鍵已被另一項物品取代，實際掉落表不含它 |
 | MATERIAL_UNAVAILABLE | slimefun:CROOK | azalea_leaves 沒有同名樹苗；原始碼會以空材質建立物品，實際結果需執行驗證 |
 | MATERIAL_UNAVAILABLE | slimefun:CROOK | flowering_azalea_leaves 沒有同名樹苗；原始碼會以空材質建立物品，實際結果需執行驗證 |
 | MATERIAL_UNAVAILABLE | slimefun:CROOK | mangrove_leaves 沒有同名樹苗；原始碼會以空材質建立物品，實際結果需執行驗證 |
 
 ## 沿用核心執行器（跨 Provider 對帳）
 
-| 裝置 | 核心類別 | 覆寫方法 | 設定 |
-| --- | --- | --- | --- |
+| 裝置 | 執行器類別 | 覆寫方法 | 設定 | 限制 |
+| --- | --- | --- | --- | --- |
 
 ## 診斷
 
 | 代碼 | 筆數 |
 | --- | --- |
-| UNRESOLVED_CONDITION | 53 |
-| UNEVALUATED_STATEMENT | 74 |
+| UNRESOLVED_CONDITION | 64 |
+| UNEVALUATED_STATEMENT | 118 |
 | UNRESOLVED_LOOP | 1 |
 
 ## 待審中文名稱

@@ -28,8 +28,9 @@ const profile = {
     minecraftVersion: '26.1.2',
     minecraftVersionConstant: 'MINECRAFT_1_26',
     materialTable: { version: '26.1.2', file: '參考資料/Minecraft/zh_tw.json' },
-    jar: { commit: COMMIT, sha256: JAR, structuralParitySha256: 'a2e8f76ffd1968679276ea9cd908c37cdb1f0c3802d54ebbf4bdaf2d0fd7287d' },
+    jar: { commit: COMMIT, sha256: JAR, structuralParitySha256: '4b711a29ee8f79fb1f1af59f74d8c4e62711f7c5585a4158f25a8b461671bf05' },
     registryEvidence: testServerEvidence,
+    expectedSha256: '8400c103750096467f51d6029f97cbef7b77e77ede04fe1357022f3e86395230',
     configFiles: [{ file: 'ExoticGarden/config.yml', sha256: '935441ca6d6a49fb856d0409a7a1bf8ddc3812adec4d4bf52a6516a4848d7c13' }],
     config: Object.fromEntries(grassKeys.map(key => ['grass-drops.' + key, true])),
     calls: {},
@@ -46,7 +47,8 @@ const profile = {
         'Kitchen.onInteract': '3da1e21cd9add4ba',
         'PlantsListener.dropFruitFromTree': '1074f823a0665065',
         'PlantsListener.growStructure': '81838a9897295e4b',
-        'PlantsListener.onHarvest': '96b3d48ac6f02906'
+        'PlantsListener.onHarvest': '96b3d48ac6f02906',
+        'Schematic.pasteSchematic': 'f38877671f22a827'
     },
     sinks: []
 };
@@ -70,17 +72,24 @@ function derive({ vm, events, tools, locked, attempt, emit, hold, tags, material
                 limits: ['收割後還原為 ' + plant + ' 並可再次成長，植株不消耗', '成長時間由原版樹苗隨機刻與骨粉決定，無固定週期'] });
         });
     }
-    if (all('ExoticGarden.harvestFruit', 'PlantsListener.dropFruitFromTree')) {
-        for (const tree of values(field(plugin, 'trees'), 'trees')) attempt(null, () => emit({
-            mechanism: 'WORLD_HARVEST', recipeType: 'exoticgarden:harvest_tree', variant: 'TREE',
-            inputs: [{ id: own('slimefun:' + field(tree, 'sapling')), qty: 1, consumed: true }],
-            outputs: [{ id: own('slimefun:' + field(tree, 'fruit')), qty: 1 }], timing: null, matching: 'PLACED_BLOCK_ID',
-            conditions: ['果樹已長成', '玩家具有破壞權限'],
-            limits: ['樹苗長成後消耗，產量 1 為每個果實方塊；每棵樹的果實數由 schematic 決定，未換算成每株樹苗產量', '果實採收後不會再生'] }));
-    }
+    const trees = () => values(field(plugin, 'trees'), 'trees').map(tree => ({ sapling: own('slimefun:' + field(tree, 'sapling')), fruit: own('slimefun:' + field(tree, 'fruit')) }));
+    if (all('PlantsListener.growStructure', 'Schematic.pasteSchematic')) attempt(null, () => {
+        for (const { sapling, fruit } of trees()) emit({ mechanism: 'WORLD_GROWTH', recipeType: 'exoticgarden:grow_tree', variant: 'TREE',
+            inputs: [{ id: sapling, qty: 1, consumed: true }], outputs: [], timing: null, matching: 'PLACED_BLOCK_ID', conditions: ['樹苗種在有效土壤並長成'],
+            limits: ['產物是世界中的果樹，不是物品；果實方塊為 ' + fruit, '長成的每個樹葉方塊有 25% 機率帶有 ' + sapling + '，可再取回樹苗', '既有的實心方塊不會被覆蓋，受阻時果實較少'] });
+        hold({ machine: null, code: 'YIELD_PER_SAPLING_UNKNOWN', reason: '每株樹苗的果實數取決於伺服器上的 schematic 與周圍方塊，未推定' });
+    });
+    if (all('ExoticGarden.harvestFruit', 'PlantsListener.dropFruitFromTree')) attempt(null, () => {
+        for (const { sapling, fruit } of trees()) emit({ mechanism: 'WORLD_HARVEST', recipeType: 'exoticgarden:harvest_tree', variant: 'TREE',
+            inputs: [{ id: sapling, qty: 1, consumed: false }], outputs: [{ id: fruit, qty: 1 }], timing: null, matching: 'PLACED_BLOCK_ID',
+            conditions: ['果樹已由樹苗長成，或為世界生成的野生果樹', '玩家具有破壞權限'],
+            limits: ['產量 1 為每個果實方塊；樹苗在生長階段已扣除，採收同一棵樹的多個果實不再扣樹苗', '果實採收後不會再生', '破壞樹葉或果實時，周圍 3×3×3 內的果實會一併掉落'] });
+    });
     if (locked('PlantsListener.onHarvest')) attempt(null, () => {
         const drops = entries(field(plugin, 'items'), '草地掉落表').map(([, value]) => stack(value));
         if (!drops.length) throw new Unresolved('草地掉落表為空');
+        for (const { sapling } of trees()) if (!drops.some(drop => drop.id === sapling))
+            hold({ machine: null, code: 'DROP_KEY_OVERWRITTEN', reason: sapling + ' 標示由破壞草地取得，但同名掉落鍵已被另一項物品取代，實際掉落表不含它' });
         emit({ mechanism: 'WORLD_DROP', recipeType: 'exoticgarden:breaking_grass', inputs: [{ id: 'minecraft:short_grass', qty: 1, consumed: true }],
             outputs: drops.map(drop => ({ ...drop, probability: GRASS_CHANCE / drops.length })), timing: null, matching: 'BLOCK_MATERIAL',
             conditions: ['玩家破壞矮草且非創造模式', '每次有 6% 機率從 ' + drops.length + ' 項中均勻抽一項'], limits: ['機率依 grass-drops 設定的啟用項目計算'] });

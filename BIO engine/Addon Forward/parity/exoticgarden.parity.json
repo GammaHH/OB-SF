@@ -2,15 +2,15 @@
  "schema": "OB-SF Addon Parity 1",
  "addon": "exoticgarden",
  "commit": "ff8233cd7f02f56906387c985664fb558d54c5db",
- "astSha256": "93b5daab9f075ecfbb6718ea802fe494407b332ee533eca7de696a8544e95268",
+ "astSha256": "d576939c9558f1514dfbc88ff66b935ad02e1df3ac841d427a824edb44c2a620",
  "jarSha256": "f7df6cb957c547c22bac261d1ec4140adc7ec7f3f66e62f084b77f8345ef21b7",
  "coreJarSha256": "ba24c1eb2a5b148c4387457fa4dcfc710e48b0a9281cf5868715a3fa8807c4fc",
  "method": "逐檔雙向比對 AST 與 class 檔的字串、數值、靜態常數、呼叫、建構與方法宣告；不比對運算順序與分支結構，不是位元組相同證明",
  "verdict": "STRUCTURAL_MATCH",
  "summary": {
   "files": 36,
-  "match": 34,
-  "partial": 2,
+  "match": 36,
+  "partial": 0,
   "different": 0,
   "notPackaged": 0,
   "unmatchedClasses": 0
@@ -30,17 +30,8 @@
   },
   {
    "file": "io/github/thebusybiscuit/exoticgarden/ExoticGarden.java",
-   "status": "PARTIAL",
-   "classes": 2,
-   "unsupported": [
-    "TRY"
-   ],
-   "differences": [
-    "字串只存在於 JAR：/schematics/",
-    "字串只存在於 JAR：.schematic",
-    "字串只存在於 JAR：Failed to load file: \"",
-    "字串只存在於 JAR：.schematic\""
-   ]
+   "status": "MATCH",
+   "classes": 2
   },
   {
    "file": "io/github/thebusybiscuit/exoticgarden/ExoticGardenRecipeTypes.java",
@@ -127,15 +118,8 @@
   },
   {
    "file": "io/github/thebusybiscuit/exoticgarden/schematics/Schematic.java",
-   "status": "PARTIAL",
-   "classes": 1,
-   "unsupported": [
-    "TRY"
-   ],
-   "differences": [
-    "字串只存在於 JAR：Schematic",
-    "字串只存在於 JAR：Tag \"Schematic\" does not exist or is not first"
-   ]
+   "status": "MATCH",
+   "classes": 1
   },
   {
    "file": "io/github/thebusybiscuit/exoticgarden/schematics/org/jnbt/ByteArrayTag.java",
