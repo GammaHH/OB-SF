@@ -3,6 +3,7 @@ const path = require('node:path');
 const { createHash, randomUUID } = require('node:crypto');
 
 const historyFolder = '開發資料/review/normalized-decision-history';
+const formalUpdateFolder = '開發資料/review/normalized-formal-updates';
 
 function decisionDigest(decision) {
     if (!decision) return null;
@@ -37,4 +38,4 @@ function readDecisionHistory(root) {
 }
 const decisionState = (root, target, decision) => readDecisionHistory(root).state(target, decision);
 
-module.exports = { readDecisionHistory, decisionState, decisionDigest, recordDecisionChange, historyFolder };
+module.exports = { readDecisionHistory, decisionState, decisionDigest, recordDecisionChange, historyFolder, formalUpdateFolder };

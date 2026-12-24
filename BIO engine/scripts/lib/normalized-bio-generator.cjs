@@ -12,7 +12,7 @@ const { recipeRefs, routeSource, stripRecipeSource, publishedRecipeRefs } = requ
 const { makeTagSnapshotLookup, tagGroupKey, verifyTagGroup } = require('./tag-recipe-convergence.cjs');
 const { formalPreferred, validatePreferredUpdate, replacePreferred, updateStagePreferred } = require('./normalized-preferred.cjs');
 const { workspaceName } = require('./bio-workspace.cjs');
-const { readDecisionHistory } = require('./normalized-decision-history.cjs');
+const { readDecisionHistory, formalUpdateFolder } = require('./normalized-decision-history.cjs');
 const { compareRoutes } = require('./route-comparison.cjs');
 const REVIEW_STATUSES = ['EXISTING_ROUTE_CHANGED', 'EXISTING_ROUTE_NOT_IN_SOURCE', 'EXISTING_ROUTE_PROVIDER_UNCONFIRMED'];
 const sha = text => createHash('sha256').update(text).digest('hex');
@@ -402,7 +402,10 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
         routeReviews: Object.fromEntries(artifacts.map(value => [value.target, routeDifferences.filter(row =>
             row.itemId === value.itemId && REVIEW_STATUSES.includes(row.status))])
             .filter(([, rows]) => rows.length)) };
+    const formalUpdates = artifacts.filter(value => value.decision.mode === 'formal-update');
     const outputs = artifacts.length ? [{path:evidence,text:evidenceText}, ...artifacts,
+        ...(formalUpdates.length ? [{ path: formalUpdateFolder + '/' + stamp + '.json', text: JSON.stringify({ schemaVersion: 1, manifest: manifestPath,
+            normalizedSourceSHA256: sha(evidenceText), items: Object.fromEntries(formalUpdates.map(value => [value.target, value.itemId])) }, null, 2) + '\n' }] : []),
         {path:manifestPath,text:JSON.stringify(manifest,null,2)+'\n'}] : [];
     for (const output of outputs) if (fs.existsSync(path.join(root,output.path))) throw new Error('輸出已存在：'+output.path);
     if (write) for (const output of outputs) { fs.mkdirSync(path.dirname(path.join(root,output.path)),{recursive:true}); fs.writeFileSync(path.join(root,output.path),output.text,{flag:'wx'}); }
