@@ -728,6 +728,10 @@ test('an altered decision binding never passes as an update that needs no decisi
     assert.equal(attempt(direct, () => {}), true);
     f.write(direct.previews[0], preview);
     assert.equal(attempt(direct, manifest => { manifest.stageChanges = { [TARGET]: [{ stage: 'early', kind: 'set', routeId: 'recipe-b' }] }; }), true);
+    const existing = f.read(TARGET);
+    fs.rmSync(path.join(f.root, TARGET));
+    assert.equal(attempt(direct, () => {}), true);
+    f.write(TARGET, existing);
     f.publish(direct);
     assert.equal(routesIn(f.read(TARGET)).length, 3);
 });
