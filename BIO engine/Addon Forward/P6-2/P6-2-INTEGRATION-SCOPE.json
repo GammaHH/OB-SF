@@ -1,0 +1,11 @@
+{
+ "schema": "OB-SF Integration Scope 1",
+ "base": "a50ffc9327964343fb2a14aa1d793a43a8b9971f",
+ "addons": {
+  "networks": "C",
+  "infinityexpansion": "C",
+  "dynatech": "C",
+  "exoticgarden": "A",
+  "supreme": "B"
+ }
+}

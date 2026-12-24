@@ -2,6 +2,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { parseOptions } = require('./lib/cli-options.cjs');
 
 const cell = value => String(value ?? '—').replaceAll('|', '\\|').replaceAll('\n', ' ');
 const table = (head, rows) => (rows.length ? ['| ' + head.join(' | ') + ' |', '| ' + head.map(() => '---').join(' | ') + ' |', ...rows.map(row => '| ' + row.map(cell).join(' | ') + ' |')].join('\n') : '無。');
@@ -79,11 +80,7 @@ function matrices(result, legacy = null) {
 }
 
 function main(argv) {
-    const options = Object.fromEntries(argv.map(argument => {
-        const match = /^--([a-z-]+)=(.*)$/.exec(argument);
-        if (!match) throw new Error('參數格式應為 --名稱=值：' + argument);
-        return [match[1], match[2]];
-    }));
+    const options = parseOptions(argv, ['candidates', 'legacy', 'out']);
     if (!options.candidates) throw new Error('缺少 --candidates');
     const read = file => JSON.parse(fs.readFileSync(file, 'utf8'));
     const result = read(options.candidates), legacy = options.legacy ? read(options.legacy) : null;

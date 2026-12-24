@@ -13,7 +13,11 @@ function methodHash(vm, qualified) {
     const [owner, name] = qualified.split('.');
     const cls = vm.classOf(owner);
     const bodies = (cls?.methods || []).filter(method => method.name === name && method.body).map(method => [method.params.length, method.body]);
-    if (name === '<clinit>') bodies.push(...(cls?.blocks || []).filter(block => block.isStatic).map(block => [0, block.body]));
+    if (name === '<clinit>') {
+        const members = [...(cls?.fields || []), ...(cls?.blocks || [])].filter(member => member.isStatic).sort((left, right) => (left.order ?? 0) - (right.order ?? 0));
+        bodies.push(...(cls?.constants || []).map(constant => ['constant', constant.name, constant.args]),
+            ...members.map(member => (member.body ? ['block', member.body] : ['field', member.name, member.type, Boolean(member.isFinal), member.v])));
+    }
     for (const constant of cls?.constants || []) {
         if (constant.body === true) return null;
         for (const method of constant.body?.methods || []) if (method.name === name) bodies.push([constant.name, method.params.length, method.body]);

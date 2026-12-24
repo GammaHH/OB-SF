@@ -3,6 +3,7 @@
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { parseOptions } = require('./lib/cli-options.cjs');
 const { loadSources, extractArchive, sha256 } = require('./lib/addon-forward-load.cjs');
 const { parseClass } = require('./lib/class-file.cjs');
 const { loadAdapters } = require('../BIO 相關模組/Slimefun解析器模塊/addon_forward_adapters.js');
@@ -15,11 +16,14 @@ const FOLDED = { PLUS: (a, b) => a + b, MINUS: (a, b) => a - b, MULTIPLY: (a, b)
 
 const ACCESSOR = /^access\$\d+$/;
 const UTILITY_GUARD = 'This is a utility class and cannot be instantiated';
-const PLATFORM_INLINED = new Map([['COLOR_CHAR', 0xa7], ['MAX_VALUE', 0x7fffffff], ['MIN_VALUE', -0x80000000]]);
+const PLATFORM_INLINED = new Map([['ChatColor.COLOR_CHAR', 0xa7], ['Integer.MAX_VALUE', 0x7fffffff], ['Integer.MIN_VALUE', -0x80000000], ['Short.MAX_VALUE', 0x7fff], ['Short.MIN_VALUE', -0x8000],
+    ['Byte.MAX_VALUE', 0x7f], ['Byte.MIN_VALUE', -0x80], ['Double.MAX_VALUE', Number.MAX_VALUE], ['Double.MIN_VALUE', Number.MIN_VALUE], ['Long.MAX_VALUE', Number(0x7fffffffffffffffn)], ['Long.MIN_VALUE', Number(-0x8000000000000000n)]]);
 
 const count = list => list.reduce((counts, value) => counts.set(value, (counts.get(value) || 0) + 1), new Map());
 const comparable = value => (Number.isInteger(value) ? value : Math.fround(value));
 const simple = name => name.slice(Math.max(name.lastIndexOf('/'), name.lastIndexOf('$'), name.lastIndexOf('.')) + 1);
+
+const OPERANDLESS = new Set(['CONTINUE', 'BREAK', 'PRIMITIVE_TYPE', 'ARRAY_TYPE']);
 
 const isEmpty = node => node?.k === 'block' && (node.body || []).every(isEmpty);
 
@@ -33,13 +37,47 @@ function literalValue(node) {
     return null;
 }
 
+function completes(statements) {
+    return statements.every(node => {
+        if (['return', 'throw', 'break', 'continue'].includes(node.k) || (node.k === 'unsupported' && ['CONTINUE', 'BREAK'].includes(node.syntax))) return false;
+        if (node.k === 'block') return completes(node.body);
+        if (node.k === 'if') return !node.b.length || completes(node.a) || completes(node.b);
+        if (node.k === 'try') return (!node.finalizer.length || completes(node.finalizer)) && (completes(node.body) || node.catches.some(completes));
+        if (node.k === 'while' || node.k === 'for') return !(node.c === null || (node.c?.k === 'lit' && node.c.v === true)) || exits(node.body, 1).broken;
+        return true;
+    });
+}
+
+function exits(statements, depth = 0) {
+    const found = { count: 0, broken: false, labelled: false };
+    const walk = (node, loops, breakable) => {
+        if (Array.isArray(node)) { node.forEach(child => walk(child, loops, breakable)); return; }
+        if (!node || typeof node !== 'object' || ['lambda', 'new'].includes(node.k)) return;
+        if (node.k === 'return') found.count++;
+        if (node.k === 'break' && breakable <= depth) { found.count++; found.broken = true; }
+        if (node.k === 'continue' && loops <= depth) found.count++;
+        if (node.k === 'unsupported' && ['CONTINUE', 'BREAK'].includes(node.syntax)) { found.labelled = true; found.broken = true; }
+        const loop = ['for', 'foreach', 'while', 'do'].includes(node.k) ? 1 : 0;
+        Object.values(node).forEach(child => walk(child, loops + loop, breakable + (loop || node.k === 'switch' ? 1 : 0)));
+    };
+    walk(statements, depth, depth);
+    return found;
+}
+
+function finalizerCopies(node) {
+    const inside = [node.body, ...node.catches], leaving = inside.map(part => exits(part));
+    return { copies: inside.filter(completes).length + 1 + leaving.reduce((sum, value) => sum + value.count, 0), exact: !leaving.some(value => value.labelled) };
+}
+
 function sourceFacts(classes) {
-    const facts = { strings: new Set(), numbers: [], names: [], constants: [], characters: new Set(), calls: [], created: [], references: [], cases: [], unsupported: [], duplicated: false };
+    const facts = { strings: new Set(), numbers: [], names: [], constants: [], characters: new Set(), calls: [], created: [], references: [], cases: [], unsupported: [], compiled: [], repeated: { numbers: [], names: [], calls: [] }, inexactFinalizer: false };
     const walk = node => {
         if (Array.isArray(node)) { node.forEach(walk); return; }
         if (!node || typeof node !== 'object') return;
         if (node.k === 'switch') {
             const labels = node.cases.flatMap(entry => entry.labels);
+            const texts = labels.filter(label => label.k === 'lit' && label.t === 'STRING_LITERAL');
+            facts.compiled.push(...texts.keys());
             facts.cases.push(...labels.map(literalValue).filter(value => value !== null));
             walk([node.v, labels.filter(label => literalValue(label) === null), node.cases.map(entry => entry.body)]);
             return;
@@ -53,14 +91,28 @@ function sourceFacts(classes) {
         if (node.k === 'select') {
             facts.names.push(node.n);
             const owner = node.o?.k === 'name' ? node.o.n : node.o?.k === 'select' ? node.o.n : '';
-            if (/^[A-Z]/.test(owner) && /^[A-Z0-9_]+$/.test(node.n)) facts.constants.push(node.n);
+            if (PLATFORM_INLINED.has(owner + '.' + node.n)) facts.compiled.push(comparable(PLATFORM_INLINED.get(owner + '.' + node.n)));
+            else if (/^[A-Z]/.test(owner) && /^[A-Z0-9_]+$/.test(node.n)) facts.constants.push(node.n);
         }
         if (node.k === 'call') (['super', 'this'].includes(node.n) ? [] : facts.calls).push(node.n);
         if (node.k === 'new') facts.created.push(simple(node.type.replace(/<.*$/s, '')));
         if (node.k === 'methodref') facts.references.push(node.n);
+        if (node.k === 'unsupported' && node.syntax === 'PRIMITIVE_TYPE') facts.names.push('TYPE');
         if (node.k === 'unsupported' && !node.body) facts.unsupported.push(node.syntax);
         if (node.k === 'throw' && !node.v) facts.unsupported.push('THROW');
-        if (node.k === 'try') facts.duplicated = true;
+        if (node.k === 'try' && node.finalizer.length) {
+            const { copies, exact } = finalizerCopies(node);
+            if (!exact) facts.inexactFinalizer = true;
+            const { finalizer, ...rest } = node;
+            Object.entries(rest).forEach(([key, child]) => { if (key !== 'line') walk(child); });
+            const before = Object.fromEntries(Object.keys(facts.repeated).map(key => [key, [facts[key].length, facts.repeated[key].length]]));
+            walk(finalizer);
+            for (const [key, [base, nested]] of Object.entries(before)) {
+                const once = [...facts[key].slice(base), ...facts.repeated[key].slice(nested)];
+                for (let copy = 1; copy < copies; copy++) facts.repeated[key].push(...once);
+            }
+            return;
+        }
         Object.entries(node).forEach(([key, child]) => { if (key !== 'type' && key !== 'line') walk(child); });
     };
     for (const cls of classes) {
@@ -112,7 +164,7 @@ function compareFile(classes, binaries, inlined) {
     const source = sourceFacts(classes);
     const declared = new Set(classes.flatMap(cls => cls.methods.map(method => method.name)));
     const binary = binaryFacts(binaries, declared, classes.some(cls => cls.lombok || cls.fields.some(field => field.lombok)));
-    const differences = [];
+    const differences = [], unexplained = [];
     const missing = (label, expected, actual, explained = () => false) => {
         const found = count(actual);
         for (const [value, wanted] of count(expected)) if ((found.get(value) || 0) < wanted && !explained(value)) differences.push(label + ' 在 JAR 缺少 ' + value + '（' + (found.get(value) || 0) + '/' + wanted + '）');
@@ -127,16 +179,15 @@ function compareFile(classes, binaries, inlined) {
     for (const text of source.strings) if (text && !fragments.some(fragment => fragment.includes(text) || relocated(fragment, text))) differences.push('字串在 JAR 缺少 ' + text);
     for (const text of new Set(fragments)) if (!(text === UTILITY_GUARD && classes.some(cls => cls.lombok?.includes('UtilityClass'))) && !segmentable(text, literals) && ![...source.strings].some(value => relocated(value, text))) differences.push('字串只存在於 JAR：' + text);
     const codes = new Set([...source.characters].map(value => value.charCodeAt(0)));
-    for (const name of source.constants) if (PLATFORM_INLINED.has(name)) codes.add(PLATFORM_INLINED.get(name));
     for (const character of source.characters) if (!binary.numbers.includes(character.charCodeAt(0)) && !fragments.some(fragment => fragment.includes(character))) differences.push('字元在 JAR 缺少 ' + character);
     const pushed = binary.numbers.map(comparable);
-    missing('數值', source.numbers.filter(value => value !== 0), pushed);
-    extra('數值', source.numbers, pushed, value => (Number.isInteger(value) && Math.abs(value) <= 8) || inlined.numbers.has(value) || codes.has(value) || source.duplicated || classes.some(cls => usesIndex(cls, value)));
+    missing('數值', [...source.numbers, ...source.compiled].filter(value => value !== 0), pushed);
+    extra('數值', [...source.numbers, ...source.compiled, ...source.repeated.numbers], pushed, value => (Number.isInteger(value) && Math.abs(value) <= 8) || inlined.numbers.has(value) || codes.has(value) || classes.some(cls => usesIndex(cls, value)));
     missing('分支標籤', source.cases, binary.cases);
-    missing('常數參照', source.constants, binary.statics, value => inlined.names.has(value) || inlined.types.has(value) || PLATFORM_INLINED.has(value));
-    extra('常數參照', source.names, binary.statics, () => source.duplicated);
+    missing('常數參照', source.constants, binary.statics, value => inlined.names.has(value) || inlined.types.has(value));
+    extra('常數參照', [...source.names, ...source.repeated.names], binary.statics);
     missing('呼叫', source.calls, binary.calls);
-    extra('呼叫', source.calls, binary.calls, (value, seen, known) => GENERATED_CALLS.has(value) || source.duplicated || (value === 'toString' && seen - known <= binary.builders));
+    extra('呼叫', [...source.calls, ...source.repeated.calls], binary.calls, (value, seen, known) => GENERATED_CALLS.has(value) || (value === 'toString' && seen - known <= binary.builders));
     missing('建構', source.created, [...binary.created.map(simple), ...binaries.filter(cls => /\$\d+$/.test(cls.name)).flatMap(cls => [cls.superName, ...cls.interfaces].map(simple))]);
     extra('方法參照', [...source.references, ...source.calls], [...binary.references.filter(value => value !== '<init>')]);
     for (const cls of classes) {
@@ -145,7 +196,15 @@ function compareFile(classes, binaries, inlined) {
         const names = count(compiled.methods.filter(method => !(method.access & SYNTHETIC)).map(method => method.name));
         for (const [name, wanted] of count(cls.methods.map(method => method.name))) if (names.get(name) !== wanted) differences.push(cls.name + '.' + name + ' 方法數不同');
     }
-    return { differences, unsupported: [...new Set(source.unsupported)].sort(), generated: binary.generated.sort() };
+    if (source.repeated.calls.length || source.repeated.numbers.length || source.repeated.names.length) {
+        const kinds = [['呼叫', source.calls, source.repeated.calls, binary.calls], ['數值', [...source.numbers, ...source.compiled], source.repeated.numbers, pushed]];
+        for (const [label, once, repeated, actual] of kinds) {
+            const known = count(once), found = count(actual);
+            for (const [value, more] of count(repeated)) if (!(label === '數值' && value === 0) && (found.get(value) || 0) < (known.get(value) || 0) + more) unexplained.push(label + ' ' + value + ' 的 finally 重複次數無法確認');
+        }
+    }
+    if (source.inexactFinalizer) unexplained.push('finally 內含帶標籤的跳離，重複次數無法確認');
+    return { differences, unexplained, unsupported: [...new Set(source.unsupported)].sort(), generated: binary.generated.sort() };
 }
 
 function usesIndex(cls, value) {
@@ -186,9 +245,10 @@ function compare(ast, compiled, coreConstants = { strings: [], numbers: [], name
             files.push({ file, status: users.length ? 'DIFFERENT' : 'NOT_PACKAGED', classes: 0, ...(users.length ? { differences: ['JAR 缺少仍被引用的類別：' + users.slice(0, 3).join('、')] } : {}) });
             continue;
         }
-        const { differences, unsupported, generated } = compareFile(classes, binaries, inlined);
-        const status = !differences.length ? 'MATCH' : unsupported.length && differences.every(text => /只存在於 JAR/.test(text)) ? 'PARTIAL' : 'DIFFERENT';
-        files.push({ file, status, classes: binaries.length, ...(unsupported.length ? { unsupported } : {}), ...(generated.length ? { generated } : {}), ...(differences.length ? { differences } : {}) });
+        const { differences, unexplained, unsupported, generated } = compareFile(classes, binaries, inlined);
+        const opaque = unsupported.some(syntax => !OPERANDLESS.has(syntax));
+        const status = !differences.length ? (opaque || unexplained.length ? 'PARTIAL' : 'MATCH') : opaque && differences.every(text => /只存在於 JAR/.test(text)) ? 'PARTIAL' : 'DIFFERENT';
+        files.push({ file, status, classes: binaries.length, ...(unsupported.length ? { unsupported } : {}), ...(generated.length ? { generated } : {}), ...(unexplained.length ? { unexplained } : {}), ...(differences.length ? { differences } : {}) });
     }
     const packages = new Set(ast.classes.map(cls => cls.package.replaceAll('.', '/')));
     const folderOf = name => name.slice(0, Math.max(name.lastIndexOf('/'), 0));
@@ -201,7 +261,7 @@ function compare(ast, compiled, coreConstants = { strings: [], numbers: [], name
 }
 
 function main(argv) {
-    const options = Object.fromEntries(argv.map(argument => /^--([a-z-]+)=(.*)$/.exec(argument)?.slice(1) || [argument, true]));
+    const options = parseOptions(argv, ['addon', 'sources', 'core-root', 'jar', 'core-jar', 'out']);
     for (const name of ['addon', 'sources', 'core-root', 'jar', 'core-jar', 'out']) if (!options[name]) throw new Error('缺少 --' + name);
     const profile = loadAdapters().profiles[options.addon];
     if (!profile) throw new Error('未知的附屬：' + options.addon);

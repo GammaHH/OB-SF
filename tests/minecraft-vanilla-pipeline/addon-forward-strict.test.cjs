@@ -40,12 +40,20 @@ const coreSource = repository([
     [core + 'api/recipes/RecipeType.java', 'package io.github.thebusybiscuit.slimefun5.api.recipes; public class RecipeType { public static final RecipeType ENHANCED_CRAFTING_TABLE = new RecipeType(new NamespacedKey(null, "enhanced_crafting_table"), SlimefunItems.TABLE); }'],
     [core + 'implementation/SlimefunItems.java', 'package io.github.thebusybiscuit.slimefun5.implementation; public class SlimefunItems { public static final SlimefunItemStack TABLE = new SlimefunItemStack("TABLE", null); }']
 ]);
-const demo = ({ label = 'total += 1;', mode = '1', helper = '1', last = '' } = {}) => [
+const demo = ({ label = 'total += 1;', mode = '1', helper = '1', order = '', last = '' } = {}) => [
     ['demo/Fault.java', 'package demo; public class Fault extends IllegalStateException { }'],
     ['demo/NamedStack.java', 'package demo; public class NamedStack extends SlimefunItemStack { public NamedStack(String id, Material m) { super(id, m); } }'],
     ['demo/Mode.java', 'package demo; public enum Mode { ON { int value() { return ' + mode + '; } }, OFF { int value() { return 0; } }; abstract int value(); }'],
     ['demo/Preset.java', 'package demo; public class Preset { static final int[] SIZES = { 7, Integer.MAX_VALUE }; public static final int SIZE; public static final String NAME; static int plain; static { SIZE = SIZES[0]; NAME = "PRESET"; plain += 2; } static int plain() { return plain; } }'],
     ['demo/Broken.java', 'package demo; public class Broken { static int value; static { value = 3; if (value == 3) throw new IllegalStateException("no"); } }'],
+    ['demo/Order.java', `package demo; public class Order { static int x = 3; static int y = x; static { x = 5; } static int z = x; static { x = x + 1; } static int late = Order.peek(); static int after = 8;
+        static final int FIXED = 9; static final int TWICE = FIXED * 2; static int peek() { return after; } static int blank; static { blank = 4; } static int kept; ${order} }`],
+    ['demo/Shared.java', 'package demo; public class Shared { static int count = 1; static int copy = count; static int next() { return ++count; } }'],
+    ['demo/Left.java', 'package demo; public class Left { static final int LIMIT = 6; static int own = 2; static int seen = Right.seen; }'],
+    ['demo/Right.java', 'package demo; public class Right { static int seen = Left.own + 1; static int limit = Left.LIMIT; }'],
+    ['demo/Base.java', 'package demo; public class Base { static int first = Shared.next(); }'],
+    ['demo/Child.java', 'package demo; public class Child extends Base { static int second = Shared.next(); int a = 1; int b = a; { a = 7; } int c = a; }'],
+    ['demo/Halted.java', 'package demo; public class Halted { static int before = 3; static int fault = fail(); static int fail() { throw new IllegalStateException("no"); } }'],
     ['demo/Helper.java', 'package demo; public class Helper { static int work() { return ' + helper + '; } }'],
     ['demo/Machine.java', 'package demo; public class Machine extends SlimefunItem { public Machine(SlimefunItemStack s, ItemStack[] r) { super(null, s, RecipeType.ENHANCED_CRAFTING_TABLE, r); } void tick() { Helper.work(); } }'],
     ['demo/Demo.java', `package demo; public class Demo {
@@ -103,6 +111,30 @@ test('static initialiser blocks run once, and a throwing one leaves its fields u
     assert.equal(result.diagnostics.filter(entry => entry.code === 'STATIC_INITIALISER_THREW').length, 1);
     const hash = loaded => methodHash({ classOf: wanted => loaded[0].ast.classes.find(cls => cls.name === wanted) }, 'Preset.<clinit>');
     assert.ok(hash(strict.loaded));
+});
+
+test('class and instance initialisers run in declaration order like Java', () => {
+    const result = project({ last: `add("X", Order.x); add("Y", Order.y); add("Z", Order.z); add("LATE", Order.late + 1); add("AFTER_READ", Order.after); add("TWICE", Order.TWICE); add("BLANK", Order.blank); add("KEPT", Order.kept + 1);
+        Shared.count = 5; add("COPY", Shared.copy);
+        add("LEFT", Left.seen); add("RIGHT", Right.seen); add("LIMIT", Right.limit);
+        Child child = new Child(); add("SECOND", Child.second); add("FIRST", Base.first); add("IA", child.a); add("IB", child.b); add("IC", child.c);
+        add("HALTED", Halted.before);` }).run(), found = quantities(result);
+    assert.deepEqual([found.X, found.Y, found.Z], [6, 3, 5]);
+    assert.deepEqual([found.LATE, found.AFTER_READ, found.TWICE, found.BLANK, found.KEPT], [1, 8, 18, 4, 1]);
+    assert.equal(found.COPY, 1);
+    assert.deepEqual([found.LEFT, found.RIGHT, found.LIMIT], [3, 3, 6]);
+    assert.deepEqual([found.FIRST, found.SECOND], [6, 7]);
+    assert.deepEqual([found.IA, found.IB, found.IC], [7, 1, 7]);
+    assert.equal(found.HALTED, undefined);
+    assert.equal(result.items.some(item => item.id === 'slimefun:HALTED' && item.recipes.length), false);
+});
+
+test('a static initialiser lock covers fields, blocks and the order between them', () => {
+    const lock = order => methodHash({ classOf: wanted => project({ order }).loaded[0].ast.classes.find(cls => cls.name === wanted) }, 'Order.<clinit>');
+    const locks = ['static int p = 1; static int q = 2; static { p = q; }', 'static int q = 2; static int p = 1; static { p = q; }', 'static int p = 1; static { p = q; } static int q = 2;', 'static int p = 1; static int q = 3; static { p = q; }',
+        'static int p = 1; static final int q = 2; static { p = q; }', 'static { p = q; } static int p = 1; static int q = 2;'].map(lock);
+    assert.equal(locks.every(value => /^[0-9a-f]{16}$/.test(value)), true);
+    assert.equal(new Set(locks).size, locks.length);
 });
 
 test('an absent key uses the code default only under a closed config section', () => {
@@ -185,6 +217,46 @@ test('an empty try drops its unreachable handlers but a filled one does not', ()
     assert.equal(compare(astOf(body('')), compiled(body(''))).verdict, 'STRUCTURAL_MATCH');
     assert.equal(compare(astOf(body(calls)), compiled(body(''))).verdict, 'DIFFERENT');
     assert.equal(compare(astOf(body('')), compiled(body(calls))).verdict, 'DIFFERENT');
+});
+
+test('a try elsewhere in the file never hides an extra call, number or constant', () => {
+    const sample = ({ guard = '', extra = '' } = {}) => 'package demo; class Sample { static int total; static void a() { ' + (guard ? 'try { Thread.yield(); } ' + guard : 'Thread.yield();') + ' } static void b() { ' + extra + ' } }';
+    for (const guard of ['', 'catch (RuntimeException e) { }', 'finally { System.nanoTime(); }', 'catch (RuntimeException e) { total++; } finally { System.nanoTime(); }']) {
+        const ast = astOf(sample({ guard }));
+        assert.equal(compare(ast, compiled(sample({ guard }))).files[0].status, 'MATCH', guard);
+        for (const extra of ['System.gc();', 'System.nanoTime();', 'total = 1000;', 'Object found = Thread.State.NEW;'])
+            assert.equal(compare(ast, compiled(sample({ guard, extra }))).verdict, 'DIFFERENT', guard + ' ' + extra);
+    }
+});
+
+test('finally copies are counted from the exits that leave the try', () => {
+    const body = work => 'package demo; class Sample { static int run(int key) { ' + work + ' } }';
+    const clean = 'finally { System.nanoTime(); total(70, Thread.State.NEW); }', tail = ' static void total(int a, Object b) { } ';
+    const sample = work => body(work).replace(/ }$/, tail + '}');
+    for (const work of ['try { Thread.yield(); } ' + clean + ' return 1;', 'try { return key; } ' + clean, 'try { if (key > 1) return 1; Thread.yield(); } catch (RuntimeException e) { return 2; } ' + clean + ' return 3;',
+        'for (int i = 0; i < key; i++) { try { if (i == 2) continue; if (i == 3) break; for (;;) { break; } } ' + clean + ' } return 1;', 'try { throw new IllegalStateException(); } ' + clean,
+        'try { try { Thread.yield(); } ' + clean + ' } finally { System.gc(); } return 1;']) {
+        const result = compare(astOf(sample(work)), compiled(sample(work)));
+        assert.deepEqual([result.verdict, result.files[0].status], ['STRUCTURAL_MATCH', 'MATCH'], work + JSON.stringify(result.files[0]));
+    }
+    const labelled = 'outer: for (int i = 0; i < key; i++) { for (;;) { try { if (i == 2) continue outer; Thread.yield(); } ' + clean + ' } } return 1;';
+    assert.notEqual(compare(astOf(sample(labelled)), compiled(sample(labelled))).files[0].status, 'MATCH');
+});
+
+test('compiler generated numbers are explained one by one', () => {
+    const labels = count => Array.from({ length: count }, (_, index) => 'case "k' + index + '": return "v";').join(' ');
+    const sample = (count, limit = 'Short.MAX_VALUE') => 'package demo; class Sample { static String name(String key) { switch (key) { ' + labels(count) + ' default: return "none"; } } static boolean low(int value) { return value < ' + limit + '; } static Object type() { return int.class; } }';
+    assert.equal(compare(astOf(sample(20)), compiled(sample(20))).files[0].status, 'MATCH');
+    assert.equal(compare(astOf(sample(20)), compiled(sample(21))).verdict, 'DIFFERENT');
+    assert.equal(compare(astOf(sample(20)), compiled(sample(20, 'Byte.MAX_VALUE'))).verdict, 'DIFFERENT');
+});
+
+test('syntax without operands cannot excuse contents found only in the jar', () => {
+    const sample = extra => 'package demo; class Sample { static void run(int key) { outer: for (int i = 0; i < key; i++) { if (i == 3) continue outer; Thread.yield(); } ' + extra + ' } }';
+    const ast = astOf(sample(''));
+    assert.equal(compare(ast, compiled(sample(''))).files[0].status, 'MATCH');
+    const changed = compare(ast, compiled(sample('System.gc();')));
+    assert.deepEqual([changed.verdict, changed.files[0].status], ['DIFFERENT', 'DIFFERENT']);
 });
 
 test('a thrown exception reaches the handler Java would choose', () => {

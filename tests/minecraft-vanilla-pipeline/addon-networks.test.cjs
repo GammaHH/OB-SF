@@ -37,3 +37,9 @@ test('network crafters are listed as delegated instead of claiming recipes of th
         CRAFTING_GRID: {}, RECIPE_ENCODER: { networkPowerPerEncode: 20000 } });
     assert.deepEqual(candidates.holds, []);
 });
+test('first-match machines list their recipes in the order the server adds them', () => {
+    const { processes } = JSON.parse(fs.readFileSync(path.join(__dirname, '../../BIO engine/Addon Forward/dynatech.candidates.json'), 'utf8'));
+    const oven = processes.filter(entry => entry.matching === 'CONTAINER_CONTAINS_FIRST_MATCH').map(entry => entry.inputs[0].id);
+    assert.deepEqual(oven.slice(0, 3), ['minecraft:charcoal', 'minecraft:coal', 'minecraft:dark_oak_log']);
+    assert.equal(oven.length, 46);
+});

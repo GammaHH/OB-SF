@@ -7,19 +7,19 @@
     "layer": "addon",
     "name": "addon",
     "commit": "e20f4d43c61e43e0eba57b8fcfc0cc4df6ff75f6",
-    "astSha256": "ec1bcfff4f43a56ba69c775d19d72e31af5010c27624e8c87f2f61c850f6b2ef"
+    "astSha256": "c853dbca0f23c1258b91f9f4ed6105eae1e67611dce49acb1137d87d1850519a"
    },
    {
     "layer": "library",
     "name": "infinitylib",
     "commit": "dfcdfd12c69bc559486488e9f69f3832be976358",
-    "astSha256": "b46135891f037c9e86c52202203887490e7b2cef44cfbe60c4f07b9952db0b86"
+    "astSha256": "07ff2989a8e66d0f27625e1fdebc04a7a38c39c8e8b799a812b876417a2deadf"
    },
    {
     "layer": "core",
     "name": "core",
     "commit": "3d284a62778991708f69274e4830c464e4aa8589",
-    "astSha256": "8c7297d2e22c3dbbf1af10d3fc5cea8ace28b5e02fc67622fd6f31fc3df61ce9"
+    "astSha256": "98ea407e83bd7bfad5dd23e437c2bac491f59318bf718c6ebbf58a5b9960483f"
    }
   ],
   "snapshot": null,
@@ -38,7 +38,7 @@
    "commit": "e20f4d43c61e43e0eba57b8fcfc0cc4df6ff75f6",
    "sha256": "52e426a6297aabcc019c23a1e05ae7477edd12cfb112da7c03d2688a9b3c121b",
    "parityEvidenceSha256": "527aabc817727f8fc8376ee590148c4f3f7077fb68418ac497e6e2451872485c",
-   "structuralParitySha256": "6f1658d17c8c90393ebae7b4dce5d62d5e3d24704791e5677b564dc91c4c3a5c"
+   "structuralParitySha256": "b05d560c7ca4312ccebf29767ede65c0aed15143b203c4d6a11a8bb68c965970"
   },
   "providerJars": {},
   "binding": {
@@ -60,32 +60,33 @@
   },
   "configReads": {
    "mob-simulation-options.ticks-per-output": 20,
+   "mob-simulation-options.xp-multiplier": 1,
    "InfinityExpansion.environment": {
     "k": "enum",
     "type": "Environment",
     "name": "LIVE"
    },
-   "mob-simulation-options.xp-multiplier": 1,
    "balance-options.singularity-cost-multiplier": 1,
+   "balance-options.allow-sf-item-transform": false,
+   "quarry-options.oscillators.diamond": 0.5,
+   "quarry-options.oscillators.redstone": 0.5,
+   "quarry-options.oscillators.lapis": 0.5,
+   "quarry-options.oscillators.emerald": 0.5,
+   "quarry-options.oscillators.quartz": 0.5,
    "quarry-options.resources.coal": true,
    "quarry-options.resources.iron": true,
    "quarry-options.resources.gold": true,
    "quarry-options.resources.copper": true,
    "quarry-options.resources.redstone": true,
-   "quarry-options.oscillators.redstone": 0.5,
    "quarry-options.resources.lapis": true,
-   "quarry-options.oscillators.lapis": 0.5,
    "quarry-options.resources.emerald": true,
-   "quarry-options.oscillators.emerald": 0.5,
    "quarry-options.resources.diamond": true,
-   "quarry-options.oscillators.diamond": 0.5,
+   "quarry-options.output-nether-materials-in-overworld": false,
+   "quarry-options.ticks-per-output": 10,
    "quarry-options.resources.quartz": true,
-   "quarry-options.oscillators.quartz": 0.5,
    "quarry-options.resources.netherite": true,
    "quarry-options.resources.netherrack": true,
-   "balance-options.enable-researches": false,
-   "balance-options.allow-sf-item-transform": false,
-   "quarry-options.ticks-per-output": 10
+   "balance-options.enable-researches": false
   }
  },
  "items": [
@@ -47030,10 +47031,10 @@
   {
    "status": "REVIEW",
    "code": "UNEVALUATED_STATEMENT",
-   "message": "核心方法未建模 ItemGroup.register",
+   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
    "source": {
-    "file": "io/github/mooy1/infinityexpansion/categories/Groups.java",
-    "line": 37
+    "file": "io/github/thebusybiscuit/slimefun5/api/items/ItemGroup.java",
+    "line": 87
    }
   },
   {
@@ -47043,6 +47044,60 @@
    "source": {
     "file": "io/github/thebusybiscuit/slimefun5/api/items/ItemGroup.java",
     "line": 87
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/api/items/ItemGroup.java",
+    "line": 87
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/api/items/ItemGroup.java",
+    "line": 87
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/api/items/ItemGroup.java",
+    "line": 87
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/api/items/ItemGroup.java",
+    "line": 87
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/api/items/ItemGroup.java",
+    "line": 87
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心方法未建模 ItemGroup.register",
+   "source": {
+    "file": "io/github/mooy1/infinityexpansion/categories/Groups.java",
+    "line": 37
    }
   },
   {
@@ -47057,28 +47112,10 @@
   {
    "status": "REVIEW",
    "code": "UNEVALUATED_STATEMENT",
-   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
-   "source": {
-    "file": "io/github/thebusybiscuit/slimefun5/api/items/ItemGroup.java",
-    "line": 87
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNEVALUATED_STATEMENT",
    "message": "核心方法未建模 ItemGroup.register",
    "source": {
     "file": "io/github/mooy1/infinityexpansion/categories/Groups.java",
     "line": 39
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNEVALUATED_STATEMENT",
-   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
-   "source": {
-    "file": "io/github/thebusybiscuit/slimefun5/api/items/ItemGroup.java",
-    "line": 87
    }
   },
   {
@@ -47093,28 +47130,10 @@
   {
    "status": "REVIEW",
    "code": "UNEVALUATED_STATEMENT",
-   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
-   "source": {
-    "file": "io/github/thebusybiscuit/slimefun5/api/items/ItemGroup.java",
-    "line": 87
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNEVALUATED_STATEMENT",
    "message": "核心方法未建模 ItemGroup.register",
    "source": {
     "file": "io/github/mooy1/infinityexpansion/categories/Groups.java",
     "line": 41
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNEVALUATED_STATEMENT",
-   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
-   "source": {
-    "file": "io/github/thebusybiscuit/slimefun5/api/items/ItemGroup.java",
-    "line": 87
    }
   },
   {
@@ -47133,15 +47152,6 @@
    "source": {
     "file": "io/github/mooy1/infinityexpansion/categories/Groups.java",
     "line": 43
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNEVALUATED_STATEMENT",
-   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
-   "source": {
-    "file": "io/github/thebusybiscuit/slimefun5/api/items/ItemGroup.java",
-    "line": 87
    }
   },
   {
@@ -47664,6 +47674,15 @@
    "source": {
     "file": "me/mrCookieSlime/Slimefun/api/inventory/BlockMenuPreset.java",
     "line": 56
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "未支援的靜態呼叫 Class.forName",
+   "source": {
+    "file": "io/github/mooy1/infinityexpansion/utils/CompatUtils.java",
+    "line": 434
    }
   },
   {

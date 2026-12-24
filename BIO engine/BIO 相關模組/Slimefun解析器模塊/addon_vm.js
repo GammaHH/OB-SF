@@ -134,26 +134,84 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [],
         }
         return null;
     }
-    function runStaticBlocks(cls) {
-        const blocks = cls.blocks.filter(value => value.isStatic);
-        if (!blocks.length || initialised.has(cls)) return;
+    const membersOf = (cls, isStatic) => [...cls.fields.filter(field => Boolean(field.isStatic) === isStatic), ...cls.blocks.filter(block => Boolean(block.isStatic) === isStatic)]
+        .sort((left, right) => (left.order ?? 0) - (right.order ?? 0));
+
+    const CONSTANT_TYPES = new Set(['int', 'long', 'short', 'byte', 'char', 'float', 'double', 'boolean', 'String']);
+    const RUNTIME_NODES = new Set(['call', 'new', 'newarray', 'lambda', 'methodref', 'index', 'assign', 'compound', 'instanceof']);
+    function constancy(node, cls, seen = new Set()) {
+        const combine = nodes => { const found = nodes.map(value => constancy(value, cls, seen)); return ['RUNTIME', 'UNKNOWN'].find(value => found.includes(value)) || 'CONSTANT'; };
+        if (!node) return 'UNKNOWN';
+        if (node.k === 'lit') return node.v === null ? 'RUNTIME' : 'CONSTANT';
+        if (RUNTIME_NODES.has(node.k)) return 'RUNTIME';
+        if (node.k === 'binary') return combine([node.l, node.r]);
+        if (node.k === 'cond') return combine([node.c, node.a, node.b]);
+        if (node.k === 'unary') return /CREMENT/.test(node.op) ? 'RUNTIME' : combine([node.v]);
+        if (node.k === 'cast') return CONSTANT_TYPES.has(shortType(node.type)) ? combine([node.v]) : 'RUNTIME';
+        const holder = node.k === 'name' ? cls : node.k === 'select' && node.o?.k === 'name' ? classOf(node.o.n, cls) : null;
+        const found = holder && staticField(holder, node.n);
+        if (!found?.field || seen.has(found.field)) return 'UNKNOWN';
+        if (!found.field.isFinal || !CONSTANT_TYPES.has(shortType(found.field.type))) return 'RUNTIME';
+        seen.add(found.field);
+        return constancy(found.field.v, found.holder, seen);
+    }
+    const constantVariables = new Map();
+    function isConstantVariable({ holder, field }) {
+        if (!field?.isFinal || !field.v || !CONSTANT_TYPES.has(shortType(field.type))) return false;
+        if (!constantVariables.has(field)) constantVariables.set(field, constancy(field.v, holder) === 'CONSTANT');
+        return constantVariables.get(field);
+    }
+    function valueBeforeInitialiser(field, cls, maybeFinal) {
+        if (maybeFinal && field.v && CONSTANT_TYPES.has(shortType(field.type)) && constancy(field.v, cls) !== 'RUNTIME') return unknown('欄位在初始化前被讀取 ' + cls.name + '.' + field.name);
+        return fieldDefault(field.type);
+    }
+
+    function initialise(cls, force = false) {
+        if (initialised.has(cls)) return;
+        const members = membersOf(cls, true);
+        if (!force && cls.layer === 'core' && !members.some(member => member.body)) return;
         initialised.add(cls);
-        const frame = { cls, self: null, scope: new Scope(), line: blocks[0].line };
+        const parent = cls.kind === 'INTERFACE' ? null : parentOf(cls);
+        if (parent) initialise(parent);
+        const keyFor = field => staticKey({ holder: cls, field });
+        const pending = members.filter(member => member.body || (member.v && !statics.has(keyFor(member))));
+        for (const field of members) if (!field.body && !statics.has(keyFor(field)) && !isConstantVariable({ holder: cls, field })) statics.set(keyFor(field), valueBeforeInitialiser(field, cls, field.isFinal));
+        if (!cls.constants.length && !pending.length) return;
+        const frame = { cls, self: null, scope: new Scope(), line: (cls.constants[0] || pending[0]).line };
         stack.push(frame);
         try {
-            for (const block of blocks) scoped(block.body, frame);
+            for (const constant of cls.constants) if (!statics.has(staticKey({ holder: cls, constant }))) evaluateStatic({ holder: cls, constant });
+            for (const member of pending) {
+                frame.line = member.line;
+                if (member.body) scoped(member.body, frame);
+                else evaluateStatic({ holder: cls, field: member });
+            }
         } catch (error) {
             if (!(error instanceof JavaThrow)) throw error;
             report('ERROR', 'STATIC_INITIALISER_THREW', '靜態初始化區塊拋出例外：' + cls.name);
-            for (const field of cls.fields.filter(value => value.isStatic)) statics.set(staticKey({ holder: cls, field }), unknown('靜態初始化失敗 ' + cls.name));
+            for (const constant of cls.constants) statics.set(staticKey({ holder: cls, constant }), unknown('靜態初始化失敗 ' + cls.name));
+            for (const field of members) if (!field.body && !isConstantVariable({ holder: cls, field })) statics.set(keyFor(field), unknown('靜態初始化失敗 ' + cls.name));
         } finally { stack.pop(); }
     }
-    function readStatic({ holder, field, constant }) {
-        const key = holder.file + '#' + holder.name + '.' + (field || constant).name;
-        if (statics.has(key)) return statics.get(key);
-        runStaticBlocks(holder);
+    function readStatic(found) {
+        const key = staticKey(found);
+        if (!isConstantVariable(found)) initialise(found.holder);
         if (statics.has(key)) return statics.get(key);
         if (initialising.has(key)) return unknown('靜態欄位循環 ' + key);
+        try { return evaluateStatic(found); }
+        catch (error) {
+            if (!(error instanceof JavaThrow)) throw error;
+            const value = unknown('靜態初始化拋出例外 ' + key);
+            statics.set(key, value);
+            return value;
+        }
+    }
+    function writeStatic(found, value) {
+        initialise(found.holder, true);
+        statics.set(staticKey(found), value);
+    }
+    function evaluateStatic({ holder, field, constant }) {
+        const key = staticKey({ holder, field, constant });
         initialising.add(key);
         const frame = { cls: holder, self: null, scope: new Scope(), line: (field || constant).line };
         stack.push(frame);
@@ -173,9 +231,6 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [],
                 if (holder.layer === 'core' && value.key) value.key = 'slimefun:' + value.key.split(':')[1];
             }
             if (value?.k === 'obj' && !value.constantName) value.constantName = (field || constant).name;
-        } catch (error) {
-            if (!(error instanceof JavaThrow)) throw error;
-            value = unknown('靜態初始化拋出例外 ' + key);
         } finally {
             stack.pop();
             initialising.delete(key);
@@ -196,18 +251,20 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [],
         const inner = { cls, self: object, scope: new Scope(), line: cls.fields[0]?.line };
         stack.push(inner);
         try {
-            for (const field of cls.fields.filter(value => !value.isStatic)) {
-                inner.line = field.line;
-                object.fields.set(field.name, field.v ? widen(evaluate(field.v, inner), field.type) : fieldDefault(field.type));
+            const members = membersOf(cls, false);
+            for (const field of members) if (!field.body) object.fields.set(field.name, valueBeforeInitialiser(field, cls, true));
+            for (const member of members) {
+                inner.line = member.line;
+                if (member.body) runBlock(member.body, inner);
+                else if (member.v) object.fields.set(member.name, widen(evaluate(member.v, inner), member.type));
             }
-            for (const block of cls.blocks.filter(value => !value.isStatic)) runBlock(block.body, inner);
         } finally { stack.pop(); }
     }
 
     function construct(object, cls, args, callerFrame, depth = 0) {
         if (depth > 40) { object.problem = '建構子鏈過深'; return; }
         if (depth === 0 && !object.constructorArgs) object.constructorArgs = args;
-        runStaticBlocks(cls);
+        initialise(cls);
         object.chain.push(cls.name);
         if (cls.layer === 'core' && cls.name === 'SlimefunItem') return slimefunItemBase(object, args);
         if (cls.layer === 'core' && cls.name === 'RecipeType') { object.recipeTypeArgs = args; return; }
@@ -338,7 +395,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [],
         if (observe.some(value => value.owner === method.owner.name && value.method === name)) observed.push({ owner: method.owner.name, method: name, target: self, args: args.map(snapshot), source: where(), uncertain: [...uncertainty] });
         if (method.body === null) return failCall('抽象或原生方法 ' + method.owner.name + '.' + name, args);
         if (stack.length > 60) return failCall('呼叫深度過深 ' + name, args);
-        if (method.isStatic) runStaticBlocks(method.owner);
+        if (method.isStatic) initialise(method.owner);
         const inner = { cls: method.owner, self: method.isStatic ? null : self, scope: new Scope(), line: method.line };
         bind(inner, chosen, args);
         stack.push(inner);
@@ -627,13 +684,13 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [],
         if (frame.self && frame.self.fields.has(name)) return { get: () => frame.self.fields.get(name), set: value => frame.self.fields.set(name, value) };
         for (let cls = frame.cls; cls; cls = cls.outer ? classOf(cls.outer, cls) : null) {
             const found = staticField(cls, name);
-            if (found) return { get: () => readStatic(found), set: value => statics.set(staticKey(found), value) };
+            if (found) return { get: () => readStatic(found), set: value => writeStatic(found, value) };
         }
         const imports = topImports(frame.cls).map(value => value.split('.').slice(-2))
             .filter(([owner, member]) => (member === name || member === '*') && classOf(owner, frame.cls) && staticField(classOf(owner, frame.cls), name));
         if (imports.length === 1) {
             const found = staticField(classOf(imports[0][0], frame.cls), name);
-            return { get: () => readStatic(found), set: value => statics.set(staticKey(found), value) };
+            return { get: () => readStatic(found), set: value => writeStatic(found, value) };
         }
         return null;
     }
@@ -696,7 +753,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [],
         }
         if (target.k === 'select') {
             const type = typeRef(target.o, frame);
-            if (type?.cls) { const found = staticField(type.cls, target.n); if (found) statics.set(staticKey(found), keepFloating(readStatic(found), value)); return; }
+            if (type?.cls) { const found = staticField(type.cls, target.n); if (found) writeStatic(found, keepFloating(readStatic(found), value)); return; }
             const owner = evaluate(target.o, frame);
             if (owner?.k === 'obj') owner.fields.set(target.n, keepFloating(owner.fields.get(target.n), value));
             return;
@@ -1350,6 +1407,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [],
     function run(entryClass, entryMethod) {
         const cls = classOf(entryClass);
         if (!cls) throw new Error('缺少 Addon 進入點 ' + entryClass);
+        initialise(cls);
         const plugin = makeObject(cls);
         initFields(plugin, cls, { cls, scope: new Scope() });
         for (const holder of chainOf(cls)) {
