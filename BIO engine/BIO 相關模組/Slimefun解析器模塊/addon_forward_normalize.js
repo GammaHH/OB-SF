@@ -109,13 +109,16 @@ function assemble({ events, profile, source, coreIds, foreignIds = new Map(), na
     const origin = id => (id.startsWith('minecraft:') ? 'minecraft' : coreIds.has(id) ? 'slimefun5'
         : confirmed.has(id) ? profile.providerId : foreignIds.get(id) || null);
     const references = new Map();
-    const reconciliation = [];
+    const reconciliation = [], registrations = [];
     for (const [id, event] of confirmed) {
         const item = items.get(id);
         const type = typeInfo(event.recipeType, profile);
         const slots = event.slots?.k === 'array' ? event.slots.values.map(slotValue) : null;
         const output = slotValue(event.output ?? { ...event.stack, k: 'item' });
         const entry = { type, slots, output };
+        const resolved = !event.object.tainted && Boolean(type?.key) && slots !== null && !slots.some(value => value?.unknown || value?.id === 'random') && !output.unknown;
+        registrations.push(resolved ? { id, recipeType: type.key, slots: slots.map(value => value && { id: value.id, qty: value.qty }), output: { id: output.id, qty: output.qty } }
+            : { id, unresolved: event.object.tainted || type?.unknown || slots?.find(value => value?.unknown)?.unknown || output.unknown || '註冊內容未確認' });
         if (records) reconciliation.push({ id, ...(snapshotBound ? reconcile(entry, records.get(id), source.pluginName) : { status: 'UNBOUND', differences: [] }) });
         const fail = (code, message) => {
             item.acquisition.push('UNRESOLVED');
@@ -174,9 +177,10 @@ function assemble({ events, profile, source, coreIds, foreignIds = new Map(), na
             report('UNSUPPORTED', 'REGISTRY_ITEM_NOT_PARSED', '實機註冊物品未被靜態解析', { itemId: id });
         }
     }
+    for (const id of groups.keys()) if (items.has(id) && !confirmed.has(id)) registrations.push({ id, unresolved: '註冊條件未確認或重複註冊' });
     const sorted = [...items.values()].sort((a, b) => (a.id < b.id ? -1 : 1));
-    return { items: sorted, diagnostics, reconciliation: reconciliation.sort((a, b) => (a.id < b.id ? -1 : 1)),
+    return { items: sorted, diagnostics, registrations: registrations.sort((a, b) => (a.id < b.id ? -1 : 1)), reconciliation: reconciliation.sort((a, b) => (a.id < b.id ? -1 : 1)),
         references: [...references].sort(([a], [b]) => (a < b ? -1 : 1)).map(([id, provider]) => ({ id, provider })) };
 }
 
-module.exports = { assemble, bindSnapshot, environmentKeys, reconcile, typeInfo, externalTypes, slotValue, hash };
+module.exports = { assemble, indexSnapshot, snapshotStack, bindSnapshot, environmentKeys, reconcile, typeInfo, externalTypes, slotValue, hash };

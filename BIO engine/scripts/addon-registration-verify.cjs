@@ -1,0 +1,98 @@
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+
+const modules = '../BIO 相關模組/Slimefun解析器模塊/';
+const { readBundle, bundleIntegrity, bundleJars, bundleIdentity, sha256 } = require(modules + 'addon_forward_evidence.js');
+const { bindSnapshot, indexSnapshot, snapshotStack } = require(modules + 'addon_forward_normalize.js');
+
+const SCHEMA = 'OB-SF Registration Expectation 1';
+const INCOMPLETE = new Set(['NOT_COVERED', 'MISSING_EVIDENCE']);
+
+function compareRecord(expected, record, pluginName) {
+    if (!record) return [{ status: 'MISSING' }];
+    if (record.duplicate) return [{ status: 'DUPLICATE' }];
+    if (record.addon !== pluginName) return [{ status: 'WRONG_PROVIDER', expected: pluginName, actual: record.addon }];
+    if (record.enabled !== true || record.state !== 'ENABLED') return [{ status: 'DISABLED', actual: record.state }];
+    const found = [];
+    if (record.recipeType !== expected.recipeType) {
+        const name = value => String(value).split(':').at(-1);
+        found.push({ status: name(record.recipeType) === name(expected.recipeType) ? 'WRONG_NAMESPACE' : 'WRONG_RECIPE_TYPE', expected: expected.recipeType, actual: record.recipeType });
+    }
+    const actual = (record.ingredients || []).map(snapshotStack);
+    for (let slot = 0; slot < Math.max(actual.length, expected.slots.length); slot++) {
+        const left = expected.slots[slot] ?? null, right = actual[slot] ?? null;
+        if (left?.id !== right?.id) found.push({ status: 'WRONG_INGREDIENT', slot, expected: left, actual: right });
+        else if (left?.qty !== right?.qty) found.push({ status: 'WRONG_AMOUNT', slot, expected: left, actual: right });
+    }
+    const output = snapshotStack(record.recipeOutput);
+    if (output?.id !== expected.output.id) found.push({ status: 'WRONG_OUTPUT', expected: expected.output, actual: output });
+    else if (output.qty !== expected.output.qty) found.push({ status: 'WRONG_AMOUNT', slot: 'output', expected: expected.output, actual: output });
+    return found;
+}
+
+function configFailures(files, pluginsRoot) {
+    if (!files.length) return [];
+    if (!pluginsRoot) return ['未提供實際設定檔目錄，無法確認設定檔雜湊'];
+    return files.flatMap(({ file, sha256: expected }) => {
+        const target = path.join(pluginsRoot, file);
+        return fs.existsSync(target) && sha256(fs.readFileSync(target)) === expected ? [] : [file + ' 缺少或與鎖定雜湊不符'];
+    });
+}
+
+function verify(expectation, bundle, { pluginsRoot = null } = {}) {
+    if (expectation.schema !== SCHEMA) throw new Error('不支援的預期表格式：' + expectation.schema);
+    if (!Array.isArray(expectation.registrations) || !expectation.registrations.length) throw new Error(expectation.addon + ' 預期表沒有註冊項目');
+    const integrity = bundle ? bundleIntegrity(bundle) : ['未提供匯出包'];
+    const environment = integrity.length ? [] : [...bindSnapshot(bundle.registry, expectation.environment).failures, ...bundleJars(bundle.manifest, expectation.jars),
+        ...configFailures(expectation.configFiles || [], pluginsRoot)];
+    const blocked = integrity.length ? 'MISSING_EVIDENCE' : environment.length ? 'WRONG_ENVIRONMENT' : null;
+    const records = blocked ? null : indexSnapshot(bundle.registry);
+    const items = expectation.registrations.map(entry => {
+        if (blocked) return { id: entry.id, status: blocked, findings: [] };
+        if (entry.unresolved) return { id: entry.id, status: 'NOT_COVERED', findings: [{ status: 'NOT_COVERED', reason: entry.unresolved }] };
+        const findings = compareRecord(entry, records.get(entry.id), expectation.pluginName);
+        return { id: entry.id, status: findings[0]?.status || 'MATCH', findings };
+    });
+    const expected = new Set(expectation.registrations.map(entry => entry.id));
+    if (records) for (const [id, record] of records)
+        if (record.addon === expectation.pluginName && !expected.has(id)) items.push({ id, status: 'UNEXPECTED', findings: [{ status: 'UNEXPECTED' }] });
+    const summary = {};
+    for (const { status } of items) summary[status] = (summary[status] || 0) + 1;
+    const failing = items.filter(entry => entry.status !== 'MATCH');
+    return { addon: expectation.addon, commit: expectation.commit, verdict: !failing.length ? 'PASS' : failing.every(entry => INCOMPLETE.has(entry.status)) ? 'INCOMPLETE' : 'FAIL',
+        expected: expected.size, summary, failures: [...integrity, ...environment], items: failing,
+        coverage: { registration: integrity.length ? 'NOT_RUN' : 'COVERED', processing: 'NOT_COVERED', execution: 'NOT_RUN' } };
+}
+
+function verifyAll(expectations, bundle, options) {
+    const addons = expectations.map(entry => verify(entry, bundle, options));
+    const duplicate = addons.map(entry => entry.addon).find((name, index, all) => all.indexOf(name) !== index);
+    if (duplicate) throw new Error('預期表重複：' + duplicate);
+    const verdicts = addons.map(entry => entry.verdict);
+    return { schema: 'OB-SF Registration Verification 1', bundle: bundle ? bundleIdentity(bundle) : null,
+        verdict: !verdicts.length ? 'INCOMPLETE' : verdicts.includes('FAIL') ? 'FAIL' : verdicts.includes('INCOMPLETE') ? 'INCOMPLETE' : 'PASS',
+        scope: '只涵蓋註冊內容；機器加工流程與執行結果不在此證據範圍', addons };
+}
+
+function main(argv) {
+    const options = Object.fromEntries(argv.map(argument => {
+        const match = /^--([a-z-]+)=(.*)$/.exec(argument);
+        if (!match) throw new Error('參數格式應為 --名稱=值：' + argument);
+        return [match[1], match[2]];
+    }));
+    if (!options.expected) throw new Error('缺少 --expected');
+    const files = options.expected.split(',').flatMap(target => (fs.statSync(target).isDirectory()
+        ? fs.readdirSync(target).filter(name => name.endsWith('.expected.json')).sort().map(name => path.join(target, name)) : [target]));
+    const expectations = files.map(file => JSON.parse(fs.readFileSync(file, 'utf8')));
+    const result = verifyAll(expectations, options.bundle ? readBundle(options.bundle) : null, { pluginsRoot: options['plugins-root'] || null });
+    if (options.out) fs.writeFileSync(options.out, JSON.stringify(result, null, 1) + '\n');
+    for (const entry of result.addons) console.log(entry.verdict + ' ' + entry.addon + ' ' + JSON.stringify(entry.summary) + (entry.failures.length ? ' ' + entry.failures.join('；') : ''));
+    console.log(result.verdict);
+    process.exitCode = result.verdict === 'PASS' ? 0 : 1;
+}
+
+if (require.main === module) main(process.argv.slice(2));
+
+module.exports = { verify, verifyAll, SCHEMA };

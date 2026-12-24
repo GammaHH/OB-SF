@@ -34,14 +34,23 @@
     "astSha256": "8c7297d2e22c3dbbf1af10d3fc5cea8ace28b5e02fc67622fd6f31fc3df61ce9"
    }
   ],
-  "snapshot": {
-   "file": "registry-2026-12-02T14-36-46.458601100Z-a5fac1fa-c4b2-4b0c-a1c5-3e0c95a3b8b6.json",
-   "sha256": "f5d2c16270e97fa689f87cf5c0c037b11fef3d00db264c1393bd00095ea0fb31"
+  "snapshot": null,
+  "bundle": {
+   "directory": "bundle-2026-12-18T15-08-52.278111800Z-dee6e7eb-e639-48cf-8d15-1de02fee7441",
+   "manifestSha256": "237a892fee7258ec566b7c0fbc2e4f69a9a472183118aaf1a119fabc0c2ef689",
+   "registrySha256": "80f08a63402a15a3851f4ce805962a1e8c8d3de850b4c23576ab36e4da6a9867",
+   "instrumentationSha256": "cb2af37d9ae4d410ee6810136fe847123d59b5431139d0445202152f929aee56",
+   "sessionId": "09c3e491-2931-4dc2-8e94-88ad097b61aa",
+   "capturedAt": "2026-12-18T15:08:52.554104300Z",
+   "captureTrigger": "startup-auto",
+   "context": "freezer-false",
+   "coreJarSha256": "ba24c1eb2a5b148c4387457fa4dcfc710e48b0a9281cf5868715a3fa8807c4fc"
   },
   "jar": {
    "commit": "834e896564b4338145aa50f3315c96302885e50a",
    "sha256": "6345697813a811945c422156d85234e815683e2aa052d969b2304407843b5764",
-   "parityEvidenceSha256": "527aabc817727f8fc8376ee590148c4f3f7077fb68418ac497e6e2451872485c"
+   "parityEvidenceSha256": "527aabc817727f8fc8376ee590148c4f3f7077fb68418ac497e6e2451872485c",
+   "structuralParitySha256": "41033ba727a4e03c9a196bccf4995d9233dd600f689b126ca1384d31cab993e4"
   },
   "providerJars": {
    "InfinityExpansion": "52e426a6297aabcc019c23a1e05ae7477edd12cfb112da7c03d2688a9b3c121b"
@@ -55,7 +64,11 @@
     "bound": true,
     "failures": []
    },
-   "snapshotAddonJar": "快照未記錄附屬 JAR 雜湊，無法證明擷取當時的附屬 JAR；今日 JAR parity 不代表歷史身分或執行證明"
+   "config": {
+    "bound": true,
+    "failures": []
+   },
+   "snapshotAddonJar": "匯出包 manifest 記錄了擷取當時的附屬 JAR 雜湊，且與鎖定值相符；registry 本身不含 sessionId 與設定檔雜湊"
   },
   "configReads": {
    "options.disable-dimensionalhome-world": false,

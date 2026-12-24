@@ -32,16 +32,11 @@ function expectedJars(profile) {
     return jars;
 }
 
-function bindBundle(bundle, profile) {
+function bundleIntegrity(bundle) {
     const failures = [];
     const need = (condition, reason) => { if (!condition) failures.push(reason); };
-    const pinned = profile.registryEvidence;
     const { bytes, manifest, registry, instrumentation } = bundle;
-    if (!manifest || !registry || !instrumentation) return { bound: false, failures: ['匯出包缺少可解析的 manifest、registry 或 instrumentation'] };
-
-    if (!pinned?.manifestSha256) failures.push('設定檔未釘選匯出包 manifest');
-    else need(sha256(bytes['manifest.json']) === pinned.manifestSha256, 'manifest 不是設定檔釘選的匯出包');
-    failures.push(...bindSnapshot(registry, pinned?.environment).failures);
+    if (!manifest || !registry || !instrumentation) return ['匯出包缺少可解析的 manifest、registry 或 instrumentation'];
 
     need(manifest.schemaVersion === 1 && manifest.bundle === 'SF5 Runtime Probe V1', '不支援的匯出包格式');
     const listed = Array.isArray(manifest.files) ? manifest.files : [];
@@ -62,12 +57,23 @@ function bindBundle(bundle, profile) {
         times[3] - times[1] <= SESSION_WINDOW_MS, 'registry、instrumentation 與 manifest 的時間不屬於同一次擷取');
     need(instrumentation.sessionId, '缺少 instrumentation sessionId');
     need(instrumentation.truncated === false && instrumentation.failures === 0, 'instrumentation 不完整');
+    need(Array.isArray(registry.items) && registry.items.length, 'registry 沒有物品');
+    return failures;
+}
 
-    for (const { plugin, sha256: expected } of expectedJars(profile)) {
-        const record = pluginRecord(manifest, plugin);
-        need(expected && record?.enabled === true && record.sha256 === expected, plugin + ' 的 JAR 未啟用、重複或與鎖定雜湊不符');
-    }
-    if (!Array.isArray(registry.items) || !registry.items.length) failures.push('registry 沒有物品');
+const bundleJars = (manifest, jars) => jars.flatMap(({ plugin, sha256: expected }) => {
+    const record = pluginRecord(manifest, plugin);
+    return expected && record?.enabled === true && record.sha256 === expected ? [] : [plugin + ' 的 JAR 未啟用、重複或與鎖定雜湊不符'];
+});
+
+function bindBundle(bundle, profile) {
+    const pinned = profile.registryEvidence;
+    const integrity = bundleIntegrity(bundle);
+    if (!bundle.manifest || !bundle.registry || !bundle.instrumentation) return { bound: false, failures: integrity };
+    const failures = [
+        ...(!pinned?.manifestSha256 ? ['設定檔未釘選匯出包 manifest'] : sha256(bundle.bytes['manifest.json']) === pinned.manifestSha256 ? [] : ['manifest 不是設定檔釘選的匯出包']),
+        ...bindSnapshot(bundle.registry, pinned?.environment).failures, ...integrity, ...bundleJars(bundle.manifest, expectedJars(profile))
+    ];
     return { bound: !failures.length, failures };
 }
 
@@ -121,4 +127,4 @@ function bindConfig(profile, pluginsRoot) {
     return { bound: !failures.length, failures };
 }
 
-module.exports = { readBundle, bindBundle, bundleIdentity, bindConfig, flattenYaml, pluginRecord, sha256 };
+module.exports = { readBundle, bindBundle, bundleIntegrity, bundleJars, expectedJars, bundleIdentity, bindConfig, flattenYaml, pluginRecord, sha256 };

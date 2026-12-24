@@ -10,7 +10,7 @@ const root = path.join(__dirname, '..');
 const modules = path.join(root, 'BIO 相關模組', 'Slimefun解析器模塊');
 const { createVm } = require(path.join(modules, 'addon_vm.js'));
 const { loadAdapters } = require(path.join(modules, 'addon_forward_adapters.js'));
-const { readBundle, bindBundle, bundleIdentity, bindConfig } = require(path.join(modules, 'addon_forward_evidence.js'));
+const { readBundle, bindBundle, expectedJars, bundleIdentity, bindConfig } = require(path.join(modules, 'addon_forward_evidence.js'));
 const { assemble, bindSnapshot } = require(path.join(modules, 'addon_forward_normalize.js'));
 const { extractProcesses } = require(path.join(modules, 'addon_forward_processes.js'));
 
@@ -148,6 +148,7 @@ function build({ addon, repositories, snapshotFile, bundleDirectory = null, plug
                 snapshotAddonJar: snapshotBinding.bound && bundle ? '匯出包 manifest 記錄了擷取當時的附屬 JAR 雜湊，且與鎖定值相符；registry 本身不含 sessionId 與設定檔雜湊' : '快照未記錄附屬 JAR 雜湊，無法證明擷取當時的附屬 JAR；今日 JAR parity 不代表歷史身分或執行證明' },
             configReads: Object.fromEntries(vm.configReads)
         },
+        registrations: assembled.registrations,
         items: assembled.items,
         processes,
         holds: processing.holds,
@@ -159,6 +160,14 @@ function build({ addon, repositories, snapshotFile, bundleDirectory = null, plug
         diagnostics
     };
 }
+
+function expectation(profile, registrations) {
+    const environment = profile.registryEvidence?.environment || profile.snapshotEnvironment || null;
+    return { schema: 'OB-SF Registration Expectation 1', addon: profile.providerId, pluginName: profile.pluginName, commit: profile.commit,
+        jars: expectedJars(profile), configFiles: profile.configFiles || [], environment, registrations };
+}
+
+const serialiseExpectation = ({ registrations, ...head }) => JSON.stringify(head).slice(0, -1) + ',"registrations":[\n' + registrations.map(entry => JSON.stringify(entry)).join(',\n') + '\n]}\n';
 
 function report(result) {
     const items = result.items;
@@ -241,7 +250,7 @@ function main(argv) {
     const clone = name => path.join(options.sources, name.split('/').at(-1));
     const repositories = { addon: clone(profile.repository), core: options['core-root'] };
     for (const library of profile.libraries) repositories[library.name] = clone(library.repository);
-    const result = build({ addon: options.addon, repositories, snapshotFile: options.snapshot || null, bundleDirectory: options.bundle || null, pluginsRoot: options['plugins-root'] || null,
+    const { registrations, ...result } = build({ addon: options.addon, repositories, snapshotFile: options.snapshot || null, bundleDirectory: options.bundle || null, pluginsRoot: options['plugins-root'] || null,
         materialFile: path.join(root, '..', '參考資料', 'Minecraft', 'zh_tw.json'),
         tagRoot: path.join(root, '..', '參考資料', 'Minecraft', 'tags'),
         coreLanguage: options['core-language'] || null, jarFile: options.jar || null, parityFile: options.parity || null });
@@ -250,10 +259,11 @@ function main(argv) {
     const markdown = path.join(options.out, options.addon + '.report.md');
     fs.writeFileSync(json, JSON.stringify(result, null, 1) + '\n');
     fs.writeFileSync(markdown, report(result));
+    fs.writeFileSync(path.join(options.out, options.addon + '.expected.json'), serialiseExpectation(expectation(profile, registrations)));
     console.log(JSON.stringify({ addon: result.addon, items: result.items.length, processes: result.processes.length,
         holds: result.holds.length, reconciliation: byKey(result.reconciliation, entry => entry.status), candidates: json, report: markdown }));
 }
 
 if (require.main === module) main(process.argv.slice(2));
 
-module.exports = { build, report, referencedIds, bindParity };
+module.exports = { build, report, expectation, referencedIds, bindParity };

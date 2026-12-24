@@ -42,7 +42,7 @@ RecipeType 鍵（不是物品，不列入中文名稱）：dynatech:block_drop�
 | EXECUTION_VERIFIED | 0 | 0 |
 
 加工流程沒有任何一筆取得 EXECUTION_VERIFIED；實機註冊快照不含機器加工配方。
-REGISTRATION_VERIFIED 只限已綁定快照所觀察到的註冊內容。快照未記錄附屬 JAR 雜湊，無法證明擷取當時的附屬 JAR；今日 JAR parity 不代表歷史身分或執行證明。
+REGISTRATION_VERIFIED 只限已綁定快照所觀察到的註冊內容。匯出包 manifest 記錄了擷取當時的附屬 JAR 雜湊，且與鎖定值相符；registry 本身不含 sessionId 與設定檔雜湊。
 
 ## 加工流程（依裝置）
 

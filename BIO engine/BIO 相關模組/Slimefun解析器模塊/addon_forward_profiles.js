@@ -35,6 +35,7 @@ const forwardProfiles = Object.freeze({
         minecraftVersion: '26.1.2',
         materialTable: Object.freeze({ version: '26.1.2', file: '參考資料/Minecraft/zh_tw.json' }),
         configEvidence: Object.freeze({ file: 'plugins/InfinityExpansion/config.yml (D:/SF5-TestServer)' }),
+        configFiles: Object.freeze([Object.freeze({ file: 'InfinityExpansion/config.yml', sha256: 'ce05fcee4c3f6e359b4a4afded5233ab50ad7c9fca600c2cacbb786f54f8a2c9' })]),
         config: Object.freeze({
             'balance-options.singularity-cost-multiplier': 1,
             'balance-options.allow-sf-item-transform': false,
@@ -142,6 +143,7 @@ const forwardProfiles = Object.freeze({
         minecraftVersion: '26.1.2',
         materialTable: Object.freeze({ version: '26.1.2', file: '參考資料/Minecraft/zh_tw.json' }),
         configEvidence: Object.freeze({ file: 'plugins/DynaTech/config.yml (D:/SF5-TestServer)' }),
+        configFiles: Object.freeze([Object.freeze({ file: 'InfinityExpansion/config.yml', sha256: 'ce05fcee4c3f6e359b4a4afded5233ab50ad7c9fca600c2cacbb786f54f8a2c9' }), Object.freeze({ file: 'DynaTech/config.yml', sha256: '012be6a57628f7b859e6ab6473ccb62cf1ebb6d4d2315289b3b866575020bff9' })]),
         config: Object.freeze({ 'options.disable-dimensionalhome-world': false, 'options.auto-update': false, 'mob-simulation-options.xp-multiplier': 1 }),
         calls: Object.freeze({
             'DynaTech.isExoticGardenInstalled': true,
