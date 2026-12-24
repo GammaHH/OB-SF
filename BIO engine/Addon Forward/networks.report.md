@@ -31,6 +31,7 @@ RecipeType 鍵（不是物品，不列入中文名稱）：networks:quantum-work
 | --- | --- | --- |
 | SOURCE_VERIFIED | 64 | 8 |
 | JAR_SOURCE_PARITY_VERIFIED | 64 | 8 |
+| JAR_SOURCE_PARITY_PARTIAL | 0 | 0 |
 | REGISTRATION_VERIFIED | 64 | 0 |
 | REGISTRATION_DERIVED | 0 | 0 |
 | EXECUTION_VERIFIED | 0 | 0 |

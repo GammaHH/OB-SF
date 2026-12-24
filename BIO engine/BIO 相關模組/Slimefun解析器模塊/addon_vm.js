@@ -6,7 +6,20 @@ const CORE_PACKAGE = 'io.github.thebusybiscuit.slimefun5';
 class Dbl { constructor(value) { this.value = value; } }
 class Unknown { constructor(reason) { this.reason = reason; } }
 class Signal { constructor(type, value) { this.type = type; this.value = value; } }
-class JavaThrow extends Error {}
+class JavaThrow extends Error {
+    constructor(why, type = null) { super(why); this.type = type; }
+}
+
+const THROWABLE_PARENTS = Object.freeze({
+    Exception: 'Throwable', Error: 'Throwable', RuntimeException: 'Exception', ReflectiveOperationException: 'Exception', IOException: 'Exception', CloneNotSupportedException: 'Exception',
+    ClassNotFoundException: 'ReflectiveOperationException', NoSuchMethodException: 'ReflectiveOperationException', NoSuchFieldException: 'ReflectiveOperationException',
+    IllegalAccessException: 'ReflectiveOperationException', InvocationTargetException: 'ReflectiveOperationException', InstantiationException: 'ReflectiveOperationException',
+    IllegalArgumentException: 'RuntimeException', IllegalStateException: 'RuntimeException', NullPointerException: 'RuntimeException', ArithmeticException: 'RuntimeException',
+    ClassCastException: 'RuntimeException', UnsupportedOperationException: 'RuntimeException', IndexOutOfBoundsException: 'RuntimeException', NoSuchElementException: 'RuntimeException',
+    ConcurrentModificationException: 'RuntimeException', NumberFormatException: 'IllegalArgumentException', ArrayIndexOutOfBoundsException: 'IndexOutOfBoundsException',
+    StringIndexOutOfBoundsException: 'IndexOutOfBoundsException', LinkageError: 'Error', NoClassDefFoundError: 'LinkageError', IncompatibleClassChangeError: 'LinkageError',
+    NoSuchMethodError: 'IncompatibleClassChangeError', NoSuchFieldError: 'IncompatibleClassChangeError', ExceptionInInitializerError: 'LinkageError', AssertionError: 'Error'
+});
 let lastThrow = null;
 
 const unknown = reason => new Unknown(reason);
@@ -406,7 +419,57 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [],
         visit(statements);
     }
 
-    const javaThrow = why => { lastThrow = why + ' @ ' + where().file + ':' + where().line; return new JavaThrow(why); };
+    const javaThrow = (why, type) => { lastThrow = why + ' @ ' + where().file + ':' + where().line; return new JavaThrow(why, type); };
+    const simpleType = name => name.replace(/<.*$/s, '').split('.').at(-1);
+
+    function throwableChain(type) {
+        const chain = [];
+        for (let name = type; name && !chain.includes(name);) {
+            chain.push(name);
+            if (name === 'Throwable') return { chain, complete: true };
+            const own = classOf(name);
+            name = own ? own.extends && simpleType(own.extends) : THROWABLE_PARENTS[name];
+        }
+        return { chain, complete: false };
+    }
+    function catchIndex(statement, type) {
+        const { chain, complete } = throwableChain(type);
+        for (const [index, entry] of (statement.caught || []).entries()) {
+            const accepts = entry.accepts.map(simpleType);
+            if (accepts.includes('Throwable') || accepts.some(name => chain.includes(name))) return index;
+            if (!complete) return null;
+        }
+        return statement.caught || !statement.catches.length ? -1 : null;
+    }
+    function thrownType(node, frame) {
+        if (node?.k === 'new') return simpleType(node.type);
+        if (node?.k === 'name') { const value = frame.scope.find(node.n)?.vars.get(node.n); if (value?.k === 'throwable') return value.type; }
+        return null;
+    }
+    function attemptStatement(statement, frame) {
+        let signal = null, failure = null;
+        try { signal = scoped(statement.body, frame); }
+        catch (error) {
+            if (!(error instanceof JavaThrow)) throw error;
+            const index = catchIndex(statement, error.type);
+            if (index === null) report('UNSUPPORTED', 'UNRESOLVED_CATCH', '無法判定例外 ' + (error.type || '未知型別') + ' 由哪個 catch 處理：' + error.message);
+            if (index === null || index < 0) failure = error;
+            else {
+                const outer = frame.scope;
+                frame.scope = new Scope(outer);
+                if (statement.caught) frame.scope.vars.set(statement.caught[index].n, { k: 'throwable', type: error.type });
+                try { signal = scoped(statement.catches[index], frame); }
+                catch (inner) {
+                    if (!(inner instanceof JavaThrow)) throw inner;
+                    failure = inner;
+                } finally { frame.scope = outer; }
+            }
+        }
+        const last = scoped(statement.finalizer, frame);
+        if (last) return last;
+        if (failure) throw failure;
+        return signal;
+    }
     function tick() { if (++steps > STEP_LIMIT) throw new Error('直譯步數超過上限'); }
 
     function runBlock(statements, frame) {
@@ -441,7 +504,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [],
             case 'return': return new Signal('return', statement.v ? evaluate(statement.v, frame) : null);
             case 'break': return new Signal('break');
             case 'continue': return new Signal('continue');
-            case 'throw': throw javaThrow('throw');
+            case 'throw': throw javaThrow('throw', thrownType(statement.v, frame));
             case 'if': {
                 const condition = evaluate(statement.c, frame);
                 if (condition === true) return scoped(statement.a, frame);
@@ -474,14 +537,15 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [],
                 return null;
             }
             case 'for':
+            case 'do':
             case 'while': {
                 const outer = frame.scope;
                 frame.scope = new Scope(outer);
                 try {
                     runBlock(statement.init || [], frame);
-                    for (;;) {
+                    for (let first = statement.k === 'do'; ; first = false) {
                         tick();
-                        const condition = statement.c ? evaluate(statement.c, frame) : true;
+                        const condition = statement.c && !first ? evaluate(statement.c, frame) : true;
                         if (condition === false) return null;
                         if (condition !== true) {
                             report('UNSUPPORTED', 'UNRESOLVED_LOOP', '迴圈條件未確認：' + (condition?.reason || ''));
@@ -497,7 +561,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [],
             }
             case 'switch': {
                 const value = evaluate(statement.v, frame);
-                if (value === null) throw javaThrow('switch null');
+                if (value === null) throw javaThrow('switch null', 'NullPointerException');
                 const matches = label => (value?.enumName ? label.k === 'name' && label.n === value.enumName
                     : value?.k === 'mat' ? label.k === 'name' && label.n.toLowerCase() === value.name : evaluate(label, frame) === value);
                 const known = value?.enumName || value?.k === 'mat' || typeof value === 'string' || Number.isInteger(value);
@@ -514,14 +578,9 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [],
                 return signal?.type === 'break' ? null : signal;
             }
             case 'try': {
-                let signal = null;
-                try { signal = scoped(statement.body, frame); }
-                catch (error) {
-                    if (!(error instanceof JavaThrow)) throw error;
-                    if (!statement.catches.length) throw error;
-                    signal = scoped(statement.catches[0], frame);
-                }
-                return scoped(statement.finalizer, frame) || signal;
+                if (!statement.resources) return attemptStatement(statement, frame);
+                report('UNSUPPORTED', 'UNSUPPORTED_STATEMENT', '未支援的敘述 TRY_WITH_RESOURCES');
+                return null;
             }
             default: {
                 report('UNSUPPORTED', 'UNSUPPORTED_STATEMENT', '未支援的敘述 ' + statement.syntax);
@@ -554,7 +613,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [],
         const floating = left instanceof Dbl || right instanceof Dbl;
         const compare = { LESS_THAN: a < b, LESS_THAN_EQUAL: a <= b, GREATER_THAN: a > b, GREATER_THAN_EQUAL: a >= b }[op];
         if (compare !== undefined) return compare;
-        if (!floating && (op === 'DIVIDE' || op === 'REMAINDER') && b === 0) throw javaThrow('除以零');
+        if (!floating && (op === 'DIVIDE' || op === 'REMAINDER') && b === 0) throw javaThrow('除以零', 'ArithmeticException');
         const result = { PLUS: a + b, MINUS: a - b, MULTIPLY: a * b, DIVIDE: a / b, REMAINDER: a % b }[op];
         if (result === undefined) return unknown('未支援的運算 ' + op);
         if (floating) return new Dbl(result);
@@ -605,7 +664,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [],
 
     function member(target, name, node, frame) {
         if (isUnknown(target)) return target;
-        if (target === null) throw javaThrow('null 欄位 ' + name);
+        if (target === null) throw javaThrow('null 欄位 ' + name, 'NullPointerException');
         if (target.k === 'array' && name === 'length') return target.values.length;
         if (target.k === 'obj') {
             if (target.fields.has(name)) return target.tainted ? unknown(target.tainted) : target.fields.get(name);
@@ -646,7 +705,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [],
             const array = evaluate(target.a, frame), index = evaluate(target.i, frame);
             if (array?.k !== 'array') return;
             if (!Number.isInteger(index)) { taint(array, '陣列索引未確認'); return; }
-            if (index < 0 || index >= array.values.length) throw javaThrow('陣列越界 ' + index + '/' + array.values.length);
+            if (index < 0 || index >= array.values.length) throw javaThrow('陣列越界 ' + index + '/' + array.values.length, 'ArrayIndexOutOfBoundsException');
             array.values[index] = keepFloating(array.values[index], value);
         }
     }
@@ -727,7 +786,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [],
                 const array = evaluate(node.a, frame), index = evaluate(node.i, frame);
                 if (isUnknown(array)) return array;
                 if (array?.k !== 'array' || !Number.isInteger(index)) return unknown('陣列讀取未確認');
-                if (index < 0 || index >= array.values.length) throw javaThrow('陣列越界 ' + index + '/' + array.values.length);
+                if (index < 0 || index >= array.values.length) throw javaThrow('陣列越界 ' + index + '/' + array.values.length, 'ArrayIndexOutOfBoundsException');
                 return array.values[index];
             }
             case 'lambda': return { k: 'lambda', params: node.params, types: node.types, body: node.body, frame: { ...frame } };
@@ -967,12 +1026,12 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [],
     const iteratorMethods = {
         hasNext: target => target.index < target.values.length,
         next: target => {
-            if (target.index >= target.values.length) throw javaThrow('iterator 沒有下一個元素');
+            if (target.index >= target.values.length) throw javaThrow('iterator 沒有下一個元素', 'NoSuchElementException');
             target.removed = false;
             return target.values[target.index++];
         },
         remove: target => {
-            if (target.removed) throw javaThrow('iterator.remove 狀態不合法');
+            if (target.removed) throw javaThrow('iterator.remove 狀態不合法', 'IllegalStateException');
             target.removed = true;
             const value = target.values[target.index - 1];
             target.source.backing?.entries.delete(keyOf(value));
@@ -1030,8 +1089,8 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [],
         'Validate.notNull': () => null,
         'Validate.isTrue': () => null,
         'Preconditions.checkArgument': () => null,
-        'Preconditions.checkNotNull': args => { if (args[0] === null) throw javaThrow('checkNotNull ' + stack.slice(-4).map(f => f.cls?.name + ':' + f.line).join(' > ')); return args[0]; },
-        'Objects.requireNonNull': args => { if (args[0] === null) throw javaThrow('checkNotNull ' + stack.slice(-4).map(f => f.cls?.name + ':' + f.line).join(' > ')); return args[0]; },
+        'Preconditions.checkNotNull': args => { if (args[0] === null) throw javaThrow('checkNotNull ' + stack.slice(-4).map(f => f.cls?.name + ':' + f.line).join(' > '), 'NullPointerException'); return args[0]; },
+        'Objects.requireNonNull': args => { if (args[0] === null) throw javaThrow('checkNotNull ' + stack.slice(-4).map(f => f.cls?.name + ':' + f.line).join(' > '), 'NullPointerException'); return args[0]; },
         'Arrays.copyOf': ([source, length]) => (source?.k === 'array' && Number.isInteger(length) && length >= 0 && length <= 10000
             ? { k: 'array', values: Array.from({ length }, (_, index) => (index < source.values.length ? source.values[index] : null)) } : unknown('Arrays.copyOf')),
         'Arrays.stream': ([source]) => (source?.k === 'array' ? list([...source.values]) : unknown('Arrays.stream')),
@@ -1133,7 +1192,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [],
             return failCall('未支援的靜態呼叫 ' + (target.cls?.name || target.name) + '.' + name, args);
         }
         if (isUnknown(target)) return failCall(target.reason, args);
-        if (target === null) throw javaThrow('null 呼叫 ' + name);
+        if (target === null) throw javaThrow('null 呼叫 ' + name, 'NullPointerException');
         if (typeof target === 'string') return stringMethods[name] ? stringMethods[name](target, args) : failCall('String.' + name, args);
         if (typeof target !== 'object') return failCall('原始型別呼叫 ' + name, args);
         switch (target.k) {

@@ -7,7 +7,7 @@
     "layer": "addon",
     "name": "addon",
     "commit": "e20f4d43c61e43e0eba57b8fcfc0cc4df6ff75f6",
-    "astSha256": "f91bd2c1fd67d010e6009ccca40788caaa7b70d9763f2f7d1dfde533370d7823"
+    "astSha256": "ec1bcfff4f43a56ba69c775d19d72e31af5010c27624e8c87f2f61c850f6b2ef"
    },
    {
     "layer": "library",
@@ -38,7 +38,7 @@
    "commit": "e20f4d43c61e43e0eba57b8fcfc0cc4df6ff75f6",
    "sha256": "52e426a6297aabcc019c23a1e05ae7477edd12cfb112da7c03d2688a9b3c121b",
    "parityEvidenceSha256": "527aabc817727f8fc8376ee590148c4f3f7077fb68418ac497e6e2451872485c",
-   "structuralParitySha256": "d89ee0a3a2a6105a861422822d7eae7f31dcf4f5f9fc7ba842aae26082847c54"
+   "structuralParitySha256": "6f1658d17c8c90393ebae7b4dce5d62d5e3d24704791e5677b564dc91c4c3a5c"
   },
   "providerJars": {},
   "binding": {
@@ -48,7 +48,9 @@
    },
    "parity": {
     "bound": true,
-    "failures": []
+    "failures": [],
+    "level": "JAR_SOURCE_PARITY_VERIFIED",
+    "notPackaged": []
    },
    "config": {
     "bound": true,

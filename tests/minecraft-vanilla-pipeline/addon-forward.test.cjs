@@ -438,7 +438,7 @@ test('pinned addon sources replay deterministically against the registry snapsho
                 }
             }
             assert.equal(result.inputs.binding.parity.bound, true);
-            assert.ok(result.processes.every(process => process.evidence.includes('JAR_SOURCE_PARITY_VERIFIED')));
+            assert.ok(result.processes.every(process => process.evidence.includes(result.inputs.binding.parity.level)));
             assert.equal(result.reconciliation.filter(entry => entry.status === 'MATCH').length, items);
             assert.equal(result.reconciliation.length, items);
             assert.equal(result.processes.length, processes);

@@ -14,7 +14,8 @@ test('every registration matches the pinned server capture and keeps its evidenc
     assert.deepEqual([candidates.items.length, expected.registrations.length], [64, 64]);
     assert.equal(candidates.reconciliation.every(entry => entry.status === 'MATCH'), true);
     assert.equal(expected.registrations.some(entry => entry.unresolved), false);
-    for (const kind of ['snapshot', 'parity', 'config']) assert.deepEqual(candidates.inputs.binding[kind], { bound: true, failures: [] }, kind);
+    for (const kind of ['snapshot', 'config']) assert.deepEqual(candidates.inputs.binding[kind], { bound: true, failures: [] }, kind);
+    assert.deepEqual(candidates.inputs.binding.parity, { bound: true, failures: [], level: 'JAR_SOURCE_PARITY_VERIFIED', notPackaged: [] });
     const parity = read('parity/networks.parity.json').replaceAll('\r\n', '\n');
     assert.equal(createHash('sha256').update(parity).digest('hex'), profiles.networks.jar.structuralParitySha256);
     assert.equal(JSON.parse(parity).summary.match, 85);

@@ -32,6 +32,18 @@ function expectedJars(profile) {
     return jars;
 }
 
+const expectationHead = profile => ({ schema: 'OB-SF Registration Expectation 1', addon: profile.providerId, pluginName: profile.pluginName, commit: profile.commit,
+    jars: expectedJars(profile), configFiles: profile.configFiles || [], environment: profile.registryEvidence?.environment || profile.snapshotEnvironment || null });
+
+const registrationsSha256 = registrations => sha256(JSON.stringify(registrations));
+
+function bundleTrust(bundle, profile, manifestSha256 = null) {
+    const pinned = profile.registryEvidence, reasons = [];
+    if (![pinned?.manifestSha256, manifestSha256].filter(Boolean).includes(sha256(bundle.bytes['manifest.json']))) reasons.push('匯出包 manifest 未經外部指紋釘選');
+    if (!pinned?.exporterSha256 || bundle.manifest.exporterSha256 !== pinned.exporterSha256) reasons.push('匯出器雜湊缺少或與鎖定值不符');
+    return { level: reasons.length ? 'CONTENT_ONLY' : 'PINNED', reasons, sessionLink: 'registry 不含 sessionId，只能經由釘選的 manifest 與 instrumentation 關聯' };
+}
+
 function bundleIntegrity(bundle) {
     const failures = [];
     const need = (condition, reason) => { if (!condition) failures.push(reason); };
@@ -127,4 +139,4 @@ function bindConfig(profile, pluginsRoot) {
     return { bound: !failures.length, failures };
 }
 
-module.exports = { readBundle, bindBundle, bundleIntegrity, bundleJars, expectedJars, bundleIdentity, bindConfig, flattenYaml, pluginRecord, sha256 };
+module.exports = { expectationHead, registrationsSha256, bundleTrust, readBundle, bindBundle, bundleIntegrity, bundleJars, expectedJars, bundleIdentity, bindConfig, flattenYaml, pluginRecord, sha256 };

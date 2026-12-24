@@ -2,7 +2,7 @@
  "schema": "OB-SF Addon Parity 1",
  "addon": "networks",
  "commit": "79d93f9fb4bf9c7c903ecd6fe818affb53d92bcf",
- "astSha256": "2637a4b4e5ac2b8b966542a6e9cb9933a24c25ab8a9d01979f09640cc7990750",
+ "astSha256": "581a852d46069e6716d6461a44f727f951f8f73dcd88ddbdd1f2e46361dc1bb9",
  "jarSha256": "c8aedbfc6df5b80a613532253bf0c4cc81dfa55bba901183b7a6748291cfd26e",
  "coreJarSha256": "ba24c1eb2a5b148c4387457fa4dcfc710e48b0a9281cf5868715a3fa8807c4fc",
  "method": "逐檔雙向比對 AST 與 class 檔的字串、數值、靜態常數、呼叫、建構與方法宣告；不比對運算順序與分支結構，不是位元組相同證明",
@@ -447,10 +447,7 @@
   {
    "file": "io/github/sefiraat/networks/utils/datatypes/SerializationUtils.java",
    "status": "MATCH",
-   "classes": 1,
-   "unsupported": [
-    "TRY"
-   ]
+   "classes": 1
   }
  ]
 }
