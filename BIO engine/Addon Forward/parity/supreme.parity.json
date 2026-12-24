@@ -2,7 +2,7 @@
  "schema": "OB-SF Addon Parity 1",
  "addon": "supreme",
  "commit": "64e8819cc7f5c5e5b47f27d2acf63825427e33bd",
- "astSha256": "d9f474a2ef23dc00cdcd77ed1153bb82283a2a2b42244dddeb6923e920c50f10",
+ "astSha256": "c72be0590ea56a173467f798c5ebc2c6b2e0f814022f9edae43eca7ab0ebc509",
  "jarSha256": "b7c4086f8e79e43b3b54e43e29c725aaa7715e22f2b35d28cc9cf771fc97be3c",
  "coreJarSha256": "ba24c1eb2a5b148c4387457fa4dcfc710e48b0a9281cf5868715a3fa8807c4fc",
  "method": "逐檔雙向比對 AST 與 class 檔的字串、數值、靜態常數、呼叫、建構與方法宣告；不比對運算順序與分支結構，不是位元組相同證明",

@@ -7,13 +7,13 @@
     "layer": "addon",
     "name": "addon",
     "commit": "64e8819cc7f5c5e5b47f27d2acf63825427e33bd",
-    "astSha256": "d9f474a2ef23dc00cdcd77ed1153bb82283a2a2b42244dddeb6923e920c50f10"
+    "astSha256": "c72be0590ea56a173467f798c5ebc2c6b2e0f814022f9edae43eca7ab0ebc509"
    },
    {
     "layer": "core",
     "name": "core",
     "commit": "3d284a62778991708f69274e4830c464e4aa8589",
-    "astSha256": "8c7297d2e22c3dbbf1af10d3fc5cea8ace28b5e02fc67622fd6f31fc3df61ce9"
+    "astSha256": "98ea407e83bd7bfad5dd23e437c2bac491f59318bf718c6ebbf58a5b9960483f"
    }
   ],
   "snapshot": null,
@@ -31,7 +31,7 @@
   "jar": {
    "commit": "64e8819cc7f5c5e5b47f27d2acf63825427e33bd",
    "sha256": "b7c4086f8e79e43b3b54e43e29c725aaa7715e22f2b35d28cc9cf771fc97be3c",
-   "structuralParitySha256": "2ec2c339b4af3e3b92a2ed91c15ecf532f3f2e4e3350393e8139fd177b2f50f8"
+   "structuralParitySha256": "67e7939bc4cc9d25b303f661a6e909d8975497db5d1f2d5abdf2a3279c354968"
   },
   "providerJars": {},
   "binding": {
@@ -143594,6 +143594,15 @@
    "source": {
     "file": "com/github/relativobr/supreme/Supreme.java",
     "line": 153
+   }
+  },
+  {
+   "status": "ERROR",
+   "code": "STATIC_INITIALISER_THREW",
+   "message": "靜態初始化區塊拋出例外：ItemGroups",
+   "source": {
+    "file": "com/github/relativobr/supreme/util/ItemGroups.java",
+    "line": 15
    }
   },
   {

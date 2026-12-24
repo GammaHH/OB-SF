@@ -139,6 +139,7 @@ REGISTRATION_VERIFIED 只限已綁定快照所觀察到的註冊內容。匯出�
 | 代碼 | 筆數 |
 | --- | --- |
 | UNRESOLVED_CONDITION | 18 |
+| STATIC_INITIALISER_THREW | 1 |
 | UNEVALUATED_STATEMENT | 146 |
 
 ## 待審中文名稱
