@@ -122,3 +122,25 @@ test('every recipe of the pre-audit parser is accounted for by id', () => {
         assert.deepEqual([slots.get(id)[4].id, slots.get(id)[4].qty], diff[0].now, id);
     }
 });
+
+const HISTORY_PARSERS = { original: 'fda913e2eaf1172535fae95e23256d476c0d8732', audited: '5b467330840334f127b8cb0c1c6e8fc5a7421b7c' };
+const HISTORY_RECIPES = { original: 'd35ae60c5ec63d7f4fa43bdc065d7fb675feab4f0cafb6f62daef115e2b87b2e', audited: 'b594870b235b69617d34d2b710283b678cc0870f7cd252088e92ca084d160132' };
+function historyFailures({ parsers, replay, rows }) {
+    const digest = ids => createHash('sha256').update(JSON.stringify(ids)).digest('hex');
+    const ids = { original: rows.map(row => row.id), audited: rows.filter(row => row.audit !== 'WITHDRAWN').map(row => row.id) };
+    return Object.keys(HISTORY_PARSERS).flatMap(name => [
+        ...(parsers[name] === HISTORY_PARSERS[name] && replay[name].commit === parsers[name] ? [] : [name + ' commit']),
+        ...(replay[name].recipes === ids[name].length && replay[name].idsSha256 === digest([...ids[name]].sort()) ? [] : [name + ' ids']),
+        ...(replay[name].recipesSha256 === HISTORY_RECIPES[name] ? [] : [name + ' recipes'])]);
+}
+
+test('the history names two replayable parser commits and the exact ids each one produced', () => {
+    const history = JSON.parse(fs.readFileSync(path.join(output, 'supreme.history.json'), 'utf8'));
+    assert.deepEqual(historyFailures(history), []);
+    assert.deepEqual([history.replay.original.recipes, history.replay.audited.recipes], [284, 185]);
+    const { parsers, replay, rows } = history;
+    assert.deepEqual(historyFailures({ parsers: { ...parsers, audited: '5b467336' }, replay, rows }), ['audited commit']);
+    assert.deepEqual(historyFailures({ parsers, replay: { ...replay, original: { ...replay.original, commit: HISTORY_PARSERS.audited } }, rows }), ['original commit']);
+    assert.deepEqual(historyFailures({ parsers, replay, rows: rows.slice(1) }).filter(value => value.startsWith('original')), ['original ids']);
+    assert.deepEqual(historyFailures({ parsers, replay: { ...replay, audited: { ...replay.audited, recipesSha256: '0' } }, rows }), ['audited recipes']);
+});
