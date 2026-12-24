@@ -127,6 +127,8 @@ public class AddonAstX {
                 "body", statements(t.getStatement()), "line", line(t)));
         } else if (tree instanceof WhileLoopTree t) {
             result.add(obj("k", "while", "c", expr(t.getCondition()), "body", statements(t.getStatement()), "line", line(t)));
+        } else if (strict && tree instanceof DoWhileLoopTree t) {
+            result.add(obj("k", "do", "c", expr(t.getCondition()), "body", statements(t.getStatement()), "line", line(t)));
         } else if (tree instanceof BreakTree t && t.getLabel() == null) {
             result.add(obj("k", "break", "line", line(t)));
         } else if (tree instanceof ContinueTree t && t.getLabel() == null) {
@@ -135,11 +137,21 @@ public class AddonAstX {
             Map<String, Object> thrown = obj("k", "throw", "line", line(t));
             if (strict) thrown.put("v", expr(t.getExpression()));
             result.add(thrown);
-        } else if (tree instanceof TryTree t && t.getResources().isEmpty()) {
-            List<Object> catches = new ArrayList<>();
-            for (CatchTree c : t.getCatches()) catches.add(statements(c.getBlock()));
-            result.add(obj("k", "try", "body", statements(t.getBlock()), "catches", catches,
-                "finalizer", statements(t.getFinallyBlock()), "line", line(t)));
+        } else if (tree instanceof TryTree t && (strict || t.getResources().isEmpty())) {
+            List<Object> catches = new ArrayList<>(), caught = new ArrayList<>(), resources = new ArrayList<>();
+            for (CatchTree c : t.getCatches()) {
+                catches.add(statements(c.getBlock()));
+                caught.add(obj("n", c.getParameter().getName().toString(), "accepts", List.of(c.getParameter().getType().toString().split("\\s*\\|\\s*"))));
+            }
+            for (Tree r : t.getResources()) {
+                if (r instanceof StatementTree s) resources.addAll(statements(s));
+                else resources.add(obj("k", "expr", "v", expr(r), "line", line(r)));
+            }
+            Map<String, Object> attempt = obj("k", "try", "body", statements(t.getBlock()), "catches", catches,
+                "finalizer", statements(t.getFinallyBlock()), "line", line(t));
+            if (strict && !caught.isEmpty()) attempt.put("caught", caught);
+            if (!resources.isEmpty()) attempt.put("resources", resources);
+            result.add(attempt);
         } else if (strict && tree instanceof SwitchTree t && t.getCases().stream().allMatch(c -> c.getStatements() != null)) {
             List<Object> cases = new ArrayList<>();
             for (CaseTree c : t.getCases()) {

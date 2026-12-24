@@ -268,13 +268,17 @@ test('jar parity compares names, amounts, constants and calls in both directions
 test('parity evidence is accepted only for the pinned file, commit, jar and verdict', () => {
     const root = folder(), jar = path.join(root, 'a.jar'), file = path.join(root, 'p.json');
     fs.writeFileSync(jar, 'addon-jar');
-    const evidence = { schema: 'OB-SF Addon Parity 1', addon: 'demo', commit: 'c', jarSha256: jars.addon, verdict: 'STRUCTURAL_MATCH' };
+    const evidence = { schema: 'OB-SF Addon Parity 1', addon: 'demo', commit: 'c', jarSha256: jars.addon, verdict: 'STRUCTURAL_MATCH', files: [{ file: 'A.java', status: 'MATCH' }] };
     const bind = change => {
         const text = JSON.stringify({ ...evidence, ...change });
         fs.writeFileSync(file, text);
-        return bindParity({ providerId: 'demo', commit: 'c', jar: { commit: 'c', sha256: jars.addon, structuralParitySha256: sha(text) } }, jar, file).bound;
+        return bindParity({ providerId: 'demo', commit: 'c', jar: { commit: 'c', sha256: jars.addon, structuralParitySha256: sha(text) } }, jar, file);
     };
-    assert.equal(bind({}), true);
-    for (const change of [{ verdict: 'DIFFERENT' }, { commit: 'd' }, { jarSha256: 'x' }, { addon: 'other' }, { schema: 'x' }]) assert.equal(bind(change), false);
+    assert.deepEqual(bind({}), { bound: true, failures: [], level: 'JAR_SOURCE_PARITY_VERIFIED', notPackaged: [] });
+    const files = (...states) => ({ files: states.map((status, index) => ({ file: index + '.java', status })) });
+    assert.equal(bind(files('MATCH', 'PARTIAL')).level, 'JAR_SOURCE_PARITY_PARTIAL');
+    assert.equal(bind(files()).level, 'JAR_SOURCE_PARITY_PARTIAL');
+    assert.deepEqual([bind(files('MATCH', 'NOT_PACKAGED')).level, bind(files('MATCH', 'NOT_PACKAGED')).notPackaged], ['JAR_SOURCE_PARITY_VERIFIED', ['1.java']]);
+    for (const change of [{ verdict: 'DIFFERENT' }, { commit: 'd' }, { jarSha256: 'x' }, { addon: 'other' }, { schema: 'x' }]) assert.equal(bind(change).bound, false);
     assert.equal(bindParity({ providerId: 'demo', commit: 'c', jar: { commit: 'c', sha256: jars.addon } }, jar, file).bound, false);
 });

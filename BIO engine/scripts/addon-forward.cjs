@@ -10,7 +10,7 @@ const root = path.join(__dirname, '..');
 const modules = path.join(root, 'BIO 相關模組', 'Slimefun解析器模塊');
 const { createVm } = require(path.join(modules, 'addon_vm.js'));
 const { loadAdapters } = require(path.join(modules, 'addon_forward_adapters.js'));
-const { readBundle, bindBundle, expectedJars, bundleIdentity, bindConfig } = require(path.join(modules, 'addon_forward_evidence.js'));
+const { readBundle, bindBundle, expectationHead, registrationsSha256, bundleIdentity, bindConfig } = require(path.join(modules, 'addon_forward_evidence.js'));
 const { assemble, bindSnapshot } = require(path.join(modules, 'addon_forward_normalize.js'));
 const { extractProcesses } = require(path.join(modules, 'addon_forward_processes.js'));
 
@@ -38,6 +38,7 @@ function vanillaNames(file) {
 
 function bindParity(profile, jarFile, parityFile) {
     const failures = [];
+    let level = null, notPackaged = [];
     if (!profile.jar) return { bound: false, failures: ['設定檔未鎖定 JAR'] };
     if (profile.jar.commit !== profile.commit) failures.push('比對證據的原始碼版本與解析版本不同');
     if (!jarFile || !fs.existsSync(jarFile) || sha256(fs.readFileSync(jarFile)) !== profile.jar.sha256) failures.push('未提供相符的安裝 JAR');
@@ -48,8 +49,12 @@ function bindParity(profile, jarFile, parityFile) {
         const evidence = JSON.parse(bytes.toString('utf8'));
         if (evidence.schema !== 'OB-SF Addon Parity 1' || evidence.verdict !== 'STRUCTURAL_MATCH' || evidence.addon !== profile.providerId ||
             evidence.commit !== profile.commit || evidence.jarSha256 !== profile.jar.sha256) failures.push('比對證據的結論或身分與設定檔不符');
+        else {
+            notPackaged = evidence.files.filter(entry => entry.status === 'NOT_PACKAGED').map(entry => entry.file);
+            level = evidence.files.length && evidence.files.every(entry => ['MATCH', 'NOT_PACKAGED'].includes(entry.status)) ? 'JAR_SOURCE_PARITY_VERIFIED' : 'JAR_SOURCE_PARITY_PARTIAL';
+        }
     }
-    return { bound: !failures.length, failures };
+    return failures.length ? { bound: false, failures } : { bound: true, failures, level: level || 'JAR_SOURCE_PARITY_PARTIAL', notPackaged };
 }
 
 function referencedIds(items, processes) {
@@ -129,10 +134,10 @@ function build({ addon, repositories, snapshotFile, bundleDirectory = null, plug
             status: approved ? 'APPROVED_ZH_TW' : 'NEEDS_REVIEW' };
     });
 
-    const parity = parityBinding.bound ? ['JAR_SOURCE_PARITY_VERIFIED'] : [];
-    for (const item of assembled.items) for (const recipe of item.recipes) recipe.evidence = [...recipe.evidence, ...parity];
+    const parity = record => (parityBinding.bound && !parityBinding.notPackaged.includes(record.source?.file) ? [parityBinding.level] : []);
+    for (const item of assembled.items) for (const recipe of item.recipes) recipe.evidence = [...recipe.evidence, ...parity(recipe)];
     const processes = processing.processes.map(process => ({ ...process,
-        evidence: [...(process.evidence || ['SOURCE_VERIFIED']), ...parity], execution: 'NOT_VERIFIED' }));
+        evidence: [...(process.evidence || ['SOURCE_VERIFIED']), ...parity(process)], execution: 'NOT_VERIFIED' }));
     const diagnostics = [...assembled.diagnostics, ...vm.diagnostics.filter(entry => !(entry.code === 'UNEVALUATED_STATEMENT' && UI_CALLS.test(entry.message)))];
     return {
         schema: 'OB-SF Addon Forward Candidate 1',
@@ -162,9 +167,7 @@ function build({ addon, repositories, snapshotFile, bundleDirectory = null, plug
 }
 
 function expectation(profile, registrations) {
-    const environment = profile.registryEvidence?.environment || profile.snapshotEnvironment || null;
-    return { schema: 'OB-SF Registration Expectation 1', addon: profile.providerId, pluginName: profile.pluginName, commit: profile.commit,
-        jars: expectedJars(profile), configFiles: profile.configFiles || [], environment, registrations };
+    return { ...expectationHead(profile), registrations };
 }
 
 const serialiseExpectation = ({ registrations, ...head }) => JSON.stringify(head).slice(0, -1) + ',"registrations":[\n' + registrations.map(entry => JSON.stringify(entry)).join(',\n') + '\n]}\n';
@@ -204,7 +207,7 @@ function report(result) {
         '',
         '## 證據層級',
         '',
-        table(['層級', '註冊配方', '加工流程'], ['SOURCE_VERIFIED', 'JAR_SOURCE_PARITY_VERIFIED', 'REGISTRATION_VERIFIED', 'REGISTRATION_DERIVED', 'EXECUTION_VERIFIED'].map(level => [level,
+        table(['層級', '註冊配方', '加工流程'], ['SOURCE_VERIFIED', 'JAR_SOURCE_PARITY_VERIFIED', 'JAR_SOURCE_PARITY_PARTIAL', 'REGISTRATION_VERIFIED', 'REGISTRATION_DERIVED', 'EXECUTION_VERIFIED'].map(level => [level,
             recipes.filter(recipe => recipe.evidence.includes(level)).length,
             result.processes.filter(process => process.evidence.includes(level)).length])),
         '',
@@ -224,7 +227,7 @@ function report(result) {
         '',
         '## 沿用核心執行器（跨 Provider 對帳）',
         '',
-        table(['裝置', '核心類別', '覆寫方法', '設定'], result.delegated.map(entry => [entry.machine, entry.coreClass, entry.overrides.join(', '), JSON.stringify(entry.settings)])),
+        table(['裝置', '執行器類別', '覆寫方法', '設定', '限制'], result.delegated.map(entry => [entry.machine, entry.coreClass, entry.overrides.join(', '), JSON.stringify(entry.settings), (entry.limits || []).join('；')])),
         '',
         '## 診斷',
         '',

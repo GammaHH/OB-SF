@@ -13,6 +13,7 @@ function methodHash(vm, qualified) {
     const [owner, name] = qualified.split('.');
     const cls = vm.classOf(owner);
     const bodies = (cls?.methods || []).filter(method => method.name === name && method.body).map(method => [method.params.length, method.body]);
+    if (name === '<clinit>') bodies.push(...(cls?.blocks || []).filter(block => block.isStatic).map(block => [0, block.body]));
     for (const constant of cls?.constants || []) {
         if (constant.body === true) return null;
         for (const method of constant.body?.methods || []) if (method.name === name) bodies.push([constant.name, method.params.length, method.body]);
@@ -515,7 +516,7 @@ function methodLock({ vm, profile, holds, shapes }) {
     };
 }
 
-function adapterProcesses({ vm, profile, adapter, events, snapshot, processes, holds, locked, tags, materials }) {
+function adapterProcesses({ vm, profile, adapter, events, snapshot, processes, holds, delegated, locked, tags, materials }) {
     if (!adapter?.derive) return;
     const attempt = (machine, work) => {
         try { work(); }
@@ -525,7 +526,8 @@ function adapterProcesses({ vm, profile, adapter, events, snapshot, processes, h
         }
     };
     adapter.derive({ vm, profile, events, snapshot, tools, locked, attempt, tags, materials,
-        emit: record => processes.push({ machine: null, conditions: [], ...record }), hold: record => holds.push({ machine: null, ...record }) });
+        emit: record => processes.push({ machine: null, conditions: [], ...record }), hold: record => holds.push({ machine: null, ...record }),
+        delegate: record => delegated.push({ overrides: [], settings: {}, ...record }) });
 }
 
 function extractProcesses({ vm, profile, events = vm.events, snapshot = null, materials = new Set(), itemIds = new Set(), adapter = null, tags = new Map() }) {
@@ -539,7 +541,7 @@ function extractProcesses({ vm, profile, events = vm.events, snapshot = null, ma
     crossMachineRecipes(profile, events, processes, holds, vm.coreItemIds());
     foreignRegistrations(snapshot, profile, holds);
     const locked = methodLock({ vm, profile, holds, shapes });
-    adapterProcesses({ vm, profile, adapter, events, snapshot, processes, holds, locked, tags, materials });
+    adapterProcesses({ vm, profile, adapter, events, snapshot, processes, holds, delegated, locked, tags, materials });
     for (const event of events) {
         const { object, id } = event;
         const cls = object.cls;
