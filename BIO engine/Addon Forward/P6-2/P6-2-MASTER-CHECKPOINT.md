@@ -1,19 +1,20 @@
-# P6-2 總 Checkpoint（2026-12-24）
+# P6-2 總 Checkpoint（2026-12-25）
 
 ## 完成
-- 五個附屬靜態解析，共 1107 個註冊全部對上測試服匯出包。
-- 三個 Draft PR 已開，首輪候選已送 Codex 審查。
-- 共用層支援靜態初始化區塊；PR-A、PR-B 以新共用層重播，物品、流程、HOLD 與預期表不變，只增加診斷紀錄。
+- 五個附屬靜態解析，共 1107 個註冊。已釘選的匯出包為 PASS，其餘 15 份為 CONTENT_MATCH。
+- 五個附屬的 JAR 與原始碼結構比對都沒有部分相符；DynaTech 另有 7 個檔案未打包，且沒有類別引用它們。
+- 首輪 8 項 finding 已全部整改，等待 Codex 複審。
+- 匯出包提供執行期耗電與速度的裝置，候選值沒有不符：DynaTech 耗電 47、Supreme 耗電與速度各 43。InfinityExpansion 34 台與 DynaTech 1 台沒有匯出耗電值。
+- Supreme 歷史 284 筆已逐 ID 對帳。
 
 ## 未驗收
-- Codex 首輪審查尚未回件。
 - 所有加工流程都沒有實機執行證據。
-- PR #38 原快照與原 parity.json 不在本機，InfinityExpansion 與 DynaTech 已改綁本機匯出包，原 replay 未重現。
+- PR #38 原快照與原 parity.json 不在本機，原 replay 未重現。
+- 證據契約與共用契約尚待 dot 或 Duet 獨立驗收。
 
 ## 阻塞
 - 其餘 15 個有註冊物品的附屬需要下載原始碼，待 HH 同意。
 
 ## 下一步
-1. 依 Codex 回件整改。
+1. 依複審結果整改或進入整合審查。
 2. 取得來源後逐一加入其他附屬。
-3. Networks 與靜態初始化修正隨 P6-2-C-R2 送審。

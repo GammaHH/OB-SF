@@ -2,7 +2,7 @@
  "schema": "OB-SF Addon Parity 1",
  "addon": "dynatech",
  "commit": "834e896564b4338145aa50f3315c96302885e50a",
- "astSha256": "265c4481c9bd6ac402e454ccb2fc4cd3759946d951a47fc4008bed42fa572009",
+ "astSha256": "6b37848c3ecb1c0653bf29d8aa343bac8428164aaff33b8068ba31bb13cea723",
  "jarSha256": "6345697813a811945c422156d85234e815683e2aa052d969b2304407843b5764",
  "coreJarSha256": "ba24c1eb2a5b148c4387457fa4dcfc710e48b0a9281cf5868715a3fa8807c4fc",
  "method": "逐檔雙向比對 AST 與 class 檔的字串、數值、靜態常數、呼叫、建構與方法宣告；不比對運算順序與分支結構，不是位元組相同證明",

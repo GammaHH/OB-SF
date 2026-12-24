@@ -2,6 +2,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { parseOptions } = require('./lib/cli-options.cjs');
 const { spawnSync } = require('node:child_process');
 const { loadSources, readTags, sha256 } = require('./lib/addon-forward-load.cjs');
 const { readSF5ItemNames } = require('./lib/sf5-items-locale.cjs');
@@ -241,11 +242,7 @@ function report(result) {
 }
 
 function main(argv) {
-    const options = Object.fromEntries(argv.map(argument => {
-        const match = /^--([a-z-]+)=(.*)$/.exec(argument);
-        if (!match) throw new Error('參數格式應為 --名稱=值：' + argument);
-        return [match[1], match[2]];
-    }));
+    const options = parseOptions(argv, ['addon', 'sources', 'core-root', 'out', 'snapshot', 'bundle', 'plugins-root', 'core-language', 'jar', 'parity']);
     for (const name of ['addon', 'sources', 'core-root', 'out']) if (!options[name]) throw new Error('缺少 --' + name);
     const profile = forwardProfiles[options.addon];
     if (!profile) throw new Error('未知的附屬：' + options.addon);

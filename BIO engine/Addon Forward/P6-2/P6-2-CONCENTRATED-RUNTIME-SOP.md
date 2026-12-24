@@ -13,12 +13,31 @@
 (Get-FileHash "<新的 bundle 資料夾>\manifest.json" -Algorithm SHA256).Hash.ToLower()
 ```
 
-3. 把記下的值交給驗證者。沒有這個值，結果最多是 CONTENT_MATCH：
+3. 把記下的值交給驗證者，由驗證者在**整合工作樹**執行集中驗收。沒有這個值，結果最多是 CONTENT_MATCH。
 
+### 集中驗收與單軌檢查
+| 模式 | 執行位置 | 必要輸入 | 能證明什麼 |
+| --- | --- | --- | --- |
+| 集中驗收 INTEGRATED | 三軌合併後、沒有未提交變更的整合工作樹 | `--integration` 輸入檔 | 五個附屬全部完成註冊驗證 |
+| 單軌檢查 TRACK_ONLY | 任一軌的工作樹 | 無 | 只代表輸出列出的附屬，不可當成五個都完成 |
+
+整合輸入檔放在 repo 外，例如 `D:/OB-SF-Archive/research/p6-2-20261224/integration/P6-2-INTEGRATION-R1.json`，三個 SHA 填送審清單上的完整 HEAD：
+
+```json
+{
+  "schema": "OB-SF Integration Input 1",
+  "base": "a50ffc9327964343fb2a14aa1d793a43a8b9971f",
+  "tracks": { "A": "<A 軌 HEAD>", "B": "<B 軌 HEAD>", "C": "<C 軌 HEAD>" }
+}
+```
+
+在整合工作樹根目錄執行，結果檔每次用新檔名，已存在會拒絕：
 
 ```powershell
-node "BIO engine/scripts/addon-registration-verify.cjs" --expected="BIO engine/Addon Forward" --bundle="<新的 bundle 資料夾>" --plugins-root="<伺服器>/plugins" --manifest-sha256="<剛才記下的值>" --out="registration-result.json"
+node "BIO engine/scripts/addon-registration-verify.cjs" --expected="BIO engine/Addon Forward" --integration="<整合輸入檔>" --bundle="<新的 bundle 資料夾>" --plugins-root="<伺服器>/plugins" --manifest-sha256="<剛才記下的值>" --out="<repo 外的新檔名>.json"
 ```
+
+最後一行必須是 `PASS INTEGRATED` 且列出五個附屬。範圍與基底固定在 `P6-2-INTEGRATION-SCOPE.json`；少一個附屬、重複、基底不符、任一軌未合併、預期表與該軌交件不同或工作樹不乾淨，命令都會拒絕並以 1 結束，不產生結果檔。
 
 不需安裝新外掛；既有匯出器已足夠。
 

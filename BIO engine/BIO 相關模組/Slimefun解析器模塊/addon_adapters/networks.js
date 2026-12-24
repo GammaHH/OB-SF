@@ -21,7 +21,7 @@ const profile = {
     minecraftVersion: '26.1.2',
     minecraftVersionConstant: 'MINECRAFT_1_26',
     materialTable: { version: '26.1.2', file: '參考資料/Minecraft/zh_tw.json' },
-    jar: { commit: COMMIT, sha256: JAR, structuralParitySha256: '3bca03073c91ed416771885d5d85b5ef704798893b13b98962d1eda3c07ac57a' },
+    jar: { commit: COMMIT, sha256: JAR, structuralParitySha256: '39af561ef4ea52fabb3ff8dfe9581505ff4bb94ef813359d5de261a49354f40e' },
     registryEvidence: testServerEvidence,
     expectedSha256: '91c065574163fe1ce577f4913c2064f3a546f6f07c7dcdef5aee7872a0daf300',
     configFiles: [{ file: 'Networks/config.yml', sha256: 'cd513232722a69003b2dd713854eea115f12179fb8f26b9ab1d0126477ef2d91' }],
@@ -37,7 +37,7 @@ const profile = {
         'NetworkEncoder.tryEncode': '2fabfe7c1a635aca',
         'NetworkQuantumWorkbench.addRecipe': '7a30376dbdd939cf',
         'NetworkQuantumWorkbench.testRecipe': 'd754ec88b1ab8782',
-        'SupportedRecipes.<clinit>': 'f349bd2304888961',
+        'SupportedRecipes.<clinit>': '9679745b92803b79',
         'SupportedRecipes.allowedRecipe': '3682fc16dcaff5a2',
         'SupportedRecipes.testRecipe': '9d0dfbaaff3eb40e'
     },

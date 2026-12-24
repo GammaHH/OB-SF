@@ -189,7 +189,10 @@ public class AddonAstX {
             constants = new ArrayList<>(), blocks = new ArrayList<>(), interfaces = new ArrayList<>();
         for (Tree i : tree.getImplementsClause()) interfaces.add(i.toString());
         boolean isEnum = tree.getKind() == Tree.Kind.ENUM, isInterface = tree.getKind() == Tree.Kind.INTERFACE;
+        boolean interleaved = tree.getMembers().stream().anyMatch(member -> member instanceof BlockTree);
+        int order = 0;
         for (Tree member : tree.getMembers()) {
+            order++;
             if (member instanceof ClassTree nested) {
                 String nestedName = nested.getSimpleName().toString();
                 Map<String, Object> inner = collect(nested, packageName, file, nestedName,
@@ -210,13 +213,15 @@ public class AddonAstX {
                     boolean isStatic = isInterface || field.getModifiers().getFlags().contains(Modifier.STATIC);
                     Map<String, Object> entry = obj("name", field.getName().toString(), "type", field.getType().toString(),
                         "v", expr(field.getInitializer()), "isStatic", isStatic, "line", line(field));
+                    if (isStatic && (isInterface || field.getModifiers().getFlags().contains(Modifier.FINAL))) entry.put("isFinal", true);
+                    if (interleaved) entry.put("order", order);
                     lombok(entry, field.getModifiers());
                     fields.add(entry);
                 }
             } else if (member instanceof MethodTree m) {
                 (m.getName().contentEquals("<init>") ? constructors : methods).add(method(m));
             } else if (member instanceof BlockTree block) {
-                blocks.add(obj("isStatic", block.isStatic(), "body", statements(block), "line", line(block)));
+                blocks.add(obj("isStatic", block.isStatic(), "body", statements(block), "line", line(block), "order", order));
             }
         }
         Map<String, Object> result = obj("name", name, "kind", tree.getKind().name(), "package", packageName, "file", file, "extends", superName,
