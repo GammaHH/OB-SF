@@ -61,7 +61,7 @@ function fixture(t) {
     };
     f.cli = (normalized, action, ...args) => {
         const script = path.resolve(__dirname, '../../BIO engine/scripts/ob-cli.cjs');
-        const process = { argv: [globalThis.process.execPath, script, 'review', action, '--normalized=' + normalized, ...args] };
+        const process = { argv: [globalThis.process.execPath, script, 'review', action, ...(normalized ? ['--normalized=' + normalized] : []), ...args] };
         const out = [], log = message => out.push(message);
         vm.runInNewContext(fs.readFileSync(script, 'utf8'), { __dirname: path.join(root, 'BIO engine', 'scripts'),
             require: createRequire(script), Buffer, process, console: { log, error: log } }, { filename: script });
@@ -497,13 +497,14 @@ test('a draft opened on an older decision cannot replace, clear or restore the c
     ok(f.cli(file, 'recalculate'));
 
     const history = path.join(f.root, HISTORY);
-    fs.rmSync(history, { recursive: true });
+    fs.renameSync(history, history + '.away');
     fs.writeFileSync(history, 'blocked');
     fill('recipe-a', 'recipe-c');
     const kept = f.read(DECISIONS);
     assert.equal(f.cli(file, 'recalculate').status, 1);
     assert.equal(f.read(DECISIONS), kept);
     fs.rmSync(history);
+    fs.renameSync(history + '.away', history);
     ok(f.cli(file, 'recalculate'));
 
     const current = JSON.parse(f.read(DECISIONS));
@@ -511,6 +512,38 @@ test('a draft opened on an older decision cannot replace, clear or restore the c
     f.write(DECISIONS, JSON.stringify(current));
     stale();
     assert.equal(f.saved()[CAN], undefined);
+});
+
+test('a draft stays stale after the decision returned to the same content', t => {
+    const f = fixture(t), file = '參考資料/old Normalized Recipes.json';
+    f.write(file, JSON.stringify(source(recipe('recipe-a', 4), recipe('recipe-b', 2), recipe('recipe-c', 1))));
+    const pick = route => f.write(REVIEW, f.read(REVIEW).replace(/^- 中文名稱：.*$/m, '- 中文名稱：罐頭').replace(/^- 正式資料夾：.*$/m, '- 正式資料夾：SF-Test')
+        .replace(/^- \[x\]/gm, '- [ ]').replace('- [ ] `' + route + '`', '- [x] `' + route + '`'));
+    const ok = result => assert.equal(result.status, 0, result.output);
+    const save = route => { pick(route); ok(f.cli(file, 'recalculate')); };
+    const stale = (draft, route) => {
+        const before = f.read(DECISIONS), current = f.read(REVIEW);
+        f.write(REVIEW, draft);
+        const result = f.cli(file, 'recalculate');
+        assert.equal(result.status, 3, result.output);
+        assert.equal(f.read(DECISIONS), before);
+        assert.equal(f.cli(file, 'start', '--target=' + CAN).status, 1);
+        assert.equal(f.saved()[CAN]?.recipeId, route);
+        f.write(REVIEW, current);
+    };
+    ok(f.cli(file, 'start', '--target=' + CAN));
+    pick('recipe-c');
+    const beforeAny = f.read(REVIEW);
+    f.write(HISTORY + '/2026-12-25T00-00-00-000Z-other.json', JSON.stringify({ target: 'slimefun:OTHER' }));
+    save('recipe-a');
+    pick('recipe-c');
+    const old = f.read(REVIEW);
+    save('recipe-b');
+    save('recipe-a');
+    stale(old, 'recipe-a');
+    save('recipe-a');
+    ok(f.cli(null, 'revoke', CAN));
+    stale(beforeAny, undefined);
 });
 
 test('a Normalized Preview without its binding is accepted only while every recorded input is unchanged', t => {

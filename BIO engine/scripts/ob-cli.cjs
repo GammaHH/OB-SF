@@ -5,7 +5,7 @@ const { spawnSync } = require('node:child_process');
 const { names, workspaceName, collectionTexts } = require('./lib/bio-workspace.cjs');
 const { normalizedSource, renderNormalizedReview, parseNormalizedReview, draftDecisionState, replaceDraftDecisionState } = require('./lib/normalized-source.cjs');
 const { stageLabels } = require('../normalized_review_form.js');
-const { recordDecisionChange, decisionDigest } = require('./lib/normalized-decision-history.cjs');
+const { recordDecisionChange, decisionState } = require('./lib/normalized-decision-history.cjs');
 const { inspectNormalizedReview, renderNormalizedBaseReview, stageNames } = require('./lib/normalized-review-dependencies.cjs');
 const { formalBIOIndex } = require('./lib/formal-bio-index.cjs');
 const { collectBIODocuments } = require('./lib/bio-documents.cjs');
@@ -65,7 +65,6 @@ function queue(ctx) {
     write(ctx.statePath,JSON.stringify({...ctx.state,normalized:ctx.relative,fingerprint:ctx.source.fingerprint},null,2)+'\n');
     return rows;
 }
-const decisionState = decision => decisionDigest(decision) || 'none';
 function renderActiveReviews(ctx,item,decision=ctx.registry.normalizedTargets?.[item.id]) {
     const id=item.id;
     const current=ctx.registry.normalizedTargets || {};
@@ -73,7 +72,7 @@ function renderActiveReviews(ctx,item,decision=ctx.registry.normalizedTargets?.[
     const defaults={...current};
     if(!current[id] && match.presence==='PRESENT') defaults[id]={fingerprint:ctx.source.fingerprint,name:match.matches[0].name,folder:path.posix.dirname(match.matches[0].path)};
     return {
-        [names.recipeReview]:renderNormalizedReview({...ctx.source,items:[item]},defaults,{sourcePath:ctx.relative,formalIndex:ctx.index,decisionState:decisionState(decision)}),
+        [names.recipeReview]:renderNormalizedReview({...ctx.source,items:[item]},defaults,{sourcePath:ctx.relative,formalIndex:ctx.index,decisionState:decisionState(root,id,decision)}),
         [names.baseReview]:renderNormalizedBaseReview(id, current[id]?.fingerprint === ctx.source.fingerprint
             ? inspectNormalizedReview(ctx.source, ctx.index, current, id) : [])
     };
@@ -141,7 +140,7 @@ function startNormalizedReview(ctx, { reopen=false } = {}) {
         ctx.source.items.find(item=>item.id===ctx.state.current) : null;
     const marker='<!-- obsf:normalized-item '+Buffer.from(target).toString('base64url')+' -->';
     const alreadyActive=current?.id===target && recipeText.includes('sourceFingerprint: '+ctx.source.fingerprint) && recipeText.includes(marker);
-    const staleDraft=alreadyActive && draftDecisionState(recipeText)!==decisionState(ctx.registry.normalizedTargets?.[target]);
+    const staleDraft=alreadyActive && draftDecisionState(recipeText)!==decisionState(root,target,ctx.registry.normalizedTargets?.[target]);
     if(alreadyActive && !reopen && !staleDraft) {
         console.log((dryRun?'DRY-RUN: ':'')+'目前已啟用 '+target+'，保留審核內容');
         return;
@@ -179,7 +178,7 @@ function startNormalizedReview(ctx, { reopen=false } = {}) {
     const drafts=renderActiveReviews(ctx,item,next);
     for(const [file,content] of Object.entries(drafts)) {
         const keepEdits=alreadyActive && !staleDraft && file===names.recipeReview;
-        write(file,keepEdits ? replaceDraftDecisionState(recipeText,decisionState(next)) : content);
+        write(file,keepEdits ? replaceDraftDecisionState(recipeText,decisionState(root,target,next)) : content);
     }
     ctx.registry=latest;
     ctx.registry.normalizedTargets[target]=next;
@@ -230,7 +229,7 @@ function review() {
     } else if(action==='recalculate') {
         const item=ctx.source.items.find(value=>value.id===ctx.state.current);
         if(!item) throw new Error('請先 scan / next 啟用目標');
-        const prior=ctx.registry.normalizedTargets?.[item.id];
+        const prior=ctx.registry.normalizedTargets?.[item.id], priorState=decisionState(root,item.id,prior);
         if(prior?.reviewed && prior.fingerprint!==ctx.source.fingerprint) {
             const priorPath=normalizedDecisionSource(item.id,prior,{explicit:null,optional:true});
             if(priorPath) {
@@ -245,7 +244,7 @@ function review() {
             console.log('審核草稿依據的決策已變更、撤銷或無法確認，決策未變更。請執行 review start --target='+item.id+' --backup-current，備份草稿並依目前決策重新確認。');
             process.exitCode=3;
         };
-        if(draft.includes('sourceFingerprint: '+ctx.source.fingerprint) && draftDecisionState(draft)!==decisionState(prior)) return blockStale();
+        if(draft.includes('sourceFingerprint: '+ctx.source.fingerprint) && draftDecisionState(draft)!==priorState) return blockStale();
         const result=parseNormalizedReview(draft,{...ctx.source,items:[item]},ctx.index.roots,ctx.index);
         if(result.pending.length) { console.log(JSON.stringify(result.pending,null,2)); process.exitCode=3; return; }
         const next=result.decisions[item.id];
@@ -269,13 +268,13 @@ function review() {
         }
         if (dependencies.some(trace => trace.witness)) { process.exitCode=3; return; }
         const latest=store().registry;
-        if(decisionState(latest.normalizedTargets?.[item.id])!==decisionState(prior)) return blockStale();
+        if(decisionState(root,item.id,latest.normalizedTargets?.[item.id])!==priorState) return blockStale();
         recordDecisionChange(root,'recalculate',item.id,prior,next);
         ctx.registry=latest;
         ctx.registry.normalizedTargets={...(latest.normalizedTargets || {}),...result.decisions};
         writeReviewDecisionStore(ctx.registry,ctx.paths);
         const saved=fs.readFileSync(path.join(root,names.recipeReview),'utf8');
-        if(draftDecisionState(saved)===decisionState(prior)) write(names.recipeReview,replaceDraftDecisionState(saved,decisionState(next)));
+        if(draftDecisionState(saved)===priorState) write(names.recipeReview,replaceDraftDecisionState(saved,decisionState(root,item.id,next)));
         queue(ctx);
         console.log('READY: '+item.id);
     } else if(action==='next') {

@@ -23,4 +23,13 @@ function recordDecisionChange(root, action, target, previous, next) {
     return relative;
 }
 
-module.exports = { decisionDigest, recordDecisionChange, historyFolder };
+function decisionState(root, target, decision) {
+    const directory = path.join(root, historyFolder);
+    const records = !fs.existsSync(directory) ? [] : fs.readdirSync(directory).filter(name => {
+        if (!name.endsWith('.json')) return false;
+        try { return JSON.parse(fs.readFileSync(path.join(directory, name), 'utf8')).target === target; } catch { return true; }
+    }).sort();
+    return (decisionDigest(decision) || 'none') + '.' + createHash('sha256').update(JSON.stringify(records)).digest('hex').slice(0, 16);
+}
+
+module.exports = { decisionState, decisionDigest, recordDecisionChange, historyFolder };
