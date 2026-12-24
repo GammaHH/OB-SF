@@ -15,6 +15,39 @@ function recipeRefs(recipes) {
     return refs.length ? refs : undefined;
 }
 
+function routeSource(routes, route) {
+    const comparable = routes.filter(value => !value.external && !value.tagRepresentative);
+    const key = reader.sourceRouteKey(route);
+    const same = comparable.filter(value => reader.sourceRouteKey(value) === key);
+    const ids = value => (value.sourceRecipeIds || (value.sourceRecipeId ? [value.sourceRecipeId] : [])).join();
+    return { key, index: ids(route) ? same.findIndex(value => ids(value) === ids(route)) : -1, total: same.length };
+}
+
+function removedMissingRoutes(rows, routes) {
+    const present = new Map(), groups = new Map();
+    for (const route of routes) {
+        if (route.external || route.tagRepresentative) continue;
+        const key = reader.sourceRouteKey(route);
+        present.set(key, (present.get(key) || 0) + 1);
+    }
+    for (const row of rows) {
+        if (row.status !== 'EXISTING_ROUTE_NOT_IN_SOURCE' || !row.source) continue;
+        if (!groups.has(row.source.key)) groups.set(row.source.key, []);
+        groups.get(row.source.key).push(row);
+    }
+    return [...groups].flatMap(([key, group]) => [...group].sort((a, b) => b.source.index - a.source.index)
+        .slice(0, Math.max(0, group[0].source.total - (present.get(key) || 0))));
+}
+
+function withoutRetiredRefs(refs, retired) {
+    let kept = refs;
+    for (const { source: { key, index } } of retired) {
+        kept = kept.filter(ref => ref[0] !== key || ref[1] !== index)
+            .map(ref => ref[0] === key && ref[1] > index ? [key, ref[1] - 1, ...ref.slice(2)] : ref);
+    }
+    return kept.length ? kept : undefined;
+}
+
 function stripRecipeSource(text) {
     return text.replace(/^[ \t]*<!-- obsf:source(?:-(?:recipe|machine))? [^\r\n]* -->[ \t]*(?:\r?\n|$)/gm, '');
 }
@@ -28,9 +61,10 @@ function publishedRecipeRefs(root) {
         if (receipt.status !== 'COMPLETE') continue;
         for (const file of receipt.files || []) {
             if (file.sourceRecipeRefs) refs.set(file.path, file.sourceRecipeRefs);
+            else if (file.retiredRoutes?.length) refs.delete(file.path);
         }
     }
     return refs;
 }
 
-module.exports = { recipeRefs, stripRecipeSource, publishedRecipeRefs };
+module.exports = { routeSource, removedMissingRoutes, withoutRetiredRefs, recipeRefs, stripRecipeSource, publishedRecipeRefs };

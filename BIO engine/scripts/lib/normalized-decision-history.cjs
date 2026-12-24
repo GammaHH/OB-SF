@@ -6,10 +6,11 @@ const historyFolder = '開發資料/review/normalized-decision-history';
 
 function decisionDigest(decision) {
     if (!decision) return null;
-    const { reviewed, fingerprint, name, folder, external, obtainment, recipeId, stageRecipeIds = {}, preferredUpdate } = decision;
+    const { reviewed, fingerprint, name, folder, external, obtainment, recipeId, stageRecipeIds = {}, clearedStages = [], preferredUpdate } = decision;
     return createHash('sha256').update(JSON.stringify([Boolean(reviewed), fingerprint, name, folder, Boolean(external),
         obtainment || '', recipeId || null, Object.entries(stageRecipeIds).sort(([a], [b]) => a.localeCompare(b)),
-        preferredUpdate ? [preferredUpdate.mode, preferredUpdate.path, preferredUpdate.sha256] : null])).digest('hex');
+        preferredUpdate ? [preferredUpdate.mode, preferredUpdate.path, preferredUpdate.sha256] : null,
+        ...(clearedStages.length ? [[...clearedStages].sort()] : [])])).digest('hex');
 }
 
 function recordDecisionChange(root, action, target, previous, next) {

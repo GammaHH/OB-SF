@@ -10,14 +10,14 @@ const { metadataIsAdditive, extractLegacyRecipeReviews } = require('../../BIO �
 const { formalRoots, isFormalPath, readStandalonePreviews, vanillaBase, reviewCandidates } = require('./bio-review.cjs');
 const { RECIPE_MAPPING_FILE, parseMachineRecipeMappings } = require('../../BIO 相關模組/MC解析器模塊/bio/machine_recipe_mapping');
 const { publicationBlockingTags, stripManagedBIOtags } = require('../../BIO 相關模組/MC解析器模塊/bio/bio_tags');
-const { publishedRecipeRefs, stripRecipeSource } = require('./normalized-recipe-refs.cjs');
+const { publishedRecipeRefs, removedMissingRoutes, withoutRetiredRefs, stripRecipeSource } = require('./normalized-recipe-refs.cjs');
 const reader = require('../../BIO 相關模組/搜尋介面模塊/bio_reader_v4');
 const { colorFamily } = require('../../BIO 相關模組/MC解析器模塊/bio/bio_group_mapping');
 const { resolveTranslatedName } = require('../../BIO 相關模組/MC解析器模塊/bio/bio_generator');
 const { previewRoot, previewRoots, rootForPreview } = require('./bio-preview-paths.cjs');
 const { workspaceName, collectionTexts } = require('./bio-workspace.cjs');
 const { formalBIOIndex } = require('./formal-bio-index.cjs');
-const { decisionDigest } = require('./normalized-decision-history.cjs');
+const { readDecisionRegistry, bindVanillaDecisions, createDecisionGate } = require('./decision-binding.cjs');
 const hash = value => createHash('sha256').update(value).digest('hex');
 const slash = value => value.replaceAll('\\', '/');
 const withoutMD = value => value.replace(/\.md$/i, '');
@@ -131,7 +131,7 @@ function inputFingerprint(root) {
     return hash(JSON.stringify(names.sort().map(name => [name, fs.existsSync(path.join(root, name)) ? hash(fs.readFileSync(path.join(root, name))) : null])));
 }
 
-function publicationManifest(root, batchDirectory, records) {
+function publicationManifest(root, batchDirectory, records, decisionRegistry = readDecisionRegistry(root)) {
     const targets = new Set(), identities = new Set();
     for (const record of records) {
         inside(root, record.targetPath, 'MC-物品資料庫');
@@ -145,7 +145,8 @@ function publicationManifest(root, batchDirectory, records) {
         } else if (fs.existsSync(source)) throw new Error('新 BIO 檔名已被其他資料占用：' + record.targetPath);
     }
     return { schemaVersion: 1, kind: 'obsf-bio-publication', batchDirectory: slash(path.relative(root, batchDirectory)),
-        inputFingerprint: inputFingerprint(root), entries: records };
+        inputFingerprint: inputFingerprint(root),
+        vanillaDecisions: bindVanillaDecisions(decisionRegistry, records.filter(value => value.kind === 'item').map(value => value.identity)), entries: records };
 }
 
 function parseBIOLevel(metadata) {
@@ -297,7 +298,7 @@ function mapBodyLines(text, transform) {
         const marker = line.match(/^\s*(`{3,}|~{3,})/);
         if (marker) { if (!fence) fence = marker[1][0]; else if (marker[1][0] === fence) fence = null; return line; }
         if (fence) return line;
-        if (line.includes('<!--') && line.trim() !== '<!-- preferred -->' && !/<!--\s*obsf:choices\s/.test(line)) { comment = !line.includes('-->'); return line; }
+        if (line.includes('<!--') && line.trim() !== '<!-- preferred -->' && !/<!--\s*(?:obsf:choices\s|preferred\s*:)/.test(line)) { comment = !line.includes('-->'); return line; }
         return transform(line, index);
     }).join('');
 }
@@ -426,6 +427,7 @@ function retainsContent(original, candidate, rules, resolveName = () => null, op
         const rows = value.match(/[^\n]*\n|[^\n]+$/g) || [];
         return mapBodyLines(value, (line, index) => {
             if (line.trim() === '<!-- preferred -->') return '';
+            if (options.stageChanges?.includes(line.match(/^\s*<!--\s*preferred\s*:\s*(.*?)\s*-->\s*$/)?.[1])) return '';
             const heading = line.trim().match(/^(?:###|#####)\s+(.+)$/);
             if (heading) {
                 let next = index + 1;
@@ -527,9 +529,7 @@ function preparePublication(root, manifestRelative, options = {}) {
         preservationIssues.push(issue);
         options.onIssue?.(issue, entry, currentInput);
     }
-    const decisionFile = path.join(root, workspaceName(root, 'decisions'));
-    const currentDecisions = manifest.reviewDecisions && fs.existsSync(decisionFile)
-        ? JSON.parse(fs.readFileSync(decisionFile, 'utf8')).normalizedTargets || {} : {};
+    const checkDecision = createDecisionGate(root, manifest, currentInput);
     const standalone = options.central ? readStandalonePreviews(root)
         .filter(draft => !draft.metadata.preview_manifest || draft.metadata.preview_manifest === manifestRelative).map(draft => ({
         identity: draft.metadata.type?.startsWith('sf-') ? 'sf:' + draft.metadata.id : identity(draft.metadata),
@@ -586,10 +586,11 @@ function preparePublication(root, manifestRelative, options = {}) {
         const previewPath = slash(path.relative(root, preview));
         const reportDifference = issue => recordPreservationIssue({ path: previewPath, sourcePath: entry.sourcePath,
             affectedPaths: [entry.targetPath], ...issue }, entry);
-        const reviewed = entry.draftSource === 'plugin' && manifest.reviewDecisions?.[entry.targetPath];
-        if (reviewed && decisionDigest(currentDecisions[reviewed.itemId]) !== reviewed.sha256)
-            reportDifference({ code: 'REVIEW_DECISION_CHANGED',
-                message: '產生此 Preview 後，審核決策已變更、退回或撤銷。請依目前決策重新產生 Preview：' + reviewed.itemId });
+        const decisionIssue = checkDecision(entry);
+        if (decisionIssue) {
+            if (!options.central) throw new Error(decisionIssue.message);
+            reportDifference(decisionIssue);
+        }
         const tags = publicationBlockingTags(text);
         if (tags.length) {
             const message = 'Preview 仍有待審查標籤：' + tags.join('、');
@@ -646,6 +647,10 @@ function preparePublication(root, manifestRelative, options = {}) {
         if (deriveBase) text = vanillaBase(text);
         let metadata = parseFrontmatter(text);
         if ('output' in metadata) throw new Error('預覽仍含 YAML output：' + entry.identity);
+        const routeReviews = entry.draftSource === 'plugin' && manifest.routeReviews?.[entry.targetPath] || [];
+        entry.retiredRoutes = routeReviews.length ? removedMissingRoutes(routeReviews, reader.parseBIO(text, metadata).recipes) : [];
+        if (entry.retiredRoutes.length && entry.sourceRecipeRefs)
+            entry.sourceRecipeRefs = withoutRetiredRefs(entry.sourceRecipeRefs, entry.retiredRoutes);
         const parsed = reader.parseBIO(text, { ...metadata, base_material: metadata.base_material === 'true',
             sourceRecipeRefs: entry.sourceRecipeRefs });
         if (parsed.diagnostics.length) throw new Error('預覽配方未完整解析：' + entry.identity + ' ' + JSON.stringify(parsed.diagnostics));
@@ -683,17 +688,19 @@ function preparePublication(root, manifestRelative, options = {}) {
             const onDifference = issue => recordPreservationIssue({ path: previewPath, sourcePath: entry.sourcePath,
                 affectedPaths: [entry.targetPath], ...issue }, entry);
             if (entry.levelIssue) onDifference(entry.levelIssue);
-            for (const row of entry.draftSource === 'plugin' && manifest.routeReviews?.[entry.targetPath] || []) {
-                const missing = row.status === 'EXISTING_ROUTE_NOT_IN_SOURCE';
+            for (const row of routeReviews) {
+                const missing = row.status === 'EXISTING_ROUTE_NOT_IN_SOURCE', retired = entry.retiredRoutes.includes(row);
                 const marks = [...(row.preferred ? ['通用'] : []), ...(row.preferredStages || [])];
-                onDifference({ code: row.status, recipeId: row.recipeId, message: (missing
-                    ? '新來源沒有這條正式路線，已保留。來源缺少不代表已退役，請確認保留，或在 Preview 移除：'
+                onDifference({ code: retired ? 'EXISTING_ROUTE_RETIRED' : row.status, recipeId: row.recipeId, message: (retired
+                    ? 'Preview 已移除這條新來源沒有的正式路線。勾選代表核准退役，發布後從正式 BIO 移除，原內容保留在還原點與發布紀錄：'
+                    : missing ? '新來源沒有這條正式路線，已保留。來源缺少不代表已退役。要保留請勾選，要退役請在 Preview 刪除整條路線後重跑 SCAN 核准：'
                     : '正式 BIO 有相同內容但未標示來源插件的路線，請確認保留兩者，或在 Preview 移除重複項：') + row.route +
                     (marks.length ? '（目前 Preferred：' + marks.join('、') + '）' : '') });
             }
             if (!retainsContent(original, text, mappings.rules, resolveName, {
                 vanillaBase: deriveBase, ignoreUpdated: options.central, allowCreatedAddition: true, previewText: entry.text,
-                normalizedRecipeRefs: entry.sourceRecipeRefs,
+                normalizedRecipeRefs: entry.sourceRecipeRefs || entry.retiredRoutes.length,
+                stageChanges: entry.draftSource === 'plugin' ? manifest.stageChanges?.[entry.targetPath]?.map(value => value.stage) : undefined,
                 onDifference: options.central ? onDifference : undefined
             })) {
                 const message = '更新預覽未保留目前正式 BIO 的圖片、人工內容或 YAML';
@@ -705,7 +712,7 @@ function preparePublication(root, manifestRelative, options = {}) {
         entry.text = text; entry.candidateSHA256 ??= hash(text);
         entry.changed = !entry.sourcePath || entry.sourceSHA256 !== entry.candidateSHA256;
     }
-    return { root, manifestPath, manifestSHA256: hash(manifestBytes), entries: prepared, skipped, mapping, currentInput, preservationIssues };
+    return { root, manifestPath, heldItems: manifest.heldItems || [], manifestSHA256: hash(manifestBytes), entries: prepared, skipped, mapping, currentInput, preservationIssues };
 }
 
 function materialReportPath(root, manifestPath) {
@@ -722,7 +729,7 @@ function readPreviewApprovals(markdown) {
 }
 
 const editableIssues = new Set(['PREVIEW_CONTENT_MISSING', 'YAML_DIFF', 'REVIEW_REQUIRED', 'PREFERRED_CHANGE_REVIEW',
-    'EXISTING_ROUTE_NOT_IN_SOURCE', 'EXISTING_ROUTE_PROVIDER_UNCONFIRMED']);
+    'EXISTING_ROUTE_NOT_IN_SOURCE', 'EXISTING_ROUTE_RETIRED', 'EXISTING_ROUTE_PROVIDER_UNCONFIRMED']);
 const identityFields = new Set(['id', 'minecraft_id', 'minecraft_tag', 'tag_identity', 'derived_group']);
 
 function setIssueApprovalKey(issue, entry, currentInput) {
@@ -759,7 +766,7 @@ function reviewSnapshot(plan, checked, onIssue) {
         else issues.push(issue);
     }
     const requiresReview = issue => ['REVIEW_REQUIRED', 'RAW_ID_REVIEW', 'PREFERRED_CHANGE_REVIEW',
-        'EXISTING_ROUTE_NOT_IN_SOURCE', 'EXISTING_ROUTE_PROVIDER_UNCONFIRMED'].includes(issue.code);
+        'EXISTING_ROUTE_NOT_IN_SOURCE', 'EXISTING_ROUTE_RETIRED', 'EXISTING_ROUTE_PROVIDER_UNCONFIRMED'].includes(issue.code);
     const blockedPaths = new Set(issues.filter(issue => !requiresReview(issue)).flatMap(issue => issue.affectedPaths || [issue.path]));
     const awaitingPaths = new Set(issues.filter(requiresReview).flatMap(issue => issue.affectedPaths || [issue.path]));
     const counts = { READY: 0, REVIEW: 0, BLOCKED: 0 };
@@ -769,7 +776,7 @@ function reviewSnapshot(plan, checked, onIssue) {
         fingerprint: hash(JSON.stringify({ manifest: plan.manifestSHA256, inputs: plan.currentInput, formal,
             approvedIssues: approvedIssues.map(issue => issue.approvalKey),
             candidates: plan.entries.map(entry => [entry.identity, entry.targetPath, entry.sourceSHA256, entry.previewSHA256, entry.candidateSHA256]) })),
-        candidateCount: plan.entries.length };
+        candidateCount: plan.entries.length, ...(plan.heldItems.length ? { heldItems: plan.heldItems } : {}) };
 }
 
 function scanPublicationCandidates(root, manifest, checked, issueLimit) {
@@ -1021,6 +1028,9 @@ function scanPublication(root, manifestRelative, { lookupVanilla, issueLimit = P
                     lines.push(...[...new Set(issue.cycle)].map(file => '  - 循環涉及 BIO · ' + noteLink(file)));
             }
         }
+        if (result.heldItems?.length) lines.push('', '## 本批保留未更新（HOLD）', '',
+            '以下物品沒有放進本批 Preview，正式 BIO 與審核決策均未變更。', '',
+            ...result.heldItems.map(row => '- [' + display(row.status) + '] ' + display(row.itemId) + ' · ' + display(row.message)));
         if (hiddenApprovals.size) {
             lines.push('', ...[...hiddenApprovals].map(key => '<!-- obsf:approved-missing-content ' + key + ' -->'));
         }
@@ -1111,7 +1121,9 @@ function publishBIOBatch(root, manifestRelative, options = {}) {
         receipt = { ...point, manifestPath: manifestRelative, manifestSHA256: plan.manifestSHA256, status: 'WRITING',
             skipped: plan.skipped.map(value => value.identity), files: writes.map(({ entry, sha256 }) => ({ path: entry.targetPath, created: !entry.sourcePath,
                 sourceSHA256: entry.sourceSHA256 || null, reviewedCandidateSHA256: entry.candidateSHA256, candidateSHA256: sha256, written: false,
-                draftPath: entry.draftPath, previewSHA256: entry.previewSHA256, sourceRecipeRefs: entry.sourceRecipeRefs })),
+                draftPath: entry.draftPath, previewSHA256: entry.previewSHA256, sourceRecipeRefs: entry.sourceRecipeRefs,
+                ...(entry.retiredRoutes.length ? { retiredRoutes: entry.retiredRoutes.map(row => ({ recipeId: row.recipeId, route: row.route,
+                    preferred: row.preferred, preferredStages: row.preferredStages })) } : {}) })),
             unchanged: plan.entries.filter(entry => !entry.changed).map(entry => ({ path: entry.targetPath, draftPath: entry.draftPath,
                 candidateSHA256: entry.candidateSHA256, previewSHA256: entry.previewSHA256 })) };
         fs.writeFileSync(receiptPath, JSON.stringify(receipt, null, 2), { flag: 'wx' });

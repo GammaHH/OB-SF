@@ -68,12 +68,21 @@ function validateStageRecipes(item, stages, external) {
     }
 }
 
-function renderNormalizedReview(registry, existing = {}, { sourcePath, formalIndex } = {}) {
+const draftStateLine = /^sourceDecision: (\S+)[ \t]*$/m;
+function draftDecisionState(text) {
+    return text.match(/^(?:\uFEFF)?---\r?\n[\s\S]*?^---\r?$/m)?.[0].match(draftStateLine)?.[1] || null;
+}
+function replaceDraftDecisionState(text, state) {
+    return text.replace(draftStateLine, () => 'sourceDecision: ' + state);
+}
+
+function renderNormalizedReview(registry, existing = {}, { sourcePath, formalIndex, decisionState } = {}) {
     const lines = ['---','type: bio-recipe-review','source_adapter: normalized', 'sourceFingerprint: ' + registry.fingerprint,'---','',
         '# BIO Recipe Review','', '逐項填入名稱與正式資料夾，並選一條路線。勾選配方表示已閱讀來源、layout 與 warnings；不會把未知配方自動當作 Base。', '',
         '重新計算後，到 [[BIO Base Material Review]] 查看材料、設備與循環診斷。', ''];
     if (registry.provider_id==='slimefun5' && /^sha256:[0-9a-f]{64}$/.test(registry.registryFingerprint))
         lines.splice(4,0,'p5CandidateParent: '+registry.registryFingerprint);
+    if (decisionState) lines.splice(4, 0, 'sourceDecision: ' + decisionState);
     if (sourcePath) lines.push('來源：`' + sourcePath + '`', '');
     if (registry.items.length === 1) lines.push(...reviewFormBlock(registry.provider_id), '');
     for (const item of registry.items) {
@@ -84,7 +93,7 @@ function renderNormalizedReview(registry, existing = {}, { sourcePath, formalInd
             '- 中文名稱：' + (prior.name || item.localizedName || ''), '- 正式資料夾：' + (prior.folder || ''),
             '- 外部取得說明：' + (prior.obtainment || ''),
             ...preferredUpdateLines(preferredUpdate),
-            ...stageRouteLines(prior.stageRecipeIds),
+            ...stageRouteLines({ ...Object.fromEntries((existing[item.id]?.clearedStages || []).map(stage => [stage, clearStage])), ...prior.stageRecipeIds }),
             ...priorStageLines(existing[item.id]?.stageRecipeIds),
             '- [' + (prior.external ? 'x' : ' ') + '] 改採人工確認的外部取得 <!-- obsf:normalized-external -->');
         for (const recipe of item.recipes) {
@@ -143,8 +152,9 @@ function parseNormalizedReview(text, registry, roots, formalIndex) {
             obtainment, recipeId: external ? null : recipe.recipeId, reviewed: true,
             ...(/^reviewOrigin:[ \t]*synthetic[ \t]*\r?$/m.test(text) ? { synthetic: true } : {}),
             ...(preferredUpdate ? { preferredUpdate } : {}),
-            ...(Object.keys(stageRecipeIds).length ? { stageRecipeIds } : {}) };
+            ...(Object.keys(stageRecipeIds).length ? { stageRecipeIds } : {}),
+            ...(clearedStages[item.id].length ? { clearedStages: clearedStages[item.id] } : {}) };
     }
     return { decisions, pending, clearedStages };
 }
-module.exports = { normalizedSource, renderNormalizedReview, parseNormalizedReview, validateStageRecipes };
+module.exports = { draftDecisionState, replaceDraftDecisionState, normalizedSource, renderNormalizedReview, parseNormalizedReview, validateStageRecipes };

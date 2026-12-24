@@ -589,17 +589,19 @@ async function renderReviewForm(app, dv, providerId, loadNode = globalThis.requi
             const control = labeled(label, 'select');
             const prior = opened.priorStages[stage];
             addRouteOption(control, '', prior ? '待確認，既有 ' + prior : '留空');
-            if (prior) addRouteOption(control, clearStage, '清除既有預設 ' + prior);
+            const cleared = opened.stageRecipeIds[stage] === clearStage;
+            if (prior || cleared) addRouteOption(control, clearStage, ('清除既有預設 ' + (prior || '')).trim());
             addRecipeOptions(control);
             control.value = opened.stageRecipeIds[stage] || '';
             return [stage, control];
         });
         panel.createEl('p', { text: '前／中／後期皆可留空。留空會保留正式 BIO 的階段標記，沒有時沿用通用預設；指定配方時獨立檢查該階段。已儲存的決策有階段預設時，須重選配方或選「清除既有預設」，才能重新計算。保留既有通用預設時，本次來源審核配方不取代通用計算路線。' });
         const obtainment = labeled(fieldLabels.obtainment, 'input', { type: 'text' });
+        const clearable = stage => Boolean(opened.priorStages[stage]) || opened.stageRecipeIds[stage] === clearStage;
         const showExternal = () => {
             const external = route.value === externalRoute;
             obtainment.disabled = !external;
-            for (const [stage, control] of stages) control.disabled = external && !opened.priorStages[stage];
+            for (const [stage, control] of stages) control.disabled = external && !clearable(stage);
         };
         name.value = opened.fields.name;
         folder.value = opened.fields.folder || (providerRoots.length === 1 ? providerRoots[0] : '');
@@ -650,7 +652,7 @@ async function renderReviewForm(app, dv, providerId, loadNode = globalThis.requi
             report('儲存審核草稿中');
             try {
                 const stageRecipeIds = Object.fromEntries(stages.filter(([stage]) =>
-                    route.value !== externalRoute || opened.priorStages[stage])
+                    route.value !== externalRoute || clearable(stage))
                     .map(([stage, control]) => [stage, control.value]).filter(([, id]) => id));
                 const values = { name: name.value, folder: folder.value, route: route.value,
                     obtainment: obtainment.value, stageRecipeIds,

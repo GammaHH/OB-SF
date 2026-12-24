@@ -303,6 +303,10 @@ node 'BIO engine/scripts/ob-cli.cjs' review recalculate --normalized="開發資�
 
 已儲存的決策有前／中／後期預設，而草稿沒有處理時，RECALCULATE 以退出碼 3 停止，決策不變。草稿會列出「既有前期預設」等欄位。請重選配方，或在表單選「清除既有預設」（Markdown 欄位值為 `:clear`）。表單的「留空」只保留正式 BIO 的階段標記，不代表清除決策。
 
+「清除既有預設」會存進決策。下一次產生的 Update Preview 會移除該階段標記，SCAN 以 `PREFERRED_CHANGE_REVIEW` 列出清除前後的配方。核准並發布後，正式 BIO 才會改變。
+
+草稿會記錄開啟時的決策版本（`sourceDecision`）。決策之後已變更或撤銷，或舊草稿沒有這個欄位時，RECALCULATE 以退出碼 3 停止，決策不變。請用 `review start --target=<物品ID> --backup-current` 備份草稿並重新開啟，再確認一次。
+
 重新計算改變決策或執行 REVOKE 時，原決策會另存於 `開發資料/review/normalized-decision-history/`。此資料夾不在 Git 內，移機時須一併備份。
 
 Review Queue 的 `READY` 代表：
@@ -388,8 +392,11 @@ node 'BIO engine/scripts/ob-cli.cjs' preview --normalized="開發資料/review/p
 - 保留 Preferred。
 - 保留人工圖文與備註。
 - 依 Provider 與配方語意比對。
-- 避免加入相同 Provider 的重複配方。發布收據遺失，或來源 Recipe ID 改名而內容相同時，沿用原路線並重新綁定 ID（`EXISTING_ROUTE_REBOUND`）。
-- 新來源沒有的正式路線會保留，並在 SCAN 列為 `EXISTING_ROUTE_NOT_IN_SOURCE`。來源缺少不代表已退役，由人工確認保留或在 Preview 移除。
+- 避免加入相同 Provider 的重複配方。發布收據遺失，或來源 Recipe ID 改名而內容相同時，沿用原路線並重新綁定 ID（`EXISTING_ROUTE_REBOUND`）。擇一材料比對完整選項與數量，不看目前顯示哪一個。
+- 階段預設在重新綁定後才比對。內容相同就沿用標記。無法證明相同時，該物品列為 `STAGE_PREFERRED_HOLD`，保留正式標記與決策，同批其他物品照常產生。要改選配方，先清除既有預設並發布，再指定新配方。
+- 新來源沒有的正式路線會保留，並在 SCAN 列為 `EXISTING_ROUTE_NOT_IN_SOURCE`。來源只有減少、沒有新增時也會產生 Preview。來源缺少不代表已退役：
+  - 要保留：在審核報告勾選該項。
+  - 要退役：在 Preview 刪除整條路線（含它的標記），重跑 SCAN。確認 `EXISTING_ROUTE_RETIRED` 與被刪除的內容後勾選，再發布。原內容保留在還原點，發布紀錄會寫入 `retiredRoutes`。
 - 相同內容但未標示來源插件的舊路線，列為 `EXISTING_ROUTE_PROVIDER_UNCONFIRMED`，由人工確認是否移除重複項。
 - 相同 Recipe ID 的內容變更時停止產生，並列出正式與來源兩個版本。
 - 新的取得方式作為候選加入 Preview。
@@ -547,7 +554,8 @@ node 'BIO engine/scripts/ob-cli.cjs' scan-publication --manifest="$Manifest"
 - 依賴關係。
 - 設備循環。
 - 發布條件。
-- 審核決策是否仍與產生 Preview 時相同。已變更、退回或撤銷時顯示 `REVIEW_DECISION_CHANGED`，須重新產生 Preview。
+- 審核決策是否仍與產生 Preview 時相同。已變更、退回或撤銷時顯示 `REVIEW_DECISION_CHANGED`，須重新產生 Preview。Normalized 與 Vanilla 使用同一道檢查。
+- 舊 Preview 沒有決策綁定時，只有來源、決策與 Mapping 都和產生時完全相同才能繼續，否則顯示 `REVIEW_BINDING_MISSING`，須重新產生。不需要事先刪除或批次重產舊 Preview。`refresh-batch` 不會更新決策綁定。
 
 此指令沒有 `--write` 模式。
 

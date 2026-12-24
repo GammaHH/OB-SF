@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const vm = require('node:vm');
+const { createHash } = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const { createRequire } = require('node:module');
 const { normalizedSource, renderNormalizedReview, parseNormalizedReview } = require('../../BIO engine/scripts/lib/normalized-source.cjs');
@@ -11,6 +12,8 @@ const { readDraft, saveDraft, renderReviewForm } = require('../../BIO engine/nor
 const { generateNormalizedBatch } = require('../../BIO engine/scripts/lib/normalized-bio-generator.cjs');
 const { scanPublication, publishBIOBatch } = require('../../BIO engine/scripts/lib/bio-publication.cjs');
 const reader = require('../../BIO engine/BIO 相關模組/搜尋介面模塊/bio_reader_v4');
+const { publicationManifest, previewSemanticHash } = require('../../BIO engine/scripts/lib/bio-publication.cjs');
+const { decisionDigest } = require('../../BIO engine/scripts/lib/normalized-decision-history.cjs');
 const { serializeReviewDecisionRegistryJSON } = require('../../BIO engine/BIO 相關模組/MC解析器模塊').dependencies;
 
 const CAN = 'slimefun:CAN', TARGET = 'SF-Test/罐頭.md';
@@ -46,7 +49,7 @@ function fixture(t) {
     f.accept = batch => {
         for (const preview of batch.previews) f.write(preview, f.read(preview).replace(/^#(?:未人工檢查|更新需人工解析)\r?\n/gm, ''));
         const pending = scanPublication(root, batch.manifest);
-        if (pending.status !== 'REVIEW') return pending;
+        if (!pending.materialReport || !/^- \[ \].*obsf:accept-preview/m.test(f.read(pending.materialReport))) return pending;
         f.write(pending.materialReport, f.read(pending.materialReport).replace(/^- \[ \](.*obsf:accept-preview .*)$/gm, '- [x]$1'));
         return { ...scanPublication(root, batch.manifest), pending };
     };
@@ -106,7 +109,13 @@ test('a formal route missing from the new source is retained, diagnosed and appr
 
     const smaller = normalizedSource(source(recipe('recipe-b', 2)));
     const quiet = f.generate(smaller, 'smaller', { recipeId: 'recipe-b' });
-    assert.deepEqual(quiet.unchanged, [CAN]);
+    assert.deepEqual(quiet.unchanged, []);
+    assert.equal(routesIn(f.read(quiet.previews[0])).length, 2);
+    f.write(quiet.previews[0], f.read(quiet.previews[0]).replace(/^#(?:未人工檢查|更新需人工解析)\r?\n/gm, ''));
+    const reduced = scanPublication(f.root, quiet.manifest);
+    assert.equal(reduced.status, 'REVIEW');
+    assert.ok(reduced.diagnostics.some(issue => issue.code === 'EXISTING_ROUTE_NOT_IN_SOURCE'));
+    assert.equal(f.read(TARGET), manual);
     const missing = quiet.routeDifferences.find(row => row.status === 'EXISTING_ROUTE_NOT_IN_SOURCE');
     assert.equal(missing.recipeId, 'recipe-a');
     assert.equal(missing.preferred, true);
@@ -211,7 +220,10 @@ test('SCAN blocks a Preview whose own decision was revoked or changed, not unrel
     assert.equal(f.accept(batch).status, 'READY');
     f.decisions({ ...decide(registry), 'slimefun:OTHER': { ...decide(registry)[CAN], name: '其他' } });
     assert.equal(scanPublication(f.root, batch.manifest).status, 'READY');
-    for (const changed of [{}, decide(registry, { recipeId: 'recipe-b' }), decide(registry, { reviewed: false })]) {
+    const formal = { mode: 'preserve', path: TARGET, sha256: 'a'.repeat(64) };
+    for (const changed of [{}, decide(registry, { recipeId: 'recipe-b' }), decide(registry, { reviewed: false }),
+        decide(registry, { fingerprint: 'sha256:0' }), decide(registry, { stageRecipeIds: { early: 'recipe-b' } }),
+        decide(registry, { clearedStages: ['early'] }), decide(registry, { preferredUpdate: formal })]) {
         f.decisions(changed);
         const scan = scanPublication(f.root, batch.manifest);
         assert.equal(scan.status, 'BLOCKED');
@@ -268,4 +280,314 @@ test('the rendered form shows a saved stage and offers its clear even for an ext
     await listeners.get(buttons.get('儲存審核草稿'))();
     assert.deepEqual(readDraft(draft).stageRecipeIds, { early: ':clear' });
     assert.equal(readDraft(draft).route, ':external');
+    controls.clear();
+    draft = renderNormalizedReview(registry, decide(registry, { clearedStages: ['mid'] }));
+    await renderReviewForm(app, { current: () => undefined, el: () => element('div') }, 'slimefun4', null);
+    assert.ok(controls.get('中期預設').options.includes(':clear'));
+    assert.equal(controls.get('中期預設').value, ':clear');
+});
+
+const loseReceipts = f => fs.rmSync(path.join(f.root, '開發資料/review/bio-publications'), { recursive: true });
+const untag = (f, batch) => { for (const preview of batch.previews) f.write(preview, f.read(preview).replace(/^#(?:未人工檢查|更新需人工解析)\r?\n/gm, '')); };
+const codes = scan => scan.diagnostics.map(issue => issue.code);
+
+function leafFixture(t) {
+    const f = fixture(t), names = ['oak', 'spruce', 'birch'];
+    const text = JSON.stringify({ values: names.map(name => 'minecraft:' + name + '_leaves') });
+    f.write('參考資料/Minecraft/tags/block/leaves.json', text);
+    for (const name of names) f.write('MC-物品資料庫/' + name + '.md', '---\ntype: mc-item\nid: ' + name.toUpperCase() + '_LEAVES\nminecraft_id: minecraft:' + name +
+        '_leaves\n---\n# 合成/取得\n### 外部取得\n<!-- preferred -->\n- 採集：測試。\n');
+    const tag = { tag: 'Tag.LEAVES', minecraftVersion: '1.21.11', count: 3, file: 'tags/block/leaves.json', sha256: createHash('sha256').update(text).digest('hex') };
+    f.leaves = (prefix, qty, ...extra) => normalizedSource({ ...source(...names.map(name => ({ ...recipe(prefix + name, 1), machineId: 'slimefun:TEST', recipeKind: 'machine-default',
+        ingredients: [{ kind: 'item', id: 'minecraft:iron_ingot', qty: 1 }, { kind: 'item', id: 'minecraft:' + name + '_leaves', qty }],
+        machineEvidence: { registerSource: { file: 'Setup.java', line: 2 }, seconds: 10, guards: [], tag } })), ...extra), minecraftVersion: '1.21.11' });
+    return f;
+}
+
+test('an alternatives route is recognised after lost receipts or renamed IDs whichever member is displayed first', t => {
+    for (const prefix of ['leaf-', 'renamed-']) {
+        const f = leafFixture(t), plain = recipe('recipe-b', 2);
+        f.publish(f.generate(f.leaves('leaf-', 16, plain), 'first', { recipeId: 'leaf-spruce' }));
+        assert.equal(routesIn(f.read(TARGET)).length, 2);
+        assert.match(routesIn(f.read(TARGET)).find(route => route.preferred).ingredients[1].name, /spruce/);
+        if (prefix === 'leaf-') loseReceipts(f);
+        const batch = f.generate(f.leaves(prefix, 16, plain, recipe('recipe-c', 1)), 'second', { recipeId: 'recipe-b' });
+        assert.equal(routesIn(f.read(batch.previews[0])).length, 3);
+        assert.equal(batch.routeDifferences.some(row => row.status === 'EXISTING_ROUTE_NOT_IN_SOURCE'), false);
+        f.publish(batch);
+        const kept = routesIn(f.read(TARGET)).filter(route => route.ingredients.length === 2);
+        assert.equal(kept.length, 1);
+        assert.match(kept[0].ingredients[1].name, /spruce/);
+        assert.equal(kept[0].preferred, true);
+    }
+});
+
+test('alternatives with another quantity stay separate and an explicit different default is held', t => {
+    const f = leafFixture(t), plain = recipe('recipe-b', 2);
+    f.publish(f.generate(f.leaves('leaf-', 16, plain), 'first', { recipeId: 'leaf-spruce' }));
+    loseReceipts(f);
+    const other = f.generate(f.leaves('leaf-', 8, plain), 'quantity', { recipeId: 'recipe-b' });
+    assert.equal(routesIn(f.read(other.previews[0])).length, 3);
+    assert.throws(() => f.generate(f.leaves('leaf-', 16, plain), 'default', { recipeId: 'recipe-b', stageRecipeIds: { early: 'leaf-oak' } }), /擇一材料.*人工確認/);
+    assert.equal(f.exists('@自動化BIO Preview/batch/normalized-default'), false);
+});
+
+test('a retired route removed from the Preview needs approval and leaves its history in the receipt', t => {
+    const f = fixture(t);
+    f.publish(f.generate(normalizedSource(source(recipe('recipe-a', 4), recipe('recipe-b', 2))), 'first'));
+    const formal = f.read(TARGET).replace('# 用途\n', '# 用途\n\n人工攻略 ![[圖.png]]\n');
+    f.write(TARGET, formal);
+    const smaller = normalizedSource(source(recipe('recipe-a', 4), recipe('recipe-c', 1)));
+    const batch = f.generate(smaller, 'retire');
+    untag(f, batch);
+    const block = qty => new RegExp('- \\*\\*生產設備\\*\\*[^\\n]*\\n[^\\n]*\\(qty:: ' + qty + '\\)\\n[^\\n]*output[^\\n]*\\n');
+    const draft = f.read(batch.previews[0]);
+    f.write(batch.previews[0], draft.replace(block(1), ''));
+    assert.equal(scanPublication(f.root, batch.manifest).status, 'BLOCKED');
+    assert.ok(codes(scanPublication(f.root, batch.manifest)).includes('PREFLIGHT_BLOCKED'));
+
+    f.write(batch.previews[0], draft.replace(block(2), ''));
+    const pending = scanPublication(f.root, batch.manifest);
+    assert.notEqual(pending.status, 'READY');
+    assert.ok(codes(pending).includes('EXISTING_ROUTE_RETIRED'));
+    assert.ok(codes(pending).includes('PREVIEW_CONTENT_MISSING'));
+    assert.throws(() => publishBIOBatch(f.root, batch.manifest, { central: true, write: true }));
+    assert.equal(f.read(TARGET), formal);
+    f.write(pending.materialReport, f.read(pending.materialReport).replace(/^- \[ \](.*obsf:accept-preview .*)$/gm, '- [x]$1'));
+    assert.equal(scanPublication(f.root, batch.manifest).status, 'READY');
+    const published = publishBIOBatch(f.root, batch.manifest, { central: true, write: true });
+    assert.deepEqual(routesIn(f.read(TARGET)).map(route => route.ingredients[0].qty), [4, 1]);
+    assert.match(f.read(TARGET), /人工攻略 !\[\[圖\.png\]\]/);
+    const receipt = JSON.parse(f.read(published.receipt));
+    assert.equal(receipt.files[0].retiredRoutes[0].recipeId, 'recipe-b');
+    assert.equal(spawnSync('git', ['show', receipt.ref + ':' + TARGET], { cwd: f.root, encoding: 'utf8' }).stdout, formal);
+    assert.deepEqual(f.generate(smaller, 'after').unchanged, [CAN]);
+});
+
+test('retiring one of two routes with the same content keeps the other route bound', t => {
+    const f = fixture(t);
+    f.publish(f.generate(normalizedSource(source(recipe('recipe-a', 4), recipe('recipe-b1', 2), recipe('recipe-b2', 2))), 'first'));
+    const next = normalizedSource(source(recipe('recipe-a', 4), recipe('recipe-b2', 2)));
+    const batch = f.generate(next, 'retire');
+    f.write(batch.previews[0], f.read(batch.previews[0]).replace(/- \*\*生產設備\*\*[^\n]*\n[^\n]*\(qty:: 2\)\n[^\n]*output[^\n]*\n/, ''));
+    f.publish(batch);
+    assert.deepEqual(routesIn(f.read(TARGET)).map(route => route.ingredients[0].qty), [4, 2]);
+    const same = f.generate(next, 'after');
+    assert.deepEqual(same.unchanged, [CAN]);
+    assert.deepEqual(same.routeDifferences, []);
+});
+
+test('a stage marker follows a renamed or receipt-less route and unprovable stages hold only that item', t => {
+    for (const lost of [false, true]) {
+        const f = fixture(t), renamed = lost ? 'recipe-b' : 'recipe-b9';
+        f.publish(f.generate(normalizedSource(source(recipe('recipe-a', 4), recipe('recipe-b', 2))), 'first', { stageRecipeIds: { early: 'recipe-b' } }));
+        if (lost) loseReceipts(f);
+        const batch = f.generate(normalizedSource(source(recipe('recipe-a', 4), recipe(renamed, 2), recipe('recipe-c', 1))), 'second',
+            { stageRecipeIds: { early: renamed } });
+        const routes = routesIn(f.read(batch.previews[0]));
+        assert.equal(routes.length, 3);
+        assert.deepEqual(routes.find(route => route.ingredients[0].qty === 2).preferredStages, ['early']);
+    }
+    const f = fixture(t), input = (...recipes) => ({ ...source(...recipes), items: [...source(...recipes).items, { id: 'slimefun:OTHER', name: 'Other', recipes: [recipe('recipe-o', 3)] }] });
+    f.publish(f.generate(normalizedSource(input(recipe('recipe-a', 4), recipe('recipe-b', 2))), 'first', { stageRecipeIds: { early: 'recipe-b' } }));
+    const formal = f.read(TARGET), registry = normalizedSource(input(recipe('recipe-a', 4), recipe('recipe-z', 7)));
+    const decisions = { ...decide(registry, { stageRecipeIds: { early: 'recipe-z' } }),
+        'slimefun:OTHER': { ...decide(registry)[CAN], name: '其他', recipeId: 'recipe-o' } };
+    const batch = generateNormalizedBatch(f.root, registry, decisions, { write: true, stamp: 'mixed' });
+    assert.deepEqual(batch.held.map(row => [row.itemId, row.status, row.stage, row.recipeId, row.existingRecipeId]),
+        [[CAN, 'STAGE_PREFERRED_HOLD', 'early', 'recipe-z', ['recipe-b']]]);
+    assert.equal(batch.previews.length, 1);
+    assert.match(batch.previews[0], /其他--/);
+    assert.equal(batch.routeDifferences.some(row => row.itemId === CAN), false);
+    const scan = scanPublication(f.root, batch.manifest);
+    assert.equal(scan.heldItems[0].itemId, CAN);
+    assert.match(f.read(scan.materialReport), /STAGE_PREFERRED_HOLD.*slimefun:CAN.*前期/);
+    f.publish(batch);
+    assert.equal(f.read(TARGET), formal);
+});
+
+test('clearing a stage goes through decision, Preview, SCAN and Publication before another route can take it', t => {
+    const f = fixture(t), registry = normalizedSource(source(recipe('recipe-a', 4), recipe('recipe-b', 2)));
+    f.publish(f.generate(registry, 'first', { stageRecipeIds: { early: 'recipe-b', late: 'recipe-b' } }));
+    const formal = f.read(TARGET);
+    const roots = [{ folder: 'SF-Test', recursive: true }];
+    const review = renderNormalizedReview(registry, decide(registry, { stageRecipeIds: { early: 'recipe-b' } }))
+        .replace(/^- 前期預設：recipe-b$/m, '- 前期預設：:clear');
+    const cleared = parseNormalizedReview(review, registry, roots).decisions[CAN];
+    assert.deepEqual(cleared.clearedStages, ['early']);
+    assert.match(renderNormalizedReview(registry, { [CAN]: cleared }), /^- 前期預設：:clear$/m);
+    const { clearedStages, ...plain } = cleared;
+    assert.notEqual(decisionDigest(cleared), decisionDigest(plain));
+
+    const batch = f.generate(registry, 'clear', { clearedStages: ['early'] });
+    assert.deepEqual(routesIn(f.read(batch.previews[0])).map(route => route.preferredStages || []), [[], ['late']]);
+    untag(f, batch);
+    const pending = scanPublication(f.root, batch.manifest);
+    assert.equal(pending.status, 'REVIEW', JSON.stringify(pending.diagnostics));
+    const change = pending.diagnostics.find(issue => issue.code === 'PREFERRED_CHANGE_REVIEW');
+    assert.deepEqual(change.changes.map(value => value.stage), ['前期']);
+    assert.equal(codes(pending).includes('PREVIEW_CONTENT_MISSING'), false);
+    assert.throws(() => publishBIOBatch(f.root, batch.manifest, { central: true, write: true }));
+    assert.equal(f.read(TARGET), formal);
+    f.publish(batch);
+    assert.deepEqual(routesIn(f.read(TARGET)).map(route => route.preferredStages || []), [[], ['late']]);
+    assert.deepEqual(f.generate(registry, 'again', { clearedStages: ['early'] }).unchanged, [CAN]);
+
+    const moved = f.generate(registry, 'set', { stageRecipeIds: { early: 'recipe-a' } });
+    assert.deepEqual(routesIn(f.read(moved.previews[0])).map(route => route.preferredStages || []), [['early'], ['late']]);
+    untag(f, moved);
+    assert.ok(codes(scanPublication(f.root, moved.manifest)).includes('PREFERRED_CHANGE_REVIEW'));
+});
+
+test('a draft opened on an older decision cannot replace, clear or restore the current decision', t => {
+    const f = fixture(t), file = '參考資料/old Normalized Recipes.json';
+    f.write(file, JSON.stringify(source(recipe('recipe-a', 4), recipe('recipe-b', 2), recipe('recipe-c', 1))));
+    const fill = (route, stage) => {
+        let text = f.read(REVIEW).replace(/^- 中文名稱：.*$/m, '- 中文名稱：罐頭').replace(/^- 正式資料夾：.*$/m, '- 正式資料夾：SF-Test')
+            .replace(/^- \[x\]/gm, '- [ ]').replace(/^- 前期預設：.*\n/gm, '').replace('- [ ] `' + route + '`', '- [x] `' + route + '`');
+        if (stage) text = text.replace(/^(- 外部取得說明：.*)$/m, '$1\n- 前期預設：' + stage);
+        f.write(REVIEW, text);
+    };
+    const ok = result => assert.equal(result.status, 0, result.output);
+    const stale = () => {
+        const before = f.read(DECISIONS), draft = f.read(REVIEW), result = f.cli(file, 'recalculate');
+        assert.equal(result.status, 3, result.output);
+        assert.match(result.output, /決策已變更、撤銷或無法確認[\s\S]*--backup-current/);
+        assert.equal(f.read(DECISIONS), before);
+        assert.equal(f.read(REVIEW), draft);
+    };
+    ok(f.cli(file, 'start', '--target=' + CAN));
+    fill('recipe-a', 'recipe-b');
+    f.write(REVIEW, f.read(REVIEW).replace(/^sourceDecision: .*\n/m, ''));
+    const unbound = f.cli(file, 'recalculate');
+    assert.equal(unbound.status, 3);
+    assert.equal(f.exists(DECISIONS), false);
+    ok(f.cli(file, 'start', '--target=' + CAN, '--backup-current'));
+    fill('recipe-a', 'recipe-b');
+    ok(f.cli(file, 'recalculate'));
+    ok(f.cli(file, 'reopen', '--target=' + CAN, '--backup-current'));
+    fill('recipe-a', ':clear');
+    const old = f.read(REVIEW);
+    fill('recipe-b', 'recipe-c');
+    ok(f.cli(file, 'recalculate'));
+    f.write(REVIEW, old);
+    stale();
+    assert.deepEqual(f.saved()[CAN].stageRecipeIds, { early: 'recipe-c' });
+    assert.equal(f.cli(file, 'start', '--target=' + CAN).status, 1);
+    assert.equal(f.read(REVIEW), old);
+    ok(f.cli(file, 'start', '--target=' + CAN, '--backup-current'));
+    assert.match(f.read(REVIEW), /^- 前期預設：recipe-c$/m);
+    ok(f.cli(file, 'recalculate'));
+
+    const history = path.join(f.root, HISTORY);
+    fs.rmSync(history, { recursive: true });
+    fs.writeFileSync(history, 'blocked');
+    fill('recipe-a', 'recipe-c');
+    const kept = f.read(DECISIONS);
+    assert.equal(f.cli(file, 'recalculate').status, 1);
+    assert.equal(f.read(DECISIONS), kept);
+    fs.rmSync(history);
+    ok(f.cli(file, 'recalculate'));
+
+    const current = JSON.parse(f.read(DECISIONS));
+    delete current.normalizedTargets[CAN];
+    f.write(DECISIONS, JSON.stringify(current));
+    stale();
+    assert.equal(f.saved()[CAN], undefined);
+});
+
+test('a Normalized Preview without its binding is accepted only while every recorded input is unchanged', t => {
+    const f = fixture(t), registry = normalizedSource(source(recipe('recipe-a', 4)));
+    f.decisions(decide(registry));
+    const batch = f.generate(registry, 'legacy'), manifest = JSON.parse(f.read(batch.manifest));
+    delete manifest.reviewDecisions;
+    f.write(batch.manifest, JSON.stringify(manifest));
+    assert.equal(f.accept(batch).status, 'READY');
+    f.decisions({});
+    const scan = scanPublication(f.root, batch.manifest);
+    assert.equal(scan.status, 'BLOCKED');
+    assert.ok(codes(scan).includes('REVIEW_BINDING_MISSING'));
+    assert.throws(() => publishBIOBatch(f.root, batch.manifest, { central: true, write: true }));
+    assert.equal(f.exists(TARGET), false);
+
+    const from = generateNormalizedBatch(f.root, registry, decide(registry), { write: true, stamp: 'bound' });
+    assert.equal(scanPublication(f.root, from.manifest).diagnostics.some(issue => /^REVIEW_(?:BINDING|DECISION)/.test(issue.code)), false);
+    f.write(from.previews[0], f.read(from.previews[0]).replace(/^preview_registry_sha256: .*$/m, 'preview_registry_sha256: "' + 'b'.repeat(64) + '"'));
+    assert.ok(codes(scanPublication(f.root, from.manifest)).includes('REVIEW_BINDING_MISSING'));
+});
+
+test('a from-formal update states that it uses no review decision and stays publishable', t => {
+    const f = fixture(t);
+    f.publish(f.generate(normalizedSource(source(recipe('recipe-a', 4))), 'first'));
+    const wider = normalizedSource(source(recipe('recipe-a', 4), recipe('recipe-b', 2)));
+    const batch = generateNormalizedBatch(f.root, wider, {}, { write: true, stamp: 'formal', targets: [CAN], fromFormal: true });
+    assert.deepEqual(JSON.parse(f.read(batch.manifest)).reviewDecisions, { [TARGET]: { itemId: CAN, mode: 'formal-update' } });
+    f.decisions(decide(wider));
+    f.publish(batch);
+    assert.equal(routesIn(f.read(TARGET)).length, 2);
+});
+
+test('Vanilla previews share the stale decision gate without being expired by unrelated reviews', t => {
+    const f = fixture(t), folder = '@自動化BIO Preview/batch/vanilla', manifest = folder + '/BIO Publication.json';
+    const stick = '---\ntype: mc-item\nid: STICK\nminecraft_id: minecraft:stick\n---\n# 合成/取得\n### 外部取得\n<!-- preferred -->\n- 採集：測試。\n';
+    const target = (...decisions) => ({ sourceFingerprint: 'sha256:1', lockedBaseDecisions: decisions, lockedAmbiguityDecisions: [], baseReview: '', recipeReview: '' });
+    const choice = candidateId => ({ ...target(), lockedAmbiguityDecisions: [{ groupId: 'g1', type: 'recipe', candidateId, subject: null }] });
+    const save = (targets, revocations = [], normalizedTargets) => f.write(DECISIONS, JSON.stringify({ schemaVersion: 1, revocations, targets, ...(normalizedTargets ? { normalizedTargets } : {}) }));
+    const revoke = (kind, key) => ({ kind, key, target: null, previousValue: key, status: 'ACTIVE', revokedAt: '2026-12-24T00:00:00.000Z' });
+    const initial = { 'minecraft:stick': target(), 'minecraft:piston': choice('recipe-1') };
+    f.write(folder + '/木棒.preview.md', stick);
+    save(initial);
+    f.write(manifest, JSON.stringify(publicationManifest(f.root, path.join(f.root, folder), [{ identity: 'minecraft:stick', kind: 'item',
+        targetPath: 'MC-物品資料庫/木棒.md', previewFilename: '木棒.preview.md', linkFilenames: ['木棒.preview.md'], status: 'NEW', baselineSemantic: previewSemanticHash(stick) }])));
+    const scan = () => scanPublication(f.root, manifest);
+    assert.equal(scan().status, 'READY');
+    for (const [targets, revocations] of [
+        [{ ...initial, 'minecraft:stick': target({ itemId: 'minecraft:stick', kind: 'external' }) }, []],
+        [{ 'minecraft:piston': choice('recipe-1') }, []],
+        [initial, [revoke('base-item', 'minecraft:stick')]],
+        [{ ...initial, 'minecraft:piston': choice('recipe-2') }, []],
+        [initial, [revoke('ambiguity-group', 'g1')]]
+    ]) {
+        save(targets, revocations);
+        const result = scan();
+        assert.equal(result.status, 'BLOCKED');
+        assert.ok(codes(result).includes('REVIEW_DECISION_CHANGED'));
+        assert.throws(() => publishBIOBatch(f.root, manifest, { central: true, write: true }));
+        assert.equal(f.exists('MC-物品資料庫/木棒.md'), false);
+    }
+    save({ ...initial, 'minecraft:chest': target({ itemId: 'minecraft:chest', kind: 'external' }) }, [], { 'slimefun:OTHER': { reviewed: true } });
+    assert.equal(scan().status, 'READY');
+
+    const legacy = JSON.parse(f.read(manifest));
+    delete legacy.vanillaDecisions;
+    f.write(manifest, JSON.stringify(legacy));
+    assert.ok(codes(scan()).includes('REVIEW_BINDING_MISSING'));
+    save(initial);
+    assert.equal(scan().status, 'READY');
+});
+
+test('rebinding needs the same machine ID, uses each route once and reports an unlabelled duplicate', t => {
+    const machine = (value, id) => ({ ...value, machineId: 'slimefun:' + id });
+    const f = fixture(t);
+    f.publish(f.generate(normalizedSource(source(recipe('recipe-a', 4), machine(recipe('recipe-b', 2), 'PRESS_A'))), 'first'));
+    const other = f.generate(normalizedSource(source(recipe('recipe-a', 4), machine(recipe('recipe-b9', 2), 'PRESS_B'))), 'machine');
+    assert.equal(routesIn(f.read(other.previews[0])).length, 3);
+    assert.equal(other.routeDifferences.some(row => row.status === 'EXISTING_ROUTE_REBOUND'), false);
+
+    const twin = fixture(t), twins = [recipe('recipe-a', 4), recipe('recipe-a9', 4), recipe('recipe-b', 2)];
+    twin.publish(twin.generate(normalizedSource(source(...twins)), 'first'));
+    loseReceipts(twin);
+    const wider = twin.generate(normalizedSource(source(...twins, recipe('recipe-c', 1))), 'wider');
+    assert.equal(routesIn(twin.read(wider.previews[0])).length, 4);
+    assert.deepEqual(wider.routeDifferences.filter(row => row.status === 'EXISTING_ROUTE_REBOUND').map(row => row.recipeId), ['recipe-a', 'recipe-a9', 'recipe-b']);
+    twin.publish(wider);
+    assert.deepEqual(twin.generate(normalizedSource(source(...twins, recipe('recipe-c', 1))), 'again').unchanged, [CAN]);
+
+    const plain = fixture(t), registry = normalizedSource(source(recipe('recipe-a', 4)));
+    plain.publish(plain.generate(registry, 'first'));
+    loseReceipts(plain);
+    plain.write(TARGET, plain.read(TARGET).replace(/^##### Slimefun4\r?\n/m, ''));
+    const unlabelled = plain.generate(registry, 'unlabelled');
+    assert.ok(unlabelled.routeDifferences.some(row => row.status === 'EXISTING_ROUTE_PROVIDER_UNCONFIRMED' && row.recipeId === 'recipe-a'));
+    assert.ok(codes(scanPublication(plain.root, unlabelled.manifest)).includes('EXISTING_ROUTE_PROVIDER_UNCONFIRMED'));
 });
