@@ -900,3 +900,77 @@ test('links to BIOs published after the identity table was frozen stay valid, ot
     assert.equal(live.items['slimefun:BENCH'].target, 'SF-Test/工作桌');
     assert.equal(reader.canonicalView(route, catalog, 'slimefun:GEAR').identityError, 'MACHINE_LINK_IDENTITY');
 });
+
+test('a BIO whose type and ID belong to different namespaces is no material, machine or page for either ID', t => {
+    const route = '# 合成/取得\n### 外部取得\n<!-- preferred -->\n- 外部取得：測試。\n';
+    const page = (type, fields) => '---\ntype: ' + type + '\n' + fields + '\n---\n' + route;
+    for (const [type, fields, status] of [['sf-item', 'id: PLATE', 'READY'], ['sf-item', 'id: PLATE\nminecraft_id: minecraft:stone', 'BLOCKED'],
+        ['sf-item', 'id: PLATE\nminecraft_tag: minecraft:planks', 'BLOCKED'], ['mc-item', 'id: PLATE\nminecraft_id: slimefun:PLATE', 'BLOCKED']]) {
+        const f = fixture(t), { run } = sf5(f);
+        f.write('SF-Test/鐵板.md', page(type, fields));
+        const batch = run(['slimefun:PRESS'], 'plate');
+        if (type === 'mc-item') f.write(batch.previews[0], f.read(batch.previews[0]).replace(/\[item:: slimefun:PLATE\]/, '[item:: [[SF-Test/鐵板|鐵板]]]'));
+        const scan = f.accept(batch);
+        assert.equal(scan.status, status, fields + JSON.stringify(codes(scan)));
+        if (status === 'READY') continue;
+        assert.ok(codes(scan).includes('UNRESOLVED_MATERIAL'));
+        assert.throws(() => publishBIOBatch(f.root, batch.manifest, { central: true, write: true }));
+        assert.equal(f.exists('SF-Test/壓床.md'), false);
+    }
+    const press = fixture(t), { run } = sf5(press);
+    press.write('SF-Test/鐵板.md', page('sf-item', 'id: PLATE'));
+    press.write('SF-Test/壓床.md', page('sf-item', 'id: PRESS\nminecraft_id: minecraft:stone'));
+    assert.ok(codes(press.accept(run(['slimefun:GEAR'], 'gear'))).includes('UNRESOLVED_MACHINE'));
+
+    const identity = value => reader.pageIdentity({ file: {}, ...value });
+    for (const [value, expected] of [[{ type: 'sf-item', id: 'PLATE' }, 'slimefun:PLATE'], [{ type: 'sf-drop', id: 'slimefun:PLATE' }, 'slimefun:PLATE'],
+        [{ type: 'mc-item', id: 'STONE', minecraft_id: 'minecraft:stone' }, 'minecraft:stone'],
+        [{ type: 'sf-item', id: 'PLATE', minecraft_id: 'minecraft:stone' }, null], [{ type: 'sf-item', id: 'minecraft:stone' }, null],
+        [{ type: 'mc-item', id: 'STONE', minecraft_id: 'slimefun:PLATE' }, null], [{ type: 'mc-item', id: 'slimefun:PLATE' }, null]])
+        assert.equal(identity(value), expected, JSON.stringify(value));
+    assert.equal(reader.identityConflict({ type: 'mc-tag', id: 'custom:planks' }), false);
+});
+
+test('V4 rebuilds its live BIO links from the frozen identity table on every reload', () => {
+    const text = fs.readFileSync(path.resolve(__dirname, '../../黏液科技DB 搜尋介面V4.md'), 'utf8').replace(/\r\n/g, '\n');
+    const part = (from, to) => { const at = text.indexOf(from); assert.ok(at > 0); return text.slice(at, text.indexOf(to, at)); };
+    const load = part('let bioPages =', '// ==='), reload = part('bioPages = catalog.pages', 'uniqueFolders =');
+    const plate = name => ({ type: 'sf-item', id: 'PLATE', file: { path: 'SF-Test/' + name + '.md' } });
+    const other = { type: 'sf-item', id: 'BENCH', file: { path: 'SF-Test/別的桌子.md' } };
+    const pinned = { parent: 'sha256:pinned', items: { 'slimefun:PLATE': { id: 'slimefun:PLATE', localization: '鐵板' },
+        'slimefun:BENCH': { id: 'slimefun:BENCH', localization: '工作桌', target: 'SF-Test/工作桌' } } }, frozen = JSON.stringify(pinned);
+    const state = vm.createContext({ allPages: [other], canonicalCatalog: pinned, bioReaderV4: reader, isBio: () => true, catalog: null });
+    vm.runInContext(load, state);
+    const seen = [];
+    for (const pages of [[plate('鐵板')], [plate('鐵板'), plate('重複')], [plate('搬移')], [], [plate('鐵板'), other]]) {
+        state.catalog = { pages };
+        vm.runInContext(reload, state);
+        seen.push(state.canonicalCatalog.items['slimefun:PLATE'].target);
+        assert.equal(state.canonicalCatalog.items['slimefun:BENCH'].target, 'SF-Test/工作桌');
+        assert.equal(state.canonicalCatalog.parent, pinned.parent);
+    }
+    assert.deepEqual(seen, ['SF-Test/鐵板', undefined, 'SF-Test/搬移', undefined, 'SF-Test/鐵板']);
+    assert.equal(JSON.stringify(pinned), frozen);
+});
+
+test('keeping an old version, publishing and reopening does not get stuck or change the published BIO', t => {
+    const f = fixture(t), file = '參考資料/new Normalized Recipes.json';
+    f.publish(f.generate(normalizedSource(source(recipe('recipe-a', 4), recipe('recipe-b', 2))), 'first'));
+    const raw = source(recipe('recipe-a', 7), recipe('recipe-b', 2));
+    f.write(file, JSON.stringify(raw));
+    const generate = stamp => generateNormalizedBatch(f.root, normalizedSource(raw), f.saved(), { write: true, stamp });
+    const save = (...open) => {
+        assert.equal(f.cli(file, ...open).status, 0);
+        f.write(REVIEW, f.read(REVIEW).replace(/^- \[x\]/gm, '- [ ]').replace('- [ ] `recipe-a`', '- [x] `recipe-a`'));
+        assert.equal(f.cli(file, 'recalculate').status, 0);
+    };
+    save('start', '--target=' + CAN);
+    f.publish(generate('kept'));
+    const formal = f.read(TARGET), shape = text => routesIn(text).map(route => [route.ingredients[0].qty, route.preferred]);
+    assert.deepEqual(shape(formal), [[4, true], [2, false], [7, false]]);
+    assert.throws(() => generate('stale'), /重新開啟審核/);
+    save('reopen', '--target=' + CAN, '--backup-current');
+    const again = generate('again');
+    assert.deepEqual(shape(f.read(again.previews[0])), shape(formal));
+    assert.equal(f.read(TARGET), formal);
+});

@@ -240,7 +240,8 @@ let bioPages =
     allPages.filter(
         page => isBio(page)
     );
-canonicalCatalog=bioReaderV4.withLiveTargets(canonicalCatalog,bioReaderV4.liveTargets(bioPages));
+const pinnedCatalog=canonicalCatalog;
+canonicalCatalog=bioReaderV4.withLiveTargets(pinnedCatalog,bioReaderV4.liveTargets(bioPages));
 // ============================================================
 // 動態取得所有「### 取得方式」
 // ============================================================
@@ -2799,6 +2800,7 @@ async function reloadBIO() {
         const allFoldersSelected = selectedFolders.size === oldFolders.size;
         const allSectionsSelected = selectedRecipeSections.size === oldSections.size;
         bioPages = catalog.pages;
+        canonicalCatalog=bioReaderV4.withLiveTargets(pinnedCatalog,bioReaderV4.liveTargets(bioPages));
         uniqueFolders = [...new Set(bioPages.map(page => getTopFolder(page.file.folder)).filter(Boolean))]
             .sort((a, b) => a.localeCompare(b, "zh-Hant"));
         recipeSections = catalog.sections.sort((a, b) =>

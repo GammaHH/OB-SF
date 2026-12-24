@@ -108,7 +108,7 @@ function reviewCandidates(plan, mapping, onIssue) {
     }
     function add(file, text, candidate) {
         const metadata = parseFrontmatter(text);
-        if (!metadata?.id || !/^(mc-item|mc-drop|mc-tag|sf-item|sf-drop|sf-GEO)$/.test(metadata.type)) return;
+        if (!metadata?.id || !/^(mc-item|mc-drop|mc-tag|sf-item|sf-drop|sf-GEO)$/.test(metadata.type) || reader.identityConflict(metadata)) return;
         const id = metadata.minecraft_tag ? '#' + metadata.minecraft_tag : metadata.derived_group ||
             (metadata.type === 'mc-tag' ? 'tag:custom:' + metadata.id :
                 metadata.type.startsWith('mc-') ? 'minecraft:' + String(metadata.minecraft_id || metadata.id).replace(/^minecraft:/i, '') : 'sf:' + metadata.id);
