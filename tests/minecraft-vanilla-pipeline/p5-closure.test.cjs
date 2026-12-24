@@ -646,6 +646,44 @@ test('an altered decision binding never passes as an update that needs no decisi
     assert.equal(routesIn(f.read(TARGET)).length, 3);
 });
 
+test('a Preview link must still lead to the only BIO of the source material or machine', t => {
+    const page = (type, fields) => '---\ntype: ' + type + '\n' + fields + '\n---\n# 合成/取得\n### 外部取得\n<!-- preferred -->\n- 外部取得：測試。\n';
+    const item = (id, qty) => ({ kind: 'item', id, qty }), plate = 'SF-Test/鐵板.md', copper = 'MC-物品資料庫/銅錠.md', wood = 'MC-物品資料庫/任意木材.md';
+    const pages = { [plate]: page('sf-item', 'id: PLATE'), [copper]: page('mc-item', 'id: COPPER_INGOT\nminecraft_id: minecraft:copper_ingot'),
+        [wood]: page('mc-item', 'id: PLANKS\nminecraft_tag: minecraft:planks\ntag_identity: minecraft:item_tag'), 'SF-Test/工作桌.md': page('sf-item', 'id: BENCH') };
+    const iron = page('mc-item', 'id: IRON_INGOT\nminecraft_id: minecraft:iron_ingot'), stone = 'id: STONE\nminecraft_id: minecraft:stone';
+    const made = (recipeId, ...ingredients) => ({ ...recipe(recipeId, 1), sourceType: 'BENCH', machine: undefined, machineId: 'slimefun:BENCH', ingredients });
+    const plain = [made('recipe-a', item('minecraft:iron_ingot', 4), item('slimefun:PLATE', 2))];
+    const second = [recipe('recipe-a', 4), made('recipe-b', item('slimefun:PLATE', 2))];
+    const alternatives = [made('recipe-a', { kind: 'alternatives', qty: 3, alternatives: [item('minecraft:iron_ingot', 1), item('minecraft:copper_ingot', 1)] })];
+    const tag = [made('recipe-a', { kind: 'tag', id: 'minecraft:planks', qty: 3 })];
+    const cases = [[plain, {}], [second, {}], [alternatives, {}], [tag, {}], [plain, { 'SF-Test/甲.md': page('sf-item', 'id: SPARE'), 'SF-Test/乙.md': page('sf-item', 'id: SPARE') }],
+        [plain, { [plate]: page('sf-item', 'id: OTHER') }, 'MATERIAL'], [plain, { [plate]: page('mc-item', stone) }, 'MATERIAL'],
+        [plain, { [plate]: page('sf-item', 'id: OTHER\naliases:\n  - slimefun:PLATE') }, 'MATERIAL'], [plain, { [plate]: page('sf-item', 'id: plate') }, 'MATERIAL'],
+        [plain, { [plate]: page('sf-item', 'id: PLATE\nminecraft_id: minecraft:stone') }, 'CONFLICT'],
+        [plain, { [plate]: iron, 'MC-物品資料庫/鐵錠.md': pages[plate] }, 'MATERIAL'], [second, { [plate]: page('sf-item', 'id: OTHER') }, 'MATERIAL'],
+        [alternatives, { [copper]: page('mc-item', stone) }, 'MATERIAL'], [tag, { [wood]: page('mc-item', 'id: PLANKS\nderived_group: obsf:planks\ntag_identity: obsf:derived_ingredient_group') }, 'MATERIAL'],
+        [plain, { 'SF-Test/重複.md': pages[plate] }, 'DUPLICATE'], [second, { 'SF-Test/重複.md': pages[plate] }, 'DUPLICATE'], [plain, { 'SF-Test/重複.md': pages['SF-Test/工作桌.md'] }, 'DUPLICATE'],
+        [second, { 'SF-Test/重複.md': pages['SF-Test/工作桌.md'] }, 'DUPLICATE'], [plain, { 'SF-Test/工作桌.md': page('sf-item', 'id: BENCH\nminecraft_id: minecraft:stone') }, 'MACHINE']];
+    for (const [index, [recipes, changed, expected]] of cases.entries()) {
+        const f = fixture(t), registry = normalizedSource(source(...recipes)), label = index + JSON.stringify(changed);
+        f.write('Recipe Mapping Draft.md', mapping.replace('| TEST | 無/手動 | true |', '| TEST | 無/手動 | true |\n| BENCH | 工作桌 | true |')
+            .replace('| Slimefun4 | 無/手動 | 常規 | true |', '| Slimefun4 | 無/手動 | 常規 | true |\n| Slimefun4 | 工作桌 | 常規 | true |'));
+        for (const [file, text] of Object.entries(pages)) f.write(file, text);
+        f.decisions(decide(registry));
+        const batch = f.generate(registry, 'links');
+        for (const [file, text] of Object.entries(changed)) f.write(file, text);
+        const scan = f.accept(batch);
+        assert.equal(scan.status, expected ? 'BLOCKED' : 'READY', label + JSON.stringify(codes(scan)));
+        if (!expected) continue;
+        const accepted = { MATERIAL: ['NORMALIZED_MATERIAL_LINK_MISMATCH'], CONFLICT: ['NORMALIZED_MATERIAL_LINK_MISMATCH', 'UNRESOLVED_MATERIAL'],
+            MACHINE: ['NORMALIZED_MACHINE_LINK_MISMATCH'], DUPLICATE: ['DUPLICATE_ID'] }[expected];
+        assert.ok(codes(scan).some(code => accepted.includes(code)), label + JSON.stringify(codes(scan)));
+        assert.throws(() => publishBIOBatch(f.root, batch.manifest, { central: true, write: true }));
+        assert.equal(f.exists(TARGET), false);
+    }
+});
+
 test('reopening a review after its own publication takes the current formal BIO as the baseline', t => {
     const f = fixture(t), file = '參考資料/new Normalized Recipes.json';
     f.publish(f.generate(normalizedSource(source(recipe('recipe-a', 4), recipe('recipe-b', 2))), 'first'));
