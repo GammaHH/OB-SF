@@ -113,7 +113,7 @@ function reviewCandidates(plan, mapping, onIssue) {
             (metadata.type === 'mc-tag' ? 'tag:custom:' + metadata.id :
                 metadata.type.startsWith('mc-') ? 'minecraft:' + String(metadata.minecraft_id || metadata.id).replace(/^minecraft:/i, '') : 'sf:' + metadata.id);
         index(ids, id, file);
-        for (const name of [file, path.posix.basename(file), metadata.id, metadata.minecraft_id, id, ...[].concat(metadata.aliases || [])]) index(aliases, name, file);
+        for (const name of [file, path.posix.basename(file), metadata.id, metadata.minecraft_id, id, reader.pageIdentity(metadata), ...[].concat(metadata.aliases || [])]) index(aliases, name, file);
         if (!candidate) formal.set(file, stableHash(text));
         nodes.set(file, { metadata, text, candidate });
     }

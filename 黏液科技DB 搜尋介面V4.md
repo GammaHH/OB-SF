@@ -240,6 +240,7 @@ let bioPages =
     allPages.filter(
         page => isBio(page)
     );
+canonicalCatalog=bioReaderV4.withLiveTargets(canonicalCatalog,bioReaderV4.liveTargets(bioPages));
 // ============================================================
 // 動態取得所有「### 取得方式」
 // ============================================================

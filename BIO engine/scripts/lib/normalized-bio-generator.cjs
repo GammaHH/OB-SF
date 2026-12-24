@@ -65,8 +65,12 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
     }
     const catalogPath=path.join(root,"BIO engine/p5-identity.json");
     const bytes=fs.existsSync(catalogPath)?fs.readFileSync(catalogPath,"utf8").replace(/\r\n/g,"\n"):null;
-    const catalog=bytes===null?null:reader.validateCatalog(JSON.parse(bytes),sha(bytes),
+    const pinned=bytes===null?null:reader.validateCatalog(JSON.parse(bytes),sha(bytes),
         fs.readFileSync(path.join(root,"BIO engine/p5-identity.sha256"),"utf8").trim());
+    const catalog=pinned && reader.withLiveTargets(pinned,id=>{
+        const found=inventory.get('item',id);
+        return found.presence==='PRESENT' ? found.matches[0].path : undefined;
+    });
     const routeKey = route => route.external ? JSON.stringify([route.provider, 'external', route.sourceText]) :
         JSON.stringify([route.provider, routeKeys(route, value=>resolveName(value,catalog,aliases,normalize)).exact]);
     function reference(id) {

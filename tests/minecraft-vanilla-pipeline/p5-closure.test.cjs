@@ -698,3 +698,61 @@ test('rebinding needs the same machine ID, uses each route once and reports an u
     assert.ok(unlabelled.routeDifferences.some(row => row.status === 'EXISTING_ROUTE_PROVIDER_UNCONFIRMED' && row.recipeId === 'recipe-a'));
     assert.ok(codes(scanPublication(plain.root, unlabelled.manifest)).includes('EXISTING_ROUTE_PROVIDER_UNCONFIRMED'));
 });
+
+const sf5 = f => {
+    f.write('Recipe Mapping Draft.md', mapping.replaceAll('slimefun4', 'slimefun5').replaceAll('Slimefun4', 'SF5-原版')
+        .replace('| TEST | 無/手動 | true |', '| TEST | 無/手動 | true |\n| PRESS | 壓床 | true |\n| BENCH | 工作桌 | true |')
+        .replace('| SF5-原版 | 無/手動 | 常規 | true |', '| SF5-原版 | 壓床 | 常規 | true |\n| SF5-原版 | 工作桌 | 常規 | true |'));
+    f.write('SF-Test/工作桌.md', '---\ntype: sf-item\nid: BENCH\n---\n# 合成/取得\n### 外部取得\n<!-- preferred -->\n- 外部取得：測試機台。\n');
+    const inputs = list => list.map(([id, qty]) => ({ kind: 'item', id, qty }));
+    const made = (id, recipeId, machineId, materials) => ({ id, name: id, recipes: [{ recipeId, sourceType: machineId.slice(9), section: '常規', machineId, output: 1, ingredients: inputs(materials), status: 'OK', warnings: [], source: { file: 'Setup.java', line: 2 } }] });
+    const raw = { schema: 'OB-SF Normalized Recipe V1', provider_id: 'slimefun5', source: { repository: 'Slimefun5/Slimefun5', commit: '3d284a62778991708f69274e4830c464e4aa8589' },
+        items: [made('slimefun:PLATE', 'recipe-plate', 'slimefun:BENCH', [['minecraft:iron_ingot', 1]]),
+            made('slimefun:PRESS', 'recipe-press', 'slimefun:BENCH', [['slimefun:PLATE', 2]]),
+            made('slimefun:GEAR', 'recipe-gear', 'slimefun:PRESS', [['slimefun:PLATE', 3]])] };
+    const names = { 'slimefun:PLATE': '鐵板', 'slimefun:PRESS': '壓床', 'slimefun:GEAR': '齒輪' };
+    require('../fixtures/p5-catalog.cjs')(f.write, { ...names, 'minecraft:iron_ingot': '鐵錠', 'slimefun:BENCH': '工作桌' }, ['PRESS', 'BENCH']);
+    const file = path.join(f.root, 'BIO engine/p5-identity.json'), catalog = JSON.parse(fs.readFileSync(file, 'utf8'));
+    catalog.items['slimefun:BENCH'].target = 'SF-Test/工作桌';
+    catalog.items['minecraft:iron_ingot'].target = 'MC-物品資料庫/鐵錠';
+    for (const item of raw.items) for (const row of item.recipes) catalog.routes[row.recipeId] = { output: item.id, machine: row.machineId,
+        provider: 'SF5-原版', qty: row.output, inputs: row.ingredients.map(({ id, qty }) => ({ id, qty })) };
+    const text = JSON.stringify(catalog);
+    f.write('BIO engine/p5-identity.json', text);
+    f.write('BIO engine/p5-identity.sha256', createHash('sha256').update(text).digest('hex'));
+    const registry = normalizedSource(raw);
+    return { catalog, run: (ids, stamp) => generateNormalizedBatch(f.root, registry, Object.fromEntries(raw.items.map(item => [item.id, {
+        fingerprint: registry.fingerprint, provider_id: 'slimefun5', name: names[item.id], folder: 'SF-Test', external: false, obtainment: '',
+        recipeId: item.recipes[0].recipeId, reviewed: true }])), { targets: ids, write: true, stamp }) };
+};
+
+test('SF5 BIOs that use each other can be scanned and published in one batch by canonical ID', t => {
+    const f = fixture(t), { run } = sf5(f);
+    const alone = f.accept(run(['slimefun:GEAR'], 'alone'));
+    assert.ok(alone.diagnostics.some(issue => issue.code === 'UNRESOLVED_MATERIAL' && issue.message === 'slimefun:PLATE'));
+    assert.equal(alone.status, 'BLOCKED');
+    fs.rmSync(path.join(f.root, '@自動化BIO Preview'), { recursive: true });
+    f.publish(run(['slimefun:PLATE', 'slimefun:PRESS', 'slimefun:GEAR'], 'together'));
+    assert.equal(f.exists('SF-Test/齒輪.md'), true);
+});
+
+test('links to BIOs published after the identity table was frozen stay valid, other names do not', t => {
+    const f = fixture(t), { run, catalog } = sf5(f);
+    f.publish(run(['slimefun:PLATE', 'slimefun:PRESS'], 'first'));
+    const batch = run(['slimefun:GEAR'], 'later'), preview = f.read(batch.previews[0]);
+    assert.match(preview, /\[\[SF-Test\/壓床\|壓床\]\][\s\S]*\[\[SF-Test\/鐵板\|鐵板\]\]/);
+    f.publish(batch);
+    const refs = receipts(f).at(-1).files.find(file => file.path === 'SF-Test/齒輪.md').sourceRecipeRefs;
+    const [route] = reader.parseBIO(f.read('SF-Test/齒輪.md'), { sourceRecipeRefs: refs }).recipes;
+    const live = reader.withLiveTargets(catalog, reader.liveTargets([
+        { id: 'PLATE', type: 'sf-item', file: { path: 'SF-Test/鐵板.md' } }, { id: 'PRESS', type: 'sf-item', file: { path: 'SF-Test/壓床.md' } },
+        { id: 'PLATE', type: 'sf-item', file: { path: '@自動化BIO Preview/plugin/鐵板.preview.md' } },
+        { id: 'GEAR', type: 'sf-item', file: { path: 'SF-Test/甲.md' } }, { id: 'GEAR', type: 'sf-item', file: { path: 'SF-Test/乙.md' } },
+        { id: 'BENCH', type: 'sf-item', file: { path: 'SF-Test/別的桌子.md' } }]));
+    assert.equal(reader.canonicalView(route, live, 'slimefun:GEAR').identityError, undefined);
+    assert.equal(reader.canonicalView({ ...route, machine: 'SF-Test/假壓床' }, live, 'slimefun:GEAR').identityError, 'MACHINE_LINK_IDENTITY');
+    assert.equal(reader.canonicalView({ ...route, ingredients: [{ ...route.ingredients[0], name: 'SF-Test/壓床' }] }, live, 'slimefun:GEAR').identityError, 'INPUT_LINK_IDENTITY');
+    assert.equal(live.items['slimefun:GEAR'].target, catalog.items['slimefun:GEAR'].target);
+    assert.equal(live.items['slimefun:BENCH'].target, 'SF-Test/工作桌');
+    assert.equal(reader.canonicalView(route, catalog, 'slimefun:GEAR').identityError, 'MACHINE_LINK_IDENTITY');
+});

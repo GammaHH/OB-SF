@@ -750,6 +750,24 @@ function pageIdentity(page) {
     if(String(page.type).startsWith("sf-"))return "slimefun:"+raw;
     return null;
 }
+function withLiveTargets(catalog,targetOf) {
+    const taken=new Set(Object.values(catalog.items).map(x=>x.target).filter(Boolean)), items={...catalog.items};
+    for(const x of Object.values(catalog.items)){
+        if(x.target || !canonicalEntry(catalog,x.id))continue;
+        const target=targetOf(x.id)?.replace(/\.md$/i,"");
+        if(target && !taken.has(target))items[x.id]={...x,target};
+    }
+    return {...catalog,items};
+}
+function liveTargets(pages) {
+    const index=new Map();
+    for(const page of pages){
+        const file=page.file.path;
+        if(/^(?:@自動化BIO Preview|開發資料|參考資料)\//.test(file) || /(?:^|\/)preview\//i.test(file) || /\.preview\.md$/i.test(file))continue;
+        uniqueIndex(index,pageIdentity(page),file);
+    }
+    return id=>index.get(id);
+}
 function canonicalView(route,catalog,owner) {
     const id=route.sourceRecipeId;
     if(!id)return route;
@@ -839,7 +857,7 @@ function choiceStore(storage,prefix){
             persist(next);transient.delete(p);
         }};
 }
-Object.assign(module.exports,{selectionId,restoreChoice,canonicalEntry,canonicalView,decisionState,recordDecision,pageIdentity,pageFor,uniqueIndex,choiceStore});
+Object.assign(module.exports,{selectionId,restoreChoice,canonicalEntry,canonicalView,withLiveTargets,liveTargets,decisionState,recordDecision,pageIdentity,pageFor,uniqueIndex,choiceStore});
 
 const baselineParent='sha256:2f65bd5ac55334b8c01442c149eabc80d4ba1a57276719df973ec8f0610170d5';
 const candidateParent='sha256:d559a3bd3dbbe0b50586cb2b7d6976b723baaef5e9ee7cb8faa45ddc4e9d7d71';
