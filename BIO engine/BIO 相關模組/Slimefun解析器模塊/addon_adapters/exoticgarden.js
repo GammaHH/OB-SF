@@ -28,7 +28,7 @@ const profile = {
     minecraftVersion: '26.1.2',
     minecraftVersionConstant: 'MINECRAFT_1_26',
     materialTable: { version: '26.1.2', file: '參考資料/Minecraft/zh_tw.json' },
-    jar: { commit: COMMIT, sha256: JAR, structuralParitySha256: '4b711a29ee8f79fb1f1af59f74d8c4e62711f7c5585a4158f25a8b461671bf05' },
+    jar: { commit: COMMIT, sha256: JAR, structuralParitySha256: 'eba085d24375d37f6469523e0c4c8c25a419920c3330cf29b8eba252a771a4eb' },
     registryEvidence: testServerEvidence,
     expectedSha256: '8400c103750096467f51d6029f97cbef7b77e77ede04fe1357022f3e86395230',
     configFiles: [{ file: 'ExoticGarden/config.yml', sha256: '935441ca6d6a49fb856d0409a7a1bf8ddc3812adec4d4bf52a6516a4848d7c13' }],
