@@ -347,7 +347,7 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
         if (switchPreferred) text = replacePreferred(text, metadataForParse, selectedPreferred);
         text = updateStagePreferred(text, metadataForParse, stageEdits);
         const parsed = reader.parseBIO(text, metadataForParse);
-        for (const { row, route } of missingRoutes) row.source = routeSource(parsed.recipes, route);
+        for (const { row, route } of missingRoutes) row.source = routeSource(existingRoutes, parsed.recipes, route);
         if (parsed.diagnostics.length) throw new Error('產生的 BIO 未通過配方解析');
         const refs = recipeRefs(parsed.recipes);
         text = stripRecipeSource(text);

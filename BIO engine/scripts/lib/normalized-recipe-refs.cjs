@@ -15,12 +15,10 @@ function recipeRefs(recipes) {
     return refs.length ? refs : undefined;
 }
 
-function routeSource(routes, route) {
-    const comparable = routes.filter(value => !value.external && !value.tagRepresentative);
+function routeSource(formalRoutes, previewRoutes, route) {
     const key = reader.sourceRouteKey(route);
-    const same = comparable.filter(value => reader.sourceRouteKey(value) === key);
-    const ids = value => (value.sourceRecipeIds || (value.sourceRecipeId ? [value.sourceRecipeId] : [])).join();
-    return { key, index: ids(route) ? same.findIndex(value => ids(value) === ids(route)) : -1, total: same.length };
+    const same = routes => routes.filter(value => !value.external && !value.tagRepresentative && reader.sourceRouteKey(value) === key);
+    return { key, index: same(formalRoutes).indexOf(route), total: same(previewRoutes).length };
 }
 
 function removedMissingRoutes(rows, routes) {

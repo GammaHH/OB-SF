@@ -365,17 +365,20 @@ test('a retired route removed from the Preview needs approval and leaves its his
     assert.deepEqual(f.generate(smaller, 'after').unchanged, [CAN]);
 });
 
-test('retiring one of two routes with the same content keeps the other route bound', t => {
-    const f = fixture(t);
-    f.publish(f.generate(normalizedSource(source(recipe('recipe-a', 4), recipe('recipe-b1', 2), recipe('recipe-b2', 2))), 'first'));
-    const next = normalizedSource(source(recipe('recipe-a', 4), recipe('recipe-b2', 2)));
-    const batch = f.generate(next, 'retire');
-    f.write(batch.previews[0], f.read(batch.previews[0]).replace(/- \*\*生產設備\*\*[^\n]*\n[^\n]*\(qty:: 2\)\n[^\n]*output[^\n]*\n/, ''));
-    f.publish(batch);
-    assert.deepEqual(routesIn(f.read(TARGET)).map(route => route.ingredients[0].qty), [4, 2]);
-    const same = f.generate(next, 'after');
-    assert.deepEqual(same.unchanged, [CAN]);
-    assert.deepEqual(same.routeDifferences, []);
+test('retiring one of two routes with the same content keeps the other route bound, also without receipts', t => {
+    for (const lost of [false, true]) for (const kept of ['recipe-b1', 'recipe-b2']) {
+        const f = fixture(t);
+        f.publish(f.generate(normalizedSource(source(recipe('recipe-a', 4), recipe('recipe-b1', 2), recipe('recipe-b2', 2))), 'first'));
+        if (lost) loseReceipts(f);
+        const next = normalizedSource(source(recipe('recipe-a', 4), recipe(kept, 2)));
+        const batch = f.generate(next, 'retire');
+        f.write(batch.previews[0], f.read(batch.previews[0]).replace(/- \*\*生產設備\*\*[^\n]*\n[^\n]*\(qty:: 2\)\n[^\n]*output[^\n]*\n/, ''));
+        f.publish(batch);
+        assert.deepEqual(routesIn(f.read(TARGET)).map(route => route.ingredients[0].qty), [4, 2]);
+        const same = f.generate(next, 'after');
+        assert.deepEqual(same.unchanged, [CAN]);
+        assert.deepEqual(same.routeDifferences, []);
+    }
 });
 
 test('a stage marker follows a renamed or receipt-less route and unprovable stages hold only that item', t => {
