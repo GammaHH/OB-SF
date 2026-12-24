@@ -20,6 +20,14 @@
 
 逐項狀態：MATCH、MISSING、DUPLICATE、UNEXPECTED、WRONG_PROVIDER、DISABLED、WRONG_NAMESPACE、WRONG_RECIPE_TYPE、WRONG_INGREDIENT、WRONG_AMOUNT、WRONG_OUTPUT、WRONG_ENVIRONMENT、UNTRUSTED_EXPECTATION、MISSING_EVIDENCE、NOT_COVERED。命令只在 PASS 時以 0 結束。
 
+## 驗收範圍
+| 模式 | 條件 | 可宣稱 |
+| --- | --- | --- |
+| INTEGRATED | 以 `--integration` 提供三軌 commit，且五附屬、固定基底、已整合且乾淨的工作樹全部核對通過 | 集中註冊驗收 |
+| TRACK_ONLY | 其他情況 | 只限輸出列出的附屬 |
+
+範圍與基底記在 `P6-2-INTEGRATION-SCOPE.json`；集中模式輸入不完整時直接拒絕，不產生結果。
+
 ## 證據等級
 | 等級 | 意義 |
 | --- | --- |
