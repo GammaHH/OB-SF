@@ -2,10 +2,10 @@
  "schema": "OB-SF Addon Parity 1",
  "addon": "infinityexpansion",
  "commit": "e20f4d43c61e43e0eba57b8fcfc0cc4df6ff75f6",
- "astSha256": "c853dbca0f23c1258b91f9f4ed6105eae1e67611dce49acb1137d87d1850519a",
+ "astSha256": "0393a797efb023e23bc462d571f90019b2d2189ede37ee4c8fa1bf7afeb9eaf9",
  "jarSha256": "52e426a6297aabcc019c23a1e05ae7477edd12cfb112da7c03d2688a9b3c121b",
  "coreJarSha256": "ba24c1eb2a5b148c4387457fa4dcfc710e48b0a9281cf5868715a3fa8807c4fc",
- "method": "逐檔雙向比對 AST 與 class 檔的字串、數值、靜態常數、呼叫、建構與方法宣告；不比對運算順序與分支結構，不是位元組相同證明",
+ "method": "逐檔雙向比對 AST 與 class 檔的字串、數值、靜態常數、呼叫、建構、欄位與陣列寫入、欄位與方法宣告；多出的數值逐一對應編譯器生成規則，無法解釋即為 PARTIAL。不比對運算子、分支方向、欄位讀取與執行順序，不是行為或位元組相同證明",
  "verdict": "STRUCTURAL_MATCH",
  "summary": {
   "files": 54,
