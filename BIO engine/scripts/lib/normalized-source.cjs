@@ -69,11 +69,19 @@ function validateStageRecipes(item, stages, external) {
 }
 
 const draftStateLine = /^sourceDecision: (\S+)[ \t]*$/m;
+const rebasedNotice = '正式 BIO 在上次審核後已變更，通用預設處理已回到 preserve。請確認目前的正式 Preferred 後重新儲存。';
 function draftDecisionState(text) {
     return text.match(/^(?:\uFEFF)?---\r?\n[\s\S]*?^---\r?$/m)?.[0].match(draftStateLine)?.[1] || null;
 }
+function draftFormalChanged(text, formalIndex, id) {
+    try {
+        const update = readPreferredUpdate(text);
+        if (update) validatePreferredUpdate(update, formalPreferred(formalIndex, id));
+        return false;
+    } catch { return true; }
+}
 function replaceDraftDecisionState(text, state) {
-    return text.replace(draftStateLine, () => 'sourceDecision: ' + state);
+    return text.replace(draftStateLine, () => 'sourceDecision: ' + state).replace(new RegExp('^' + rebasedNotice + '\\r?\\n(?:\\r?\\n)?', 'm'), '');
 }
 
 function renderNormalizedReview(registry, existing = {}, { sourcePath, formalIndex, decisionState } = {}) {
@@ -88,7 +96,10 @@ function renderNormalizedReview(registry, existing = {}, { sourcePath, formalInd
     for (const item of registry.items) {
         const prior = existing[item.id]?.fingerprint === registry.fingerprint ? existing[item.id] : {};
         const formal = formalIndex ? formalPreferred(formalIndex, item.id) : null;
-        const preferredUpdate = prior.preferredUpdate || (formal ? { mode: 'preserve', path: formal.path, sha256: formal.sha256 } : undefined);
+        const rebased = Boolean(prior.preferredUpdate && formal &&
+            (prior.preferredUpdate.path !== formal.path || prior.preferredUpdate.sha256 !== formal.sha256));
+        if (rebased) lines.push(rebasedNotice, '');
+        const preferredUpdate = !rebased && prior.preferredUpdate || (formal ? { mode: 'preserve', path: formal.path, sha256: formal.sha256 } : undefined);
         lines.push('<!-- obsf:normalized-item ' + token(item.id) + ' -->', '## ' + item.id,
             '- 中文名稱：' + (prior.name || item.localizedName || ''), '- 正式資料夾：' + (prior.folder || ''),
             '- 外部取得說明：' + (prior.obtainment || ''),
@@ -157,4 +168,4 @@ function parseNormalizedReview(text, registry, roots, formalIndex) {
     }
     return { decisions, pending, clearedStages };
 }
-module.exports = { draftDecisionState, replaceDraftDecisionState, normalizedSource, renderNormalizedReview, parseNormalizedReview, validateStageRecipes };
+module.exports = { draftDecisionState, draftFormalChanged, replaceDraftDecisionState, normalizedSource, renderNormalizedReview, parseNormalizedReview, validateStageRecipes };

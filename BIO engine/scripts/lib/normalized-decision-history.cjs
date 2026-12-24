@@ -23,13 +23,18 @@ function recordDecisionChange(root, action, target, previous, next) {
     return relative;
 }
 
-function decisionState(root, target, decision) {
+function readDecisionHistory(root) {
     const directory = path.join(root, historyFolder);
-    const records = !fs.existsSync(directory) ? [] : fs.readdirSync(directory).filter(name => {
-        if (!name.endsWith('.json')) return false;
-        try { return JSON.parse(fs.readFileSync(path.join(directory, name), 'utf8')).target === target; } catch { return true; }
-    }).sort();
-    return (decisionDigest(decision) || 'none') + '.' + createHash('sha256').update(JSON.stringify(records)).digest('hex').slice(0, 16);
+    const records = !fs.existsSync(directory) ? [] : fs.readdirSync(directory).filter(name => name.endsWith('.json')).sort().map(name => {
+        try { return { name, target: JSON.parse(fs.readFileSync(path.join(directory, name), 'utf8')).target }; } catch { return { name }; }
+    });
+    const recordsFor = target => records.filter(record => !record.target || record.target === target).map(record => record.name);
+    return {
+        changed: target => recordsFor(target).length > 0,
+        state: (target, decision) => (decisionDigest(decision) || 'none') + '.' +
+            createHash('sha256').update(JSON.stringify(recordsFor(target))).digest('hex').slice(0, 16)
+    };
 }
+const decisionState = (root, target, decision) => readDecisionHistory(root).state(target, decision);
 
-module.exports = { decisionState, decisionDigest, recordDecisionChange, historyFolder };
+module.exports = { readDecisionHistory, decisionState, decisionDigest, recordDecisionChange, historyFolder };

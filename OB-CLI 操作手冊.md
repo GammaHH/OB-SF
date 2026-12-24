@@ -305,7 +305,9 @@ node 'BIO engine/scripts/ob-cli.cjs' review recalculate --normalized="開發資�
 
 「清除既有預設」會存進決策。下一次產生的 Update Preview 會移除該階段標記，SCAN 以 `PREFERRED_CHANGE_REVIEW` 列出清除前後的配方。核准並發布後，正式 BIO 才會改變。
 
-草稿會記錄開啟時的決策版本（`sourceDecision`）。決策之後已變更或撤銷，或舊草稿沒有這個欄位時，RECALCULATE 以退出碼 3 停止，決策不變。請用 `review start --target=<物品ID> --backup-current` 備份草稿並重新開啟，再確認一次。
+草稿會記錄開啟時的決策版本（`sourceDecision`）。決策之後已變更或撤銷，或舊草稿沒有這個欄位時，RECALCULATE 以退出碼 3 停止，決策不變。請用 `review start --target=<物品ID> --backup-current` 備份草稿並重新開啟，再確認一次。決策版本包含這個物品的決策歷程，所以改成別的選擇再改回來，舊草稿和舊 Preview 仍視為過期。
+
+草稿也會記錄當時的正式 BIO（`既有 BIO SHA256`）。發布或手動編輯正式 BIO 之後，請用 `review reopen --target=<物品ID> --backup-current` 重新開啟。草稿會改用目前的正式 BIO，通用預設處理回到 `preserve`，確認後再 RECALCULATE。
 
 重新計算改變決策或執行 REVOKE 時，原決策會另存於 `開發資料/review/normalized-decision-history/`。此資料夾不在 Git 內，移機時須一併備份。
 

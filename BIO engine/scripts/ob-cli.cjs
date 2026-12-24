@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { names, workspaceName, collectionTexts } = require('./lib/bio-workspace.cjs');
-const { normalizedSource, renderNormalizedReview, parseNormalizedReview, draftDecisionState, replaceDraftDecisionState } = require('./lib/normalized-source.cjs');
+const { normalizedSource, renderNormalizedReview, parseNormalizedReview, draftDecisionState, draftFormalChanged, replaceDraftDecisionState } = require('./lib/normalized-source.cjs');
 const { stageLabels } = require('../normalized_review_form.js');
 const { recordDecisionChange, decisionState } = require('./lib/normalized-decision-history.cjs');
 const { inspectNormalizedReview, renderNormalizedBaseReview, stageNames } = require('./lib/normalized-review-dependencies.cjs');
@@ -140,7 +140,8 @@ function startNormalizedReview(ctx, { reopen=false } = {}) {
         ctx.source.items.find(item=>item.id===ctx.state.current) : null;
     const marker='<!-- obsf:normalized-item '+Buffer.from(target).toString('base64url')+' -->';
     const alreadyActive=current?.id===target && recipeText.includes('sourceFingerprint: '+ctx.source.fingerprint) && recipeText.includes(marker);
-    const staleDraft=alreadyActive && draftDecisionState(recipeText)!==decisionState(root,target,ctx.registry.normalizedTargets?.[target]);
+    const staleFormal=alreadyActive && draftFormalChanged(recipeText,ctx.index,target);
+    const staleDraft=alreadyActive && draftDecisionState(recipeText)!==decisionState(root,target,ctx.registry.normalizedTargets?.[target]) || staleFormal;
     if(alreadyActive && !reopen && !staleDraft) {
         console.log((dryRun?'DRY-RUN: ':'')+'目前已啟用 '+target+'，保留審核內容');
         return;
@@ -154,7 +155,7 @@ function startNormalizedReview(ctx, { reopen=false } = {}) {
         return content!==null && comparable(content.toString('utf8'))!==expected;
     }));
     if(needsBackup && !backupCurrent) {
-        const message=staleDraft ? '審核草稿依據的決策已變更、撤銷或無法確認。請用 --backup-current 備份草稿並依目前決策重新開啟 '+target :
+        const message=staleFormal ? '審核草稿依據的正式 BIO 或 Preferred 已變更。請用 --backup-current 備份草稿並依目前正式 BIO 重新開啟 '+target : staleDraft ? '審核草稿依據的決策已變更、撤銷或無法確認。請用 --backup-current 備份草稿並依目前決策重新開啟 '+target :
             '目前 Review 可能含未保存決策或屬於其他來源。請先儲存編輯，再用 --backup-current 備份並切換至 '+target;
         if(dryRun) { console.log('DRY-RUN BLOCKED: '+message); process.exitCode=3; return; }
         throw new Error(message);
