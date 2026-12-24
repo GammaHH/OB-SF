@@ -87,7 +87,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [],
     const extendsNamed = (cls, name) => chainOf(cls).some(value => value.name === name || shortType(value.extends) === name);
 
     const events = [], sinkCalls = [], diagnostics = [], configReads = new Map();
-    const visited = new Set(), statics = new Map(), initialising = new Set();
+    const visited = new Set(), statics = new Map(), initialising = new Set(), initialised = new Set();
     const itemObjects = new Map();
     let steps = 0, objectSequence = 0;
     const uncertainty = [];
@@ -121,8 +121,24 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [],
         }
         return null;
     }
+    function runStaticBlocks(cls) {
+        const blocks = cls.blocks.filter(value => value.isStatic);
+        if (!blocks.length || initialised.has(cls)) return;
+        initialised.add(cls);
+        const frame = { cls, self: null, scope: new Scope(), line: blocks[0].line };
+        stack.push(frame);
+        try {
+            for (const block of blocks) scoped(block.body, frame);
+        } catch (error) {
+            if (!(error instanceof JavaThrow)) throw error;
+            report('ERROR', 'STATIC_INITIALISER_THREW', '靜態初始化區塊拋出例外：' + cls.name);
+            for (const field of cls.fields.filter(value => value.isStatic)) statics.set(staticKey({ holder: cls, field }), unknown('靜態初始化失敗 ' + cls.name));
+        } finally { stack.pop(); }
+    }
     function readStatic({ holder, field, constant }) {
         const key = holder.file + '#' + holder.name + '.' + (field || constant).name;
+        if (statics.has(key)) return statics.get(key);
+        runStaticBlocks(holder);
         if (statics.has(key)) return statics.get(key);
         if (initialising.has(key)) return unknown('靜態欄位循環 ' + key);
         initialising.add(key);
@@ -137,7 +153,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [],
                 statics.set(key, value);
                 if (constant.body) value.overridden = new Set((constant.body.methods || []).map(method => method.name));
                 construct(value, holder, constant.args.map(arg => evaluate(arg, frame)), frame);
-            } else if (field.v === null) value = null;
+            } else if (field.v === null) value = fieldDefault(field.type);
             else value = widen(evaluate(field.v, frame), field.type);
             if (value?.k === 'recipetype' && !value.constant) {
                 value.constant = field.name; value.holder = holder.name; value.layer = holder.layer;
@@ -178,6 +194,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [],
     function construct(object, cls, args, callerFrame, depth = 0) {
         if (depth > 40) { object.problem = '建構子鏈過深'; return; }
         if (depth === 0 && !object.constructorArgs) object.constructorArgs = args;
+        runStaticBlocks(cls);
         object.chain.push(cls.name);
         if (cls.layer === 'core' && cls.name === 'SlimefunItem') return slimefunItemBase(object, args);
         if (cls.layer === 'core' && cls.name === 'RecipeType') { object.recipeTypeArgs = args; return; }
@@ -308,6 +325,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [],
         if (observe.some(value => value.owner === method.owner.name && value.method === name)) observed.push({ owner: method.owner.name, method: name, target: self, args: args.map(snapshot), source: where(), uncertain: [...uncertainty] });
         if (method.body === null) return failCall('抽象或原生方法 ' + method.owner.name + '.' + name, args);
         if (stack.length > 60) return failCall('呼叫深度過深 ' + name, args);
+        if (method.isStatic) runStaticBlocks(method.owner);
         const inner = { cls: method.owner, self: method.isStatic ? null : self, scope: new Scope(), line: method.line };
         bind(inner, chosen, args);
         stack.push(inner);
@@ -598,6 +616,8 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [],
     }
 
     function classMember(type, name, frame) {
+        if (type.simple === 'Integer' && name === 'MAX_VALUE') return 0x7fffffff;
+        if (type.simple === 'Integer' && name === 'MIN_VALUE') return -0x80000000;
         if (type.simple === 'XMaterial' || type.simple === 'Material') return materialOf(name);
         if (type.cls) {
             const found = staticField(type.cls, name);

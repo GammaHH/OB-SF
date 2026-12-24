@@ -131,16 +131,16 @@ REGISTRATION_VERIFIED 只限已綁定快照所觀察到的註冊內容。匯出�
 
 ## 沿用核心執行器（跨 Provider 對帳）
 
-| 裝置 | 核心類別 | 覆寫方法 | 設定 |
-| --- | --- | --- | --- |
-| slimefun:DYNATECH_KITCHEN_AUTO_CRAFTER | SlimefunAutoCrafter |  | {"setCapacity":512,"setEnergyConsumption":16} |
+| 裝置 | 執行器類別 | 覆寫方法 | 設定 | 限制 |
+| --- | --- | --- | --- | --- |
+| slimefun:DYNATECH_KITCHEN_AUTO_CRAFTER | SlimefunAutoCrafter |  | {"setCapacity":512,"setEnergyConsumption":16} |  |
 
 ## 診斷
 
 | 代碼 | 筆數 |
 | --- | --- |
-| UNEVALUATED_STATEMENT | 195 |
-| UNRESOLVED_CONDITION | 2 |
+| UNEVALUATED_STATEMENT | 239 |
+| UNRESOLVED_CONDITION | 14 |
 | UNRESOLVED_LOOP | 1 |
 
 ## 待審中文名稱

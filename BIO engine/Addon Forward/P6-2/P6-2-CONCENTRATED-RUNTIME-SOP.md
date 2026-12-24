@@ -1,0 +1,33 @@
+# 集中實機 SOP
+
+## 一、註冊驗證：目前不需開服
+舊機測試服已有 16 份匯出包，來自三次獨立啟動。五個附屬（InfinityExpansion、DynaTech、ExoticGarden、Supreme、Networks）對每一份都是 PASS。環境、JAR 與設定未變時可直接沿用。
+
+需要重新採集的情況：核心或附屬 JAR、Paper 版本、設定檔任一改變，或審查方不接受既有匯出包。
+
+重新採集時：
+1. HH 用原本的探針啟動方式開服，等啟動完成後自動匯出；也可在主控台執行匯出命令。
+2. 確認 `plugins/ObsfSf5Registry` 出現新的 bundle 資料夾後正常關服。
+3. 執行驗證：
+
+```powershell
+node "BIO engine/scripts/addon-registration-verify.cjs" --expected="BIO engine/Addon Forward" --bundle="<新的 bundle 資料夾>" --plugins-root="<伺服器>/plugins" --out="registration-result.json"
+```
+
+不需安裝新外掛；既有匯出器已足夠。
+
+## 二、執行驗證：NOT_RUN
+這些是原始碼推得、會影響玩家判斷的行為，一次開服集中測：
+
+| 項目 | 操作 | 預期 |
+| --- | --- | --- |
+| MobTech 收集器空卡 | 放 2 張空卡並讓一隻符合的生物在範圍內 | 消耗 2 張 |
+| MobTech 收集器單張空卡 | 只放 1 張 | 空卡與生物消失、無產物 |
+| 生物收集器 II | 放玻璃瓶以外的工具，等一次產出 | 只得 1 個，不是 5 個 |
+| Virtual Aquarium | 連續產出 20 次以上 | 每次 1 個，種類依權重 |
+| Core Fabricator 蜂蜜瓶配方 | 每格放滿一組 | 蜂蜜瓶 16 個即可合成 |
+| 廚房牛奶配方 | 合成一次 | 原格還原空桶 |
+| Networks 合成格 | 用每格需多個材料的強化合成台配方，每格只放 1 個 | 仍可合成（數量未檢查） |
+| 量子儲存升級 | 用已存物品的儲存單元升級 | 內容保留 |
+
+每項記錄時間、操作前後物品數與截圖。未測的項目維持 NOT_RUN。

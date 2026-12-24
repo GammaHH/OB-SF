@@ -224,7 +224,7 @@ function report(result) {
         '',
         '## 沿用核心執行器（跨 Provider 對帳）',
         '',
-        table(['裝置', '核心類別', '覆寫方法', '設定'], result.delegated.map(entry => [entry.machine, entry.coreClass, entry.overrides.join(', '), JSON.stringify(entry.settings)])),
+        table(['裝置', '執行器類別', '覆寫方法', '設定', '限制'], result.delegated.map(entry => [entry.machine, entry.coreClass, entry.overrides.join(', '), JSON.stringify(entry.settings), (entry.limits || []).join('；')])),
         '',
         '## 診斷',
         '',

@@ -47009,6 +47009,15 @@
   },
   {
    "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：伺服器版本常數未提供",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedItemFlag.java",
+    "line": 28
+   }
+  },
+  {
+   "status": "REVIEW",
    "code": "UNEVALUATED_STATEMENT",
    "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
    "source": {
@@ -47140,6 +47149,501 @@
    "source": {
     "file": "io/github/mooy1/infinityexpansion/categories/Groups.java",
     "line": 44
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 ItemMetaCompat.setUnbreakable",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 113
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 ItemMetaCompat.setUnbreakable",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 117
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 ItemMetaCompat.setUnbreakable",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 121
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 ItemMetaCompat.setUnbreakable",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 125
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 ItemMetaCompat.setUnbreakable",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 129
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 ItemMetaCompat.setUnbreakable",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 133
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 ItemMetaCompat.setUnbreakable",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 137
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：instanceof 未確認",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedEnchantment.java",
+    "line": 47
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：instanceof 未確認",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedEnchantment.java",
+    "line": 47
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：instanceof 未確認",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedEnchantment.java",
+    "line": 47
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：instanceof 未確認",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedEnchantment.java",
+    "line": 47
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：instanceof 未確認",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedEnchantment.java",
+    "line": 47
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：instanceof 未確認",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedEnchantment.java",
+    "line": 47
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：instanceof 未確認",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedEnchantment.java",
+    "line": 47
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：instanceof 未確認",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedEnchantment.java",
+    "line": 47
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：instanceof 未確認",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedEnchantment.java",
+    "line": 47
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：instanceof 未確認",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedEnchantment.java",
+    "line": 47
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 288
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 290
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 291
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 292
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 293
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 296
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 297
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 299
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 300
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 301
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 302
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 305
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 306
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 308
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 309
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 310
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 311
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 314
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 315
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 317
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 318
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 319
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 320
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 328
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 329
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 331
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 332
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 333
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 334
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 337
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 338
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 340
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 341
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 342
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 343
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 580
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 584
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 853
    }
   },
   {

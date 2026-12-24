@@ -43,6 +43,8 @@ const coreSource = repository([
 const demo = ({ label = 'total += 1;', mode = '1', helper = '1' } = {}) => [
     ['demo/NamedStack.java', 'package demo; public class NamedStack extends SlimefunItemStack { public NamedStack(String id, Material m) { super(id, m); } }'],
     ['demo/Mode.java', 'package demo; public enum Mode { ON { int value() { return ' + mode + '; } }, OFF { int value() { return 0; } }; abstract int value(); }'],
+    ['demo/Preset.java', 'package demo; public class Preset { static final int[] SIZES = { 7, Integer.MAX_VALUE }; public static final int SIZE; public static final String NAME; static int plain; static { SIZE = SIZES[0]; NAME = "PRESET"; plain += 2; } static int plain() { return plain; } }'],
+    ['demo/Broken.java', 'package demo; public class Broken { static int value; static { value = 3; if (value == 3) throw new IllegalStateException("no"); } }'],
     ['demo/Helper.java', 'package demo; public class Helper { static int work() { return ' + helper + '; } }'],
     ['demo/Machine.java', 'package demo; public class Machine extends SlimefunItem { public Machine(SlimefunItemStack s, ItemStack[] r) { super(null, s, RecipeType.ENHANCED_CRAFTING_TABLE, r); } void tick() { Helper.work(); } }'],
     ['demo/Demo.java', `package demo; public class Demo {
@@ -57,6 +59,7 @@ const demo = ({ label = 'total += 1;', mode = '1', helper = '1' } = {}) => [
             add(pick("a"), 1); add(pick("c"), 2); add(pick("z"), 3);
             add("FALL", fall(1)); add("SKIP", fall(3));
             this.Names.add("x"); this.Names.add("y"); this.Names.add("x");
+            add(Preset.NAME, Preset.SIZE); add("PLAIN", Preset.plain()); add("BROKEN", Broken.value);
             add("FIELD", this.Names.size());
             this.Names.clear(); this.Names.add("z");
             add("CLEARED", this.Names.size());
@@ -90,6 +93,14 @@ test('switches, uppercase fields, iterators and stack subclasses evaluate like t
     assert.deepEqual([found.ALPHA, found.SHARED, found.OTHER], [1, 2, 3]);
     assert.deepEqual([found.FALL, found.SKIP], [3, 4]);
     assert.deepEqual([found.FIELD, found.CLEARED, found.ITERATED], [2, 1, 11]);
+});
+
+test('static initialiser blocks run once, and a throwing one leaves its fields unknown', () => {
+    const result = strict.run(), found = quantities(result);
+    assert.deepEqual([found.PRESET, found.PLAIN, found.BROKEN], [7, 2, undefined]);
+    assert.equal(result.diagnostics.filter(entry => entry.code === 'STATIC_INITIALISER_THREW').length, 1);
+    const hash = loaded => methodHash({ classOf: wanted => loaded[0].ast.classes.find(cls => cls.name === wanted) }, 'Preset.<clinit>');
+    assert.ok(hash(strict.loaded));
 });
 
 test('an absent key uses the code default only under a closed config section', () => {
@@ -164,4 +175,12 @@ test('only an annotated utility class may add the generated constructor guard', 
     assert.equal(compare(source('@UtilityClass'), jar(guard)).verdict, 'STRUCTURAL_MATCH');
     assert.equal(compare(source(''), jar(guard)).verdict, 'DIFFERENT');
     assert.equal(compare(source('@UtilityClass'), jar('something else')).verdict, 'DIFFERENT');
+});
+
+test('an empty try drops its unreachable handlers but a filled one does not', () => {
+    const body = work => 'package demo; class Sample { static void run() { try { ' + work + ' } catch (RuntimeException e) { System.out.println("failed"); } } }';
+    const calls = 'Thread.yield();';
+    assert.equal(compare(astOf(body('')), compiled(body(''))).verdict, 'STRUCTURAL_MATCH');
+    assert.equal(compare(astOf(body(calls)), compiled(body(''))).verdict, 'DIFFERENT');
+    assert.equal(compare(astOf(body('')), compiled(body(calls))).verdict, 'DIFFERENT');
 });
