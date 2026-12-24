@@ -181,6 +181,7 @@ test('every shipped expectation is the one its profile pins', () => {
 });
 
 const scripts = path.dirname(script), moduleRoot = path.join(scripts, '..', 'BIO 相關模組', 'Slimefun解析器模塊');
+const LOCKED_BASE = 'a50ffc9327964343fb2a14aa1d793a43a8b9971f';
 const REQUIRED = { networks: 'C', infinityexpansion: 'C', dynatech: 'C', exoticgarden: 'A', supreme: 'B' };
 
 function integrationRepository() {
@@ -192,11 +193,14 @@ function integrationRepository() {
     const sheets = Object.fromEntries(names.map(name => [name, expectation([expected('ITEM_' + name.toUpperCase())], { addon: name, pluginName: 'Plugin' + name, jars: [{ plugin: 'Plugin' + name, sha256: sha(name) }] })]));
     const bundle = bundleFolder(names.map(name => record('ITEM_' + name.toUpperCase(), { addon: 'Plugin' + name })), { plugins });
     git('init', '-q', '-b', 'shared');
-    for (const name of ['addon-registration-verify.cjs', 'lib/cli-options.cjs', 'lib/addon-integration.cjs']) write('BIO engine/scripts/' + name, fs.readFileSync(path.join(scripts, name), 'utf8'));
+    for (const name of ['addon-registration-verify.cjs', 'lib/cli-options.cjs']) write('BIO engine/scripts/' + name, fs.readFileSync(path.join(scripts, name), 'utf8'));
+    write('.gitignore', 'ignored.txt\n');
     for (const name of ['addon_forward_evidence.js', 'addon_forward_normalize.js']) write('BIO engine/BIO 相關模組/Slimefun解析器模塊/' + name, fs.readFileSync(path.join(moduleRoot, name), 'utf8'));
     write('BIO engine/BIO 相關模組/Slimefun解析器模塊/addon_forward_adapters.js', 'module.exports = { loadAdapters: () => ({ profiles: ' + JSON.stringify(Object.fromEntries(names.map(name => [name, profileOf(sheets[name])]))) + ' }) };');
     const base = commit('base');
-    write('BIO engine/Addon Forward/P6-2/P6-2-INTEGRATION-SCOPE.json', { schema: 'OB-SF Integration Scope 1', base, addons: REQUIRED });
+    const locked = fs.readFileSync(path.join(scripts, 'lib/addon-integration.cjs'), 'utf8');
+    assert.ok(locked.includes(LOCKED_BASE));
+    write('BIO engine/scripts/lib/addon-integration.cjs', locked.replace(LOCKED_BASE, base));
     for (const name of names.filter(value => REQUIRED[value] === 'C')) write('BIO engine/Addon Forward/' + name + '.expected.json', sheets[name]);
     const tracks = { C: commit('C') };
     for (const [track, name] of [['A', 'exoticgarden'], ['B', 'supreme']]) {
@@ -206,14 +210,17 @@ function integrationRepository() {
     }
     git('checkout', '-q', '-b', 'integration', tracks.C);
     for (const track of ['A', 'B']) git('merge', '-q', '--no-ff', '-m', 'merge ' + track, 'track' + track);
-    const inputs = folder();
+    const inputs = folder(), delivery = revision => ({ commit: revision, tree: git('rev-parse', revision + '^{tree}') });
     const run = (input = {}, ...extra) => {
         const file = path.join(inputs, 'input-' + fs.readdirSync(inputs).length + '.json');
-        fs.writeFileSync(file, JSON.stringify({ schema: 'OB-SF Integration Input 1', base, tracks, ...input }));
-        return spawnSync(process.execPath, [path.join(bio, 'scripts', 'addon-registration-verify.cjs'), '--expected=' + expectedRoot, '--bundle=' + bundle, '--manifest-sha256=' + manifestOf(readBundle(bundle)), '--integration=' + file, ...extra], { encoding: 'utf8', windowsHide: true });
+        const { tracks: given, ...rest } = input, chosen = given || tracks;
+        fs.writeFileSync(file, JSON.stringify({ schema: 'OB-SF Integration Input 2', base, tracks: Object.fromEntries(Object.entries(chosen).map(([track, value]) => [track, typeof value === 'string' ? delivery(value) : value])), ...rest }));
+        const own = extra.some(value => value.startsWith('--integration-sha256')) ? [] : ['--integration-sha256=' + sha(fs.readFileSync(file))];
+        return spawnSync(process.execPath, [path.join(bio, 'scripts', 'addon-registration-verify.cjs'), '--expected=' + expectedRoot, '--bundle=' + bundle, '--manifest-sha256=' + manifestOf(readBundle(bundle)), '--integration=' + file, ...own, ...extra.filter(Boolean)], { encoding: 'utf8', windowsHide: true });
     };
-    return { root, expectedRoot, bundle, base, tracks, git, commit, write, run, inputs, sheets };
+    return { root, expectedRoot, bundle, base, tracks, git, commit, write, run, inputs, sheets, delivery };
 }
+const refused = (run, pattern) => { assert.equal(run.status, 1); assert.match(run.stderr, pattern); assert.doesNotMatch(run.stdout, /PASS/); };
 
 test('the integrated command needs every track, addon and the fixed base', () => {
     const made = integrationRepository(), out = path.join(made.inputs, 'result.json');
@@ -222,12 +229,11 @@ test('the integrated command needs every track, addon and the fixed base', () =>
     assert.match(passed.stdout, /PASS INTEGRATED/);
     const result = JSON.parse(fs.readFileSync(out, 'utf8'));
     assert.deepEqual([result.verdict, result.acceptance.mode, result.acceptance.addons], ['PASS', 'INTEGRATED', Object.keys(REQUIRED).sort()]);
-    const refused = (run, pattern) => { assert.equal(run.status, 1); assert.match(run.stderr, pattern); assert.doesNotMatch(run.stdout, /PASS/); };
+    assert.deepEqual(result.acceptance.sharedForks, { A: made.tracks.C, B: made.tracks.C });
     refused(made.run({}, '--out=' + out), /不覆寫既有檔案/);
     refused(made.run({ base: made.tracks.C }), /基底應為/);
     refused(made.run({ tracks: { A: made.tracks.A, C: made.tracks.C } }), /交件軌應為/);
-    refused(made.run({ tracks: { ...made.tracks, B: '0'.repeat(40) } }), /無效或不存在/);
-    refused(made.run({ tracks: { ...made.tracks, B: made.tracks.A } }), /supreme 的預期表與軌 B 交件不同/);
+    refused(made.run({ tracks: { ...made.tracks, B: { commit: '0'.repeat(40), tree: '0'.repeat(40) } } }), /無效或不存在/);
     refused(made.run({ schema: 'x' }), /不支援的集中驗收格式/);
     const file = name => path.join(made.expectedRoot, name + '.expected.json');
     for (const name of Object.keys(REQUIRED)) {
@@ -239,12 +245,71 @@ test('the integrated command needs every track, addon and the fixed base', () =>
     fs.copyFileSync(file('supreme'), path.join(made.expectedRoot, 'copy.expected.json'));
     refused(made.run(), /附屬預期表重複：supreme/);
     fs.rmSync(path.join(made.expectedRoot, 'copy.expected.json'));
-    made.write('stray.txt', 'x');
-    refused(made.run(), /未提交的變更/);
-    fs.rmSync(path.join(made.root, 'stray.txt'));
+    for (const [name, pattern] of [['stray.txt', /未提交的變更/], ['BIO engine/scripts/ignored.txt', /未受版控的檔案/]]) {
+        made.write(name, 'x');
+        refused(made.run(), pattern);
+        fs.rmSync(path.join(made.root, name));
+    }
+    made.git('update-index', '--assume-unchanged', '.gitignore');
+    refused(made.run(), /略過變更檢查/);
+    made.git('update-index', '--no-assume-unchanged', '.gitignore');
     assert.equal(made.run().status, 0);
     made.git('checkout', '-q', 'trackA');
     refused(made.run(), /軌 B 尚未整合進目前工作樹/);
+});
+
+test('a delivery is accepted only as the track it was handed in for', () => {
+    const made = integrationRepository(), { A, B, C } = made.tracks, head = made.git('rev-parse', 'HEAD');
+    refused(made.run({ tracks: { A: head, B: head, C: head } }), /整合 HEAD 不能當作軌 A 的交件/);
+    for (const track of ['A', 'B', 'C']) refused(made.run({ tracks: { ...made.tracks, [track]: head } }), new RegExp('整合 HEAD 不能當作軌 ' + track));
+    refused(made.run({ tracks: { A: B, B: A, C } }), /軌 A 的預期表應為/);
+    refused(made.run({ tracks: { A, B: A, C } }), /使用同一個 commit/);
+    refused(made.run({ tracks: { A: C, B, C } }), /使用同一個 commit/);
+    refused(made.run({ tracks: { A, B, C: made.base } }), /軌 C 不是建立在指定基底上/);
+    refused(made.run({ tracks: { ...made.tracks, A: { commit: A, tree: made.delivery(B).tree } } }), /tree 與 commit 不符/);
+});
+
+test('the delivery list is bound by a fingerprint given outside the worktree', () => {
+    const made = integrationRepository();
+    refused(made.run({}, '--integration-sha256=' + sha('other')), /指紋不符/);
+    refused(made.run({}, '--integration-sha256=ABC'), /64 位小寫指紋/);
+    refused(made.run({}, '', '--integration-sha256='), /沒有值/);
+});
+
+test('a committed smaller scope or edited result never counts as five addons', () => {
+    const made = integrationRepository(), { A, B, C } = made.tracks;
+    made.git('checkout', '-q', 'trackA');
+    made.write('BIO engine/Addon Forward/P6-2/P6-2-INTEGRATION-SCOPE.json', { schema: 'OB-SF Integration Scope 1', base: made.base, addons: Object.fromEntries(Object.entries(REQUIRED).filter(([, track]) => track !== 'B')) });
+    made.commit('reduced');
+    refused(made.run({ tracks: { A, C } }), /缺少附屬預期表：supreme.*交件軌應為/s);
+    made.git('checkout', '-q', 'integration');
+    const before = made.git('rev-parse', 'HEAD');
+    made.write('note.txt', 'edited after the merge');
+    made.commit('edited');
+    refused(made.run({ tracks: { A, B, C } }), /整合內容不等於三軌合併.*note\.txt/s);
+    made.git('reset', '-q', '--hard', before);
+    assert.equal(made.run().status, 0);
+});
+
+test('an outside pin decides alone, in all four situations', () => {
+    const made = integrationRepository(), command = path.join(made.root, 'BIO engine', 'scripts', 'addon-registration-verify.cjs');
+    const pin = manifestOf(readBundle(made.bundle)), modulesFile = path.join(made.root, 'BIO engine/BIO 相關模組/Slimefun解析器模塊/addon_forward_adapters.js');
+    const unpinned = fs.readFileSync(modulesFile, 'utf8'), pinned = value => unpinned.replaceAll('"exporterSha256":"exporter"', '"exporterSha256":"exporter","manifestSha256":"' + value + '"');
+    const run = (adapters, ...args) => {
+        fs.writeFileSync(modulesFile, adapters);
+        const out = path.join(made.inputs, 'pin-' + fs.readdirSync(made.inputs).length + '.json');
+        const result = spawnSync(process.execPath, [command, '--expected=' + path.join(made.expectedRoot, 'networks.expected.json'), '--bundle=' + made.bundle, '--out=' + out, ...args], { encoding: 'utf8', windowsHide: true });
+        const { verdict, addons: [{ trust }] } = JSON.parse(fs.readFileSync(out, 'utf8'));
+        return [result.status, verdict, trust.level, trust.source, trust.profilePin, trust.reasons.join()];
+    };
+    const wrong = '匯出包 manifest 與本次指定的指紋不符';
+    assert.deepEqual(run(pinned(pin), '--manifest-sha256=' + '0'.repeat(64)), [1, 'CONTENT_MATCH', 'CONTENT_ONLY', 'OPERATOR', 'MATCH', wrong]);
+    assert.deepEqual(run(pinned(pin), '--manifest-sha256=' + pin), [0, 'PASS', 'PINNED', 'OPERATOR', 'MATCH', '']);
+    assert.deepEqual(run(pinned(pin)), [0, 'PASS', 'PINNED', 'PROFILE', 'MATCH', '']);
+    assert.deepEqual(run(unpinned), [1, 'CONTENT_MATCH', 'CONTENT_ONLY', 'PROFILE', 'NONE', '匯出包 manifest 未經外部指紋釘選']);
+    assert.deepEqual(run(unpinned, '--manifest-sha256=' + pin), [0, 'PASS', 'PINNED', 'OPERATOR', 'NONE', '']);
+    assert.deepEqual(run(pinned(sha('older')), '--manifest-sha256=' + pin), [0, 'PASS', 'PINNED', 'OPERATOR', 'DIFFERENT', '']);
+    assert.deepEqual(run(pinned(sha('older')))[1], 'CONTENT_MATCH');
 });
 
 test('the command line accepts an outside pin for a new bundle and refuses bad options', () => {

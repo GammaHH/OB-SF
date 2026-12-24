@@ -54,8 +54,8 @@ REGISTRATION_VERIFIED 只限已綁定快照所觀察到的註冊內容。匯出�
 
 | 裝置 | 執行器類別 | 覆寫方法 | 設定 | 限制 |
 | --- | --- | --- | --- | --- |
-| slimefun:NTW_AUTO_CRAFTER | NetworkAutoCrafter |  | {"networkPowerPerCraft":64,"withholding":false} | 配方取自所有啟用中的強化合成台物品（背包除外），其次為原版 3x3 合成；比對不看數量且每格只取 1 個；強化合成台配方要求多個時，實際消耗會少於配方標示；需放入已編碼藍圖，且網路電量須大於每次耗電 |
-| slimefun:NTW_AUTO_CRAFTER_WITHHOLDING | NetworkAutoCrafter |  | {"networkPowerPerCraft":128,"withholding":true} | 配方取自所有啟用中的強化合成台物品（背包除外），其次為原版 3x3 合成；比對不看數量且每格只取 1 個；強化合成台配方要求多個時，實際消耗會少於配方標示；需放入已編碼藍圖，且網路電量須大於每次耗電 |
+| slimefun:NTW_AUTO_CRAFTER | NetworkAutoCrafter |  | {"networkPowerPerCraft":64,"withholding":false} | 配方取自所有啟用中的強化合成台物品（背包除外），其次為原版 3x3 合成；比對不看數量且每格只取 1 個；強化合成台配方要求多個時，實際消耗會少於配方標示；需放入已編碼藍圖，且網路電量須大於每次耗電；輸出格已有成品時，合併後的數量必須小於堆疊上限；剛好等於上限也不會合成 |
+| slimefun:NTW_AUTO_CRAFTER_WITHHOLDING | NetworkAutoCrafter |  | {"networkPowerPerCraft":128,"withholding":true} | 配方取自所有啟用中的強化合成台物品（背包除外），其次為原版 3x3 合成；比對不看數量且每格只取 1 個；強化合成台配方要求多個時，實際消耗會少於配方標示；需放入已編碼藍圖，且網路電量須大於每次耗電；輸出格已有成品時，合併後的數量必須小於堆疊上限；剛好等於上限也不會合成 |
 | slimefun:NTW_CRAFTING_GRID | NetworkCraftingGrid |  | {} | 配方取自所有啟用中的強化合成台物品（背包除外），其次為原版 3x3 合成；比對不看數量且每格只取 1 個；強化合成台配方要求多個時，實際消耗會少於配方標示；玩家點擊合成 |
 | slimefun:NTW_RECIPE_ENCODER | NetworkEncoder |  | {"networkPowerPerEncode":20000} | 將配方寫入藍圖，消耗空白藍圖 1 個與每格材料 1 個，不產出配方成品 |
 

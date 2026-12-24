@@ -14,6 +14,8 @@ public class AddonAstX {
 
     static final Set<String> LOMBOK = Set.of("Getter", "Setter", "Builder", "Data", "AllArgsConstructor", "NoArgsConstructor", "UtilityClass");
 
+    static final Set<String> finalLocals = new TreeSet<>();
+
     static void lombok(Map<String, Object> target, ModifiersTree modifiers) {
         if (unit.getImports().stream().noneMatch(entry -> entry.getQualifiedIdentifier().toString().startsWith("lombok."))) return;
         List<Object> names = new ArrayList<>();
@@ -109,6 +111,7 @@ public class AddonAstX {
         } else if (tree instanceof ExpressionStatementTree t) {
             result.add(obj("k", "expr", "v", expr(t.getExpression()), "line", line(t)));
         } else if (tree instanceof VariableTree t) {
+            if (t.getInitializer() != null && t.getModifiers().getFlags().contains(Modifier.FINAL)) finalLocals.add(t.getName().toString());
             result.add(obj("k", "var", "n", t.getName().toString(), "type", t.getType() == null ? null : t.getType().toString(),
                 "v", expr(t.getInitializer()), "line", line(t)));
         } else if (tree instanceof ReturnTree t) {
@@ -289,9 +292,11 @@ public class AddonAstX {
                     if (entry.isStatic()) imports.add(entry.getQualifiedIdentifier().toString());
                 for (Tree type : parsed.getTypeDecls()) {
                     if (type instanceof ClassTree tree) {
+                        finalLocals.clear();
                         Map<String, Object> cls = collect(tree, packageName, file, tree.getSimpleName().toString(),
                             tree.getExtendsClause() == null ? null : tree.getExtendsClause().toString());
                         cls.put("staticImports", imports);
+                        if (strict && !finalLocals.isEmpty()) cls.put("finalLocals", new ArrayList<>(finalLocals));
                         classes.add(cls);
                     }
                 }

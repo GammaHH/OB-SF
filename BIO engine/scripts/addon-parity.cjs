@@ -6,6 +6,7 @@ const path = require('node:path');
 const { parseOptions } = require('./lib/cli-options.cjs');
 const { loadSources, extractArchive, sha256 } = require('./lib/addon-forward-load.cjs');
 const { parseClass } = require('./lib/class-file.cjs');
+const { sourceEffects, binaryEffects, compareEffects, declarationDifferences, finalizerCopies, isEmpty } = require('./lib/parity-effects.cjs');
 const { loadAdapters } = require('../BIO 相關模組/Slimefun解析器模塊/addon_forward_adapters.js');
 
 const SYNTHETIC = 0x1000, BRIDGE = 0x40;
@@ -25,8 +26,6 @@ const simple = name => name.slice(Math.max(name.lastIndexOf('/'), name.lastIndex
 
 const OPERANDLESS = new Set(['CONTINUE', 'BREAK', 'PRIMITIVE_TYPE', 'ARRAY_TYPE']);
 
-const isEmpty = node => node?.k === 'block' && (node.body || []).every(isEmpty);
-
 function literalValue(node) {
     if (node?.k === 'lit' && typeof node.v === 'number') return node.v;
     if (node?.k === 'unary' && NEGATED[node.op]) { const value = literalValue(node.v); return value === null ? null : NEGATED[node.op](value); }
@@ -37,40 +36,8 @@ function literalValue(node) {
     return null;
 }
 
-function completes(statements) {
-    return statements.every(node => {
-        if (['return', 'throw', 'break', 'continue'].includes(node.k) || (node.k === 'unsupported' && ['CONTINUE', 'BREAK'].includes(node.syntax))) return false;
-        if (node.k === 'block') return completes(node.body);
-        if (node.k === 'if') return !node.b.length || completes(node.a) || completes(node.b);
-        if (node.k === 'try') return (!node.finalizer.length || completes(node.finalizer)) && (completes(node.body) || node.catches.some(completes));
-        if (node.k === 'while' || node.k === 'for') return !(node.c === null || (node.c?.k === 'lit' && node.c.v === true)) || exits(node.body, 1).broken;
-        return true;
-    });
-}
-
-function exits(statements, depth = 0) {
-    const found = { count: 0, broken: false, labelled: false };
-    const walk = (node, loops, breakable) => {
-        if (Array.isArray(node)) { node.forEach(child => walk(child, loops, breakable)); return; }
-        if (!node || typeof node !== 'object' || ['lambda', 'new'].includes(node.k)) return;
-        if (node.k === 'return') found.count++;
-        if (node.k === 'break' && breakable <= depth) { found.count++; found.broken = true; }
-        if (node.k === 'continue' && loops <= depth) found.count++;
-        if (node.k === 'unsupported' && ['CONTINUE', 'BREAK'].includes(node.syntax)) { found.labelled = true; found.broken = true; }
-        const loop = ['for', 'foreach', 'while', 'do'].includes(node.k) ? 1 : 0;
-        Object.values(node).forEach(child => walk(child, loops + loop, breakable + (loop || node.k === 'switch' ? 1 : 0)));
-    };
-    walk(statements, depth, depth);
-    return found;
-}
-
-function finalizerCopies(node) {
-    const inside = [node.body, ...node.catches], leaving = inside.map(part => exits(part));
-    return { copies: inside.filter(completes).length + 1 + leaving.reduce((sum, value) => sum + value.count, 0), exact: !leaving.some(value => value.labelled) };
-}
-
 function sourceFacts(classes) {
-    const facts = { strings: new Set(), numbers: [], names: [], constants: [], characters: new Set(), calls: [], created: [], references: [], cases: [], unsupported: [], compiled: [], repeated: { numbers: [], names: [], calls: [] }, inexactFinalizer: false };
+    const facts = { strings: new Set(), numbers: [], names: [], constants: [], characters: new Set(), calls: [], created: [], references: [], cases: [], unsupported: [], compiled: [], decrements: new Set(), repeated: { numbers: [], names: [], calls: [] }, inexactFinalizer: false };
     const walk = node => {
         if (Array.isArray(node)) { node.forEach(walk); return; }
         if (!node || typeof node !== 'object') return;
@@ -83,6 +50,7 @@ function sourceFacts(classes) {
             return;
         }
         if (node.k === 'try' && node.body.every(isEmpty)) { walk(node.finalizer); return; }
+        if (node.k === 'compound' && node.op === 'MINUS_ASSIGNMENT' && node.target.k === 'name') { const step = literalValue(node.v); if (step !== null) facts.decrements.add(comparable(step)); }
         const value = literalValue(node);
         if (value !== null) { facts.numbers.push(comparable(value)); return; }
         if (node.k === 'lit' && node.t === 'CHAR_LITERAL') facts.characters.add(node.v);
@@ -130,6 +98,8 @@ function binaryFacts(classes, declared, hasLombok) {
         const accessor = accessors.get(entry.owner + '.' + entry.name);
         return accessor ? resolved(accessor, kind) : [];
     }));
+    const skipped = (cls, method) => method.access & BRIDGE || ACCESSOR.test(method.name) || (hasLombok && !/\$\d+$/.test(cls.name) && !(method.access & SYNTHETIC) && !['<init>', '<clinit>'].includes(method.name) && !declared.has(method.name));
+    facts.effects = binaryEffects(classes, cls => cls.methods.filter(method => !skipped(cls, method)).map(method => ({ method, writes: resolved(method, 'writes') })));
     const invoked = method => resolved(method, 'calls').map(entry => entry.name).filter(name => !ACCESSOR.test(name));
     for (const cls of classes) {
         for (const field of cls.fields) if (field.constant !== undefined)
@@ -165,6 +135,9 @@ function compareFile(classes, binaries, inlined) {
     const declared = new Set(classes.flatMap(cls => cls.methods.map(method => method.name)));
     const binary = binaryFacts(binaries, declared, classes.some(cls => cls.lombok || cls.fields.some(field => field.lombok)));
     const differences = [], unexplained = [];
+    const expected = sourceEffects(classes, cls => binaries.find(entry => simple(entry.name) === cls.name), inlined.values, PLATFORM_INLINED), effects = compareEffects(expected, binary.effects);
+    const present = new Set(binary.numbers.map(comparable)), folded = expected.foldings.filter(entry => entry.results.some(value => present.has(value) || present.has(-value)));
+    const parts = new Set(folded.flatMap(entry => entry.parts)), results = new Set(folded.flatMap(entry => entry.results));
     const missing = (label, expected, actual, explained = () => false) => {
         const found = count(actual);
         for (const [value, wanted] of count(expected)) if ((found.get(value) || 0) < wanted && !explained(value)) differences.push(label + ' 在 JAR 缺少 ' + value + '（' + (found.get(value) || 0) + '/' + wanted + '）');
@@ -179,10 +152,11 @@ function compareFile(classes, binaries, inlined) {
     for (const text of source.strings) if (text && !fragments.some(fragment => fragment.includes(text) || relocated(fragment, text))) differences.push('字串在 JAR 缺少 ' + text);
     for (const text of new Set(fragments)) if (!(text === UTILITY_GUARD && classes.some(cls => cls.lombok?.includes('UtilityClass'))) && !segmentable(text, literals) && ![...source.strings].some(value => relocated(value, text))) differences.push('字串只存在於 JAR：' + text);
     const codes = new Set([...source.characters].map(value => value.charCodeAt(0)));
-    for (const character of source.characters) if (!binary.numbers.includes(character.charCodeAt(0)) && !fragments.some(fragment => fragment.includes(character))) differences.push('字元在 JAR 缺少 ' + character);
+    for (const character of source.characters) if (!parts.has(character) && !binary.numbers.includes(character.charCodeAt(0)) && !fragments.some(fragment => fragment.includes(character))) differences.push('字元在 JAR 缺少 ' + character);
     const pushed = binary.numbers.map(comparable);
-    missing('數值', [...source.numbers, ...source.compiled].filter(value => value !== 0), pushed);
-    extra('數值', [...source.numbers, ...source.compiled, ...source.repeated.numbers], pushed, value => (Number.isInteger(value) && Math.abs(value) <= 8) || inlined.numbers.has(value) || codes.has(value) || classes.some(cls => usesIndex(cls, value)));
+    missing('數值', [...source.numbers, ...source.compiled].filter(value => value !== 0), pushed, value => parts.has(value) || (source.decrements.has(value) && pushed.includes(-value)));
+    for (const entry of expected.foldings) if (!folded.includes(entry) && !entry.parts.every(value => present.has(typeof value === 'string' ? value.charCodeAt(0) : value))) differences.push('數值 在 JAR 缺少常數運算結果 ' + entry.results.join('、'));
+    extra('數值', [...source.numbers, ...source.compiled, ...source.repeated.numbers], pushed, value => (Number.isInteger(value) && Math.abs(value) <= 8) || inlined.numbers.has(value) || source.decrements.has(-value) || results.has(value) || codes.has(value) || classes.some(cls => usesIndex(cls, value)));
     missing('分支標籤', source.cases, binary.cases);
     missing('常數參照', source.constants, binary.statics, value => inlined.names.has(value) || inlined.types.has(value));
     extra('常數參照', [...source.names, ...source.repeated.names], binary.statics);
@@ -204,6 +178,8 @@ function compareFile(classes, binaries, inlined) {
         }
     }
     if (source.inexactFinalizer) unexplained.push('finally 內含帶標籤的跳離，重複次數無法確認');
+    differences.push(...effects.differences, ...declarationDifferences(classes, binaries));
+    unexplained.push(...effects.unexplained);
     return { differences, unexplained, unsupported: [...new Set(source.unsupported)].sort(), generated: binary.generated.sort() };
 }
 
@@ -230,7 +206,10 @@ function compare(ast, compiled, coreConstants = { strings: [], numbers: [], name
     const groups = new Map();
     for (const cls of ast.classes) groups.set(cls.file, [...(groups.get(cls.file) || []), cls]);
     const constants = compiled.flatMap(cls => cls.fields).filter(field => field.constant !== undefined);
+    const values = new Map();
+    for (const [name, value] of [...constants.map(field => [field.name, field.constant]), ...(coreConstants.values || [])]) if (typeof value === 'number') values.set(name, (values.get(name) || new Set()).add(value));
     const inlined = {
+        values,
         strings: new Set([...constants.map(field => field.constant).filter(value => typeof value === 'string'), ...coreConstants.strings]),
         numbers: new Set([...constants.map(field => field.constant).filter(value => typeof value === 'number'), ...coreConstants.numbers]),
         names: new Set([...constants.map(field => field.name), ...coreConstants.names]), types: new Set(ast.classes.map(cls => cls.name))
@@ -275,10 +254,10 @@ function main(argv) {
         const compiled = unpack('addon', options.jar);
         const core = unpack('core', options['core-jar']).flatMap(cls => cls.fields).filter(field => field.constant !== undefined);
         const result = compare(addon.ast, compiled, { strings: core.map(field => field.constant).filter(value => typeof value === 'string'),
-            numbers: core.map(field => field.constant).filter(value => typeof value === 'number'), names: core.map(field => field.name) });
+            numbers: core.map(field => field.constant).filter(value => typeof value === 'number'), names: core.map(field => field.name), values: core.map(field => [field.name, field.constant]) });
         const evidence = { schema: 'OB-SF Addon Parity 1', addon: profile.providerId, commit: profile.commit, astSha256: addon.sha256,
             jarSha256: sha256(jarBytes), coreJarSha256: sha256(fs.readFileSync(options['core-jar'])),
-            method: '逐檔雙向比對 AST 與 class 檔的字串、數值、靜態常數、呼叫、建構與方法宣告；不比對運算順序與分支結構，不是位元組相同證明', ...result };
+            method: '逐檔雙向比對 AST 與 class 檔的字串、數值、靜態常數、呼叫、建構、欄位與陣列寫入、欄位與方法宣告；多出的數值逐一對應編譯器生成規則，無法解釋即為 PARTIAL。不比對運算子、分支方向、欄位讀取與執行順序，不是行為或位元組相同證明', ...result };
         fs.writeFileSync(options.out, JSON.stringify(evidence, null, 1) + '\n');
         console.log(JSON.stringify({ addon: evidence.addon, verdict: evidence.verdict, ...evidence.summary, sha256: sha256(fs.readFileSync(options.out)) }));
         if (evidence.verdict !== 'STRUCTURAL_MATCH') process.exitCode = 1;

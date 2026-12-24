@@ -7,7 +7,7 @@
     "layer": "addon",
     "name": "addon",
     "commit": "834e896564b4338145aa50f3315c96302885e50a",
-    "astSha256": "6b37848c3ecb1c0653bf29d8aa343bac8428164aaff33b8068ba31bb13cea723"
+    "astSha256": "9dee5ff9a9e71e27b91ef04938c6427228bf4d3d13884f2e2eb5aba6a29dc14d"
    },
    {
     "layer": "dependency",
@@ -50,7 +50,7 @@
    "commit": "834e896564b4338145aa50f3315c96302885e50a",
    "sha256": "6345697813a811945c422156d85234e815683e2aa052d969b2304407843b5764",
    "parityEvidenceSha256": "527aabc817727f8fc8376ee590148c4f3f7077fb68418ac497e6e2451872485c",
-   "structuralParitySha256": "5fe4decfc178a7e693782ac521bae22b20dc1634aa140838d98bcb50be1a417c"
+   "structuralParitySha256": "3007ae246448a5b4c1201189cc002254a7b87aa531d4f5e38c521804e6009280"
   },
   "providerJars": {
    "InfinityExpansion": "52e426a6297aabcc019c23a1e05ae7477edd12cfb112da7c03d2688a9b3c121b"

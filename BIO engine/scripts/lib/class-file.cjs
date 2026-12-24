@@ -69,7 +69,7 @@ function parseClass(bytes) {
         for (let left = u2(); left > 0; left--) { u2(); const args = []; for (let more = u2(); more > 0; more--) args.push(u2()); bootstraps.push(args); }
     });
     for (const method of methods) {
-        const facts = method.facts = { strings: [], numbers: [], statics: [], calls: [], created: [], references: [], cases: [] };
+        const facts = method.facts = { strings: [], numbers: [], statics: [], calls: [], created: [], references: [], cases: [], writes: [], plain: [], lengths: 0, elements: 0 };
         if (method.code) scan(bytes, method.code, pool, bootstraps, facts, { member, className });
     }
     const references = [...new Set(pool.filter(entry => entry?.tag === 7).map(entry => pool[entry.a]))];
@@ -81,8 +81,9 @@ function scan(bytes, [from, to], pool, bootstraps, facts, { member, className })
         if (entry.string !== undefined) facts.strings.push(pool[entry.string]);
         else if (entry.number !== undefined) facts.numbers.push(entry.number);
     };
+    const steps = [];
     for (let at = from; at < to;) {
-        const code = bytes[at];
+        const code = bytes[at], known = facts.numbers.length;
         if (code >= 0x02 && code <= 0x08) facts.numbers.push(code - 3);
         else if (code === 0x09 || code === 0x0a) facts.numbers.push(code - 9);
         else if (code >= 0x0b && code <= 0x0d) facts.numbers.push(code - 0x0b);
@@ -92,6 +93,8 @@ function scan(bytes, [from, to], pool, bootstraps, facts, { member, className })
         else if (code === 0x12) constant(pool[bytes[at + 1]]);
         else if (code === 0x13 || code === 0x14) constant(pool[bytes.readUInt16BE(at + 1)]);
         else if (code === 0x84) facts.numbers.push(bytes.readInt8(at + 2));
+        else if (code === 0xb3 || code === 0xb5) facts.writes.push(member(bytes.readUInt16BE(at + 1)));
+        else if (code === 0xbe) facts.lengths++;
         else if (code === 0xb2) facts.statics.push(member(bytes.readUInt16BE(at + 1)));
         else if (code >= 0xb6 && code <= 0xb9) facts.calls.push(member(bytes.readUInt16BE(at + 1)));
         else if (code === 0xbb) facts.created.push(className(bytes.readUInt16BE(at + 1)));
@@ -102,6 +105,8 @@ function scan(bytes, [from, to], pool, bootstraps, facts, { member, className })
                 else constant(entry);
             }
         }
+        if (code === 0xc4 && bytes[at + 1] === 0x84) facts.numbers.push(bytes.readInt16BE(at + 4));
+        steps.push({ code, numbers: facts.numbers.slice(known) });
         if (code === 0xaa || code === 0xab) {
             let next = at + 1;
             while ((next - from) % 4) next++;
@@ -111,6 +116,19 @@ function scan(bytes, [from, to], pool, bootstraps, facts, { member, className })
         } else if (code === 0xc4) at += bytes[at + 1] === 0x84 ? 6 : 4;
         else at += WIDTHS[code];
     }
+    facts.plain = withoutArraySetup(steps, facts);
+}
+
+function withoutArraySetup(steps, facts) {
+    const isStore = step => step?.code >= 0x4f && step?.code <= 0x56;
+    facts.elements = steps.filter(isStore).length;
+    const creates = step => step?.code === 0xbc || step?.code === 0xbd, pushes = step => step && step.code >= 0x02 && step.code <= 0x14 && step.numbers.length === 1;
+    return steps.flatMap((step, index) => {
+        const [before, after] = [steps[index - 1], steps[index + 1]], stores = steps[index - 2];
+        if (pushes(step) && creates(after) && (step.numbers[0] === 0 || (steps[index + 2]?.code === 0x59 && pushes(steps[index + 3])))) return [];
+        if (pushes(step) && before?.code === 0x59 && (creates(stores) || isStore(stores))) { facts.elements--; return []; }
+        return step.numbers;
+    });
 }
 
 module.exports = { parseClass };

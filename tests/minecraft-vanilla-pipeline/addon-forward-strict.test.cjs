@@ -251,6 +251,77 @@ test('compiler generated numbers are explained one by one', () => {
     assert.equal(compare(astOf(sample(20)), compiled(sample(20, 'Byte.MAX_VALUE'))).verdict, 'DIFFERENT');
 });
 
+test('an extra field write is found whatever its value or owner', () => {
+    const sample = (extra = '', body = '') => 'package demo; class Sample { static int amount; int count; boolean ready; static class Inner { int depth; } ' + body + ' static void register() { ' + extra + ' } void use(Inner inner) { ' + (extra.includes('this.') || extra.includes('inner') ? extra : '') + ' } }';
+    const plain = astOf(sample());
+    assert.equal(compare(plain, compiled(sample())).files[0].status, 'MATCH');
+    for (const extra of ['amount = 2;', 'amount = 0;', 'amount = -1;', 'amount = 8;', 'amount = 42;', 'amount += 1;', 'amount++;', 'new Sample().count = 1;', 'new Sample().ready = true;', 'new Inner().depth = 3;']) {
+        const changed = sample(extra), result = compare(plain, compiled(changed));
+        assert.deepEqual([result.verdict, result.files[0].status], ['DIFFERENT', 'DIFFERENT'], extra);
+        assert.match(result.files[0].differences.join(), /欄位寫入 只存在於 JAR/, extra);
+        assert.equal(compare(astOf(changed), compiled(changed)).files[0].status, 'MATCH', extra);
+        assert.match(compare(astOf(changed), compiled(sample())).files[0].differences.join(), /欄位寫入 在 JAR 缺少/, extra);
+    }
+});
+
+test('an extra array element write is found beside initialisers and varargs', () => {
+    const sample = (extra = '') => 'package demo; class Sample { static int[] list = { 0, 1, 2 }; static Object[] all(Object... x) { return x; } static boolean run(int key) { all(1, new int[] { 1, 0 }, "a"); list[key] = 1; list[0]++; ' + extra + ' return key == 1; } }';
+    const ast = astOf(sample());
+    assert.equal(compare(ast, compiled(sample())).files[0].status, 'MATCH');
+    for (const extra of ['list[1] = 1;', 'list[0] = 0;', 'list[key]--;']) assert.match(compare(ast, compiled(sample(extra))).files[0].differences.join(), /陣列寫入次數 只存在於 JAR/, extra);
+    assert.equal(compare(astOf(sample('list[1] = 1;')), compiled(sample())).files[0].status, 'DIFFERENT');
+});
+
+test('an extra small number that writes nothing is at most partial', () => {
+    const sample = extra => 'package demo; class Sample { static void take(int value) { } static void run() { take(5); ' + extra + ' } }';
+    const ast = astOf(sample(''));
+    assert.equal(compare(ast, compiled(sample(''))).files[0].status, 'MATCH');
+    for (const extra of ['int spare = 2;', 'int spare = 7; spare += 3;']) {
+        const { status, unexplained } = compare(ast, compiled(sample(extra))).files[0];
+        assert.equal(status, 'PARTIAL', extra);
+        assert.match(unexplained.join(), /原始碼最多解釋/);
+    }
+    assert.equal(compare(ast, compiled(sample('').replace('take(5)', 'take(6)'))).files[0].status, 'DIFFERENT');
+});
+
+test('numbers and writes made by the compiler stay explained', () => {
+    const bodies = [
+        'int a = 3; int b; { b = 4; } Sample() { } Sample(int x) { a = x; } Sample(String x) { this(1); }',
+        'static final int[] GRID = { 0, 1, 2, 9, 7, 7 }; static final int[][] TWO = { { 1, 2 }, { 3 } }; static Object[] all(Object... x) { return x; } static Object[] call() { return all("a", 2, 3L, true, null); }',
+        'static boolean test(int x, boolean y) { boolean z = x > 3 && !y || x == 6; return z ? y : !z; }',
+        'static int sum(int[] list, java.util.List<Integer> more) { int total = 0; for (int x : list) total += x; for (int x : more) total -= x; total--; total -= 5; return ~total; }',
+        'static final int WIDTH = 9; static final int AREA = WIDTH * 6 - 1; static int area() { return AREA + WIDTH + (WIDTH << 2); } static char c() { return (char) (\'a\' + 1); }',
+        'static int total; static void run() { final int step = 4; Runnable r = () -> total = step; r.run(); try { total = 1; } finally { total = 2; } new Object() { int inner = 6; void go() { inner = step; } }.go(); }',
+        'enum Tier { LOW(2), HIGH(5) { int more() { return 3; } }; final int size; Tier(int size) { this.size = size; } int more() { return 1; } } static int of(Tier tier) { switch (tier) { case LOW: return 7; default: return 8; } }',
+        'private int hidden; class Inner { void set() { hidden = 5; hidden++; } } long big = 3L; double d = 2.5, e = 2; float f = -1f;'
+    ];
+    for (const body of bodies) {
+        const source = 'package demo; class Sample { ' + body + ' }', result = compare(astOf(source), compiled(source));
+        assert.equal(result.files[0].status, 'MATCH', body + JSON.stringify(result.files[0]));
+    }
+});
+
+test('a changed part of a folded constant is still a difference', () => {
+    const sample = (part = '6', first = 'a') => 'package demo; class Sample { static final int WIDTH = 9; static int area() { return WIDTH * ' + part + ' - 1; } static char next() { return (char) (\'' + first + '\' + 1); } }';
+    const ast = astOf(sample());
+    assert.equal(compare(ast, compiled(sample())).files[0].status, 'MATCH');
+    assert.equal(compare(ast, compiled(sample('7'))).files[0].status, 'DIFFERENT');
+    assert.equal(compare(ast, compiled(sample('6', 'c'))).files[0].status, 'DIFFERENT');
+});
+
+test('a member found only in the jar is a difference, even beside generated ones', () => {
+    const sample = (extra = '') => 'package demo; class Sample { int size; static class Inner { } int run() { return size; } ' + extra + ' }';
+    const ast = astOf(sample());
+    assert.equal(compare(ast, compiled(sample())).files[0].status, 'MATCH');
+    for (const extra of ['void spare() { }', 'int spare;', 'static class Spare { }', 'Sample() { } Sample(int x) { }'])
+        assert.equal(compare(ast, compiled(sample(extra))).files[0].status, 'DIFFERENT', extra);
+    const lombok = astOf('package demo; import lombok.*; class Sample { @Getter @Setter private int size; }');
+    const clean = (get, set, extra) => compiled('package demo; class Sample { private int size; public int getSize() { ' + get + ' } public void setSize(int size) { ' + set + ' } ' + (extra || '') + ' }');
+    assert.equal(compare(lombok, clean('return size;', 'this.size = size;')).files[0].status, 'MATCH');
+    for (const changed of [clean('return 5;', 'this.size = size;'), clean('size = 0; return size;', 'this.size = size;'), clean('return size;', 'this.size = size; System.gc();'), clean('return size;', 'this.size = 2;'), clean('return size;', 'this.size = size;', 'void hidden() { }')])
+        assert.equal(compare(lombok, changed).files[0].status, 'DIFFERENT');
+});
+
 test('syntax without operands cannot excuse contents found only in the jar', () => {
     const sample = extra => 'package demo; class Sample { static void run(int key) { outer: for (int i = 0; i < key; i++) { if (i == 3) continue outer; Thread.yield(); } ' + extra + ' } }';
     const ast = astOf(sample(''));

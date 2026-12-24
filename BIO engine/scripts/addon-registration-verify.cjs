@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { parseOptions } = require('./lib/cli-options.cjs');
-const { integrationFailures } = require('./lib/addon-integration.cjs');
+const { integrationFailures, readInput } = require('./lib/addon-integration.cjs');
 const { isDeepStrictEqual } = require('node:util');
 
 const modules = '../BIO 相關模組/Slimefun解析器模塊/';
@@ -105,9 +105,10 @@ function verifyAll(expectations, bundle, options) {
 }
 
 function main(argv) {
-    const options = parseOptions(argv, ['expected', 'bundle', 'plugins-root', 'manifest-sha256', 'integration', 'out']);
+    const options = parseOptions(argv, ['expected', 'bundle', 'plugins-root', 'manifest-sha256', 'integration', 'integration-sha256', 'out']);
     if (options['manifest-sha256'] && !/^[0-9a-f]{64}$/.test(options['manifest-sha256'])) throw new Error('--manifest-sha256 必須是 64 位小寫十六進位');
     if (options.integration && options.out && fs.existsSync(options.out)) throw new Error('集中驗收結果不覆寫既有檔案：' + options.out);
+    if (Boolean(options.integration) !== Boolean(options['integration-sha256'])) throw new Error('--integration 與 --integration-sha256 必須一起提供');
     if (!options.expected) throw new Error('缺少 --expected');
     const files = options.expected.split(',').flatMap(target => (fs.statSync(target).isDirectory()
         ? fs.readdirSync(target).filter(name => name.endsWith('.expected.json')).sort().map(name => path.join(target, name)) : [target]));
@@ -115,9 +116,9 @@ function main(argv) {
     let integration = null;
     if (options.integration) {
         if (!fs.statSync(options.expected).isDirectory()) throw new Error('集中驗收的 --expected 必須是整合工作樹的預期表目錄');
-        const checked = integrationFailures({ expectedRoot: path.resolve(options.expected), inputFile: options.integration, scriptRoot: __dirname, addons: expectations.map(entry => entry.addon) });
+        const checked = integrationFailures({ expectedRoot: path.resolve(options.expected), input: readInput(options.integration, options['integration-sha256']), scriptRoot: __dirname, addons: expectations.map(entry => entry.addon) });
         if (checked.failures.length) throw new Error('集中驗收輸入不完整：' + checked.failures.join('；'));
-        integration = checked.scope;
+        integration = { ...checked.scope, inputSha256: options['integration-sha256'] };
     }
     const result = verifyAll(expectations, options.bundle ? readBundle(options.bundle) : null, { pluginsRoot: options['plugins-root'] || null, manifestSha256: options['manifest-sha256'] || null });
     result.acceptance = integration ? { mode: 'INTEGRATED', ...integration } : { mode: 'TRACK_ONLY', addons: result.addons.map(entry => entry.addon), note: '只代表列出的附屬，不是集中驗收結果' };
