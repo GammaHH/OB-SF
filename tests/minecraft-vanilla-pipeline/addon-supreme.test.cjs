@@ -150,7 +150,7 @@ test('replacing the first ingredient of a recipe is caught', () => {
     const changed = structuredClone(candidates);
     changed.items.find(item => item.id === 'slimefun:SUPREME_ALLOY_TITANIUM').recipes[0].slots[0] = { kind: 'item', id: 'minecraft:dirt', qty: 7 };
     const found = checkCandidate({ candidate: changed, expected, profile }).failures;
-    assert.deepEqual(found.filter(entry => entry.id === 'slimefun:SUPREME_ALLOY_TITANIUM').map(entry => entry.code), ['SLOT_LAYOUT', 'RECIPE_ID', 'RECIPE_FINGERPRINT']);
+    assert.deepEqual(found.filter(entry => entry.id === 'slimefun:SUPREME_ALLOY_TITANIUM').map(entry => entry.code), ['SLOT_LAYOUT', 'RECIPE_ID', 'RECIPE_FINGERPRINT', 'ROUTE_COVERAGE']);
     assert.equal(found.some(entry => entry.code === 'CANDIDATE_PIN'), true);
 });
 
@@ -175,10 +175,12 @@ test('dusts and alloys reach the electric machines of the core', () => {
 
 test('every Supreme alloy also reaches the electric smeltery that InfinityExpansion provides', () => {
     const { linkCoreMachines } = require('../../BIO engine/scripts/lib/addon-core-links.cjs');
-    const load = name => JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, '../../BIO engine/Addon Forward', name + '.candidates.json'), 'utf8'));
-    const supreme = load('supreme'), { links } = linkCoreMachines({ candidates: [supreme, load('infinityexpansion')] });
+    const load = (name, kind) => JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, '../../BIO engine/Addon Forward', name + '.' + kind + '.json'), 'utf8'));
+    const all = require('../../BIO engine/BIO 相關模組/Slimefun解析器模塊/addon_forward_adapters.js').loadAdapters().profiles;
+    const entries = ['supreme', 'infinityexpansion'].map(name => ({ candidate: load(name, 'candidates'), expected: load(name, 'expected'), profile: all[name] }));
+    const supreme = entries[0].candidate, { links } = linkCoreMachines({ entries });
     const routes = supreme.coreDerived.routes.filter(route => route.machineIdentifier === 'ELECTRIC_SMELTERY');
-    assert.equal(routes.length, 8);
+    assert.deepEqual(routes.map(route => route.routeId).sort(), ['core-route-011118fa8a7b5729befe324a', 'core-route-12b22d935f820322d0e09994', 'core-route-73fefa8a4e80177e87f28a47', 'core-route-865f8abe0dff4c69634fa0ad', 'core-route-b6da92e7e24936752879b4d8', 'core-route-c53c2f9cc83c4c455e188942', 'core-route-dd91751b9666a23669b599a5', 'core-route-fd58e5e0331538bd01ffc716']);
     assert.deepEqual(links.map(link => [link.routeId, link.machineId]).sort(), routes.map(route => [route.routeId, 'slimefun:ADVANCED_SMELTERY']).sort());
     assert.ok(routes.some(route => route.outputs[0].id === 'slimefun:SUPREME_ALLOY_TITANIUM'));
 });
