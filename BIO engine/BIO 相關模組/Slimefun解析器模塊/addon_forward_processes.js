@@ -10,9 +10,10 @@ const EXTRA_EXECUTORS = { GearTransformer: ['update', 'getOutput', 'getType'] };
 const canonical = node => JSON.stringify(node, (key, value) => (key === 'line' || key === 'types' ? undefined : value));
 
 function methodHash(vm, qualified) {
-    const [owner, name] = qualified.split('.');
+    const [, owner, name, signature] = /^(.+)\.([^.(]+)(?:\(([^)]*)\))?$/.exec(qualified);
     const cls = vm.classOf(owner);
-    const bodies = (cls?.methods || []).filter(method => method.name === name && method.body).map(method => [method.params.length, method.body]);
+    const bodies = (name === '<init>' ? cls?.constructors || [] : (cls?.methods || []).filter(method => method.name === name))
+        .filter(method => method.body && (signature === undefined || method.params.map(param => param.type).join() === signature)).map(method => [method.params.length, method.body]);
     if (name === '<clinit>') {
         const members = [...(cls?.fields || []), ...(cls?.blocks || [])].filter(member => member.isStatic).sort((left, right) => (left.order ?? 0) - (right.order ?? 0));
         bodies.push(...(cls?.constants || []).map(constant => ['constant', constant.name, constant.args]),

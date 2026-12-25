@@ -7,13 +7,13 @@
     "layer": "addon",
     "name": "addon",
     "commit": "79d93f9fb4bf9c7c903ecd6fe818affb53d92bcf",
-    "astSha256": "3badc2001b6e31d3f187ad55a85d407462a233c290e4cf45d86ad673000f7320"
+    "astSha256": "0807698d2372da03649629d949a875d0b5be2040183578e47c756948db2bc808"
    },
    {
     "layer": "core",
     "name": "core",
     "commit": "3d284a62778991708f69274e4830c464e4aa8589",
-    "astSha256": "98ea407e83bd7bfad5dd23e437c2bac491f59318bf718c6ebbf58a5b9960483f"
+    "astSha256": "ef42fc2381b98f19e4be4256c149a92edb4bae2ed4d7c9e2c0c116a1ad777c7b"
    }
   ],
   "snapshot": null,
@@ -31,7 +31,7 @@
   "jar": {
    "commit": "79d93f9fb4bf9c7c903ecd6fe818affb53d92bcf",
    "sha256": "c8aedbfc6df5b80a613532253bf0c4cc81dfa55bba901183b7a6748291cfd26e",
-   "structuralParitySha256": "cf2b4f657c6db199fdf3019474984aced8601a7a65871472dc7969843216b917"
+   "structuralParitySha256": "260f823a6b19e3207012f5813a80f85338ff0a072e2399bf4260dd9dc9abe6cb"
   },
   "providerJars": {},
   "binding": {
@@ -7849,6 +7849,132 @@
    ]
   }
  ],
+ "constructions": {
+  "schema": "OB-SF Addon Construction 1",
+  "entries": [],
+  "holds": []
+ },
+ "coreDerived": {
+  "schema": "OB-SF Addon Core Derived 1",
+  "coreCommit": "3d284a62778991708f69274e4830c464e4aa8589",
+  "routes": [],
+  "holds": [],
+  "generalRules": [
+   {
+    "rule": "AUTO_CRAFTER",
+    "machine": "slimefun:ENHANCED_AUTO_CRAFTER",
+    "machineProvider": "slimefun5",
+    "targetRecipeType": "slimefun:enhanced_crafting_table",
+    "energyPerCraft": 16,
+    "applicableRecipeIds": [
+     "recipe-cf4cf0131bbb95732e86fb82",
+     "recipe-19d47d524327d2973d8f6ce5",
+     "recipe-d5f6407436cf517ee78cdf9f",
+     "recipe-a20deefbe55834080ba0ab64",
+     "recipe-7d2737a6f180b75e0524a16a",
+     "recipe-5262f61d27e54b263d9ea9a6",
+     "recipe-ee9575b0c3d91e754739fae1",
+     "recipe-ca81e8cc23c0dc4cf9eeb23a",
+     "recipe-419eb5f430213e44dbb4b624",
+     "recipe-a49642f9253a5de3c9ed131f",
+     "recipe-4134be89ce916b08fa43dc9e",
+     "recipe-4e6ad221c9faa2cc48e67e3f",
+     "recipe-427407f7547325f47946e81c",
+     "recipe-db78211e56814fe6761608a3",
+     "recipe-64240dd602cb3bdc815ad5d4",
+     "recipe-f6983264a80ae4a91086baab",
+     "recipe-361df3cc9f2a62274a99e7bc",
+     "recipe-124f92a549b8e7f742f6d0c7",
+     "recipe-72967217ccbdbba037f0b284",
+     "recipe-a6a271f787b6de5dc6b351c7",
+     "recipe-9ab3792bce6d9be92561844e",
+     "recipe-c878f6e37f47efce026560b7",
+     "recipe-794df736eeff1b415a6d0d06",
+     "recipe-c6e17ed796f5f1655c166898",
+     "recipe-4f1497132776018967e0499d",
+     "recipe-513a8efc7d61d4f5ca02b2d4",
+     "recipe-1be0f0b08c2ec461f5d318e7",
+     "recipe-d4d6324a16a4961279c13d2e",
+     "recipe-93088911f0c19d5c07205174",
+     "recipe-cb3b41806e2f64933d131ecc",
+     "recipe-aa76708d1db35afa4b284ad8",
+     "recipe-ad103956a17eca28d2262f79",
+     "recipe-ff5b897ba34fb01d60a31622",
+     "recipe-1deb00edc139e0e04030fb3e",
+     "recipe-39fe05e3490fd451fb819983",
+     "recipe-0d7acd4d1fee2978f7aef540",
+     "recipe-41dc90500d6f8a92fb92c5b5",
+     "recipe-df60c24cccc0d68fec01eb26",
+     "recipe-0ef5ccf4fea34a7ab51b802e",
+     "recipe-48872f7719c7efbb4322d0b0",
+     "recipe-c4676a449163556165e319ec",
+     "recipe-0bf1e4ff6e409c93a12bb78b",
+     "recipe-7ad5e9f7f6fdde651cdf5636",
+     "recipe-324550729e6f90b2e6951ffe",
+     "recipe-36861d69f49b7fe6efe0b9e9",
+     "recipe-2308f2c96eb3f997dadfe4fd",
+     "recipe-3f747b73d1d606b60cb12f8f",
+     "recipe-0779e3eb7405bd925f589724",
+     "recipe-4ab979e7470a8fc58e846186",
+     "recipe-a2b1c08e57c6768b8c0b70c5",
+     "recipe-aa5dd5f5b295dd13d685da3c",
+     "recipe-1eef79ad4768d3385536074c",
+     "recipe-07e76b0080ee2b19f08ba290"
+    ],
+    "excluded": [
+     {
+      "recipeId": "recipe-c50ee58ba33b7da92b3d40f2",
+      "reason": "配方不足九格，核心讀取時會越界"
+     },
+     {
+      "recipeId": "recipe-2b1db5d24afa034eaef09df4",
+      "reason": "配方不足九格，核心讀取時會越界"
+     }
+    ],
+    "conditions": [
+     "玩家手持該物品設定配方，且可使用該物品",
+     "相鄰容器有材料與至少一個空格",
+     "以格為單位各扣 1 個，不要求容器內的排列"
+    ],
+    "limits": [
+     "只適用配方類型完全相同的物品註冊；未逐筆複製配方"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java",
+     "line": 2703
+    }
+   },
+   {
+    "rule": "AUTO_CRAFTER",
+    "machine": "slimefun:ARMOR_AUTO_CRAFTER",
+    "machineProvider": "slimefun5",
+    "targetRecipeType": "slimefun:armor_forge",
+    "energyPerCraft": 32,
+    "applicableRecipeIds": [],
+    "excluded": [],
+    "conditions": [
+     "玩家手持該物品設定配方，且可使用該物品",
+     "相鄰容器有材料與至少一個空格",
+     "以格為單位各扣 1 個，不要求容器內的排列"
+    ],
+    "limits": [
+     "只適用配方類型完全相同的物品註冊；未逐筆複製配方"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java",
+     "line": 2709
+    }
+   }
+  ]
+ },
  "reconciliation": [
   {
    "id": "slimefun:NTW_ADVANCED_NANOBOTS",

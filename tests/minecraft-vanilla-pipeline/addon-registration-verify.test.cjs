@@ -213,10 +213,10 @@ function integrationRepository() {
     const inputs = folder(), delivery = revision => ({ commit: revision, tree: git('rev-parse', revision + '^{tree}') });
     const run = (input = {}, ...extra) => {
         const file = path.join(inputs, 'input-' + fs.readdirSync(inputs).length + '.json');
-        const { tracks: given, ...rest } = input, chosen = given || tracks;
+        const { tracks: given, expected: expectedAt = expectedRoot, script: scriptAt = path.join(bio, 'scripts', 'addon-registration-verify.cjs'), ...rest } = input, chosen = given || tracks;
         fs.writeFileSync(file, JSON.stringify({ schema: 'OB-SF Integration Input 2', base, tracks: Object.fromEntries(Object.entries(chosen).map(([track, value]) => [track, typeof value === 'string' ? delivery(value) : value])), ...rest }));
         const own = extra.some(value => value.startsWith('--integration-sha256')) ? [] : ['--integration-sha256=' + sha(fs.readFileSync(file))];
-        return spawnSync(process.execPath, [path.join(bio, 'scripts', 'addon-registration-verify.cjs'), '--expected=' + expectedRoot, '--bundle=' + bundle, '--manifest-sha256=' + manifestOf(readBundle(bundle)), '--integration=' + file, ...own, ...extra.filter(Boolean)], { encoding: 'utf8', windowsHide: true });
+        return spawnSync(process.execPath, [scriptAt, '--expected=' + expectedAt, '--bundle=' + bundle, '--manifest-sha256=' + manifestOf(readBundle(bundle)), '--integration=' + file, ...own, ...extra.filter(Boolean)], { encoding: 'utf8', windowsHide: true });
     };
     return { root, expectedRoot, bundle, base, tracks, git, commit, write, run, inputs, sheets, delivery };
 }
@@ -256,6 +256,54 @@ test('the integrated command needs every track, addon and the fixed base', () =>
     assert.equal(made.run().status, 0);
     made.git('checkout', '-q', 'trackA');
     refused(made.run(), /軌 B 尚未整合進目前工作樹/);
+});
+
+const shortPath = value => { const run = spawnSync(process.env.ComSpec, ['/d', '/s', '/c', 'for %I in ("' + value + '") do @echo %~sI'], { encoding: 'utf8', windowsHide: true, windowsVerbatimArguments: true }); return run.stdout.trim(); };
+
+test('the worktree is recognised by its real directory, however its path is written', t => {
+    const made = integrationRepository(), long = fs.realpathSync.native(made.expectedRoot), entry = 'addon-registration-verify.cjs';
+    const spellings = [long];
+    if (process.platform === 'win32') {
+        spellings.push(long.toUpperCase(), long.toLowerCase());
+        const short = shortPath(long);
+        if (/~\d/.test(short)) spellings.push(short);
+        else t.diagnostic('此磁碟沒有 8.3 短路徑');
+        if (process.env.GITHUB_ACTIONS) assert.match(short, /~\d/);
+    }
+    for (const spelling of spellings) {
+        const run = made.run({ expected: spelling, script: path.join(path.dirname(long), 'scripts', entry) });
+        assert.equal(run.status, 0, spelling + run.stderr);
+    }
+    const fromScript = made.run({ expected: long, script: path.join(path.dirname(spellings.at(-1)), 'scripts', entry) });
+    assert.equal(fromScript.status, 0, fromScript.stderr);
+    const alias = path.join(folder(), 'alias');
+    fs.symlinkSync(long, alias, 'junction');
+    assert.equal(made.run({ expected: alias }).status, 0);
+});
+
+test('another worktree, a similar name, a nested folder or a linked folder is refused', () => {
+    const made = integrationRepository(), misplaced = /必須是整合工作樹的 BIO engine\/Addon Forward/;
+    const copy = path.join(folder(), 'second');
+    made.git('worktree', 'add', '-q', '--detach', copy, 'integration');
+    refused(made.run({ expected: path.join(copy, 'BIO engine', 'Addon Forward') }), /不在同一個整合工作樹/);
+    for (const place of [['BIO engine', 'Addon Forward 2'], ['BIO engine', 'Addon Forward', 'nested'], ['Addon Forward']]) {
+        const target = path.join(made.root, ...place);
+        const sheets = fs.readdirSync(made.expectedRoot);
+        fs.mkdirSync(target);
+        for (const name of sheets) fs.copyFileSync(path.join(made.expectedRoot, name), path.join(target, name));
+        refused(made.run({ expected: target }), misplaced);
+        fs.rmSync(target, { recursive: true });
+    }
+    assert.equal(made.run().status, 0);
+    const outside = path.join(folder(), 'outside');
+    fs.cpSync(made.expectedRoot, outside, { recursive: true });
+    fs.rmSync(made.expectedRoot, { recursive: true });
+    fs.symlinkSync(outside, made.expectedRoot, 'junction');
+    assert.equal(made.run().status, 1);
+    const { placementFailures } = require(path.join(scripts, 'lib/addon-integration.cjs'));
+    const place = expectedRoot => placementFailures({ expectedRoot, scriptRoot: path.join(made.root, 'BIO engine', 'scripts'), top: made.root, scriptTop: made.root });
+    assert.match(place(made.expectedRoot).join(), misplaced);
+    assert.match(place(path.join(made.root, 'missing')).join(), /無法確認/);
 });
 
 test('a delivery is accepted only as the track it was handed in for', () => {

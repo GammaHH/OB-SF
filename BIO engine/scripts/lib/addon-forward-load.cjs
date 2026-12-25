@@ -24,10 +24,10 @@ function compileExporter(folder) {
 
 function exportAst(classes, folder, name, repository, commit, prefix, strict = false) {
     const archive = path.join(folder, name + '.tar'), target = path.join(folder, name), output = path.join(folder, name + '.json');
-    run('git', ['-C', repository, 'archive', '--format=tar', '--output=' + archive, commit, '--', prefix]);
+    run('git', ['-C', repository, '-c', 'core.autocrlf=false', '-c', 'core.eol=lf', 'archive', '--format=tar', '--output=' + archive, commit, '--', prefix]);
     fs.mkdirSync(target);
     run(tar(), ['-xf', archive, '-C', target]);
-    run('java', ['-Dfile.encoding=UTF-8', '-cp', classes, 'AddonAstX', path.join(target, prefix), output, ...(strict ? ['strict'] : [])]);
+    run('java', ['-Dfile.encoding=UTF-8', '-Dline.separator=\n', '-cp', classes, 'AddonAstX', path.join(target, prefix), output, ...(strict ? ['strict'] : [])]);
     const bytes = fs.readFileSync(output);
     return { ast: JSON.parse(bytes.toString('utf8')), sha256: sha256(bytes) };
 }

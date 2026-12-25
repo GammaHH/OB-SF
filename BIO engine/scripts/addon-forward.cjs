@@ -13,7 +13,8 @@ const { createVm } = require(path.join(modules, 'addon_vm.js'));
 const { loadAdapters } = require(path.join(modules, 'addon_forward_adapters.js'));
 const { readBundle, bindBundle, expectationHead, registrationsSha256, bundleIdentity, bindConfig } = require(path.join(modules, 'addon_forward_evidence.js'));
 const { assemble, bindSnapshot } = require(path.join(modules, 'addon_forward_normalize.js'));
-const { extractProcesses } = require(path.join(modules, 'addon_forward_processes.js'));
+const { extractProcesses, methodHash } = require(path.join(modules, 'addon_forward_processes.js'));
+const { extractCoreRoutes, coreLocks, MULTIBLOCK_TAGS } = require(path.join(modules, 'addon_core_routes.js'));
 
 const { profiles: forwardProfiles, adapters } = loadAdapters();
 
@@ -58,7 +59,7 @@ function bindParity(profile, jarFile, parityFile) {
     return failures.length ? { bound: false, failures } : { bound: true, failures, level: level || 'JAR_SOURCE_PARITY_PARTIAL', notPackaged };
 }
 
-function referencedIds(items, processes) {
+function referencedIds(items, processes, constructions = [], routes = []) {
     const found = new Set(items.map(entry => entry.id));
     const add = value => {
         if (!value) return;
@@ -76,6 +77,8 @@ function referencedIds(items, processes) {
         if (process.machine) found.add(process.machine);
         [...process.inputs, ...process.outputs, ...(process.slots || [])].forEach(add);
     }
+    for (const cell of constructions.flatMap(entry => entry.cells)) found.add(cell.block);
+    for (const route of routes) [...route.inputs, ...route.outputs, ...route.machines].forEach(add);
     return found;
 }
 
@@ -88,7 +91,7 @@ function readStackSizes(profile, folder) {
 }
 
 function build({ addon, repositories, snapshotFile, bundleDirectory = null, pluginsRoot = null, materialFile, tagRoot, coreLanguage, jarFile, parityFile,
-    registry = { profiles: forwardProfiles, adapters }, loaded = null }) {
+    registry = { profiles: forwardProfiles, adapters }, loaded = null, locks = coreLocks }) {
     if (snapshotFile && bundleDirectory) throw new Error('--snapshot 與 --bundle 只能擇一');
     const profile = registry.profiles[addon];
     if (!profile) throw new Error('未知的附屬：' + addon);
@@ -117,6 +120,13 @@ function build({ addon, repositories, snapshotFile, bundleDirectory = null, plug
     const processing = extractProcesses({ vm, profile, adapter: registry.adapters[addon] || null, tags, snapshot: snapshotBinding.bound ? snapshot : null, materials,
         itemIds: new Set([...vm.coreItemIds(), ...foreignIds.keys(), ...assembled.items.map(entry => entry.id)]) });
 
+    const parity = record => (parityBinding.bound && !parityBinding.notPackaged.includes(record.source?.file) ? [parityBinding.level] : []);
+    for (const item of assembled.items) for (const recipe of item.recipes) recipe.evidence = [...recipe.evidence, ...parity(recipe)];
+    const { constructions, coreDerived } = extractCoreRoutes({ vm, profile, items: assembled.items, processes: processing.processes, snapshot: snapshotBinding.bound ? snapshot : null,
+        blockTags: () => readTags(tagRoot, MULTIBLOCK_TAGS.map(name => 'block/' + name)), methodHash, locks });
+    const matched = new Set(assembled.reconciliation.filter(entry => entry.status === 'MATCH').map(entry => entry.id));
+    for (const entry of constructions.entries) entry.evidence = [...entry.evidence, ...(matched.has(entry.itemId) ? ['REGISTRATION_VERIFIED'] : []), ...parity(entry)];
+
     const coreNames = coreLanguage ? readSF5ItemNames(fs.readFileSync(coreLanguage, 'utf8')) : new Map();
     const addonItems = new Map(assembled.items.map(entry => [entry.id, entry]));
     const zhTw = id => {
@@ -125,7 +135,7 @@ function build({ addon, repositories, snapshotFile, bundleDirectory = null, plug
         if (id.startsWith('minecraft:')) return vanilla.get(bare) || null;
         return addonItems.has(id) || foreignIds.has(id) ? null : coreNames.get(bare) || null;
     };
-    const referenced = referencedIds(assembled.items, processing.processes);
+    const referenced = referencedIds(assembled.items, processing.processes, constructions.entries, coreDerived.routes);
     const localization = [...referenced].sort().map(id => {
         const bare = id.slice(id.indexOf(':') + 1);
         const own = addonItems.get(id);
@@ -135,8 +145,6 @@ function build({ addon, repositories, snapshotFile, bundleDirectory = null, plug
             status: approved ? 'APPROVED_ZH_TW' : 'NEEDS_REVIEW' };
     });
 
-    const parity = record => (parityBinding.bound && !parityBinding.notPackaged.includes(record.source?.file) ? [parityBinding.level] : []);
-    for (const item of assembled.items) for (const recipe of item.recipes) recipe.evidence = [...recipe.evidence, ...parity(recipe)];
     const processes = processing.processes.map(process => ({ ...process,
         evidence: [...(process.evidence || ['SOURCE_VERIFIED']), ...parity(process)], execution: 'NOT_VERIFIED' }));
     const diagnostics = [...assembled.diagnostics, ...vm.diagnostics.filter(entry => !(entry.code === 'UNEVALUATED_STATEMENT' && UI_CALLS.test(entry.message)))];
@@ -159,6 +167,8 @@ function build({ addon, repositories, snapshotFile, bundleDirectory = null, plug
         processes,
         holds: processing.holds,
         delegated: processing.delegated,
+        constructions,
+        coreDerived,
         reconciliation: assembled.reconciliation,
         localization,
         recipeTypeKeys: [...new Set([...assembled.items.flatMap(item => item.recipes.map(recipe => recipe.sourceTypeKey)),
@@ -229,6 +239,23 @@ function report(result) {
         '## 沿用核心執行器（跨 Provider 對帳）',
         '',
         table(['裝置', '執行器類別', '覆寫方法', '設定', '限制'], result.delegated.map(entry => [entry.machine, entry.coreClass, entry.overrides.join(', '), JSON.stringify(entry.settings), (entry.limits || []).join('；')])),
+        '',
+        '## 多方塊建造資訊（不是配方，也不是加工消耗）',
+        '',
+        table(['物品', '用途', '觸發格', '方塊（格位：方塊）', '消耗'], result.constructions.entries.map(entry => [entry.itemId, entry.role, entry.trigger.cell,
+            entry.cells.map(cell => cell.index + ': ' + cell.block.slice(10)).join('、'), entry.consumption])),
+        '',
+        table(['未列入的結構', '代碼', '原因'], result.constructions.holds.map(hold => [hold.itemId, hold.code, hold.reason])),
+        '',
+        '## 核心電動機器衍生路線（依核心分派規則推導，未經實機驗證）',
+        '',
+        table(['產物', '材料', '來源設備', '機器（ticks）'], result.coreDerived.routes.map(route => [route.outputs.map(entry => entry.id + ' ×' + entry.qty).join('、'),
+            route.inputs.map(entry => entry.id + ' ×' + entry.qty).join('、'), route.derivedFrom.map(origin => origin.sourceMachine).join('、'),
+            route.machines.map(target => target.id + (target.ticks === undefined ? '' : ' (' + target.ticks + ')')).join('、')])),
+        '',
+        table(['未推導的來源', '代碼', '原因'], result.coreDerived.holds.map(hold => [hold.itemId || hold.group, hold.code, hold.reason])),
+        '',
+        table(['通用規則', '機器', '適用配方數', '排除'], result.coreDerived.generalRules.map(rule => [rule.rule, rule.machine || rule.machines.join('、'), rule.applicableRecipeIds?.length ?? '—', rule.excluded.length])),
         '',
         '## 診斷',
         '',
