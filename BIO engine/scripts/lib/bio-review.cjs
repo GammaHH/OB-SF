@@ -7,11 +7,30 @@ const { previewRoots } = require('./bio-preview-paths.cjs');
 const { checkDependencies, inspectPreferredDependencies } = require('./bio-dependency-check.cjs');
 const { makeTagSnapshotLookup, verifyTagGroup } = require('./tag-recipe-convergence.cjs');
 const { routeKeys } = require('../../BIO 相關模組/MC解析器模塊/bio/bio_update');
+const { bioIdentity } = require('../../BIO 相關模組/MC解析器模塊/bio/bio_inventory');
 const stableHash = value => createHash('sha256').update(value).digest('hex');
 const qualified = value => /^(?:#|[a-z0-9_.-]+:)/i.test(String(value));
 const key = value => String(value).replace(/\\/g, '/').replace(/\.md$/i, '').normalize('NFC').toLowerCase();
 
 const { formalRoots, isFormalPath, providerRecords } = require('../../BIO 相關模組/MC解析器模塊/bio/machine_recipe_mapping');
+
+function canonicalIdentity(metadata) {
+    const { kind, id } = bioIdentity(metadata);
+    return id && (kind === 'tag' ? '#' + id : id);
+}
+
+function ingredientTotals(ingredients) {
+    const options = value => value.kind === 'alternatives'
+        ? value.alternatives.flatMap(choice => options(choice).map(([id, qty]) => [id, qty * choice.qty]))
+        : value.kind === 'tag' && value.values?.length ? value.values.map(id => [id, 1])
+        : [[(value.kind === 'tag' ? '#' : '') + value.id, 1]];
+    const totals = new Map();
+    for (const ingredient of ingredients) {
+        const role = JSON.stringify(options(ingredient).map(option => JSON.stringify(option)).sort());
+        totals.set(role, (totals.get(role) || 0) + ingredient.qty);
+    }
+    return JSON.stringify([...totals].sort(([a], [b]) => a < b ? -1 : 1));
+}
 
 function walkMarkdown(root, folder, visit, recursive = true) {
     const directory = path.join(root, folder);
@@ -113,14 +132,15 @@ function reviewCandidates(plan, mapping, onIssue) {
         const id = metadata.minecraft_tag ? '#' + metadata.minecraft_tag : metadata.derived_group ||
             (metadata.type === 'mc-tag' ? 'tag:custom:' + metadata.id :
                 metadata.type.startsWith('mc-') ? 'minecraft:' + String(metadata.minecraft_id || metadata.id).replace(/^minecraft:/i, '') : 'sf:' + metadata.id);
-        index(ids, id, file);
-        const identity = metadata.type.startsWith('sf-') ? reader.pageIdentity(metadata)
+        const identity = canonicalIdentity(metadata) || id;
+        index(ids, identity, file);
+        const named = metadata.type.startsWith('sf-') ? reader.pageIdentity(metadata)
             : id.startsWith('minecraft:') && !metadata.minecraft_id ? id.toLowerCase() : id;
-        for (const name of new Set([id, identity])) index(canonical, name, file);
+        for (const name of new Set([id, named])) index(canonical, name, file);
         for (const name of [file, path.posix.basename(file), metadata.id, metadata.minecraft_id, ...[].concat(metadata.aliases || [])])
             if (!qualified(name)) index(aliases, name, file);
         if (!candidate) formal.set(file, stableHash(text));
-        nodes.set(file, { metadata, text, candidate, id });
+        nodes.set(file, { metadata, text, candidate, identity });
     }
     const staged = new Set(plan.entries.map(entry => key(entry.targetPath)));
     for (const root of roots) walkMarkdown(plan.root, root.folder, (file, text) => {
@@ -138,39 +158,26 @@ function reviewCandidates(plan, mapping, onIssue) {
     for (const [id, paths] of ids) if (paths.size > 1 && [...paths].some(file => staged.has(key(file)))) issue([...paths].join(' / '), 'DUPLICATE_ID', id, [...paths]);
     const repeated = new Set();
     function requireUnique(file, target) {
-        const id = nodes.get(target).id, paths = ids.get(key(id));
+        const id = nodes.get(target).identity, paths = ids.get(key(id));
         if (paths.size < 2 || repeated.has(file + '\0' + key(id))) return;
         repeated.add(file + '\0' + key(id));
         issue(file, 'DUPLICATE_ID', '材料或設備 ID 對應多份 BIO：' + id, [file, ...paths]);
     }
     function identityOf(name) {
         const metadata = nodes.get(resolve(name))?.metadata;
-        if (!metadata || reader.identityConflict(metadata)) return null;
-        if (metadata.minecraft_tag) return '#minecraft:' + metadata.minecraft_tag.replace(/^#?(?:minecraft:)?/, '');
-        if (metadata.derived_group) return metadata.derived_group;
-        if (metadata.type === 'mc-tag') return 'tag:custom:' + metadata.id;
-        if (metadata.type.startsWith('sf-')) return 'slimefun:' + String(metadata.id).replace(/^slimefun:/, '');
-        return 'minecraft:' + String(metadata.minecraft_id || metadata.id).replace(/^minecraft:/i, '').toLowerCase();
+        return !metadata || reader.identityConflict(metadata) ? null : canonicalIdentity(metadata);
     }
-    const sourceIds = ingredient => ingredient.kind === 'item' ? [ingredient.id]
-        : ingredient.kind === 'tag' ? ['#' + ingredient.id, ...(ingredient.values || [])] : ingredient.alternatives.flatMap(sourceIds);
-    function matchesSource(route, recipe) {
-        const expected = new Map(), found = new Map();
-        for (const ingredient of recipe.ingredients) {
-            const ids = sourceIds(ingredient), row = expected.get(ids.join()) || { ids: new Set(ids), qty: 0 };
-            row.qty += ingredient.qty;
-            expected.set(ids.join(), row);
-        }
-        let complete = true;
-        for (const ingredient of route.ingredients) {
-            const names = (ingredient.choices?.length ? ingredient.choices : [ingredient]).map(choice => choice.name), linked = names.filter(name => resolve(name));
-            if (linked.length < names.length) complete = false;
-            const identities = linked.map(identityOf);
-            const row = [...expected].find(([, value]) => identities.every(id => value.ids.has(id)));
-            if (!row) return false;
-            found.set(row[0], (found.get(row[0]) || 0) + ingredient.qty);
-        }
-        return !complete || [...expected].every(([id, row]) => found.get(id) === row.qty);
+    function matchesSource(route, ingredients) {
+        const linked = route.ingredients.map(ingredient => ingredient.choices?.length ? ingredient.choices : [ingredient]);
+        if (linked.flat().some(choice => !choice.rawId && !resolve(choice.name))) return true;
+        const tags = new Map(ingredients.filter(value => value.kind === 'tag').map(value => ['#' + value.id, value]));
+        const material = choice => {
+            const id = resolve(choice.name) ? identityOf(choice.name) : choice.name;
+            return { ...(tags.get(id) || { kind: 'item', id }), qty: choice.qty };
+        };
+        const found = route.ingredients.map((ingredient, index) => ingredient.choices?.length
+            ? { kind: 'alternatives', qty: ingredient.qty, alternatives: linked[index].map(material) } : material(ingredient));
+        return !route.ingredients.some(ingredient => ingredient.excludeSelf) && ingredientTotals(found) === ingredientTotals(ingredients);
     }
     const pending = [...plan.entries.map(entry => entry.targetPath)];
     const visited = new Set(), dependencies = new Map(), equipmentEdges = new Set();
@@ -254,7 +261,7 @@ function reviewCandidates(plan, mapping, onIssue) {
                     try {
                         if (!normalizedSources.has(evidence)) normalizedSources.set(evidence,require('./normalized-source.cjs').normalizedSource(JSON.parse(source)));
                         const registry = normalizedRegistry = normalizedSources.get(evidence);
-                        const itemId = metadata.type.startsWith('sf-') ? 'slimefun:' + metadata.id : metadata.minecraft_id;
+                        const itemId = metadata.type.startsWith('sf-') ? canonicalIdentity(metadata) : metadata.minecraft_id;
                         normalizedItem = registry.items.find(value => value.id === itemId);
                         if (!validSource || sources.get(evidence) !== candidate.draftMetadata.preview_registry_sha256 ||
                             registry.provider_id !== provider?.id || !normalizedItem) throw new Error('Normalized source hash／provider／物品身分不一致');
@@ -285,21 +292,12 @@ function reviewCandidates(plan, mapping, onIssue) {
                         !['SPECIAL', 'UNSUPPORTED', 'ERROR'].includes(recipe.status) && recipe.recipeKind !== 'external')
                         .map(recipe => [recipe.recipeId, recipe]));
                     const snapshotFor = makeTagSnapshotLookup(plan.root, normalizedRegistry.minecraftVersion);
-                    const materialId = name => resolve(name) ? identityOf(name) : /^minecraft:[a-z0-9_]+$/.test(name) ? name : null;
                     for (const route of routes.filter(value => value.sourceRecipeIds?.some(id => activeRecipes.has(id)))) {
                         const group = route.sourceRecipeIds.map(id => activeRecipes.get(id));
                         const proof = group.every(Boolean) && verifyTagGroup(group, snapshotFor);
                         const correct = proof && route.output === group[0].output &&
-                            route.ingredients.length === group[0].ingredients.length &&
-                            route.ingredients.every((ingredient, index) => {
-                                const expected = group[0].ingredients[index];
-                                if (ingredient.qty !== expected.qty || ingredient.excludeSelf) return false;
-                                if (index !== proof.index) return !ingredient.choices && materialId(ingredient.name) === expected.id;
-                                const choices = ingredient.choices || [];
-                                const ids = new Set(choices.map(choice => materialId(choice.name)));
-                                return choices.length === proof.members.length && choices.every(choice => choice.qty === 1) &&
-                                    proof.members.every(id => ids.has(id));
-                            });
+                            matchesSource(route, group[0].ingredients.map((ingredient, index) => index !== proof.index ? ingredient
+                                : { kind: 'alternatives', qty: proof.qty, alternatives: proof.members.map(id => ({ kind: 'item', id, qty: 1 })) }));
                         if (!correct) issue(file, 'NORMALIZED_TAG_GROUP_MISMATCH', 'Tag 成員、投入數量或來源配方不符：' + route.sourceRecipeIds[0]);
                     }
                     const manualExternal = !byId.size && routes.some(route =>
@@ -314,7 +312,7 @@ function reviewCandidates(plan, mapping, onIssue) {
                                 if (identityOf(route.machine) !== recipe.machineId)
                                     issue(file, 'NORMALIZED_MACHINE_LINK_MISMATCH', '設備連結須對應 ' + recipe.machineId + '（' + recipe.recipeId + '）');
                             }
-                            if (route && !(route.sourceRecipeIds?.length > 1) && !matchesSource(route, recipe))
+                            if (route && !(route.sourceRecipeIds?.length > 1) && !matchesSource(route, recipe.ingredients))
                                 issue(file, 'NORMALIZED_MATERIAL_LINK_MISMATCH', '材料連結的 BIO 身分或數量與來源配方不符：' + recipe.recipeId);
                         }
                     }

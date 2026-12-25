@@ -102,7 +102,7 @@ function insidePreview(root, relative, childFolder) {
 }
 
 function identity(metadata) {
-    if (metadata?.type?.startsWith('sf-') && metadata.id) return 'sf:' + metadata.id;
+    if (metadata?.type?.startsWith('sf-') && metadata.id) return 'sf:' + String(metadata.id).replace(/^slimefun:/, '');
     const explicitTag = metadata?.type === 'mc-tag';
     if ((explicitTag || metadata?.tag_identity === 'minecraft:item_tag') && metadata.minecraft_tag) return 'tag:' + String(metadata.minecraft_tag).replace(/^#/, '');
     if ((explicitTag || metadata?.tag_identity === 'obsf:derived_ingredient_group') && metadata.derived_group) return 'group:' + metadata.derived_group;
@@ -532,7 +532,7 @@ function preparePublication(root, manifestRelative, options = {}) {
     const checkDecision = createDecisionGate(root, manifest, currentInput);
     const standalone = options.central ? readStandalonePreviews(root)
         .filter(draft => !draft.metadata.preview_manifest || draft.metadata.preview_manifest === manifestRelative).map(draft => ({
-        identity: draft.metadata.type?.startsWith('sf-') ? 'sf:' + draft.metadata.id : identity(draft.metadata),
+        identity: identity(draft.metadata),
         kind: draft.metadata.type === 'mc-tag' ? 'tag' : 'item', targetPath: draft.metadata.publish_target,
         sourcePath: draft.source === 'plugin' && formalIndex.documents.some(value => value.path === draft.metadata.publish_target) ? draft.metadata.publish_target : null,
         status: draft.source === 'plugin' && formalIndex.documents.some(value => value.path === draft.metadata.publish_target) ? 'REVIEW' : 'NEW', draftSource: draft.source,
@@ -574,7 +574,7 @@ function preparePublication(root, manifestRelative, options = {}) {
         const preview = entry.draftSource ? insidePreview(root, entry.draftPath, entry.draftSource)
             : inside(root, slash(path.relative(root, path.resolve(batchDirectory, entry.previewFilename))), manifest.batchDirectory);
         const text = fs.readFileSync(preview, 'utf8'), metadata = parseFrontmatter(text);
-        const previewId = entry.draftSource && metadata?.type?.startsWith('sf-') ? 'sf:' + metadata.id : identity(metadata);
+        const previewId = identity(metadata);
         const allowedTypes = entry.kind === 'item'
             ? ['mc-item', 'mc-drop', ...(entry.draftSource ? ['sf-item', 'sf-drop', 'sf-GEO'] : [])]
             : ['mc-item', 'mc-tag'];

@@ -774,6 +774,143 @@ test('a Preview link must still lead to the only BIO of the source material or m
     }
 });
 
+function linkedFixture(t, recipes) {
+    const f = fixture(t), page = (type, fields) => '---\ntype: ' + type + '\n' + fields + '\n---\n# 合成/取得\n### 外部取得\n<!-- preferred -->\n- 外部取得：測試。\n';
+    f.write('Recipe Mapping Draft.md', mapping.replace('| TEST | 無/手動 | true |', '| TEST | 無/手動 | true |\n| BENCH | 工作桌 | true |')
+        .replace('| Slimefun4 | 無/手動 | 常規 | true |', '| Slimefun4 | 無/手動 | 常規 | true |\n| Slimefun4 | 工作桌 | 常規 | true |'));
+    const ingot = id => page('mc-item', 'id: ' + id.toUpperCase() + '_INGOT\nminecraft_id: minecraft:' + id + '_ingot');
+    const paths = { iron: 'MC-物品資料庫/鐵錠.md', gold: 'MC-物品資料庫/金錠.md', copper: 'MC-物品資料庫/銅錠.md' };
+    for (const [id, file] of Object.entries(paths)) f.write(file, ingot(id));
+    f.write('SF-Test/鐵板.md', page('sf-item', 'id: PLATE'));
+    f.write('SF-Test/工作桌.md', page('sf-item', 'id: BENCH'));
+    const registry = normalizedSource(source(...recipes));
+    f.decisions(decide(registry));
+    const rejects = (batch, expected, label) => {
+        const scan = f.accept(batch);
+        assert.equal(scan.status, 'BLOCKED', label);
+        assert.ok(codes(scan).some(code => expected.includes(code)), label + JSON.stringify(codes(scan)));
+        assert.throws(() => publishBIOBatch(f.root, batch.manifest, { central: true, write: true }));
+        assert.equal(f.exists(TARGET), false, label);
+    };
+    return { f, page, ingot, paths, registry, rejects, batch: () => f.generate(registry, 'links') };
+}
+
+test('the short and the full Slimefun ID are one identity for materials, machines and products', t => {
+    const plate = { ...recipe('recipe-a', 1), sourceType: 'BENCH', machine: undefined, machineId: 'slimefun:BENCH',
+        ingredients: [{ kind: 'item', id: 'slimefun:PLATE', qty: 2 }] };
+    for (const preferred of [true, false]) for (const id of ['slimefun:PLATE', 'slimefun:BENCH', 'PLATE', 'BENCH']) {
+        const { f, page, rejects, batch } = linkedFixture(t, preferred ? [plate] : [recipe('recipe-a', 4), { ...plate, recipeId: 'recipe-b' }]), made = batch();
+        f.write('SF-Test/重複.md', page('sf-item', 'id: ' + id));
+        rejects(made, ['DUPLICATE_ID'], id);
+    }
+    for (const id of ['CAN', 'slimefun:CAN']) {
+        const { f, page, rejects, batch } = linkedFixture(t, [plate]), made = batch();
+        f.write('SF-Test/重複.md', page('sf-item', 'id: ' + id));
+        rejects(made, ['PREFLIGHT_BLOCKED'], id);
+        assert.match(scanPublication(f.root, made.manifest).diagnostics[0].message, /正式身份位置已變更/);
+    }
+    const { f, page, batch, registry } = linkedFixture(t, [plate]);
+    f.write('SF-Test/鐵板.md', page('sf-item', 'id: slimefun:PLATE'));
+    f.write('SF-Test/工作桌.md', page('sf-item', 'id: slimefun:BENCH'));
+    f.write('SF-Test/甲.md', page('sf-item', 'id: SPARE'));
+    const made = batch();
+    f.write('SF-Test/乙.md', page('sf-item', 'id: slimefun:SPARE'));
+    f.publish(made);
+    fs.rmSync(path.join(f.root, 'SF-Test/乙.md'));
+    f.write(TARGET, f.read(TARGET).replace(/^id: .*$/m, 'id: slimefun:CAN'));
+    const wider = normalizedSource(source(plate, { ...plate, recipeId: 'recipe-b', output: 3 }));
+    f.decisions(decide(wider));
+    f.publish(f.generate(wider, 'full'));
+    assert.equal(routesIn(f.read(TARGET)).length, 2);
+    assert.match(f.read(TARGET), /^id: "?slimefun:CAN"?$/m);
+    assert.notEqual(registry.fingerprint, wider.fingerprint);
+});
+
+test('fixed materials and alternative groups are compared by identity with its quantity, never by position', t => {
+    const item = (id, qty) => ({ kind: 'item', id: 'minecraft:' + id + '_ingot', qty });
+    const any = (qty, ...alternatives) => ({ kind: 'alternatives', qty, alternatives });
+    const made = (...ingredients) => [{ ...recipe('recipe-a', 7), ingredients: [{ kind: 'item', id: 'slimefun:PLATE', qty: 7 }] }, { ...recipe('recipe-b', 1), ingredients }];
+    const first = any(1, item('iron', 1), item('gold', 3)), second = any(2, item('iron', 1), item('copper', 2)), fixed = item('iron', 5);
+    const swap = (a, b) => ({ f, paths, ingot }) => { f.write(paths[a], ingot(b)); f.write(paths[b], ingot(a)); };
+    const edit = (from, to) => ({ f }, batch) => {
+        const text = f.read(batch.previews[0]);
+        assert.equal(text.split(from).length, 2, from);
+        f.write(batch.previews[0], text.replace(from, () => to));
+    };
+    const row = (name, qty, depth = 1) => '\t'.repeat(depth) + '- [item:: [[MC-物品資料庫/' + name + '|' + name + ']]]' + (qty ? ' (qty:: ' + qty + ')' : '') + '\n';
+    const group = qty => '\t- **擇一材料** (qty:: ' + qty + ')\n';
+    const none = () => {}, permutations = [[first, second, fixed], [first, fixed, second], [second, first, fixed], [second, fixed, first], [fixed, first, second], [fixed, second, first]];
+    const valid = [...permutations.map(value => [value, none]), [[first, first], none], [[fixed, item('iron', 2)], none], [[any(2, item('iron', 3)), fixed], none],
+        [[item('iron', 2), item('gold', 2)], swap('iron', 'gold')], [[any(1, item('iron', 2), item('gold', 2))], swap('iron', 'gold')]];
+    const invalid = [[[first], swap('iron', 'gold')], [[first, second], swap('gold', 'copper')], [[fixed, item('gold', 2)], swap('iron', 'gold')], [[item('iron', 1), item('iron', 2), item('gold', 2)], swap('iron', 'gold')], [[any(1, item('iron', 1), item('gold', 1)), fixed], swap('iron', 'gold')],
+        [[any(1, item('iron', 1), item('copper', 1)), any(2, item('gold', 1), item('copper', 1))], swap('iron', 'gold')], ...permutations.map(value => [value, swap('iron', 'gold')]),
+        [[first], edit(row('金錠', 3, 2), row('金錠', 2, 2))], [[first], edit(row('金錠', 3, 2), row('金錠', 0, 2))], [[first], edit(row('金錠', 3, 2), '')],
+        [[first], edit(row('金錠', 3, 2), row('金錠', 3, 2) + row('銅錠', 0, 2))], [[first], edit(group(1), group(2))],
+        [[first, fixed], edit(group(1) + row('鐵錠', 0, 2) + row('金錠', 3, 2) + row('鐵錠', 5), group(5) + row('鐵錠', 0, 2) + row('金錠', 3, 2) + row('鐵錠', 1))],
+        [[first, fixed], edit(row('鐵錠', 5), '')], [[fixed], edit(row('鐵錠', 5), row('鐵錠', 5) + row('金錠', 1))],
+        [[first, second], edit(group(1), group(3))], [[any(2, item('iron', 3)), item('iron', 1)], edit(group(2), group(1))],
+        [[first], edit(row('鐵錠', 0, 2) + row('金錠', 3, 2), '\t\t- [item:: minecraft:gold_ingot]\n' + row('鐵錠', 3, 2))], [[fixed], edit(row('鐵錠', 5), '\t<!-- except self -->\n' + row('鐵錠', 5))]];
+    for (const [index, [ingredients, change]] of [...valid, ...invalid].entries()) {
+        const linked = linkedFixture(t, made(...ingredients)), batch = linked.batch(), label = index + JSON.stringify(ingredients);
+        change(linked, batch);
+        if (index < valid.length) linked.f.publish(batch);
+        else linked.rejects(batch, ['NORMALIZED_MATERIAL_LINK_MISMATCH', 'PREFLIGHT_BLOCKED'], label);
+    }
+
+    const planks = { kind: 'tag', id: 'minecraft:planks', values: ['minecraft:iron_ingot', 'minecraft:copper_ingot'], qty: 3 };
+    for (const paged of [true, false]) {
+        const { f, page, ingot, paths, rejects, batch } = linkedFixture(t, made(planks, fixed));
+        if (paged) f.write('MC-物品資料庫/木材.md', page('mc-item', 'id: PLANKS\nminecraft_tag: minecraft:planks\ntag_identity: minecraft:item_tag'));
+        const tagged = batch();
+        assert.equal(f.read(tagged.previews[0]).includes('木材'), paged);
+        if (!paged) f.write(paths.copper, ingot('stone'));
+        if (paged) assert.equal(f.accept(tagged).status, 'READY');
+        else rejects(tagged, ['NORMALIZED_MATERIAL_LINK_MISMATCH'], 'tag');
+    }
+    for (const missing of ['before', 'after']) {
+        const { f, paths, batch } = linkedFixture(t, made(first));
+        if (missing === 'before') fs.rmSync(path.join(f.root, paths.gold));
+        const unlinked = batch();
+        if (missing === 'after') fs.rmSync(path.join(f.root, paths.gold));
+        const found = codes(f.accept(unlinked));
+        assert.ok(found.includes(missing === 'before' ? 'RAW_ID_REVIEW' : 'UNRESOLVED_MATERIAL'), found.join());
+        assert.equal(found.includes('NORMALIZED_MATERIAL_LINK_MISMATCH'), false);
+    }
+
+    const { f, registry, batch } = linkedFixture(t, made(first, second, fixed));
+    f.publish(batch());
+    const formal = f.read(TARGET), rows = group(1) + row('鐵錠', 0, 2) + row('金錠', 3, 2) + group(2) + row('鐵錠', 0, 2) + row('銅錠', 2, 2) + row('鐵錠', 5);
+    assert.ok(formal.includes(rows));
+    f.write(TARGET, formal.replace(rows, () => row('鐵錠', 5) + group(2) + row('銅錠', 2, 2) + row('鐵錠', 0, 2) + group(1) + row('金錠', 3, 2) + row('鐵錠', 0, 2)));
+    loseReceipts(f);
+    const wider = normalizedSource(source(...registry.items[0].recipes, { ...registry.items[0].recipes[0], recipeId: 'recipe-c', output: 2 }));
+    f.decisions(decide(wider));
+    f.publish(f.generate(wider, 'reordered'));
+    assert.equal(routesIn(f.read(TARGET)).length, 3);
+});
+
+test('a converged Tag group is accepted in any row order and only with its exact members and materials', t => {
+    const files = { iron: 'MC-物品資料庫/鐵錠.md', oak: 'MC-物品資料庫/oak.md', birch: 'MC-物品資料庫/birch.md' };
+    for (const [a, b, expected] of [['oak', 'birch', false], ['iron', 'oak', true], ['iron', 'birch', true]]) {
+        const f = leafFixture(t), registry = f.leaves('leaf-', 16);
+        f.decisions(decide(registry, { recipeId: 'leaf-oak' }));
+        const batch = f.generate(registry, 'leaves', { recipeId: 'leaf-oak' }), text = f.read(files[a]);
+        f.write(files[a], f.read(files[b]));
+        f.write(files[b], text);
+        const scan = f.accept(batch);
+        assert.equal(codes(scan).includes('NORMALIZED_TAG_GROUP_MISMATCH'), expected, a + b);
+        assert.equal(scan.status, expected ? 'BLOCKED' : 'READY', a + b + JSON.stringify(codes(scan)));
+        if (expected) assert.throws(() => publishBIOBatch(f.root, batch.manifest, { central: true, write: true }));
+    }
+    const f = leafFixture(t);
+    f.publish(f.generate(f.leaves('leaf-', 16), 'first', { recipeId: 'leaf-oak' }));
+    const formal = f.read(TARGET), [block, iron, group] = formal.match(/(^\t- \[item::[^\n]*鐵錠[^\n]*\n)(^\t- \*\*擇一材料\*\*[^\n]*\n(?:^\t\t- [^\n]*\n){3})/m);
+    f.write(TARGET, formal.replace(block, () => group + iron));
+    loseReceipts(f);
+    f.publish(f.generate(f.leaves('leaf-', 16, recipe('recipe-c', 1)), 'reordered', { recipeId: 'leaf-oak' }));
+    assert.equal(routesIn(f.read(TARGET)).length, 2);
+});
+
 test('reopening a review after its own publication takes the current formal BIO as the baseline', t => {
     const f = fixture(t), file = '參考資料/new Normalized Recipes.json';
     f.publish(f.generate(normalizedSource(source(recipe('recipe-a', 4), recipe('recipe-b', 2))), 'first'));
