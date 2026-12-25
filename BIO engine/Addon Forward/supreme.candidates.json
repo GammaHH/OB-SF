@@ -7,13 +7,13 @@
     "layer": "addon",
     "name": "addon",
     "commit": "64e8819cc7f5c5e5b47f27d2acf63825427e33bd",
-    "astSha256": "c55b4280c3e02039a0c3925070d1eacf29064d95ce2053e6d84f9e867ce8a420"
+    "astSha256": "7de4a03951bd50c0495b1fa490f8442e8f6d50cea20563e3fd86cbcc1c1714b3"
    },
    {
     "layer": "core",
     "name": "core",
     "commit": "3d284a62778991708f69274e4830c464e4aa8589",
-    "astSha256": "98ea407e83bd7bfad5dd23e437c2bac491f59318bf718c6ebbf58a5b9960483f"
+    "astSha256": "ef42fc2381b98f19e4be4256c149a92edb4bae2ed4d7c9e2c0c116a1ad777c7b"
    }
   ],
   "snapshot": null,
@@ -31,7 +31,7 @@
   "jar": {
    "commit": "64e8819cc7f5c5e5b47f27d2acf63825427e33bd",
    "sha256": "b7c4086f8e79e43b3b54e43e29c725aaa7715e22f2b35d28cc9cf771fc97be3c",
-   "structuralParitySha256": "faec70e8e1edbf8712b36bfec53f80a77eca1057aa988cace4a31c6575465e7d"
+   "structuralParitySha256": "5224df11cc8c2c3f77c0e8f38cceffa712d6a00471269f187effe19aa01bdd3d"
   },
   "providerJars": {},
   "binding": {
@@ -134097,6 +134097,1517 @@
    "settings": {}
   }
  ],
+ "constructions": {
+  "schema": "OB-SF Addon Construction 1",
+  "entries": [
+   {
+    "itemId": "slimefun:SUPREME_MULTIBLOCK_CORE",
+    "provider": "supreme",
+    "role": "EQUIPMENT_CONSTRUCTION",
+    "layout": {
+     "plane": "VERTICAL_3X3",
+     "height": 3,
+     "width": 3,
+     "depth": 1,
+     "origin": "CENTRE_CELL_4",
+     "sideAxis": "side=1 為 facing 方向，side=-1 為其反方向"
+    },
+    "cells": [
+     {
+      "index": 0,
+      "row": "TOP",
+      "side": 1,
+      "y": 1,
+      "block": "minecraft:shroomlight",
+      "count": 1
+     },
+     {
+      "index": 1,
+      "row": "TOP",
+      "side": 0,
+      "y": 1,
+      "block": "minecraft:orange_stained_glass",
+      "count": 1
+     },
+     {
+      "index": 2,
+      "row": "TOP",
+      "side": -1,
+      "y": 1,
+      "block": "minecraft:shroomlight",
+      "count": 1
+     },
+     {
+      "index": 3,
+      "row": "MIDDLE",
+      "side": 1,
+      "y": 0,
+      "block": "minecraft:iron_bars",
+      "count": 1
+     },
+     {
+      "index": 4,
+      "row": "MIDDLE",
+      "side": 0,
+      "y": 0,
+      "block": "minecraft:iron_trapdoor",
+      "count": 1
+     },
+     {
+      "index": 5,
+      "row": "MIDDLE",
+      "side": -1,
+      "y": 0,
+      "block": "minecraft:iron_bars",
+      "count": 1
+     },
+     {
+      "index": 6,
+      "row": "BOTTOM",
+      "side": 1,
+      "y": -1,
+      "block": "minecraft:gold_block",
+      "count": 1
+     },
+     {
+      "index": 7,
+      "row": "BOTTOM",
+      "side": 0,
+      "y": -1,
+      "block": "minecraft:dispenser",
+      "count": 1
+     },
+     {
+      "index": 8,
+      "row": "BOTTOM",
+      "side": -1,
+      "y": -1,
+      "block": "minecraft:gold_block",
+      "count": 1
+     }
+    ],
+    "orientation": {
+     "facings": [
+      "NORTH",
+      "EAST",
+      "SOUTH",
+      "WEST"
+     ],
+     "symmetric": true
+    },
+    "trigger": {
+     "face": "SELF",
+     "cell": 4,
+     "action": "RIGHT_CLICK_MAIN_HAND"
+    },
+    "consumption": "NOT_CONSUMED_BY_CRAFTING",
+    "limits": [
+     "留空格不檢查方塊",
+     "結構比對只看方塊材質，不檢查朝向、樓梯上下或容器內容"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED",
+     "REGISTRATION_VERIFIED",
+     "JAR_SOURCE_PARITY_VERIFIED"
+    ],
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "repository": "Slimefun5/Supreme",
+     "commit": "64e8819cc7f5c5e5b47f27d2acf63825427e33bd",
+     "file": "com/github/relativobr/supreme/setup/SetupMultiBlockMachine.java",
+     "line": 12
+    }
+   },
+   {
+    "itemId": "slimefun:SUPREME_MULTIBLOCK_MAGICAL",
+    "provider": "supreme",
+    "role": "EQUIPMENT_CONSTRUCTION",
+    "layout": {
+     "plane": "VERTICAL_3X3",
+     "height": 3,
+     "width": 3,
+     "depth": 1,
+     "origin": "CENTRE_CELL_4",
+     "sideAxis": "side=1 為 facing 方向，side=-1 為其反方向"
+    },
+    "cells": [
+     {
+      "index": 0,
+      "row": "TOP",
+      "side": 1,
+      "y": 1,
+      "block": "minecraft:crying_obsidian",
+      "count": 1
+     },
+     {
+      "index": 1,
+      "row": "TOP",
+      "side": 0,
+      "y": 1,
+      "block": "minecraft:purple_stained_glass",
+      "count": 1
+     },
+     {
+      "index": 2,
+      "row": "TOP",
+      "side": -1,
+      "y": 1,
+      "block": "minecraft:crying_obsidian",
+      "count": 1
+     },
+     {
+      "index": 3,
+      "row": "MIDDLE",
+      "side": 1,
+      "y": 0,
+      "block": "minecraft:iron_bars",
+      "count": 1
+     },
+     {
+      "index": 4,
+      "row": "MIDDLE",
+      "side": 0,
+      "y": 0,
+      "block": "minecraft:iron_trapdoor",
+      "count": 1
+     },
+     {
+      "index": 5,
+      "row": "MIDDLE",
+      "side": -1,
+      "y": 0,
+      "block": "minecraft:iron_bars",
+      "count": 1
+     },
+     {
+      "index": 6,
+      "row": "BOTTOM",
+      "side": 1,
+      "y": -1,
+      "block": "minecraft:netherite_block",
+      "count": 1
+     },
+     {
+      "index": 7,
+      "row": "BOTTOM",
+      "side": 0,
+      "y": -1,
+      "block": "minecraft:dispenser",
+      "count": 1
+     },
+     {
+      "index": 8,
+      "row": "BOTTOM",
+      "side": -1,
+      "y": -1,
+      "block": "minecraft:netherite_block",
+      "count": 1
+     }
+    ],
+    "orientation": {
+     "facings": [
+      "NORTH",
+      "EAST",
+      "SOUTH",
+      "WEST"
+     ],
+     "symmetric": true
+    },
+    "trigger": {
+     "face": "SELF",
+     "cell": 4,
+     "action": "RIGHT_CLICK_MAIN_HAND"
+    },
+    "consumption": "NOT_CONSUMED_BY_CRAFTING",
+    "limits": [
+     "留空格不檢查方塊",
+     "結構比對只看方塊材質，不檢查朝向、樓梯上下或容器內容"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED",
+     "REGISTRATION_VERIFIED",
+     "JAR_SOURCE_PARITY_VERIFIED"
+    ],
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "repository": "Slimefun5/Supreme",
+     "commit": "64e8819cc7f5c5e5b47f27d2acf63825427e33bd",
+     "file": "com/github/relativobr/supreme/setup/SetupMultiBlockMachine.java",
+     "line": 14
+    }
+   },
+   {
+    "itemId": "slimefun:SUPREME_MULTIBLOCK_GEAR",
+    "provider": "supreme",
+    "role": "EQUIPMENT_CONSTRUCTION",
+    "layout": {
+     "plane": "VERTICAL_3X3",
+     "height": 3,
+     "width": 3,
+     "depth": 1,
+     "origin": "CENTRE_CELL_4",
+     "sideAxis": "side=1 為 facing 方向，side=-1 為其反方向"
+    },
+    "cells": [
+     {
+      "index": 0,
+      "row": "TOP",
+      "side": 1,
+      "y": 1,
+      "block": "minecraft:enchanting_table",
+      "count": 1
+     },
+     {
+      "index": 1,
+      "row": "TOP",
+      "side": 0,
+      "y": 1,
+      "block": "minecraft:dispenser",
+      "count": 1
+     },
+     {
+      "index": 2,
+      "row": "TOP",
+      "side": -1,
+      "y": 1,
+      "block": "minecraft:smithing_table",
+      "count": 1
+     },
+     {
+      "index": 3,
+      "row": "MIDDLE",
+      "side": 1,
+      "y": 0,
+      "block": "minecraft:blue_stained_glass_pane",
+      "count": 1
+     },
+     {
+      "index": 4,
+      "row": "MIDDLE",
+      "side": 0,
+      "y": 0,
+      "block": "minecraft:anvil",
+      "count": 1
+     },
+     {
+      "index": 5,
+      "row": "MIDDLE",
+      "side": -1,
+      "y": 0,
+      "block": "minecraft:red_stained_glass_pane",
+      "count": 1
+     },
+     {
+      "index": 6,
+      "row": "BOTTOM",
+      "side": 1,
+      "y": -1,
+      "block": "minecraft:blue_stained_glass_pane",
+      "count": 1
+     },
+     {
+      "index": 7,
+      "row": "BOTTOM",
+      "side": 0,
+      "y": -1,
+      "block": "minecraft:blast_furnace",
+      "count": 1
+     },
+     {
+      "index": 8,
+      "row": "BOTTOM",
+      "side": -1,
+      "y": -1,
+      "block": "minecraft:red_stained_glass_pane",
+      "count": 1
+     }
+    ],
+    "orientation": {
+     "facings": [
+      "NORTH",
+      "EAST",
+      "SOUTH",
+      "WEST"
+     ],
+     "symmetric": false
+    },
+    "trigger": {
+     "face": "SELF",
+     "cell": 4,
+     "action": "RIGHT_CLICK_MAIN_HAND"
+    },
+    "consumption": "NOT_CONSUMED_BY_CRAFTING",
+    "limits": [
+     "留空格不檢查方塊",
+     "結構比對只看方塊材質，不檢查朝向、樓梯上下或容器內容"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED",
+     "REGISTRATION_VERIFIED",
+     "JAR_SOURCE_PARITY_VERIFIED"
+    ],
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "repository": "Slimefun5/Supreme",
+     "commit": "64e8819cc7f5c5e5b47f27d2acf63825427e33bd",
+     "file": "com/github/relativobr/supreme/setup/SetupMultiBlockMachine.java",
+     "line": 16
+    }
+   }
+  ],
+  "holds": []
+ },
+ "coreDerived": {
+  "schema": "OB-SF Addon Core Derived 1",
+  "coreCommit": "3d284a62778991708f69274e4830c464e4aa8589",
+  "routes": [
+   {
+    "routeId": "core-route-12b22d935f820322d0e09994",
+    "machineIdentifier": "ELECTRIC_SMELTERY",
+    "direction": "FORWARD",
+    "recipeProvider": "supreme",
+    "derivedFrom": [
+     {
+      "itemId": "slimefun:SUPREME_ALLOY_ADAMANTIUM",
+      "recipeId": "recipe-31e0d36ff323cf9d6b799416",
+      "recipeType": "slimefun:smeltery",
+      "sourceMachine": "slimefun:SMELTERY",
+      "registrationEvidence": [
+       "SOURCE_VERIFIED",
+       "REGISTRATION_VERIFIED",
+       "JAR_SOURCE_PARITY_VERIFIED"
+      ]
+     }
+    ],
+    "inputs": [
+     {
+      "id": "slimefun:ALUMINUM_DUST",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:REINFORCED_ALLOY_INGOT",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:ALUMINUM_INGOT",
+      "qty": 1,
+      "consumed": true
+     }
+    ],
+    "outputs": [
+     {
+      "id": "slimefun:SUPREME_ALLOY_ADAMANTIUM",
+      "qty": 1
+     }
+    ],
+    "machines": [
+     {
+      "id": "slimefun:ELECTRIC_SMELTERY",
+      "provider": "slimefun5",
+      "speed": 1,
+      "energyPerTick": 10,
+      "inputSlots": 6,
+      "ticks": 24
+     },
+     {
+      "id": "slimefun:ELECTRIC_SMELTERY_2",
+      "provider": "slimefun5",
+      "speed": 3,
+      "energyPerTick": 20,
+      "inputSlots": 6,
+      "ticks": 8
+     }
+    ],
+    "baseSeconds": 12,
+    "matching": "SIMILAR_STACK_FIRST_MATCH",
+    "conditions": [
+     "來源物品、來源設備 slimefun:SMELTERY 與目標機器皆啟用",
+     "配方依材料數由多到少比對"
+    ],
+    "limits": [
+     "其他附屬以程式直接加入的同材料配方未比對"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "registration": "NOT_VERIFIED",
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "repository": "Slimefun5/Supreme",
+     "commit": "64e8819cc7f5c5e5b47f27d2acf63825427e33bd",
+     "file": "com/github/relativobr/supreme/util/RegisterItem.java",
+     "line": 30
+    }
+   },
+   {
+    "routeId": "core-route-b6da92e7e24936752879b4d8",
+    "machineIdentifier": "ELECTRIC_SMELTERY",
+    "direction": "FORWARD",
+    "recipeProvider": "supreme",
+    "derivedFrom": [
+     {
+      "itemId": "slimefun:SUPREME_ALLOY_AURUM",
+      "recipeId": "recipe-bdbbd83fec72c2abf3b12c96",
+      "recipeType": "slimefun:smeltery",
+      "sourceMachine": "slimefun:SMELTERY",
+      "registrationEvidence": [
+       "SOURCE_VERIFIED",
+       "REGISTRATION_VERIFIED",
+       "JAR_SOURCE_PARITY_VERIFIED"
+      ]
+     }
+    ],
+    "inputs": [
+     {
+      "id": "slimefun:GOLD_DUST",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:COBALT_INGOT",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:GOLD_24K",
+      "qty": 1,
+      "consumed": true
+     }
+    ],
+    "outputs": [
+     {
+      "id": "slimefun:SUPREME_ALLOY_AURUM",
+      "qty": 1
+     }
+    ],
+    "machines": [
+     {
+      "id": "slimefun:ELECTRIC_SMELTERY",
+      "provider": "slimefun5",
+      "speed": 1,
+      "energyPerTick": 10,
+      "inputSlots": 6,
+      "ticks": 24
+     },
+     {
+      "id": "slimefun:ELECTRIC_SMELTERY_2",
+      "provider": "slimefun5",
+      "speed": 3,
+      "energyPerTick": 20,
+      "inputSlots": 6,
+      "ticks": 8
+     }
+    ],
+    "baseSeconds": 12,
+    "matching": "SIMILAR_STACK_FIRST_MATCH",
+    "conditions": [
+     "來源物品、來源設備 slimefun:SMELTERY 與目標機器皆啟用",
+     "配方依材料數由多到少比對"
+    ],
+    "limits": [
+     "其他附屬以程式直接加入的同材料配方未比對"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "registration": "NOT_VERIFIED",
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "repository": "Slimefun5/Supreme",
+     "commit": "64e8819cc7f5c5e5b47f27d2acf63825427e33bd",
+     "file": "com/github/relativobr/supreme/util/RegisterItem.java",
+     "line": 30
+    }
+   },
+   {
+    "routeId": "core-route-c53c2f9cc83c4c455e188942",
+    "machineIdentifier": "ELECTRIC_SMELTERY",
+    "direction": "FORWARD",
+    "recipeProvider": "supreme",
+    "derivedFrom": [
+     {
+      "itemId": "slimefun:SUPREME_ALLOY_IRIDIUM",
+      "recipeId": "recipe-3124c60b4879875c66d07723",
+      "recipeType": "slimefun:smeltery",
+      "sourceMachine": "slimefun:SMELTERY",
+      "registrationEvidence": [
+       "SOURCE_VERIFIED",
+       "REGISTRATION_VERIFIED",
+       "JAR_SOURCE_PARITY_VERIFIED"
+      ]
+     }
+    ],
+    "inputs": [
+     {
+      "id": "slimefun:SILVER_DUST",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:BILLON_INGOT",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:SILVER_INGOT",
+      "qty": 1,
+      "consumed": true
+     }
+    ],
+    "outputs": [
+     {
+      "id": "slimefun:SUPREME_ALLOY_IRIDIUM",
+      "qty": 1
+     }
+    ],
+    "machines": [
+     {
+      "id": "slimefun:ELECTRIC_SMELTERY",
+      "provider": "slimefun5",
+      "speed": 1,
+      "energyPerTick": 10,
+      "inputSlots": 6,
+      "ticks": 24
+     },
+     {
+      "id": "slimefun:ELECTRIC_SMELTERY_2",
+      "provider": "slimefun5",
+      "speed": 3,
+      "energyPerTick": 20,
+      "inputSlots": 6,
+      "ticks": 8
+     }
+    ],
+    "baseSeconds": 12,
+    "matching": "SIMILAR_STACK_FIRST_MATCH",
+    "conditions": [
+     "來源物品、來源設備 slimefun:SMELTERY 與目標機器皆啟用",
+     "配方依材料數由多到少比對"
+    ],
+    "limits": [
+     "其他附屬以程式直接加入的同材料配方未比對"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "registration": "NOT_VERIFIED",
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "repository": "Slimefun5/Supreme",
+     "commit": "64e8819cc7f5c5e5b47f27d2acf63825427e33bd",
+     "file": "com/github/relativobr/supreme/util/RegisterItem.java",
+     "line": 30
+    }
+   },
+   {
+    "routeId": "core-route-865f8abe0dff4c69634fa0ad",
+    "machineIdentifier": "ELECTRIC_SMELTERY",
+    "direction": "FORWARD",
+    "recipeProvider": "supreme",
+    "derivedFrom": [
+     {
+      "itemId": "slimefun:SUPREME_ALLOY_MANGANESE",
+      "recipeId": "recipe-6e753ea11a8e344e4f0e8bd5",
+      "recipeType": "slimefun:smeltery",
+      "sourceMachine": "slimefun:SMELTERY",
+      "registrationEvidence": [
+       "SOURCE_VERIFIED",
+       "REGISTRATION_VERIFIED",
+       "JAR_SOURCE_PARITY_VERIFIED"
+      ]
+     }
+    ],
+    "inputs": [
+     {
+      "id": "slimefun:MAGNESIUM_DUST",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:DURALUMIN_INGOT",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:MAGNESIUM_INGOT",
+      "qty": 1,
+      "consumed": true
+     }
+    ],
+    "outputs": [
+     {
+      "id": "slimefun:SUPREME_ALLOY_MANGANESE",
+      "qty": 1
+     }
+    ],
+    "machines": [
+     {
+      "id": "slimefun:ELECTRIC_SMELTERY",
+      "provider": "slimefun5",
+      "speed": 1,
+      "energyPerTick": 10,
+      "inputSlots": 6,
+      "ticks": 24
+     },
+     {
+      "id": "slimefun:ELECTRIC_SMELTERY_2",
+      "provider": "slimefun5",
+      "speed": 3,
+      "energyPerTick": 20,
+      "inputSlots": 6,
+      "ticks": 8
+     }
+    ],
+    "baseSeconds": 12,
+    "matching": "SIMILAR_STACK_FIRST_MATCH",
+    "conditions": [
+     "來源物品、來源設備 slimefun:SMELTERY 與目標機器皆啟用",
+     "配方依材料數由多到少比對"
+    ],
+    "limits": [
+     "其他附屬以程式直接加入的同材料配方未比對"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "registration": "NOT_VERIFIED",
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "repository": "Slimefun5/Supreme",
+     "commit": "64e8819cc7f5c5e5b47f27d2acf63825427e33bd",
+     "file": "com/github/relativobr/supreme/util/RegisterItem.java",
+     "line": 30
+    }
+   },
+   {
+    "routeId": "core-route-dd91751b9666a23669b599a5",
+    "machineIdentifier": "ELECTRIC_SMELTERY",
+    "direction": "FORWARD",
+    "recipeProvider": "supreme",
+    "derivedFrom": [
+     {
+      "itemId": "slimefun:SUPREME_ALLOY_PLATINUM",
+      "recipeId": "recipe-23bd0f257ad7d7c44f51a21c",
+      "recipeType": "slimefun:smeltery",
+      "sourceMachine": "slimefun:SMELTERY",
+      "registrationEvidence": [
+       "SOURCE_VERIFIED",
+       "REGISTRATION_VERIFIED",
+       "JAR_SOURCE_PARITY_VERIFIED"
+      ]
+     }
+    ],
+    "inputs": [
+     {
+      "id": "slimefun:LEAD_DUST",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:BRASS_INGOT",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:LEAD_INGOT",
+      "qty": 1,
+      "consumed": true
+     }
+    ],
+    "outputs": [
+     {
+      "id": "slimefun:SUPREME_ALLOY_PLATINUM",
+      "qty": 1
+     }
+    ],
+    "machines": [
+     {
+      "id": "slimefun:ELECTRIC_SMELTERY",
+      "provider": "slimefun5",
+      "speed": 1,
+      "energyPerTick": 10,
+      "inputSlots": 6,
+      "ticks": 24
+     },
+     {
+      "id": "slimefun:ELECTRIC_SMELTERY_2",
+      "provider": "slimefun5",
+      "speed": 3,
+      "energyPerTick": 20,
+      "inputSlots": 6,
+      "ticks": 8
+     }
+    ],
+    "baseSeconds": 12,
+    "matching": "SIMILAR_STACK_FIRST_MATCH",
+    "conditions": [
+     "來源物品、來源設備 slimefun:SMELTERY 與目標機器皆啟用",
+     "配方依材料數由多到少比對"
+    ],
+    "limits": [
+     "其他附屬以程式直接加入的同材料配方未比對"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "registration": "NOT_VERIFIED",
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "repository": "Slimefun5/Supreme",
+     "commit": "64e8819cc7f5c5e5b47f27d2acf63825427e33bd",
+     "file": "com/github/relativobr/supreme/util/RegisterItem.java",
+     "line": 30
+    }
+   },
+   {
+    "routeId": "core-route-73fefa8a4e80177e87f28a47",
+    "machineIdentifier": "ELECTRIC_SMELTERY",
+    "direction": "FORWARD",
+    "recipeProvider": "supreme",
+    "derivedFrom": [
+     {
+      "itemId": "slimefun:SUPREME_ALLOY_TITANIUM",
+      "recipeId": "recipe-b3db9d2302075251179d9d28",
+      "recipeType": "slimefun:smeltery",
+      "sourceMachine": "slimefun:SMELTERY",
+      "registrationEvidence": [
+       "SOURCE_VERIFIED",
+       "REGISTRATION_VERIFIED",
+       "JAR_SOURCE_PARITY_VERIFIED"
+      ]
+     }
+    ],
+    "inputs": [
+     {
+      "id": "slimefun:TIN_DUST",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:DAMASCUS_STEEL_INGOT",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:TIN_INGOT",
+      "qty": 1,
+      "consumed": true
+     }
+    ],
+    "outputs": [
+     {
+      "id": "slimefun:SUPREME_ALLOY_TITANIUM",
+      "qty": 1
+     }
+    ],
+    "machines": [
+     {
+      "id": "slimefun:ELECTRIC_SMELTERY",
+      "provider": "slimefun5",
+      "speed": 1,
+      "energyPerTick": 10,
+      "inputSlots": 6,
+      "ticks": 24
+     },
+     {
+      "id": "slimefun:ELECTRIC_SMELTERY_2",
+      "provider": "slimefun5",
+      "speed": 3,
+      "energyPerTick": 20,
+      "inputSlots": 6,
+      "ticks": 8
+     }
+    ],
+    "baseSeconds": 12,
+    "matching": "SIMILAR_STACK_FIRST_MATCH",
+    "conditions": [
+     "來源物品、來源設備 slimefun:SMELTERY 與目標機器皆啟用",
+     "配方依材料數由多到少比對"
+    ],
+    "limits": [
+     "其他附屬以程式直接加入的同材料配方未比對"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "registration": "NOT_VERIFIED",
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "repository": "Slimefun5/Supreme",
+     "commit": "64e8819cc7f5c5e5b47f27d2acf63825427e33bd",
+     "file": "com/github/relativobr/supreme/util/RegisterItem.java",
+     "line": 30
+    }
+   },
+   {
+    "routeId": "core-route-011118fa8a7b5729befe324a",
+    "machineIdentifier": "ELECTRIC_SMELTERY",
+    "direction": "FORWARD",
+    "recipeProvider": "supreme",
+    "derivedFrom": [
+     {
+      "itemId": "slimefun:SUPREME_ALLOY_ZIRCONIUM",
+      "recipeId": "recipe-b3f6d8d34171a20c2592094e",
+      "recipeType": "slimefun:smeltery",
+      "sourceMachine": "slimefun:SMELTERY",
+      "registrationEvidence": [
+       "SOURCE_VERIFIED",
+       "REGISTRATION_VERIFIED",
+       "JAR_SOURCE_PARITY_VERIFIED"
+      ]
+     }
+    ],
+    "inputs": [
+     {
+      "id": "slimefun:ZINC_DUST",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:SOLDER_INGOT",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:ZINC_INGOT",
+      "qty": 1,
+      "consumed": true
+     }
+    ],
+    "outputs": [
+     {
+      "id": "slimefun:SUPREME_ALLOY_ZIRCONIUM",
+      "qty": 1
+     }
+    ],
+    "machines": [
+     {
+      "id": "slimefun:ELECTRIC_SMELTERY",
+      "provider": "slimefun5",
+      "speed": 1,
+      "energyPerTick": 10,
+      "inputSlots": 6,
+      "ticks": 24
+     },
+     {
+      "id": "slimefun:ELECTRIC_SMELTERY_2",
+      "provider": "slimefun5",
+      "speed": 3,
+      "energyPerTick": 20,
+      "inputSlots": 6,
+      "ticks": 8
+     }
+    ],
+    "baseSeconds": 12,
+    "matching": "SIMILAR_STACK_FIRST_MATCH",
+    "conditions": [
+     "來源物品、來源設備 slimefun:SMELTERY 與目標機器皆啟用",
+     "配方依材料數由多到少比對"
+    ],
+    "limits": [
+     "其他附屬以程式直接加入的同材料配方未比對"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "registration": "NOT_VERIFIED",
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "repository": "Slimefun5/Supreme",
+     "commit": "64e8819cc7f5c5e5b47f27d2acf63825427e33bd",
+     "file": "com/github/relativobr/supreme/util/RegisterItem.java",
+     "line": 30
+    }
+   },
+   {
+    "routeId": "core-route-844b3f0e01e8de0f9a72a08e",
+    "machineIdentifier": "ELECTRIC_ORE_GRINDER",
+    "direction": "FORWARD",
+    "recipeProvider": "supreme",
+    "derivedFrom": [
+     {
+      "itemId": "slimefun:SUPREME_DUST_AMETHYST",
+      "recipeId": "recipe-5815e383c7423e84bbaa19c5",
+      "recipeType": "slimefun:grind_stone",
+      "sourceMachine": "slimefun:GRIND_STONE",
+      "registrationEvidence": [
+       "SOURCE_VERIFIED",
+       "REGISTRATION_VERIFIED",
+       "JAR_SOURCE_PARITY_VERIFIED"
+      ]
+     }
+    ],
+    "inputs": [
+     {
+      "id": "minecraft:amethyst_shard",
+      "qty": 1,
+      "consumed": true
+     }
+    ],
+    "outputs": [
+     {
+      "id": "slimefun:SUPREME_DUST_AMETHYST",
+      "qty": 4
+     }
+    ],
+    "machines": [
+     {
+      "id": "slimefun:ELECTRIC_ORE_GRINDER",
+      "provider": "slimefun5",
+      "speed": 1,
+      "energyPerTick": 6,
+      "inputSlots": 2,
+      "ticks": 8
+     },
+     {
+      "id": "slimefun:ELECTRIC_ORE_GRINDER_2",
+      "provider": "slimefun5",
+      "speed": 4,
+      "energyPerTick": 15,
+      "inputSlots": 2,
+      "ticks": 2
+     },
+     {
+      "id": "slimefun:ELECTRIC_ORE_GRINDER_3",
+      "provider": "slimefun5",
+      "speed": 10,
+      "energyPerTick": 45,
+      "inputSlots": 2,
+      "ticks": 0
+     }
+    ],
+    "baseSeconds": 4,
+    "matching": "SIMILAR_STACK_FIRST_MATCH",
+    "conditions": [
+     "來源物品、來源設備 slimefun:GRIND_STONE 與目標機器皆啟用"
+    ],
+    "limits": [
+     "其他附屬以程式直接加入的同材料配方未比對",
+     "options.legacy-ore-grinder 為 true（核心預設）時依載入順序比對，否則先比輸入數量"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "registration": "NOT_VERIFIED",
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "repository": "Slimefun5/Supreme",
+     "commit": "64e8819cc7f5c5e5b47f27d2acf63825427e33bd",
+     "file": "com/github/relativobr/supreme/util/RegisterItem.java",
+     "line": 68
+    }
+   },
+   {
+    "routeId": "core-route-f8ade4124f511859e523ad98",
+    "machineIdentifier": "ELECTRIC_ORE_GRINDER",
+    "direction": "FORWARD",
+    "recipeProvider": "supreme",
+    "derivedFrom": [
+     {
+      "itemId": "slimefun:SUPREME_DUST_GLOW_INK",
+      "recipeId": "recipe-e2af0c3c36503a739879589a",
+      "recipeType": "slimefun:grind_stone",
+      "sourceMachine": "slimefun:GRIND_STONE",
+      "registrationEvidence": [
+       "SOURCE_VERIFIED",
+       "REGISTRATION_VERIFIED",
+       "JAR_SOURCE_PARITY_VERIFIED"
+      ]
+     }
+    ],
+    "inputs": [
+     {
+      "id": "minecraft:glow_ink_sac",
+      "qty": 1,
+      "consumed": true
+     }
+    ],
+    "outputs": [
+     {
+      "id": "slimefun:SUPREME_DUST_GLOW_INK",
+      "qty": 4
+     }
+    ],
+    "machines": [
+     {
+      "id": "slimefun:ELECTRIC_ORE_GRINDER",
+      "provider": "slimefun5",
+      "speed": 1,
+      "energyPerTick": 6,
+      "inputSlots": 2,
+      "ticks": 8
+     },
+     {
+      "id": "slimefun:ELECTRIC_ORE_GRINDER_2",
+      "provider": "slimefun5",
+      "speed": 4,
+      "energyPerTick": 15,
+      "inputSlots": 2,
+      "ticks": 2
+     },
+     {
+      "id": "slimefun:ELECTRIC_ORE_GRINDER_3",
+      "provider": "slimefun5",
+      "speed": 10,
+      "energyPerTick": 45,
+      "inputSlots": 2,
+      "ticks": 0
+     }
+    ],
+    "baseSeconds": 4,
+    "matching": "SIMILAR_STACK_FIRST_MATCH",
+    "conditions": [
+     "來源物品、來源設備 slimefun:GRIND_STONE 與目標機器皆啟用"
+    ],
+    "limits": [
+     "其他附屬以程式直接加入的同材料配方未比對",
+     "options.legacy-ore-grinder 為 true（核心預設）時依載入順序比對，否則先比輸入數量"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "registration": "NOT_VERIFIED",
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "repository": "Slimefun5/Supreme",
+     "commit": "64e8819cc7f5c5e5b47f27d2acf63825427e33bd",
+     "file": "com/github/relativobr/supreme/util/RegisterItem.java",
+     "line": 68
+    }
+   },
+   {
+    "routeId": "core-route-058bfe144dfb4b56cfcf7a83",
+    "machineIdentifier": "ELECTRIC_ORE_GRINDER",
+    "direction": "FORWARD",
+    "recipeProvider": "supreme",
+    "derivedFrom": [
+     {
+      "itemId": "slimefun:SUPREME_DUST_NETHERITE",
+      "recipeId": "recipe-13293ea1c265088d7f735372",
+      "recipeType": "slimefun:grind_stone",
+      "sourceMachine": "slimefun:GRIND_STONE",
+      "registrationEvidence": [
+       "SOURCE_VERIFIED",
+       "REGISTRATION_VERIFIED",
+       "JAR_SOURCE_PARITY_VERIFIED"
+      ]
+     }
+    ],
+    "inputs": [
+     {
+      "id": "minecraft:netherite_ingot",
+      "qty": 1,
+      "consumed": true
+     }
+    ],
+    "outputs": [
+     {
+      "id": "slimefun:SUPREME_DUST_NETHERITE",
+      "qty": 4
+     }
+    ],
+    "machines": [
+     {
+      "id": "slimefun:ELECTRIC_ORE_GRINDER",
+      "provider": "slimefun5",
+      "speed": 1,
+      "energyPerTick": 6,
+      "inputSlots": 2,
+      "ticks": 8
+     },
+     {
+      "id": "slimefun:ELECTRIC_ORE_GRINDER_2",
+      "provider": "slimefun5",
+      "speed": 4,
+      "energyPerTick": 15,
+      "inputSlots": 2,
+      "ticks": 2
+     },
+     {
+      "id": "slimefun:ELECTRIC_ORE_GRINDER_3",
+      "provider": "slimefun5",
+      "speed": 10,
+      "energyPerTick": 45,
+      "inputSlots": 2,
+      "ticks": 0
+     }
+    ],
+    "baseSeconds": 4,
+    "matching": "SIMILAR_STACK_FIRST_MATCH",
+    "conditions": [
+     "來源物品、來源設備 slimefun:GRIND_STONE 與目標機器皆啟用"
+    ],
+    "limits": [
+     "其他附屬以程式直接加入的同材料配方未比對",
+     "options.legacy-ore-grinder 為 true（核心預設）時依載入順序比對，否則先比輸入數量"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "registration": "NOT_VERIFIED",
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "repository": "Slimefun5/Supreme",
+     "commit": "64e8819cc7f5c5e5b47f27d2acf63825427e33bd",
+     "file": "com/github/relativobr/supreme/util/RegisterItem.java",
+     "line": 68
+    }
+   },
+   {
+    "routeId": "core-route-fd58e5e0331538bd01ffc716",
+    "machineIdentifier": "ELECTRIC_SMELTERY",
+    "direction": "FORWARD",
+    "recipeProvider": "supreme",
+    "derivedFrom": [
+     {
+      "itemId": "slimefun:SUPREME_THORNERITE",
+      "recipeId": "recipe-f3be43568752cf1e8def1133",
+      "recipeType": "slimefun:smeltery",
+      "sourceMachine": "slimefun:SMELTERY",
+      "registrationEvidence": [
+       "SOURCE_VERIFIED",
+       "REGISTRATION_VERIFIED",
+       "JAR_SOURCE_PARITY_VERIFIED"
+      ]
+     }
+    ],
+    "inputs": [
+     {
+      "id": "slimefun:SUPREME_THORNIUM_INGOT",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:SUPREME_ALLOY_ADAMANTIUM",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:SUPREME_ALLOY_IRIDIUM",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:SUPREME_ALLOY_PLATINUM",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:SUPREME_ALLOY_TITANIUM",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:SUPREME_ALLOY_ZIRCONIUM",
+      "qty": 1,
+      "consumed": true
+     }
+    ],
+    "outputs": [
+     {
+      "id": "slimefun:SUPREME_THORNERITE",
+      "qty": 1
+     }
+    ],
+    "machines": [
+     {
+      "id": "slimefun:ELECTRIC_SMELTERY",
+      "provider": "slimefun5",
+      "speed": 1,
+      "energyPerTick": 10,
+      "inputSlots": 6,
+      "ticks": 24
+     },
+     {
+      "id": "slimefun:ELECTRIC_SMELTERY_2",
+      "provider": "slimefun5",
+      "speed": 3,
+      "energyPerTick": 20,
+      "inputSlots": 6,
+      "ticks": 8
+     }
+    ],
+    "baseSeconds": 12,
+    "matching": "SIMILAR_STACK_FIRST_MATCH",
+    "conditions": [
+     "來源物品、來源設備 slimefun:SMELTERY 與目標機器皆啟用",
+     "配方依材料數由多到少比對"
+    ],
+    "limits": [
+     "其他附屬以程式直接加入的同材料配方未比對"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "registration": "NOT_VERIFIED",
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "repository": "Slimefun5/Supreme",
+     "commit": "64e8819cc7f5c5e5b47f27d2acf63825427e33bd",
+     "file": "com/github/relativobr/supreme/util/RegisterItem.java",
+     "line": 30
+    }
+   }
+  ],
+  "holds": [],
+  "generalRules": [
+   {
+    "rule": "AUTO_CRAFTER",
+    "machine": "slimefun:ENHANCED_AUTO_CRAFTER",
+    "machineProvider": "slimefun5",
+    "targetRecipeType": "slimefun:enhanced_crafting_table",
+    "energyPerCraft": 16,
+    "applicableRecipeIds": [
+     "recipe-d274731f9fe1df25b33333ac",
+     "recipe-336d0029d1fb3f5b84fd86cb",
+     "recipe-372abfe98535a3fcb157bbc5",
+     "recipe-f0ef58ddbf51653eb910ab0a",
+     "recipe-908c7cbc12969c3047ba149e",
+     "recipe-4e50252e8c12c7fd78209b15",
+     "recipe-a3cbe53d30a4de2aac929521",
+     "recipe-85bbcd7dc6c64a09589e29cc",
+     "recipe-00893571ba87b851e460408f",
+     "recipe-e7b581d8e884abd49edeae85",
+     "recipe-7269e57416ee556d927d6631",
+     "recipe-23b2bed53136bf33d981a223",
+     "recipe-457c4a375d7ba5692d19e2cd",
+     "recipe-f9f294c24bcb83728fc45822",
+     "recipe-ab002df51f5cdf931ff547a4",
+     "recipe-f3b23d3d5a861563ca7cc21d",
+     "recipe-5c120a68fc7967167af5234a",
+     "recipe-d43da3a77ddbb0a39a6bf77d",
+     "recipe-566c0965daebd787a9885cbe",
+     "recipe-c9b316f0d7b7cc4bf618cecf",
+     "recipe-ff9789914051f7141175f378",
+     "recipe-dce83e00538d8a246a455def",
+     "recipe-8c72eab90ee62c30b66a1e80",
+     "recipe-fbc29708aaa2efac9f361cb9",
+     "recipe-55f88046543ea66fe3c0f250",
+     "recipe-7acf292225825d4bb787f2c4",
+     "recipe-5d07e38a46d24dfe95022cc1",
+     "recipe-67358ccf5ad29bcd4576b8cb",
+     "recipe-6b10ef12f607e36afd956e7e",
+     "recipe-f2b53f6b354329d3791862c0",
+     "recipe-34e15bfe2af8c1367922e6e0",
+     "recipe-c47afcc6c457594ab0014120",
+     "recipe-6b9968af40e2c110938fdac7",
+     "recipe-33806d7edfb1345989a3fa7b",
+     "recipe-93843b9e9af20612efa20059",
+     "recipe-b46bb99917b4fc0e7b1141d3",
+     "recipe-d7e4649efa404b28a008ce8a",
+     "recipe-76123f47737b02d6fbf1ba4f",
+     "recipe-ed2f2f1a2b51920f203d6b99",
+     "recipe-830f133f67c82ad2e15bcb1d",
+     "recipe-e12bdb8fde210391fdac36ba",
+     "recipe-f3b7dc5802d4c2edffdd2477",
+     "recipe-8a5c18d42dfb5f83c35c7800",
+     "recipe-b7ed21ac59ed45840970bb30",
+     "recipe-1c8732ba7de3d545cdcdb907",
+     "recipe-8f651776bc771df404992cc3",
+     "recipe-6cf014b0b617ec0cb6412950",
+     "recipe-82e9daf2f5d78fe38e474909",
+     "recipe-429b4ad6be98220c3789ddc5",
+     "recipe-6a417b2ee46c22a1d99baa18",
+     "recipe-6010ac069a30a74c36385c6d",
+     "recipe-205faf0ef9df2275c43b01f9",
+     "recipe-39de0b6443483694a9810466",
+     "recipe-f42df35d2eb00a6043fa986a",
+     "recipe-447223a37d27da2b023a087f",
+     "recipe-59c6aa0b431c80f71b29002a",
+     "recipe-980acf0793179620499b6d80",
+     "recipe-11392eea38b66cf811d07cb9",
+     "recipe-5f2b30336e5cf92d9e08158b",
+     "recipe-fd89ab22eee6f06b757a9fac",
+     "recipe-2150f5b38325633282941e8e",
+     "recipe-3fbc0084873df0dd5229584b",
+     "recipe-b94ec251f9fe08a921a9b49f",
+     "recipe-3412f2f14b7fd51135e711d7",
+     "recipe-504f0c83d09d2fbe99150522",
+     "recipe-66acda43eec08bfc2f0fa0f8",
+     "recipe-8dd87553ac1e72765f854a7f",
+     "recipe-605875bfd78b300d18551c8e",
+     "recipe-f94855309010a543b2a4c051",
+     "recipe-296909a87f627641e43dac38",
+     "recipe-1e355cd673d4035e4b7a31f8",
+     "recipe-baee79563afd1174feac4200",
+     "recipe-c360184ade0bff49d7e94563",
+     "recipe-5bfde873185170e44f0b3810",
+     "recipe-e7d9d5f7f78ec9c7aee91b0f",
+     "recipe-570fcd244f87e0b95250f665",
+     "recipe-014f8410ef8290fd57027818",
+     "recipe-af6d93ffa8e51dcaaa29e651",
+     "recipe-083be57a824d0e5f3702db9c",
+     "recipe-3419c2309216453c4776789e",
+     "recipe-f5aac68959f2c9c8e6f4a40f",
+     "recipe-ad11a09abf47fdabbe81221e",
+     "recipe-8acd693e7b08ea754b9ceea4",
+     "recipe-329db0ceb49fac9e68fa8918",
+     "recipe-39b4e327b3b4befe6b264199",
+     "recipe-dcb958c47b176017d430d682",
+     "recipe-18a5b507cf749a98315ff40a",
+     "recipe-febbb9831d70e5fd43d22721",
+     "recipe-7faa7cc4cceb48130daabaa5",
+     "recipe-6b099b0e71ecd300484685fe",
+     "recipe-3c681d4b6afefa966d87f8eb",
+     "recipe-f65a5c0e2871089178e5e726",
+     "recipe-ecb1dab6ff202e145be859b6",
+     "recipe-a87afdf8e07f88d4506eeb5c",
+     "recipe-681658d84b163ec69212dc45",
+     "recipe-3732ea52f6227e5748e8cc33",
+     "recipe-9e98953aa1f09d29d1cf67fb",
+     "recipe-5b53f6cb27e363554a18f133",
+     "recipe-3bec1eeb2b2631114b4d0b80",
+     "recipe-9de20f2fa3c2ff112c4ea019",
+     "recipe-685fc1c2f1bb800057b421f7",
+     "recipe-95d0bb06f6023edcc5e30990",
+     "recipe-3ac34d9816063759d5a28992",
+     "recipe-51eec0cdf73e080b4da619b2",
+     "recipe-ce219a39e80ef26a0ff3e53c",
+     "recipe-edd8e6d59693a06727a43bff",
+     "recipe-9e854b4d3b07a37a263119c0",
+     "recipe-ead86c466db8fdb280af5464",
+     "recipe-aaac86361a13a2dfe1c40ba5",
+     "recipe-f397d2132cef5473f700bfc5",
+     "recipe-2a9d241fd7a7af94aeb3d6cc",
+     "recipe-a011c7ee70cdcce44bcdaeb5",
+     "recipe-7f1c5eb3f3b11777ed01f7e0",
+     "recipe-08d18cdae8d94c2aeecd90e5",
+     "recipe-76b3353fec7c52c23cb0a7c8",
+     "recipe-b45115b7cb451eb5956707ea",
+     "recipe-e43e0bb00c4fb87c6a108130",
+     "recipe-d7c036ab011e171dec68647a",
+     "recipe-52f0659776df20c43b5391bd",
+     "recipe-2b22f40d616bdde905357cab",
+     "recipe-4ce279e6249201974df0d16f",
+     "recipe-92ac3efd420fd7e2556e0600",
+     "recipe-4aa04234f8c37a14b4d307ab",
+     "recipe-19d45e0da812bc4a4db50a42",
+     "recipe-14d8aa40f48bfedd30d407cd",
+     "recipe-c39c0659d84d0dc247ae29ad",
+     "recipe-fe86b005c4b963947b2072e1",
+     "recipe-c861a3ec9bec35d47fdf5e82",
+     "recipe-cd350d6c60b91839086e3747",
+     "recipe-3ba87d473cf897a4a543aca4",
+     "recipe-e1dde7f41d9eb0db715c0afc",
+     "recipe-c7a4e3ddfbc65315cfb0815b",
+     "recipe-49a4cc522712c24422db0dae",
+     "recipe-436bb8d1020f0dc68d1ddedb",
+     "recipe-3ec128551e1d0754f6df7bdb",
+     "recipe-0b6bf3489a4881863e4a6b63",
+     "recipe-b389831c85b88848084baea9",
+     "recipe-2832fe898006705f1712b219",
+     "recipe-0ead792dd249d11e34331dce",
+     "recipe-bd71904be0d2d1ccc6cd23f2",
+     "recipe-ee04f643afcba321c67d24ff",
+     "recipe-3566c923186a2e00766ecf31",
+     "recipe-9a3bc5194d3f70fbe5e2aaa0",
+     "recipe-f47e59a1284d2183cf261932",
+     "recipe-b2ce82485aae77c190a81891",
+     "recipe-95f7b17452211aac0c8cee99",
+     "recipe-3832a4d7a64a8f3edf61098c",
+     "recipe-a96c88137c834d634198658e",
+     "recipe-1feaf49ec4b22e6abd616f8f",
+     "recipe-3773b785afb0140bfedf2a52",
+     "recipe-d6a50db8a1db9ec3c13dbae5",
+     "recipe-b2fd6c01ca749c99168b7657",
+     "recipe-dd50434203d2dcad2f54098a",
+     "recipe-f804c3ef8dad21f6f4b0cbae",
+     "recipe-2eb39df2d92f7acbab72367b",
+     "recipe-1ba6901fd34c7a7cd179dc7d",
+     "recipe-55344ab0b632c7ee103dddf3",
+     "recipe-36598ef0038a28c2b5708804",
+     "recipe-6b322fa403ecebcf8d7d85f7",
+     "recipe-9efe51b6abcda849d115a088",
+     "recipe-9ad14cd45f012b20c66efd6f",
+     "recipe-c0404ac460f2a4103490ba8e",
+     "recipe-c83aab0c9936209f20004d54",
+     "recipe-34bb5a263302a6791c46fa3a",
+     "recipe-a0a0e0e715259e8c83c22066",
+     "recipe-85aa8b5ef1e0f02edee7590c",
+     "recipe-fb61a4d5362ef5c2bbdb99e2",
+     "recipe-a42af26a67371843b99dc8f2",
+     "recipe-198a8216bb9eaae22f8304b3",
+     "recipe-67ce2b48f2ff13c1620c3b65",
+     "recipe-16780def41d20360e221fb47",
+     "recipe-04749dc846087d1aa4ca5d50",
+     "recipe-a7a00befeddbdaf49a03e58a",
+     "recipe-cb3fe8e70d4c133a5fb83bac",
+     "recipe-39bcf915fff663ef01c04efa",
+     "recipe-ec77555a6a69f74f03ce85e2",
+     "recipe-4325dad7545c74c23a43a153",
+     "recipe-6f13168c332f057579b5037a",
+     "recipe-36db649f9cbe73ffa36353ff",
+     "recipe-8247e9734decd23e22ca6bc2"
+    ],
+    "excluded": [],
+    "conditions": [
+     "玩家手持該物品設定配方，且可使用該物品",
+     "相鄰容器有材料與至少一個空格",
+     "以格為單位各扣 1 個，不要求容器內的排列"
+    ],
+    "limits": [
+     "只適用配方類型完全相同的物品註冊；未逐筆複製配方"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java",
+     "line": 2703
+    }
+   },
+   {
+    "rule": "AUTO_CRAFTER",
+    "machine": "slimefun:ARMOR_AUTO_CRAFTER",
+    "machineProvider": "slimefun5",
+    "targetRecipeType": "slimefun:armor_forge",
+    "energyPerCraft": 32,
+    "applicableRecipeIds": [],
+    "excluded": [],
+    "conditions": [
+     "玩家手持該物品設定配方，且可使用該物品",
+     "相鄰容器有材料與至少一個空格",
+     "以格為單位各扣 1 個，不要求容器內的排列"
+    ],
+    "limits": [
+     "只適用配方類型完全相同的物品註冊；未逐筆複製配方"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java",
+     "line": 2709
+    }
+   },
+   {
+    "rule": "REDSTONE_MULTIBLOCK",
+    "machines": [
+     "slimefun:SUPREME_MULTIBLOCK_CORE",
+     "slimefun:SUPREME_MULTIBLOCK_MAGICAL",
+     "slimefun:SUPREME_MULTIBLOCK_GEAR"
+    ],
+    "excluded": [],
+    "conditions": [
+     "發射器收到紅石訊號",
+     "該多方塊已有擁有者，且擁有者已解鎖產物研究（auto-craft.bypass-research 可略過）"
+    ],
+    "limits": [
+     "只檢查材料總量，不檢查格位",
+     "不返還容器副產物，產物放入輸出箱或由發射器朝向拋出",
+     "每次訊號合成一次"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "execution": "NOT_VERIFIED"
+   }
+  ]
+ },
  "reconciliation": [
   {
    "id": "slimefun:MOB_TECH_COLLECTOR_MACHINE",
@@ -136859,6 +138370,14 @@
    "status": "APPROVED_ZH_TW"
   },
   {
+   "id": "minecraft:blue_stained_glass_pane",
+   "provider": "minecraft",
+   "zhTw": "藍色玻璃片",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
    "id": "minecraft:blue_wool",
    "provider": "minecraft",
    "zhTw": "藍色羊毛",
@@ -137150,6 +138669,14 @@
    "id": "minecraft:dirt",
    "provider": "minecraft",
    "zhTw": "泥土",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
+   "id": "minecraft:dispenser",
+   "provider": "minecraft",
+   "zhTw": "發射器",
    "zhCn": null,
    "en": null,
    "status": "APPROVED_ZH_TW"
@@ -137475,6 +139002,14 @@
    "status": "APPROVED_ZH_TW"
   },
   {
+   "id": "minecraft:iron_bars",
+   "provider": "minecraft",
+   "zhTw": "鐵柵欄",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
    "id": "minecraft:iron_block",
    "provider": "minecraft",
    "zhTw": "鐵方塊",
@@ -137494,6 +139029,14 @@
    "id": "minecraft:iron_sword",
    "provider": "minecraft",
    "zhTw": "鐵劍",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
+   "id": "minecraft:iron_trapdoor",
+   "provider": "minecraft",
+   "zhTw": "鐵地板門",
    "zhCn": null,
    "en": null,
    "status": "APPROVED_ZH_TW"
@@ -137795,6 +139338,14 @@
    "status": "APPROVED_ZH_TW"
   },
   {
+   "id": "minecraft:orange_stained_glass",
+   "provider": "minecraft",
+   "zhTw": "橙色玻璃",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
    "id": "minecraft:orange_tulip",
    "provider": "minecraft",
    "zhTw": "橙色鬱金香",
@@ -137939,6 +139490,14 @@
    "status": "APPROVED_ZH_TW"
   },
   {
+   "id": "minecraft:purple_stained_glass",
+   "provider": "minecraft",
+   "zhTw": "紫色玻璃",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
    "id": "minecraft:purple_wool",
    "provider": "minecraft",
    "zhTw": "紫色羊毛",
@@ -137966,6 +139525,14 @@
    "id": "minecraft:red_dye",
    "provider": "minecraft",
    "zhTw": "紅色染料",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
+   "id": "minecraft:red_stained_glass_pane",
+   "provider": "minecraft",
+   "zhTw": "紅色玻璃片",
    "zhCn": null,
    "en": null,
    "status": "APPROVED_ZH_TW"
@@ -138726,6 +140293,22 @@
    "id": "slimefun:ELECTRIC_MOTOR",
    "provider": "slimefun5",
    "zhTw": "電動馬達",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
+   "id": "slimefun:ELECTRIC_ORE_GRINDER",
+   "provider": "slimefun5",
+   "zhTw": "電動粉碎機",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
+   "id": "slimefun:ELECTRIC_ORE_GRINDER_2",
+   "provider": "slimefun5",
+   "zhTw": "電動粉碎機 (II)",
    "zhCn": null,
    "en": null,
    "status": "APPROVED_ZH_TW"

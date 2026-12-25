@@ -144,3 +144,31 @@ test('the history names two replayable parser commits and the exact ids each one
     assert.deepEqual(historyFailures({ parsers, replay, rows: rows.slice(1) }).filter(value => value.startsWith('original')), ['original ids']);
     assert.deepEqual(historyFailures({ parsers, replay: { ...replay, audited: { ...replay.audited, recipesSha256: '0' } }, rows }), ['audited recipes']);
 });
+
+test('replacing the first ingredient of a recipe is caught', () => {
+    const { checkCandidate } = require(path.join(bio, 'scripts/lib/addon-candidate-integrity.cjs'));
+    const changed = structuredClone(candidates);
+    changed.items.find(item => item.id === 'slimefun:SUPREME_ALLOY_TITANIUM').recipes[0].slots[0] = { kind: 'item', id: 'minecraft:dirt', qty: 7 };
+    const found = checkCandidate({ candidate: changed, expected, profile }).failures;
+    assert.deepEqual(found.filter(entry => entry.id === 'slimefun:SUPREME_ALLOY_TITANIUM').map(entry => entry.code), ['SLOT_LAYOUT', 'RECIPE_ID', 'RECIPE_FINGERPRINT']);
+    assert.equal(found.some(entry => entry.code === 'CANDIDATE_PIN'), true);
+});
+
+test('the three fabricators are structures to build, not crafting ingredients', () => {
+    const blocks = Object.fromEntries(candidates.constructions.entries.map(entry => [entry.itemId.slice(28), entry.cells.map(cell => cell.block.slice(10))]));
+    assert.deepEqual(blocks, {
+        CORE: ['shroomlight', 'orange_stained_glass', 'shroomlight', 'iron_bars', 'iron_trapdoor', 'iron_bars', 'gold_block', 'dispenser', 'gold_block'],
+        MAGICAL: ['crying_obsidian', 'purple_stained_glass', 'crying_obsidian', 'iron_bars', 'iron_trapdoor', 'iron_bars', 'netherite_block', 'dispenser', 'netherite_block'],
+        GEAR: ['enchanting_table', 'dispenser', 'smithing_table', 'blue_stained_glass_pane', 'anvil', 'red_stained_glass_pane', 'blue_stained_glass_pane', 'blast_furnace', 'red_stained_glass_pane']
+    });
+    assert.equal(candidates.constructions.entries.every(entry => entry.consumption === 'NOT_CONSUMED_BY_CRAFTING' && entry.role === 'EQUIPMENT_CONSTRUCTION'), true);
+    assert.deepEqual(candidates.items.find(item => item.id === 'slimefun:SUPREME_MULTIBLOCK_CORE').recipes[0].ingredients, []);
+});
+
+test('dusts and alloys reach the electric machines of the core', () => {
+    const made = identifier => candidates.coreDerived.routes.filter(route => route.machineIdentifier === identifier).map(route => route.outputs[0].id.slice(17)).sort();
+    assert.deepEqual(made('ELECTRIC_ORE_GRINDER'), ['DUST_AMETHYST', 'DUST_GLOW_INK', 'DUST_NETHERITE']);
+    assert.deepEqual(made('ELECTRIC_SMELTERY'), ['ALLOY_ADAMANTIUM', 'ALLOY_AURUM', 'ALLOY_IRIDIUM', 'ALLOY_MANGANESE', 'ALLOY_PLATINUM', 'ALLOY_TITANIUM', 'ALLOY_ZIRCONIUM', 'THORNERITE']);
+    assert.equal(candidates.coreDerived.routes.every(route => route.recipeProvider === 'supreme' && route.machines.every(target => target.provider === 'slimefun5')), true);
+    assert.deepEqual(candidates.coreDerived.holds, []);
+});

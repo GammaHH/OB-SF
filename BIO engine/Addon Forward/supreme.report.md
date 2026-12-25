@@ -19,8 +19,8 @@
 
 | 提供者 | 不同 ID 數 |
 | --- | --- |
-| minecraft | 211 |
-| slimefun5 | 145 |
+| minecraft | 218 |
+| slimefun5 | 147 |
 | supreme | 510 |
 
 RecipeType 鍵（不是物品，不列入中文名稱）：slimefun:enhanced_crafting_table、slimefun:grind_stone、slimefun:multiblock、slimefun:null、slimefun:smeltery、supreme:SUPREME_MULTIBLOCK_CORE_KEY、supreme:SUPREME_MULTIBLOCK_GEAR_KEY、supreme:SUPREME_MULTIBLOCK_MAGICAL_KEY
@@ -133,6 +133,42 @@ REGISTRATION_VERIFIED 只限已綁定快照所觀察到的註冊內容。匯出�
 | slimefun:SUPREME_ADAMANTIUM_CAPACITOR | Capacitor |  | {} |  |
 | slimefun:SUPREME_THORNIUM_CAPACITOR | Capacitor |  | {} |  |
 | slimefun:SUPREME_SUPREME_CAPACITOR | Capacitor |  | {} |  |
+
+## 多方塊建造資訊（不是配方，也不是加工消耗）
+
+| 物品 | 用途 | 觸發格 | 方塊（格位：方塊） | 消耗 |
+| --- | --- | --- | --- | --- |
+| slimefun:SUPREME_MULTIBLOCK_CORE | EQUIPMENT_CONSTRUCTION | 4 | 0: shroomlight、1: orange_stained_glass、2: shroomlight、3: iron_bars、4: iron_trapdoor、5: iron_bars、6: gold_block、7: dispenser、8: gold_block | NOT_CONSUMED_BY_CRAFTING |
+| slimefun:SUPREME_MULTIBLOCK_MAGICAL | EQUIPMENT_CONSTRUCTION | 4 | 0: crying_obsidian、1: purple_stained_glass、2: crying_obsidian、3: iron_bars、4: iron_trapdoor、5: iron_bars、6: netherite_block、7: dispenser、8: netherite_block | NOT_CONSUMED_BY_CRAFTING |
+| slimefun:SUPREME_MULTIBLOCK_GEAR | EQUIPMENT_CONSTRUCTION | 4 | 0: enchanting_table、1: dispenser、2: smithing_table、3: blue_stained_glass_pane、4: anvil、5: red_stained_glass_pane、6: blue_stained_glass_pane、7: blast_furnace、8: red_stained_glass_pane | NOT_CONSUMED_BY_CRAFTING |
+
+| 未列入的結構 | 代碼 | 原因 |
+| --- | --- | --- |
+
+## 核心電動機器衍生路線（依核心分派規則推導，未經實機驗證）
+
+| 產物 | 材料 | 來源設備 | 機器（ticks） |
+| --- | --- | --- | --- |
+| slimefun:SUPREME_ALLOY_ADAMANTIUM ×1 | slimefun:ALUMINUM_DUST ×1、slimefun:REINFORCED_ALLOY_INGOT ×1、slimefun:ALUMINUM_INGOT ×1 | slimefun:SMELTERY | slimefun:ELECTRIC_SMELTERY (24)、slimefun:ELECTRIC_SMELTERY_2 (8) |
+| slimefun:SUPREME_ALLOY_AURUM ×1 | slimefun:GOLD_DUST ×1、slimefun:COBALT_INGOT ×1、slimefun:GOLD_24K ×1 | slimefun:SMELTERY | slimefun:ELECTRIC_SMELTERY (24)、slimefun:ELECTRIC_SMELTERY_2 (8) |
+| slimefun:SUPREME_ALLOY_IRIDIUM ×1 | slimefun:SILVER_DUST ×1、slimefun:BILLON_INGOT ×1、slimefun:SILVER_INGOT ×1 | slimefun:SMELTERY | slimefun:ELECTRIC_SMELTERY (24)、slimefun:ELECTRIC_SMELTERY_2 (8) |
+| slimefun:SUPREME_ALLOY_MANGANESE ×1 | slimefun:MAGNESIUM_DUST ×1、slimefun:DURALUMIN_INGOT ×1、slimefun:MAGNESIUM_INGOT ×1 | slimefun:SMELTERY | slimefun:ELECTRIC_SMELTERY (24)、slimefun:ELECTRIC_SMELTERY_2 (8) |
+| slimefun:SUPREME_ALLOY_PLATINUM ×1 | slimefun:LEAD_DUST ×1、slimefun:BRASS_INGOT ×1、slimefun:LEAD_INGOT ×1 | slimefun:SMELTERY | slimefun:ELECTRIC_SMELTERY (24)、slimefun:ELECTRIC_SMELTERY_2 (8) |
+| slimefun:SUPREME_ALLOY_TITANIUM ×1 | slimefun:TIN_DUST ×1、slimefun:DAMASCUS_STEEL_INGOT ×1、slimefun:TIN_INGOT ×1 | slimefun:SMELTERY | slimefun:ELECTRIC_SMELTERY (24)、slimefun:ELECTRIC_SMELTERY_2 (8) |
+| slimefun:SUPREME_ALLOY_ZIRCONIUM ×1 | slimefun:ZINC_DUST ×1、slimefun:SOLDER_INGOT ×1、slimefun:ZINC_INGOT ×1 | slimefun:SMELTERY | slimefun:ELECTRIC_SMELTERY (24)、slimefun:ELECTRIC_SMELTERY_2 (8) |
+| slimefun:SUPREME_DUST_AMETHYST ×4 | minecraft:amethyst_shard ×1 | slimefun:GRIND_STONE | slimefun:ELECTRIC_ORE_GRINDER (8)、slimefun:ELECTRIC_ORE_GRINDER_2 (2)、slimefun:ELECTRIC_ORE_GRINDER_3 (0) |
+| slimefun:SUPREME_DUST_GLOW_INK ×4 | minecraft:glow_ink_sac ×1 | slimefun:GRIND_STONE | slimefun:ELECTRIC_ORE_GRINDER (8)、slimefun:ELECTRIC_ORE_GRINDER_2 (2)、slimefun:ELECTRIC_ORE_GRINDER_3 (0) |
+| slimefun:SUPREME_DUST_NETHERITE ×4 | minecraft:netherite_ingot ×1 | slimefun:GRIND_STONE | slimefun:ELECTRIC_ORE_GRINDER (8)、slimefun:ELECTRIC_ORE_GRINDER_2 (2)、slimefun:ELECTRIC_ORE_GRINDER_3 (0) |
+| slimefun:SUPREME_THORNERITE ×1 | slimefun:SUPREME_THORNIUM_INGOT ×1、slimefun:SUPREME_ALLOY_ADAMANTIUM ×1、slimefun:SUPREME_ALLOY_IRIDIUM ×1、slimefun:SUPREME_ALLOY_PLATINUM ×1、slimefun:SUPREME_ALLOY_TITANIUM ×1、slimefun:SUPREME_ALLOY_ZIRCONIUM ×1 | slimefun:SMELTERY | slimefun:ELECTRIC_SMELTERY (24)、slimefun:ELECTRIC_SMELTERY_2 (8) |
+
+| 未推導的來源 | 代碼 | 原因 |
+| --- | --- | --- |
+
+| 通用規則 | 機器 | 適用配方數 | 排除 |
+| --- | --- | --- | --- |
+| AUTO_CRAFTER | slimefun:ENHANCED_AUTO_CRAFTER | 180 | 0 |
+| AUTO_CRAFTER | slimefun:ARMOR_AUTO_CRAFTER | 0 | 0 |
+| REDSTONE_MULTIBLOCK | slimefun:SUPREME_MULTIBLOCK_CORE、slimefun:SUPREME_MULTIBLOCK_MAGICAL、slimefun:SUPREME_MULTIBLOCK_GEAR | — | 0 |
 
 ## 診斷
 
