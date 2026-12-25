@@ -12,18 +12,29 @@
 
 | 分類 | 產物數 |
 | --- | --- |
-| ACQUISITION_NOT_COMPARED | 1 |
+| ACQUISITION_CHANGED | 1 |
+| ACQUISITION_EXTENDED | 10 |
 | NEW_COVERAGE | 1 |
 | PRODUCT_IS_ANOTHER_ITEM | 19 |
-| UNCHANGED | 262 |
+| UNCHANGED | 252 |
 
-外部取得配方的展示格不是消耗材料，只比對取得方式、來源物品 ID 與產量；兩側任一沒有來源資料即列為 ACQUISITION_NOT_COMPARED，不算相同。
+外部取得配方的展示格不是消耗材料，只比對取得方式、來源物品 ID 與產量；兩側任一沒有來源資料即列為 ACQUISITION_NOT_COMPARED，不算相同。舊來源仍在、另有新來源者為 ACQUISITION_EXTENDED。
 
-### 取得來源不同或未比對
+### 取得來源不同、增加或未比對
 
 | 產物 | 分類 | 舊展示來源 | 新來源 |
 | --- | --- | --- | --- |
-| slimefun:CHERRY_SAPLING | ACQUISITION_NOT_COMPARED | minecraft:short_grass | 未記錄 |
+| slimefun:CHERRY_SAPLING | ACQUISITION_CHANGED | minecraft:short_grass | minecraft:oak_leaves |
+| slimefun:COCONUT_SAPLING | ACQUISITION_EXTENDED | minecraft:short_grass | minecraft:birch_leaves、minecraft:short_grass |
+| slimefun:DRAGON_FRUIT_SAPLING | ACQUISITION_EXTENDED | minecraft:short_grass | minecraft:jungle_leaves、minecraft:short_grass |
+| slimefun:LEMON_SAPLING | ACQUISITION_EXTENDED | minecraft:short_grass | minecraft:birch_leaves、minecraft:short_grass |
+| slimefun:LIME_SAPLING | ACQUISITION_EXTENDED | minecraft:short_grass | minecraft:jungle_leaves、minecraft:short_grass |
+| slimefun:OAK_APPLE_SAPLING | ACQUISITION_EXTENDED | minecraft:short_grass | minecraft:oak_leaves、minecraft:short_grass |
+| slimefun:ORANGE_SAPLING | ACQUISITION_EXTENDED | minecraft:short_grass | minecraft:jungle_leaves、minecraft:short_grass |
+| slimefun:PEACH_SAPLING | ACQUISITION_EXTENDED | minecraft:short_grass | minecraft:birch_leaves、minecraft:short_grass |
+| slimefun:PEAR_SAPLING | ACQUISITION_EXTENDED | minecraft:short_grass | minecraft:birch_leaves、minecraft:short_grass |
+| slimefun:PLUM_SAPLING | ACQUISITION_EXTENDED | minecraft:short_grass | minecraft:oak_leaves、minecraft:short_grass |
+| slimefun:POMEGRANATE_SAPLING | ACQUISITION_EXTENDED | minecraft:short_grass | minecraft:birch_leaves、minecraft:short_grass |
 
 ### 更正
 
@@ -44,10 +55,12 @@
 | 裝置 | 機制 | 比對方式 | 筆數 | 時間（tick） | 每 tick 耗能 | 狀態 |
 | --- | --- | --- | --- | --- | --- | --- |
 | exoticgarden:breaking_grass | WORLD_DROP | BLOCK_MATERIAL | 1 | — | — | NOT_VERIFIED |
+| exoticgarden:chunk_populate | WORLD_GENERATION | CHUNK_POPULATE | 33 | — | — | NOT_VERIFIED |
 | exoticgarden:grass_seeds_use | BLOCK_TRANSFORM | BLOCK_MATERIAL | 1 | — | — | NOT_VERIFIED |
 | exoticgarden:grow_tree | WORLD_GROWTH | PLACED_BLOCK_ID | 11 | — | — | NOT_VERIFIED |
 | exoticgarden:harvest_plant | WORLD_HARVEST | PLACED_BLOCK_ID | 41 | — | — | NOT_VERIFIED |
 | exoticgarden:harvest_tree | WORLD_HARVEST | PLACED_BLOCK_ID | 11 | — | — | NOT_VERIFIED |
+| exoticgarden:tree_leaves | WORLD_DROP | PLACED_BLOCK_ID | 11 | — | — | NOT_VERIFIED |
 | slimefun:CROOK | TOOL_COLLECTION | BLOCK_MATERIAL | 8 | — | — | NOT_VERIFIED |
 | slimefun:KITCHEN | MULTIBLOCK_CRAFT | SLOTWISE_EXACT | 108 | — | — | NOT_VERIFIED |
 
@@ -156,6 +169,24 @@
 | 長成的每個樹葉方塊有 25% 機率帶有 slimefun:PEAR_SAPLING，可再取回樹苗 | 1 | 1 | exoticgarden:grow_tree |
 | 產物是世界中的果樹，不是物品；果實方塊為 slimefun:DRAGON_FRUIT | 1 | 1 | exoticgarden:grow_tree |
 | 長成的每個樹葉方塊有 25% 機率帶有 slimefun:DRAGON_FRUIT_SAPLING，可再取回樹苗 | 1 | 1 | exoticgarden:grow_tree |
+| 機率在果樹長成時逐格決定，不是破壞時才抽；可能整棵都沒有樹苗 | 1 | 11 | exoticgarden:tree_leaves |
+| 該來源版本的結構檔有 50 格樹葉，受阻的格位不會長出 | 1 | 1 | exoticgarden:tree_leaves |
+| 帶有樹苗的樹葉只掉樹苗，不掉原版樹葉掉落物 | 1 | 11 | exoticgarden:tree_leaves |
+| 該來源版本的結構檔有 109 格樹葉，受阻的格位不會長出 | 1 | 1 | exoticgarden:tree_leaves |
+| 該來源版本的結構檔有 204 格樹葉，受阻的格位不會長出 | 1 | 1 | exoticgarden:tree_leaves |
+| 該來源版本的結構檔有 29 格樹葉，受阻的格位不會長出 | 1 | 1 | exoticgarden:tree_leaves |
+| 該來源版本的結構檔有 86 格樹葉，受阻的格位不會長出 | 1 | 1 | exoticgarden:tree_leaves |
+| 該來源版本的結構檔有 67 格樹葉，受阻的格位不會長出 | 1 | 1 | exoticgarden:tree_leaves |
+| 該來源版本的結構檔有 36 格樹葉，受阻的格位不會長出 | 1 | 1 | exoticgarden:tree_leaves |
+| 該來源版本的結構檔有 159 格樹葉，受阻的格位不會長出 | 1 | 1 | exoticgarden:tree_leaves |
+| 該來源版本的結構檔有 104 格樹葉，受阻的格位不會長出 | 1 | 1 | exoticgarden:tree_leaves |
+| 該來源版本的結構檔有 205 格樹葉，受阻的格位不會長出 | 1 | 1 | exoticgarden:tree_leaves |
+| 該來源版本的結構檔有 18 格樹葉，受阻的格位不會長出 | 1 | 1 | exoticgarden:tree_leaves |
+| 產物是世界中的植株，不是物品 | 1 | 33 | exoticgarden:chunk_populate |
+| 機率只代表每個新區塊的嘗試，位置不合時不會生成；依設定 chances.BUSH=16、chances.TREE=22 計算 | 1 | 33 | exoticgarden:chunk_populate |
+| 灌木判定先於果樹；抽到礦物植株時該區塊不生成任何植株 | 1 | 22 | exoticgarden:chunk_populate |
+| 只在灌木判定未中時嘗試 | 1 | 11 | exoticgarden:chunk_populate |
+| 需要 5×6×5 的平坦空間 | 1 | 11 | exoticgarden:chunk_populate |
 | 產量 1 為每個果實方塊；樹苗在生長階段已扣除，採收同一棵樹的多個果實不再扣樹苗 | 1 | 11 | exoticgarden:harvest_tree |
 | 果實採收後不會再生 | 1 | 11 | exoticgarden:harvest_tree |
 | 破壞樹葉或果實時，周圍 3×3×3 內的果實會一併掉落 | 1 | 11 | exoticgarden:harvest_tree |
