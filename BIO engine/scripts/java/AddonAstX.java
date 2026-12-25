@@ -111,7 +111,7 @@ public class AddonAstX {
         } else if (tree instanceof ExpressionStatementTree t) {
             result.add(obj("k", "expr", "v", expr(t.getExpression()), "line", line(t)));
         } else if (tree instanceof VariableTree t) {
-            if (t.getInitializer() != null && t.getModifiers().getFlags().contains(Modifier.FINAL)) finalLocals.add(t.getName().toString());
+            if (t.getInitializer() != null && t.getModifiers().getFlags().contains(Modifier.FINAL) && t.getType() instanceof PrimitiveTypeTree) finalLocals.add(t.getName().toString());
             result.add(obj("k", "var", "n", t.getName().toString(), "type", t.getType() == null ? null : t.getType().toString(),
                 "v", expr(t.getInitializer()), "line", line(t)));
         } else if (tree instanceof ReturnTree t) {
@@ -274,7 +274,8 @@ public class AddonAstX {
         strict = args.length > 2 && args[2].equals("strict");
         List<Path> files;
         try (var walk = Files.walk(root)) {
-            files = walk.filter(p -> p.toString().endsWith(".java") && Files.isRegularFile(p) && !Files.isSymbolicLink(p)).sorted().toList();
+            files = walk.filter(p -> p.toString().endsWith(".java") && Files.isRegularFile(p) && !Files.isSymbolicLink(p))
+                .sorted(Comparator.comparing(p -> root.relativize(p).toString().replace('\\', '/'))).toList();
         }
         JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
         DiagnosticCollector<JavaFileObject> diagnostics = new DiagnosticCollector<>();

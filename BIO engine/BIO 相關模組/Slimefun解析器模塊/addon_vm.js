@@ -268,6 +268,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [],
         object.chain.push(cls.name);
         if (cls.layer === 'core' && cls.name === 'SlimefunItem') return slimefunItemBase(object, args);
         if (cls.layer === 'core' && cls.name === 'RecipeType') { object.recipeTypeArgs = args; return; }
+        if (cls.layer === 'core' && cls.name === 'MultiBlockMachine') object.multiblockArgs = args;
         const parent = parentOf(cls);
         let chosen = null;
         if (cls.constructors.length) {

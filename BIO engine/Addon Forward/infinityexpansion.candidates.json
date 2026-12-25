@@ -7,19 +7,19 @@
     "layer": "addon",
     "name": "addon",
     "commit": "e20f4d43c61e43e0eba57b8fcfc0cc4df6ff75f6",
-    "astSha256": "0393a797efb023e23bc462d571f90019b2d2189ede37ee4c8fa1bf7afeb9eaf9"
+    "astSha256": "aafaf9e7908813b3c31ea5470eba28f1ea0e9050635054dec9eb7b804dac030f"
    },
    {
     "layer": "library",
     "name": "infinitylib",
     "commit": "dfcdfd12c69bc559486488e9f69f3832be976358",
-    "astSha256": "07ff2989a8e66d0f27625e1fdebc04a7a38c39c8e8b799a812b876417a2deadf"
+    "astSha256": "dfd08f5c73d6b27630110371f3e697dd6494bedeba0ec6ae86e2501b02e4dc31"
    },
    {
     "layer": "core",
     "name": "core",
     "commit": "3d284a62778991708f69274e4830c464e4aa8589",
-    "astSha256": "98ea407e83bd7bfad5dd23e437c2bac491f59318bf718c6ebbf58a5b9960483f"
+    "astSha256": "ef42fc2381b98f19e4be4256c149a92edb4bae2ed4d7c9e2c0c116a1ad777c7b"
    }
   ],
   "snapshot": null,
@@ -38,7 +38,7 @@
    "commit": "e20f4d43c61e43e0eba57b8fcfc0cc4df6ff75f6",
    "sha256": "52e426a6297aabcc019c23a1e05ae7477edd12cfb112da7c03d2688a9b3c121b",
    "parityEvidenceSha256": "527aabc817727f8fc8376ee590148c4f3f7077fb68418ac497e6e2451872485c",
-   "structuralParitySha256": "1f63a8a4c47de0e1a85df064edd544a37805ba9bdfc6fdc41f99b99292cfb9ad"
+   "structuralParitySha256": "d66323ddf1c63cf316218957e5f21e192c7a6d2e05558dff83c69709450d18df"
   },
   "providerJars": {},
   "binding": {
@@ -42895,6 +42895,1069 @@
    }
   }
  ],
+ "constructions": {
+  "schema": "OB-SF Addon Construction 1",
+  "entries": [],
+  "holds": []
+ },
+ "coreDerived": {
+  "schema": "OB-SF Addon Core Derived 1",
+  "coreCommit": "3d284a62778991708f69274e4830c464e4aa8589",
+  "routes": [
+   {
+    "routeId": "core-route-cda979583c652e59c32d6af7",
+    "machineIdentifier": "ELECTRIC_SMELTERY",
+    "direction": "FORWARD",
+    "recipeProvider": "infinityexpansion",
+    "derivedFrom": [
+     {
+      "itemId": "slimefun:ADAMANTITE",
+      "recipeId": "recipe-865b1bafa9ef1e0c738028a3",
+      "recipeType": "slimefun:smeltery",
+      "sourceMachine": "slimefun:SMELTERY",
+      "registrationEvidence": [
+       "SOURCE_VERIFIED",
+       "REGISTRATION_VERIFIED",
+       "JAR_SOURCE_PARITY_VERIFIED"
+      ]
+     }
+    ],
+    "inputs": [
+     {
+      "id": "slimefun:REDSTONE_ALLOY",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:DIAMOND_SINGULARITY",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:MAGSTEEL",
+      "qty": 1,
+      "consumed": true
+     }
+    ],
+    "outputs": [
+     {
+      "id": "slimefun:ADAMANTITE",
+      "qty": 1
+     }
+    ],
+    "machines": [
+     {
+      "id": "slimefun:ADVANCED_SMELTERY",
+      "provider": "infinityexpansion",
+      "speed": 24,
+      "energyPerTick": 240,
+      "inputSlots": 6,
+      "ticks": 1
+     },
+     {
+      "id": "slimefun:ELECTRIC_SMELTERY",
+      "provider": "slimefun5",
+      "speed": 1,
+      "energyPerTick": 10,
+      "inputSlots": 6,
+      "ticks": 24
+     },
+     {
+      "id": "slimefun:ELECTRIC_SMELTERY_2",
+      "provider": "slimefun5",
+      "speed": 3,
+      "energyPerTick": 20,
+      "inputSlots": 6,
+      "ticks": 8
+     }
+    ],
+    "baseSeconds": 12,
+    "matching": "SIMILAR_STACK_FIRST_MATCH",
+    "conditions": [
+     "來源物品、來源設備 slimefun:SMELTERY 與目標機器皆啟用",
+     "配方依材料數由多到少比對"
+    ],
+    "limits": [
+     "其他附屬以程式直接加入的同材料配方未比對"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "registration": "NOT_VERIFIED",
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "repository": "Slimefun5/InfinityExpansion",
+     "commit": "e20f4d43c61e43e0eba57b8fcfc0cc4df6ff75f6",
+     "file": "io/github/mooy1/infinityexpansion/items/materials/Materials.java",
+     "line": 207
+    }
+   },
+   {
+    "routeId": "core-route-79fec915af73ac440104fd55",
+    "machineIdentifier": "ELECTRIC_SMELTERY",
+    "direction": "FORWARD",
+    "recipeProvider": "infinityexpansion",
+    "derivedFrom": [
+     {
+      "itemId": "slimefun:EARTH_SINGULARITY",
+      "recipeId": "recipe-ce910b54b4954cd03d993171",
+      "recipeType": "slimefun:smeltery",
+      "sourceMachine": "slimefun:SMELTERY",
+      "registrationEvidence": [
+       "SOURCE_VERIFIED",
+       "REGISTRATION_VERIFIED",
+       "JAR_SOURCE_PARITY_VERIFIED"
+      ]
+     }
+    ],
+    "inputs": [
+     {
+      "id": "slimefun:COMPRESSED_COBBLESTONE_4",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:COAL_SINGULARITY",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:IRON_SINGULARITY",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:COPPER_SINGULARITY",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:LEAD_SINGULARITY",
+      "qty": 1,
+      "consumed": true
+     }
+    ],
+    "outputs": [
+     {
+      "id": "slimefun:EARTH_SINGULARITY",
+      "qty": 1
+     }
+    ],
+    "machines": [
+     {
+      "id": "slimefun:ADVANCED_SMELTERY",
+      "provider": "infinityexpansion",
+      "speed": 24,
+      "energyPerTick": 240,
+      "inputSlots": 6,
+      "ticks": 1
+     },
+     {
+      "id": "slimefun:ELECTRIC_SMELTERY",
+      "provider": "slimefun5",
+      "speed": 1,
+      "energyPerTick": 10,
+      "inputSlots": 6,
+      "ticks": 24
+     },
+     {
+      "id": "slimefun:ELECTRIC_SMELTERY_2",
+      "provider": "slimefun5",
+      "speed": 3,
+      "energyPerTick": 20,
+      "inputSlots": 6,
+      "ticks": 8
+     }
+    ],
+    "baseSeconds": 12,
+    "matching": "SIMILAR_STACK_FIRST_MATCH",
+    "conditions": [
+     "來源物品、來源設備 slimefun:SMELTERY 與目標機器皆啟用",
+     "配方依材料數由多到少比對"
+    ],
+    "limits": [
+     "其他附屬以程式直接加入的同材料配方未比對"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "registration": "NOT_VERIFIED",
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "repository": "Slimefun5/InfinityExpansion",
+     "commit": "e20f4d43c61e43e0eba57b8fcfc0cc4df6ff75f6",
+     "file": "io/github/mooy1/infinityexpansion/items/materials/Materials.java",
+     "line": 207
+    }
+   },
+   {
+    "routeId": "core-route-5749b3dfe57f5242fb95a1ea",
+    "machineIdentifier": "ELECTRIC_SMELTERY",
+    "direction": "FORWARD",
+    "recipeProvider": "infinityexpansion",
+    "derivedFrom": [
+     {
+      "itemId": "slimefun:FORTUNE_SINGULARITY",
+      "recipeId": "recipe-61f26cdc6de56881ad5eeb4d",
+      "recipeType": "slimefun:smeltery",
+      "sourceMachine": "slimefun:SMELTERY",
+      "registrationEvidence": [
+       "SOURCE_VERIFIED",
+       "REGISTRATION_VERIFIED",
+       "JAR_SOURCE_PARITY_VERIFIED"
+      ]
+     }
+    ],
+    "inputs": [
+     {
+      "id": "slimefun:GOLD_SINGULARITY",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:DIAMOND_SINGULARITY",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:EMERALD_SINGULARITY",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:NETHERITE_SINGULARITY",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:ADAMANTITE",
+      "qty": 1,
+      "consumed": true
+     }
+    ],
+    "outputs": [
+     {
+      "id": "slimefun:FORTUNE_SINGULARITY",
+      "qty": 1
+     }
+    ],
+    "machines": [
+     {
+      "id": "slimefun:ADVANCED_SMELTERY",
+      "provider": "infinityexpansion",
+      "speed": 24,
+      "energyPerTick": 240,
+      "inputSlots": 6,
+      "ticks": 1
+     },
+     {
+      "id": "slimefun:ELECTRIC_SMELTERY",
+      "provider": "slimefun5",
+      "speed": 1,
+      "energyPerTick": 10,
+      "inputSlots": 6,
+      "ticks": 24
+     },
+     {
+      "id": "slimefun:ELECTRIC_SMELTERY_2",
+      "provider": "slimefun5",
+      "speed": 3,
+      "energyPerTick": 20,
+      "inputSlots": 6,
+      "ticks": 8
+     }
+    ],
+    "baseSeconds": 12,
+    "matching": "SIMILAR_STACK_FIRST_MATCH",
+    "conditions": [
+     "來源物品、來源設備 slimefun:SMELTERY 與目標機器皆啟用",
+     "配方依材料數由多到少比對"
+    ],
+    "limits": [
+     "其他附屬以程式直接加入的同材料配方未比對"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "registration": "NOT_VERIFIED",
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "repository": "Slimefun5/InfinityExpansion",
+     "commit": "e20f4d43c61e43e0eba57b8fcfc0cc4df6ff75f6",
+     "file": "io/github/mooy1/infinityexpansion/items/materials/Materials.java",
+     "line": 207
+    }
+   },
+   {
+    "routeId": "core-route-23ad0e3153b03b2a40e6b168",
+    "machineIdentifier": "ELECTRIC_SMELTERY",
+    "direction": "FORWARD",
+    "recipeProvider": "infinityexpansion",
+    "derivedFrom": [
+     {
+      "itemId": "slimefun:INFINITE_INGOT",
+      "recipeId": "recipe-cc8a21c5f8b99598769d5789",
+      "recipeType": "slimefun:smeltery",
+      "sourceMachine": "slimefun:SMELTERY",
+      "registrationEvidence": [
+       "SOURCE_VERIFIED",
+       "REGISTRATION_VERIFIED",
+       "JAR_SOURCE_PARITY_VERIFIED"
+      ]
+     }
+    ],
+    "inputs": [
+     {
+      "id": "slimefun:EARTH_SINGULARITY",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:MYTHRIL",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:FORTUNE_SINGULARITY",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:MAGIC_SINGULARITY",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:VOID_INGOT",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:METAL_SINGULARITY",
+      "qty": 1,
+      "consumed": true
+     }
+    ],
+    "outputs": [
+     {
+      "id": "slimefun:INFINITE_INGOT",
+      "qty": 1
+     }
+    ],
+    "machines": [
+     {
+      "id": "slimefun:ADVANCED_SMELTERY",
+      "provider": "infinityexpansion",
+      "speed": 24,
+      "energyPerTick": 240,
+      "inputSlots": 6,
+      "ticks": 1
+     },
+     {
+      "id": "slimefun:ELECTRIC_SMELTERY",
+      "provider": "slimefun5",
+      "speed": 1,
+      "energyPerTick": 10,
+      "inputSlots": 6,
+      "ticks": 24
+     },
+     {
+      "id": "slimefun:ELECTRIC_SMELTERY_2",
+      "provider": "slimefun5",
+      "speed": 3,
+      "energyPerTick": 20,
+      "inputSlots": 6,
+      "ticks": 8
+     }
+    ],
+    "baseSeconds": 12,
+    "matching": "SIMILAR_STACK_FIRST_MATCH",
+    "conditions": [
+     "來源物品、來源設備 slimefun:SMELTERY 與目標機器皆啟用",
+     "配方依材料數由多到少比對"
+    ],
+    "limits": [
+     "其他附屬以程式直接加入的同材料配方未比對"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "registration": "NOT_VERIFIED",
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "repository": "Slimefun5/InfinityExpansion",
+     "commit": "e20f4d43c61e43e0eba57b8fcfc0cc4df6ff75f6",
+     "file": "io/github/mooy1/infinityexpansion/items/materials/Materials.java",
+     "line": 207
+    }
+   },
+   {
+    "routeId": "core-route-5faf7ba1fa3ea308f2689c18",
+    "machineIdentifier": "ELECTRIC_SMELTERY",
+    "direction": "FORWARD",
+    "recipeProvider": "infinityexpansion",
+    "derivedFrom": [
+     {
+      "itemId": "slimefun:MAGIC_SINGULARITY",
+      "recipeId": "recipe-0c9aafaad60636f220ce1fc3",
+      "recipeType": "slimefun:smeltery",
+      "sourceMachine": "slimefun:SMELTERY",
+      "registrationEvidence": [
+       "SOURCE_VERIFIED",
+       "REGISTRATION_VERIFIED",
+       "JAR_SOURCE_PARITY_VERIFIED"
+      ]
+     }
+    ],
+    "inputs": [
+     {
+      "id": "slimefun:REDSTONE_SINGULARITY",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:LAPIS_SINGULARITY",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:QUARTZ_SINGULARITY",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:MAGNESIUM_SINGULARITY",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:MAGNONIUM",
+      "qty": 1,
+      "consumed": true
+     }
+    ],
+    "outputs": [
+     {
+      "id": "slimefun:MAGIC_SINGULARITY",
+      "qty": 1
+     }
+    ],
+    "machines": [
+     {
+      "id": "slimefun:ADVANCED_SMELTERY",
+      "provider": "infinityexpansion",
+      "speed": 24,
+      "energyPerTick": 240,
+      "inputSlots": 6,
+      "ticks": 1
+     },
+     {
+      "id": "slimefun:ELECTRIC_SMELTERY",
+      "provider": "slimefun5",
+      "speed": 1,
+      "energyPerTick": 10,
+      "inputSlots": 6,
+      "ticks": 24
+     },
+     {
+      "id": "slimefun:ELECTRIC_SMELTERY_2",
+      "provider": "slimefun5",
+      "speed": 3,
+      "energyPerTick": 20,
+      "inputSlots": 6,
+      "ticks": 8
+     }
+    ],
+    "baseSeconds": 12,
+    "matching": "SIMILAR_STACK_FIRST_MATCH",
+    "conditions": [
+     "來源物品、來源設備 slimefun:SMELTERY 與目標機器皆啟用",
+     "配方依材料數由多到少比對"
+    ],
+    "limits": [
+     "其他附屬以程式直接加入的同材料配方未比對"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "registration": "NOT_VERIFIED",
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "repository": "Slimefun5/InfinityExpansion",
+     "commit": "e20f4d43c61e43e0eba57b8fcfc0cc4df6ff75f6",
+     "file": "io/github/mooy1/infinityexpansion/items/materials/Materials.java",
+     "line": 207
+    }
+   },
+   {
+    "routeId": "core-route-9a6bcb60e6da9f7c6e53da98",
+    "machineIdentifier": "ELECTRIC_SMELTERY",
+    "direction": "FORWARD",
+    "recipeProvider": "infinityexpansion",
+    "derivedFrom": [
+     {
+      "itemId": "slimefun:MAGNONIUM",
+      "recipeId": "recipe-d6d2996780dd6895340b2098",
+      "recipeType": "slimefun:smeltery",
+      "sourceMachine": "slimefun:SMELTERY",
+      "registrationEvidence": [
+       "SOURCE_VERIFIED",
+       "REGISTRATION_VERIFIED",
+       "JAR_SOURCE_PARITY_VERIFIED"
+      ]
+     }
+    ],
+    "inputs": [
+     {
+      "id": "slimefun:MAGSTEEL",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:MAGNESIUM_SINGULARITY",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:END_ESSENCE",
+      "qty": 1,
+      "consumed": true
+     }
+    ],
+    "outputs": [
+     {
+      "id": "slimefun:MAGNONIUM",
+      "qty": 1
+     }
+    ],
+    "machines": [
+     {
+      "id": "slimefun:ADVANCED_SMELTERY",
+      "provider": "infinityexpansion",
+      "speed": 24,
+      "energyPerTick": 240,
+      "inputSlots": 6,
+      "ticks": 1
+     },
+     {
+      "id": "slimefun:ELECTRIC_SMELTERY",
+      "provider": "slimefun5",
+      "speed": 1,
+      "energyPerTick": 10,
+      "inputSlots": 6,
+      "ticks": 24
+     },
+     {
+      "id": "slimefun:ELECTRIC_SMELTERY_2",
+      "provider": "slimefun5",
+      "speed": 3,
+      "energyPerTick": 20,
+      "inputSlots": 6,
+      "ticks": 8
+     }
+    ],
+    "baseSeconds": 12,
+    "matching": "SIMILAR_STACK_FIRST_MATCH",
+    "conditions": [
+     "來源物品、來源設備 slimefun:SMELTERY 與目標機器皆啟用",
+     "配方依材料數由多到少比對"
+    ],
+    "limits": [
+     "其他附屬以程式直接加入的同材料配方未比對"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "registration": "NOT_VERIFIED",
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "repository": "Slimefun5/InfinityExpansion",
+     "commit": "e20f4d43c61e43e0eba57b8fcfc0cc4df6ff75f6",
+     "file": "io/github/mooy1/infinityexpansion/items/materials/Materials.java",
+     "line": 207
+    }
+   },
+   {
+    "routeId": "core-route-14c8d739de9a713c3c59201e",
+    "machineIdentifier": "ELECTRIC_SMELTERY",
+    "direction": "FORWARD",
+    "recipeProvider": "infinityexpansion",
+    "derivedFrom": [
+     {
+      "itemId": "slimefun:MAGSTEEL",
+      "recipeId": "recipe-f6cfec81989cff04500306f7",
+      "recipeType": "slimefun:smeltery",
+      "sourceMachine": "slimefun:SMELTERY",
+      "registrationEvidence": [
+       "SOURCE_VERIFIED",
+       "REGISTRATION_VERIFIED",
+       "JAR_SOURCE_PARITY_VERIFIED"
+      ]
+     }
+    ],
+    "inputs": [
+     {
+      "id": "slimefun:MAGNESIUM_INGOT",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:STEEL_INGOT",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:MAGNESIUM_DUST",
+      "qty": 1,
+      "consumed": true
+     }
+    ],
+    "outputs": [
+     {
+      "id": "slimefun:MAGSTEEL",
+      "qty": 1
+     }
+    ],
+    "machines": [
+     {
+      "id": "slimefun:ADVANCED_SMELTERY",
+      "provider": "infinityexpansion",
+      "speed": 24,
+      "energyPerTick": 240,
+      "inputSlots": 6,
+      "ticks": 1
+     },
+     {
+      "id": "slimefun:ELECTRIC_SMELTERY",
+      "provider": "slimefun5",
+      "speed": 1,
+      "energyPerTick": 10,
+      "inputSlots": 6,
+      "ticks": 24
+     },
+     {
+      "id": "slimefun:ELECTRIC_SMELTERY_2",
+      "provider": "slimefun5",
+      "speed": 3,
+      "energyPerTick": 20,
+      "inputSlots": 6,
+      "ticks": 8
+     }
+    ],
+    "baseSeconds": 12,
+    "matching": "SIMILAR_STACK_FIRST_MATCH",
+    "conditions": [
+     "來源物品、來源設備 slimefun:SMELTERY 與目標機器皆啟用",
+     "配方依材料數由多到少比對"
+    ],
+    "limits": [
+     "其他附屬以程式直接加入的同材料配方未比對"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "registration": "NOT_VERIFIED",
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "repository": "Slimefun5/InfinityExpansion",
+     "commit": "e20f4d43c61e43e0eba57b8fcfc0cc4df6ff75f6",
+     "file": "io/github/mooy1/infinityexpansion/items/materials/Materials.java",
+     "line": 207
+    }
+   },
+   {
+    "routeId": "core-route-8b7e099fb55bdf5e53ffef26",
+    "machineIdentifier": "ELECTRIC_SMELTERY",
+    "direction": "FORWARD",
+    "recipeProvider": "infinityexpansion",
+    "derivedFrom": [
+     {
+      "itemId": "slimefun:METAL_SINGULARITY",
+      "recipeId": "recipe-e134bef9adaebd1cc009b781",
+      "recipeType": "slimefun:smeltery",
+      "sourceMachine": "slimefun:SMELTERY",
+      "registrationEvidence": [
+       "SOURCE_VERIFIED",
+       "REGISTRATION_VERIFIED",
+       "JAR_SOURCE_PARITY_VERIFIED"
+      ]
+     }
+    ],
+    "inputs": [
+     {
+      "id": "slimefun:SILVER_SINGULARITY",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:ALUMINUM_SINGULARITY",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:TIN_SINGULARITY",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:ZINC_SINGULARITY",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:TITANIUM",
+      "qty": 1,
+      "consumed": true
+     }
+    ],
+    "outputs": [
+     {
+      "id": "slimefun:METAL_SINGULARITY",
+      "qty": 1
+     }
+    ],
+    "machines": [
+     {
+      "id": "slimefun:ADVANCED_SMELTERY",
+      "provider": "infinityexpansion",
+      "speed": 24,
+      "energyPerTick": 240,
+      "inputSlots": 6,
+      "ticks": 1
+     },
+     {
+      "id": "slimefun:ELECTRIC_SMELTERY",
+      "provider": "slimefun5",
+      "speed": 1,
+      "energyPerTick": 10,
+      "inputSlots": 6,
+      "ticks": 24
+     },
+     {
+      "id": "slimefun:ELECTRIC_SMELTERY_2",
+      "provider": "slimefun5",
+      "speed": 3,
+      "energyPerTick": 20,
+      "inputSlots": 6,
+      "ticks": 8
+     }
+    ],
+    "baseSeconds": 12,
+    "matching": "SIMILAR_STACK_FIRST_MATCH",
+    "conditions": [
+     "來源物品、來源設備 slimefun:SMELTERY 與目標機器皆啟用",
+     "配方依材料數由多到少比對"
+    ],
+    "limits": [
+     "其他附屬以程式直接加入的同材料配方未比對"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "registration": "NOT_VERIFIED",
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "repository": "Slimefun5/InfinityExpansion",
+     "commit": "e20f4d43c61e43e0eba57b8fcfc0cc4df6ff75f6",
+     "file": "io/github/mooy1/infinityexpansion/items/materials/Materials.java",
+     "line": 207
+    }
+   },
+   {
+    "routeId": "core-route-f326918830600ec8b1edaacf",
+    "machineIdentifier": "ELECTRIC_SMELTERY",
+    "direction": "FORWARD",
+    "recipeProvider": "infinityexpansion",
+    "derivedFrom": [
+     {
+      "itemId": "slimefun:MYTHRIL",
+      "recipeId": "recipe-dce01da24685a3b2b06977e3",
+      "recipeType": "slimefun:smeltery",
+      "sourceMachine": "slimefun:SMELTERY",
+      "registrationEvidence": [
+       "SOURCE_VERIFIED",
+       "REGISTRATION_VERIFIED",
+       "JAR_SOURCE_PARITY_VERIFIED"
+      ]
+     }
+    ],
+    "inputs": [
+     {
+      "id": "slimefun:REINFORCED_ALLOY_INGOT",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:IRON_SINGULARITY",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:HARDENED_METAL_INGOT",
+      "qty": 1,
+      "consumed": true
+     }
+    ],
+    "outputs": [
+     {
+      "id": "slimefun:MYTHRIL",
+      "qty": 1
+     }
+    ],
+    "machines": [
+     {
+      "id": "slimefun:ADVANCED_SMELTERY",
+      "provider": "infinityexpansion",
+      "speed": 24,
+      "energyPerTick": 240,
+      "inputSlots": 6,
+      "ticks": 1
+     },
+     {
+      "id": "slimefun:ELECTRIC_SMELTERY",
+      "provider": "slimefun5",
+      "speed": 1,
+      "energyPerTick": 10,
+      "inputSlots": 6,
+      "ticks": 24
+     },
+     {
+      "id": "slimefun:ELECTRIC_SMELTERY_2",
+      "provider": "slimefun5",
+      "speed": 3,
+      "energyPerTick": 20,
+      "inputSlots": 6,
+      "ticks": 8
+     }
+    ],
+    "baseSeconds": 12,
+    "matching": "SIMILAR_STACK_FIRST_MATCH",
+    "conditions": [
+     "來源物品、來源設備 slimefun:SMELTERY 與目標機器皆啟用",
+     "配方依材料數由多到少比對"
+    ],
+    "limits": [
+     "其他附屬以程式直接加入的同材料配方未比對"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "registration": "NOT_VERIFIED",
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "repository": "Slimefun5/InfinityExpansion",
+     "commit": "e20f4d43c61e43e0eba57b8fcfc0cc4df6ff75f6",
+     "file": "io/github/mooy1/infinityexpansion/items/materials/Materials.java",
+     "line": 207
+    }
+   },
+   {
+    "routeId": "core-route-795519904b4a554ff30f99a6",
+    "machineIdentifier": "ELECTRIC_SMELTERY",
+    "direction": "FORWARD",
+    "recipeProvider": "infinityexpansion",
+    "derivedFrom": [
+     {
+      "itemId": "slimefun:TITANIUM",
+      "recipeId": "recipe-a5d0c6a6e1236df79fddb250",
+      "recipeType": "slimefun:smeltery",
+      "sourceMachine": "slimefun:SMELTERY",
+      "registrationEvidence": [
+       "SOURCE_VERIFIED",
+       "REGISTRATION_VERIFIED",
+       "JAR_SOURCE_PARITY_VERIFIED"
+      ]
+     }
+    ],
+    "inputs": [
+     {
+      "id": "slimefun:REINFORCED_ALLOY_INGOT",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:DAMASCUS_STEEL_INGOT",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:HARDENED_METAL_INGOT",
+      "qty": 1,
+      "consumed": true
+     }
+    ],
+    "outputs": [
+     {
+      "id": "slimefun:TITANIUM",
+      "qty": 1
+     }
+    ],
+    "machines": [
+     {
+      "id": "slimefun:ADVANCED_SMELTERY",
+      "provider": "infinityexpansion",
+      "speed": 24,
+      "energyPerTick": 240,
+      "inputSlots": 6,
+      "ticks": 1
+     },
+     {
+      "id": "slimefun:ELECTRIC_SMELTERY",
+      "provider": "slimefun5",
+      "speed": 1,
+      "energyPerTick": 10,
+      "inputSlots": 6,
+      "ticks": 24
+     },
+     {
+      "id": "slimefun:ELECTRIC_SMELTERY_2",
+      "provider": "slimefun5",
+      "speed": 3,
+      "energyPerTick": 20,
+      "inputSlots": 6,
+      "ticks": 8
+     }
+    ],
+    "baseSeconds": 12,
+    "matching": "SIMILAR_STACK_FIRST_MATCH",
+    "conditions": [
+     "來源物品、來源設備 slimefun:SMELTERY 與目標機器皆啟用",
+     "配方依材料數由多到少比對"
+    ],
+    "limits": [
+     "其他附屬以程式直接加入的同材料配方未比對"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "registration": "NOT_VERIFIED",
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "repository": "Slimefun5/InfinityExpansion",
+     "commit": "e20f4d43c61e43e0eba57b8fcfc0cc4df6ff75f6",
+     "file": "io/github/mooy1/infinityexpansion/items/materials/Materials.java",
+     "line": 207
+    }
+   }
+  ],
+  "holds": [],
+  "generalRules": [
+   {
+    "rule": "AUTO_CRAFTER",
+    "machine": "slimefun:ENHANCED_AUTO_CRAFTER",
+    "machineProvider": "slimefun5",
+    "targetRecipeType": "slimefun:enhanced_crafting_table",
+    "energyPerCraft": 16,
+    "applicableRecipeIds": [
+     "recipe-3db0ce1fa0ff5525a477862c",
+     "recipe-12e74f1855baf7dd5e1584f8",
+     "recipe-3005a3802dbdb9afca0f1877",
+     "recipe-44b10f6ee5cd748d1d01e529",
+     "recipe-66c7e5f0140911de1b1fbdb1",
+     "recipe-a05a0a66b7c9c58f0d15114f",
+     "recipe-f67996436f481843a11ada09",
+     "recipe-696571febd51104f55ed87df",
+     "recipe-2c1efbd4ec14f0688b887218",
+     "recipe-757d72b970cb0796bfd567ee",
+     "recipe-0e9d288a02b107d79d90b72b",
+     "recipe-e9b5b7707eeba59391349ca7",
+     "recipe-7bd0951e9de37c13b9752bb6",
+     "recipe-fb8b3f9e68c100ed3bdf2303",
+     "recipe-e0945fac4533670f79a331f8",
+     "recipe-ef97a9967402127d98ddfa95",
+     "recipe-f56a68be58d40839713dbef4",
+     "recipe-254ef59b5bf662b11f558259",
+     "recipe-6cac0e75c4e567504319762a",
+     "recipe-e28b750089d16ec54b02e230",
+     "recipe-2d40066e89b500aa0732c764",
+     "recipe-ca6cf5ad0585b27c7da8c6a8",
+     "recipe-bbfd28d946f03df8e981da62",
+     "recipe-418eacfe6d750e6d39191121",
+     "recipe-7efb56bbe886770fca97f0db",
+     "recipe-cf80b19c7d9efca82377eb86",
+     "recipe-eebf50d8e3abcf737398976e",
+     "recipe-d2de50c8cbc4f370c70c5f00",
+     "recipe-bef11e09e57540b41a7ff463",
+     "recipe-608ed858849d91fb43ec8c8f",
+     "recipe-be0af3568a191a3614355beb",
+     "recipe-5dd7d5755b6b09161f1250b6",
+     "recipe-e52f81128ea0027f22594921",
+     "recipe-0cb82716e904154150785c7b",
+     "recipe-020b20761987571170574294",
+     "recipe-4d0e79989fa0652355e3dda3",
+     "recipe-96f8eb8e70d4f5a26a450cd0",
+     "recipe-9b58431ad16bacccd95b109d",
+     "recipe-fc8bab9f0931fe5208f91f25",
+     "recipe-ad6b645fc613dffbde9b3116",
+     "recipe-d6bf3ce1d7d0b63b0590acc6",
+     "recipe-926e3923c272c61dad823588",
+     "recipe-de65229472573363c81b3ec5",
+     "recipe-49f9cdb59a71a7b97bffface",
+     "recipe-ccf130935c28ab3e7f11f062",
+     "recipe-e25ccfaefc6e7eb2d2ed7903",
+     "recipe-d4b51c089a066b73497e82d2",
+     "recipe-e1836afdf916bc636b310f89",
+     "recipe-237ab949cf754790e43da9df",
+     "recipe-dcd483bd57a176118e143f83",
+     "recipe-fb3b22938be7283b42be52dc",
+     "recipe-e8e2e97710247a9aa6f0686c",
+     "recipe-1680b2e5953e1d643e404b14",
+     "recipe-c6d328533dc2554d4cfa1867",
+     "recipe-926c9693c4c24268b766f506",
+     "recipe-3f1534c541fe88e3944c3ecd",
+     "recipe-4098339f84236a2512a10d5a",
+     "recipe-7bbfb0ccb1d95f8d4f75a097",
+     "recipe-92a674cc03cc7f89c7a708e5",
+     "recipe-d785fb5205045f68bfc8d3d9",
+     "recipe-a806669501bcf3b61ac9a654",
+     "recipe-cbbfaac519839b832abb0b8f",
+     "recipe-5e6f631d76a503a11f0b5774"
+    ],
+    "excluded": [],
+    "conditions": [
+     "玩家手持該物品設定配方，且可使用該物品",
+     "相鄰容器有材料與至少一個空格",
+     "以格為單位各扣 1 個，不要求容器內的排列"
+    ],
+    "limits": [
+     "只適用配方類型完全相同的物品註冊；未逐筆複製配方"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java",
+     "line": 2703
+    }
+   },
+   {
+    "rule": "AUTO_CRAFTER",
+    "machine": "slimefun:ARMOR_AUTO_CRAFTER",
+    "machineProvider": "slimefun5",
+    "targetRecipeType": "slimefun:armor_forge",
+    "energyPerCraft": 32,
+    "applicableRecipeIds": [],
+    "excluded": [],
+    "conditions": [
+     "玩家手持該物品設定配方，且可使用該物品",
+     "相鄰容器有材料與至少一個空格",
+     "以格為單位各扣 1 個，不要求容器內的排列"
+    ],
+    "limits": [
+     "只適用配方類型完全相同的物品註冊；未逐筆複製配方"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java",
+     "line": 2709
+    }
+   }
+  ]
+ },
  "reconciliation": [
   {
    "id": "slimefun:ADAMANTITE",
@@ -45760,6 +46823,14 @@
    "id": "slimefun:ELECTRIC_PRESS_2",
    "provider": "slimefun5",
    "zhTw": "電動壓縮機 - II",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
+   "id": "slimefun:ELECTRIC_SMELTERY",
+   "provider": "slimefun5",
+   "zhTw": "電動冶煉爐",
    "zhCn": null,
    "en": null,
    "status": "APPROVED_ZH_TW"

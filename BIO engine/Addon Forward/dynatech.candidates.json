@@ -7,31 +7,31 @@
     "layer": "addon",
     "name": "addon",
     "commit": "834e896564b4338145aa50f3315c96302885e50a",
-    "astSha256": "9dee5ff9a9e71e27b91ef04938c6427228bf4d3d13884f2e2eb5aba6a29dc14d"
+    "astSha256": "f79ebe6a002cd8e0f3ba7f432162a422375dc423a82641b746f1fb1362c4dfbb"
    },
    {
     "layer": "dependency",
     "name": "infinityexpansion",
     "commit": "e20f4d43c61e43e0eba57b8fcfc0cc4df6ff75f6",
-    "astSha256": "0909544409b86ba6749f8f4dcf05b807de23ae6c94cc7774fcdaa60d1354d605"
+    "astSha256": "515a1e457d4af4e078fe4db114d152d531d8fc2d952941f67e34b2862f9b121d"
    },
    {
     "layer": "library",
     "name": "infinitylib",
     "commit": "dfcdfd12c69bc559486488e9f69f3832be976358",
-    "astSha256": "07ff2989a8e66d0f27625e1fdebc04a7a38c39c8e8b799a812b876417a2deadf"
+    "astSha256": "dfd08f5c73d6b27630110371f3e697dd6494bedeba0ec6ae86e2501b02e4dc31"
    },
    {
     "layer": "dependency",
     "name": "exoticgarden",
     "commit": "ff8233cd7f02f56906387c985664fb558d54c5db",
-    "astSha256": "dde08b4fd978991dfc064bfa0b6708f672b050b5561f6618aebc757e6e59556a"
+    "astSha256": "da29e4604ef4c0039d56f8d65ac6923fcd52e0fcca08ac7f82e9a6d0d06dc127"
    },
    {
     "layer": "core",
     "name": "core",
     "commit": "3d284a62778991708f69274e4830c464e4aa8589",
-    "astSha256": "98ea407e83bd7bfad5dd23e437c2bac491f59318bf718c6ebbf58a5b9960483f"
+    "astSha256": "ef42fc2381b98f19e4be4256c149a92edb4bae2ed4d7c9e2c0c116a1ad777c7b"
    }
   ],
   "snapshot": null,
@@ -50,7 +50,7 @@
    "commit": "834e896564b4338145aa50f3315c96302885e50a",
    "sha256": "6345697813a811945c422156d85234e815683e2aa052d969b2304407843b5764",
    "parityEvidenceSha256": "527aabc817727f8fc8376ee590148c4f3f7077fb68418ac497e6e2451872485c",
-   "structuralParitySha256": "3007ae246448a5b4c1201189cc002254a7b87aa531d4f5e38c521804e6009280"
+   "structuralParitySha256": "026d8786d913b1cc0a1bbbf043cac0c250afb1a6359a35f06ee3613139b80c8c"
   },
   "providerJars": {
    "InfinityExpansion": "52e426a6297aabcc019c23a1e05ae7477edd12cfb112da7c03d2688a9b3c121b"
@@ -33867,6 +33867,609 @@
    }
   }
  ],
+ "constructions": {
+  "schema": "OB-SF Addon Construction 1",
+  "entries": [
+   {
+    "itemId": "slimefun:DYNATECH_WITHER_SKELETON_GOLEM",
+    "provider": "dynatech",
+    "role": "WORLD_PLACEMENT",
+    "layout": {
+     "plane": "VERTICAL_3X3",
+     "height": 3,
+     "width": 3,
+     "depth": 1,
+     "origin": "CENTRE_CELL_4",
+     "sideAxis": "side=1 為 facing 方向，side=-1 為其反方向"
+    },
+    "cells": [
+     {
+      "index": 1,
+      "row": "TOP",
+      "side": 0,
+      "y": 1,
+      "block": "minecraft:carved_pumpkin",
+      "count": 1
+     },
+     {
+      "index": 4,
+      "row": "MIDDLE",
+      "side": 0,
+      "y": 0,
+      "block": "minecraft:polished_blackstone",
+      "count": 1
+     },
+     {
+      "index": 7,
+      "row": "BOTTOM",
+      "side": 0,
+      "y": -1,
+      "block": "minecraft:polished_blackstone",
+      "count": 1
+     }
+    ],
+    "orientation": {
+     "facings": [
+      "NORTH",
+      "EAST",
+      "SOUTH",
+      "WEST"
+     ],
+     "symmetric": true
+    },
+    "trigger": {
+     "face": "SELF",
+     "cell": 4,
+     "action": "RIGHT_CLICK_MAIN_HAND"
+    },
+    "consumption": "STRUCTURE_CONSUMED_PER_USE",
+    "effect": {
+     "spawnsEntity": "WITHER_SKELETON",
+     "removesCells": [
+      1,
+      4,
+      7
+     ]
+    },
+    "limits": [
+     "留空格不檢查方塊",
+     "結構比對只看方塊材質，不檢查朝向、樓梯上下或容器內容",
+     "每次互動移除整組方塊並生成一隻凋零骷髏，不是設備，也不是物品配方"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED",
+     "REGISTRATION_VERIFIED",
+     "JAR_SOURCE_PARITY_VERIFIED"
+    ],
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "repository": "Slimefun5/DynaTech",
+     "commit": "834e896564b4338145aa50f3315c96302885e50a",
+     "file": "me/profelements/dynatech/setup/DynaTechItemsSetup.java",
+     "line": 204
+    }
+   }
+  ],
+  "holds": [
+   {
+    "itemId": "slimefun:DYNATECH_COAL_COKE_OVEN",
+    "code": "CUSTOM_STRUCTURE_NOT_MODELLED",
+    "reason": "CokeOvenController 以自己的 3×3×3 條件判斷結構，尚未轉成建造資訊",
+    "source": {
+     "file": "me/profelements/dynatech/setup/DynaTechItemsSetup.java",
+     "line": 635
+    }
+   }
+  ]
+ },
+ "coreDerived": {
+  "schema": "OB-SF Addon Core Derived 1",
+  "coreCommit": "3d284a62778991708f69274e4830c464e4aa8589",
+  "routes": [
+   {
+    "routeId": "core-route-c36a82d548fbd33604375ee7",
+    "machineIdentifier": "ELECTRIC_ORE_GRINDER",
+    "direction": "FORWARD",
+    "recipeProvider": "dynatech",
+    "derivedFrom": [
+     {
+      "itemId": "slimefun:DYNATECH_ADVANCED_MACHINE_SCRAP",
+      "recipeId": "recipe-a02cb2429f3f59c30a323310",
+      "recipeType": "slimefun:grind_stone",
+      "sourceMachine": "slimefun:GRIND_STONE",
+      "registrationEvidence": [
+       "SOURCE_VERIFIED",
+       "REGISTRATION_VERIFIED",
+       "JAR_SOURCE_PARITY_VERIFIED"
+      ]
+     }
+    ],
+    "inputs": [
+     {
+      "id": "slimefun:PROGRAMMABLE_ANDROID_2",
+      "qty": 1,
+      "consumed": true
+     }
+    ],
+    "outputs": [
+     {
+      "id": "slimefun:DYNATECH_ADVANCED_MACHINE_SCRAP",
+      "qty": 8
+     }
+    ],
+    "machines": [
+     {
+      "id": "slimefun:ELECTRIC_ORE_GRINDER",
+      "provider": "slimefun5",
+      "speed": 1,
+      "energyPerTick": 6,
+      "inputSlots": 2,
+      "ticks": 8
+     },
+     {
+      "id": "slimefun:ELECTRIC_ORE_GRINDER_2",
+      "provider": "slimefun5",
+      "speed": 4,
+      "energyPerTick": 15,
+      "inputSlots": 2,
+      "ticks": 2
+     },
+     {
+      "id": "slimefun:ELECTRIC_ORE_GRINDER_3",
+      "provider": "slimefun5",
+      "speed": 10,
+      "energyPerTick": 45,
+      "inputSlots": 2,
+      "ticks": 0
+     }
+    ],
+    "baseSeconds": 4,
+    "matching": "SIMILAR_STACK_FIRST_MATCH",
+    "conditions": [
+     "來源物品、來源設備 slimefun:GRIND_STONE 與目標機器皆啟用"
+    ],
+    "limits": [
+     "其他附屬以程式直接加入的同材料配方未比對",
+     "options.legacy-ore-grinder 為 true（核心預設）時依載入順序比對，否則先比輸入數量"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "registration": "NOT_VERIFIED",
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "repository": "Slimefun5/DynaTech",
+     "commit": "834e896564b4338145aa50f3315c96302885e50a",
+     "file": "me/profelements/dynatech/setup/DynaTechItemsSetup.java",
+     "line": 110
+    }
+   },
+   {
+    "routeId": "core-route-da4550817ebce439d488ea4e",
+    "machineIdentifier": "ELECTRIC_ORE_GRINDER",
+    "direction": "FORWARD",
+    "recipeProvider": "dynatech",
+    "derivedFrom": [
+     {
+      "itemId": "slimefun:DYNATECH_MACHINE_SCRAP",
+      "recipeId": "recipe-508811d05809110d5cc33d76",
+      "recipeType": "slimefun:grind_stone",
+      "sourceMachine": "slimefun:GRIND_STONE",
+      "registrationEvidence": [
+       "SOURCE_VERIFIED",
+       "REGISTRATION_VERIFIED",
+       "JAR_SOURCE_PARITY_VERIFIED"
+      ]
+     }
+    ],
+    "inputs": [
+     {
+      "id": "slimefun:PROGRAMMABLE_ANDROID",
+      "qty": 1,
+      "consumed": true
+     }
+    ],
+    "outputs": [
+     {
+      "id": "slimefun:DYNATECH_MACHINE_SCRAP",
+      "qty": 8
+     }
+    ],
+    "machines": [
+     {
+      "id": "slimefun:ELECTRIC_ORE_GRINDER",
+      "provider": "slimefun5",
+      "speed": 1,
+      "energyPerTick": 6,
+      "inputSlots": 2,
+      "ticks": 8
+     },
+     {
+      "id": "slimefun:ELECTRIC_ORE_GRINDER_2",
+      "provider": "slimefun5",
+      "speed": 4,
+      "energyPerTick": 15,
+      "inputSlots": 2,
+      "ticks": 2
+     },
+     {
+      "id": "slimefun:ELECTRIC_ORE_GRINDER_3",
+      "provider": "slimefun5",
+      "speed": 10,
+      "energyPerTick": 45,
+      "inputSlots": 2,
+      "ticks": 0
+     }
+    ],
+    "baseSeconds": 4,
+    "matching": "SIMILAR_STACK_FIRST_MATCH",
+    "conditions": [
+     "來源物品、來源設備 slimefun:GRIND_STONE 與目標機器皆啟用"
+    ],
+    "limits": [
+     "其他附屬以程式直接加入的同材料配方未比對",
+     "options.legacy-ore-grinder 為 true（核心預設）時依載入順序比對，否則先比輸入數量"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "registration": "NOT_VERIFIED",
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "repository": "Slimefun5/DynaTech",
+     "commit": "834e896564b4338145aa50f3315c96302885e50a",
+     "file": "me/profelements/dynatech/setup/DynaTechItemsSetup.java",
+     "line": 106
+    }
+   },
+   {
+    "routeId": "core-route-3787275b5f590aa87ca92579",
+    "machineIdentifier": "ELECTRIC_SMELTERY",
+    "direction": "FORWARD",
+    "recipeProvider": "dynatech",
+    "derivedFrom": [
+     {
+      "itemId": "slimefun:DYNATECH_STAINLESS_STEEL_INGOT",
+      "recipeId": "recipe-6635be78cdb643bed706cf64",
+      "recipeType": "slimefun:smeltery",
+      "sourceMachine": "slimefun:SMELTERY",
+      "registrationEvidence": [
+       "SOURCE_VERIFIED",
+       "REGISTRATION_VERIFIED",
+       "JAR_SOURCE_PARITY_VERIFIED"
+      ]
+     }
+    ],
+    "inputs": [
+     {
+      "id": "slimefun:STEEL_INGOT",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:IRON_DUST",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:ZINC_DUST",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:CARBON",
+      "qty": 1,
+      "consumed": true
+     }
+    ],
+    "outputs": [
+     {
+      "id": "slimefun:DYNATECH_STAINLESS_STEEL_INGOT",
+      "qty": 1
+     }
+    ],
+    "machines": [
+     {
+      "id": "slimefun:ELECTRIC_SMELTERY",
+      "provider": "slimefun5",
+      "speed": 1,
+      "energyPerTick": 10,
+      "inputSlots": 6,
+      "ticks": 24
+     },
+     {
+      "id": "slimefun:ELECTRIC_SMELTERY_2",
+      "provider": "slimefun5",
+      "speed": 3,
+      "energyPerTick": 20,
+      "inputSlots": 6,
+      "ticks": 8
+     }
+    ],
+    "baseSeconds": 12,
+    "matching": "SIMILAR_STACK_FIRST_MATCH",
+    "conditions": [
+     "來源物品、來源設備 slimefun:SMELTERY 與目標機器皆啟用",
+     "配方依材料數由多到少比對"
+    ],
+    "limits": [
+     "其他附屬以程式直接加入的同材料配方未比對"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "registration": "NOT_VERIFIED",
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "repository": "Slimefun5/DynaTech",
+     "commit": "834e896564b4338145aa50f3315c96302885e50a",
+     "file": "me/profelements/dynatech/setup/DynaTechItemsSetup.java",
+     "line": 574
+    }
+   },
+   {
+    "routeId": "core-route-ef490cbe40f20c2b09fed253",
+    "machineIdentifier": "ELECTRIC_ORE_GRINDER",
+    "direction": "FORWARD",
+    "recipeProvider": "dynatech",
+    "derivedFrom": [
+     {
+      "itemId": "slimefun:DYNATECH_STAR_DUST",
+      "recipeId": "recipe-97260a65f19f441a0156a1de",
+      "recipeType": "slimefun:grind_stone",
+      "sourceMachine": "slimefun:GRIND_STONE",
+      "registrationEvidence": [
+       "SOURCE_VERIFIED",
+       "REGISTRATION_VERIFIED",
+       "JAR_SOURCE_PARITY_VERIFIED"
+      ]
+     }
+    ],
+    "inputs": [
+     {
+      "id": "slimefun:STARDUST_METEOR",
+      "qty": 1,
+      "consumed": true
+     }
+    ],
+    "outputs": [
+     {
+      "id": "slimefun:DYNATECH_STAR_DUST",
+      "qty": 1
+     }
+    ],
+    "machines": [
+     {
+      "id": "slimefun:ELECTRIC_ORE_GRINDER",
+      "provider": "slimefun5",
+      "speed": 1,
+      "energyPerTick": 6,
+      "inputSlots": 2,
+      "ticks": 8
+     },
+     {
+      "id": "slimefun:ELECTRIC_ORE_GRINDER_2",
+      "provider": "slimefun5",
+      "speed": 4,
+      "energyPerTick": 15,
+      "inputSlots": 2,
+      "ticks": 2
+     },
+     {
+      "id": "slimefun:ELECTRIC_ORE_GRINDER_3",
+      "provider": "slimefun5",
+      "speed": 10,
+      "energyPerTick": 45,
+      "inputSlots": 2,
+      "ticks": 0
+     }
+    ],
+    "baseSeconds": 4,
+    "matching": "SIMILAR_STACK_FIRST_MATCH",
+    "conditions": [
+     "來源物品、來源設備 slimefun:GRIND_STONE 與目標機器皆啟用"
+    ],
+    "limits": [
+     "其他附屬以程式直接加入的同材料配方未比對",
+     "options.legacy-ore-grinder 為 true（核心預設）時依載入順序比對，否則先比輸入數量"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "registration": "NOT_VERIFIED",
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "repository": "Slimefun5/DynaTech",
+     "commit": "834e896564b4338145aa50f3315c96302885e50a",
+     "file": "me/profelements/dynatech/setup/DynaTechItemsSetup.java",
+     "line": 117
+    }
+   }
+  ],
+  "holds": [],
+  "generalRules": [
+   {
+    "rule": "AUTO_CRAFTER",
+    "machine": "slimefun:ENHANCED_AUTO_CRAFTER",
+    "machineProvider": "slimefun5",
+    "targetRecipeType": "slimefun:enhanced_crafting_table",
+    "energyPerCraft": 16,
+    "applicableRecipeIds": [
+     "recipe-3cd17fda5b97528593898a9e",
+     "recipe-5c43711123cd1dde9cf46e9f",
+     "recipe-41d47dd8dc3ab3d5eb11a4f9",
+     "recipe-42216161d1ffef8e347f7bc7",
+     "recipe-c4cd8a6f9c09a78e13141a87",
+     "recipe-ba9524edd60086187b7d2465",
+     "recipe-abe7c8be31db3cb6e3f6a618",
+     "recipe-d709f1de17e936082e058bb3",
+     "recipe-5f607d71dda58674f1414165",
+     "recipe-c8b27dc12917cbe52ea652d2",
+     "recipe-ab58583cd7aeeeabef503551",
+     "recipe-eb62eae0c236a6d4b0e6dc31",
+     "recipe-2078d5f80927a43fe6db0184",
+     "recipe-2ee243136e865c21c5461ebf",
+     "recipe-0aa4782102fde6c8a58ca4a8",
+     "recipe-8f322e777cd79798da1c232f",
+     "recipe-44818a191cfecb6c612081cb",
+     "recipe-961ccea9647ebc13e5fcebdf",
+     "recipe-9df1695fa256fd308f3a1ca8",
+     "recipe-db0986651760c301dc8e6cf4",
+     "recipe-0556664d8ccb483f5e26c362",
+     "recipe-1e1b857322409bbc3a33c815",
+     "recipe-8ea61a0f4548c204e05e695a",
+     "recipe-0774e0562abac1a766270439",
+     "recipe-07eba2b786e7fd943ae813aa",
+     "recipe-c897c4df0e1e83232aa798e3",
+     "recipe-8923051c81173af388e2b7f6",
+     "recipe-658afaa853c577ba16406d40",
+     "recipe-c8638b363b5416ec1aeb7743",
+     "recipe-5246c52c88db415893d928d7",
+     "recipe-5f56f8a082d64b667340566e",
+     "recipe-9b7602445fe8d6e71c1d2382",
+     "recipe-b5dd88b871d6c6d5ab6f107a",
+     "recipe-ec0a7effb44c70390c635c96",
+     "recipe-886ce04259ce049a260bf359",
+     "recipe-4e2b3fd7c05c202e942bb456",
+     "recipe-f25222252e3c580bf838d571",
+     "recipe-c20439e1f10511b28d29f6e5",
+     "recipe-7220bb00ca50d6f7c00b0a4f",
+     "recipe-3b2084bff99efe80ec905faf",
+     "recipe-f3b7f435b8c286bfc78868d5",
+     "recipe-da5cf4dd05e1bff0e7ba6264",
+     "recipe-f51f56fb055b5b7c439e1e3e",
+     "recipe-e0a70838d025ce042d785a37",
+     "recipe-f3e5d97d3c30d3f42ee16162",
+     "recipe-90dee272724f282928be2361",
+     "recipe-4bac9ca89a2e5ea03b27fcd3",
+     "recipe-6a69699f7c620b3a8bfc85c0",
+     "recipe-f281f8bd85e6f8863eb2dfbb",
+     "recipe-2a8a93fa429770fc10a824d0",
+     "recipe-5b388602ca1f412597de9677",
+     "recipe-fe7d6b62893653701a7f091d",
+     "recipe-c6771741115a2bb31ff4a93d",
+     "recipe-600b0d36fb29842749b217a8",
+     "recipe-7bdcb0a984fcf59751dad723",
+     "recipe-508522b5c3481575f6d2a8ba",
+     "recipe-af6636a57e3288e87520184b",
+     "recipe-b69a2b101bf66bb0b91f4200",
+     "recipe-b628f4a5ac714e9e3a823e52",
+     "recipe-a6aa02ee99493db9529121df",
+     "recipe-d1c46bb31a1f9bc57d4da671",
+     "recipe-737a467973f5c30c5207a470",
+     "recipe-24b51f6613ef637b4c908ac3",
+     "recipe-e020d569b902ef72c81c7225",
+     "recipe-2d6995a33404fbee260ed23d",
+     "recipe-be4b06050ffb3dd9f4e55479",
+     "recipe-dc75e7e60af750782ca54356",
+     "recipe-c38be995cb0799f72a706968",
+     "recipe-b32d7bd2e763ec570733df64",
+     "recipe-330d0ab1b217df91fb5c7994",
+     "recipe-bbf94c49df4947b8f8dea926",
+     "recipe-49bd5df92a003337b562a295",
+     "recipe-2f10ee0281ce4f844a45f94d",
+     "recipe-9954f47c885cb3ac1710a911",
+     "recipe-3d680d28c141e3b209201c6f",
+     "recipe-b935d98e275c9cfe8334bc7d",
+     "recipe-292e977525170b935d9aec85",
+     "recipe-3db531c3f09d50b47f669800",
+     "recipe-c2fe3d3151e998bfe6b1dce9",
+     "recipe-a65621a87f19e04c2d3d9fbc",
+     "recipe-e69bf65e38e27b30d131e514"
+    ],
+    "excluded": [],
+    "conditions": [
+     "玩家手持該物品設定配方，且可使用該物品",
+     "相鄰容器有材料與至少一個空格",
+     "以格為單位各扣 1 個，不要求容器內的排列"
+    ],
+    "limits": [
+     "只適用配方類型完全相同的物品註冊；未逐筆複製配方"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java",
+     "line": 2703
+    }
+   },
+   {
+    "rule": "AUTO_CRAFTER",
+    "machine": "slimefun:ARMOR_AUTO_CRAFTER",
+    "machineProvider": "slimefun5",
+    "targetRecipeType": "slimefun:armor_forge",
+    "energyPerCraft": 32,
+    "applicableRecipeIds": [],
+    "excluded": [],
+    "conditions": [
+     "玩家手持該物品設定配方，且可使用該物品",
+     "相鄰容器有材料與至少一個空格",
+     "以格為單位各扣 1 個，不要求容器內的排列"
+    ],
+    "limits": [
+     "只適用配方類型完全相同的物品註冊；未逐筆複製配方"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java",
+     "line": 2709
+    }
+   },
+   {
+    "rule": "AUTO_CRAFTER",
+    "machine": "slimefun:DYNATECH_KITCHEN_AUTO_CRAFTER",
+    "machineProvider": "dynatech",
+    "targetRecipeType": "exoticgarden:kitchen",
+    "energyPerCraft": 16,
+    "applicableRecipeIds": [],
+    "excluded": [],
+    "conditions": [
+     "玩家手持該物品設定配方，且可使用該物品",
+     "相鄰容器有材料與至少一個空格",
+     "以格為單位各扣 1 個，不要求容器內的排列"
+    ],
+    "limits": [
+     "只適用配方類型完全相同的物品註冊；未逐筆複製配方"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "file": "me/profelements/dynatech/setup/DynaTechItemsSetup.java",
+     "line": 208
+    }
+   },
+   {
+    "rule": "REDSTONE_MULTIBLOCK",
+    "machines": [],
+    "excluded": [
+     {
+      "itemId": "slimefun:DYNATECH_WITHER_SKELETON_GOLEM",
+      "reason": "結構沒有發射器"
+     }
+    ],
+    "conditions": [
+     "發射器收到紅石訊號",
+     "該多方塊已有擁有者，且擁有者已解鎖產物研究（auto-craft.bypass-research 可略過）"
+    ],
+    "limits": [
+     "只檢查材料總量，不檢查格位",
+     "不返還容器副產物，產物放入輸出箱或由發射器朝向拋出",
+     "每次訊號合成一次"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "execution": "NOT_VERIFIED"
+   }
+  ]
+ },
  "reconciliation": [
   {
    "id": "slimefun:DYNATECH_ADVANCED_MACHINE_SCRAP",
@@ -34793,6 +35396,14 @@
    "id": "minecraft:carrot",
    "provider": "minecraft",
    "zhTw": "胡蘿蔔",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
+   "id": "minecraft:carved_pumpkin",
+   "provider": "minecraft",
+   "zhTw": "雕刻過的南瓜",
    "zhCn": null,
    "en": null,
    "status": "APPROVED_ZH_TW"
@@ -35793,6 +36404,14 @@
    "id": "minecraft:pink_tulip",
    "provider": "minecraft",
    "zhTw": "粉紅色鬱金香",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
+   "id": "minecraft:polished_blackstone",
+   "provider": "minecraft",
+   "zhTw": "拋光黑石",
    "zhCn": null,
    "en": null,
    "status": "APPROVED_ZH_TW"
@@ -37921,6 +38540,46 @@
    "id": "slimefun:ELECTRIC_FURNACE",
    "provider": "slimefun5",
    "zhTw": "電動熔爐",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
+   "id": "slimefun:ELECTRIC_ORE_GRINDER",
+   "provider": "slimefun5",
+   "zhTw": "電動粉碎機",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
+   "id": "slimefun:ELECTRIC_ORE_GRINDER_2",
+   "provider": "slimefun5",
+   "zhTw": "電動粉碎機 (II)",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
+   "id": "slimefun:ELECTRIC_ORE_GRINDER_3",
+   "provider": "slimefun5",
+   "zhTw": "電動粉碎機 (III)",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
+   "id": "slimefun:ELECTRIC_SMELTERY",
+   "provider": "slimefun5",
+   "zhTw": "電動冶煉爐",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
+   "id": "slimefun:ELECTRIC_SMELTERY_2",
+   "provider": "slimefun5",
+   "zhTw": "電動冶煉爐 - II",
    "zhCn": null,
    "en": null,
    "status": "APPROVED_ZH_TW"

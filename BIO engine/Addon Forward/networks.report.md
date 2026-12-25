@@ -59,6 +59,27 @@ REGISTRATION_VERIFIED 只限已綁定快照所觀察到的註冊內容。匯出�
 | slimefun:NTW_CRAFTING_GRID | NetworkCraftingGrid |  | {} | 配方取自所有啟用中的強化合成台物品（背包除外），其次為原版 3x3 合成；比對不看數量且每格只取 1 個；強化合成台配方要求多個時，實際消耗會少於配方標示；玩家點擊合成 |
 | slimefun:NTW_RECIPE_ENCODER | NetworkEncoder |  | {"networkPowerPerEncode":20000} | 將配方寫入藍圖，消耗空白藍圖 1 個與每格材料 1 個，不產出配方成品 |
 
+## 多方塊建造資訊（不是配方，也不是加工消耗）
+
+| 物品 | 用途 | 觸發格 | 方塊（格位：方塊） | 消耗 |
+| --- | --- | --- | --- | --- |
+
+| 未列入的結構 | 代碼 | 原因 |
+| --- | --- | --- |
+
+## 核心電動機器衍生路線（依核心分派規則推導，未經實機驗證）
+
+| 產物 | 材料 | 來源設備 | 機器（ticks） |
+| --- | --- | --- | --- |
+
+| 未推導的來源 | 代碼 | 原因 |
+| --- | --- | --- |
+
+| 通用規則 | 機器 | 適用配方數 | 排除 |
+| --- | --- | --- | --- |
+| AUTO_CRAFTER | slimefun:ENHANCED_AUTO_CRAFTER | 53 | 2 |
+| AUTO_CRAFTER | slimefun:ARMOR_AUTO_CRAFTER | 0 | 0 |
+
 ## 診斷
 
 | 代碼 | 筆數 |
