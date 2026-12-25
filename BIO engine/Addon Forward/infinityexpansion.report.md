@@ -21,7 +21,7 @@
 | --- | --- |
 | infinityexpansion | 146 |
 | minecraft | 199 |
-| slimefun5 | 75 |
+| slimefun5 | 76 |
 
 RecipeType 鍵（不是物品，不列入中文名稱）：infinityexpansion:infinity_forge、infinityexpansion:mob_data_infuser、infinityexpansion:singularity_constructor、infinityexpansion:storage_forge、infinityexpansion:void_harvester、slimefun:enhanced_crafting_table、slimefun:geo_miner、slimefun:magic_workbench、slimefun:smeltery
 
@@ -117,6 +117,37 @@ REGISTRATION_VERIFIED 只限已綁定快照所觀察到的註冊內容。匯出�
 | slimefun:ADVANCED_GEO_MINER | GEOMiner |  | {"setCapacity":120,"setProcessingSpeed":4,"setEnergyConsumption":120} |  |
 | slimefun:ADVANCED_NETHER_STAR_REACTOR | NetherStarReactor | getCapacity, getEnergyProduction, registerDefaultFuelTypes, extraTick | {} |  |
 | slimefun:ADVANCED_SMELTERY | ElectricSmeltery |  | {"setCapacity":240,"setProcessingSpeed":24,"setEnergyConsumption":240} |  |
+
+## 多方塊建造資訊（不是配方，也不是加工消耗）
+
+| 物品 | 用途 | 觸發格 | 方塊（格位：方塊） | 消耗 |
+| --- | --- | --- | --- | --- |
+
+| 未列入的結構 | 代碼 | 原因 |
+| --- | --- | --- |
+
+## 核心電動機器衍生路線（依核心分派規則推導，未經實機驗證）
+
+| 產物 | 材料 | 來源設備 | 機器（ticks） |
+| --- | --- | --- | --- |
+| slimefun:ADAMANTITE ×1 | slimefun:REDSTONE_ALLOY ×1、slimefun:DIAMOND_SINGULARITY ×1、slimefun:MAGSTEEL ×1 | slimefun:SMELTERY | slimefun:ADVANCED_SMELTERY (1)、slimefun:ELECTRIC_SMELTERY (24)、slimefun:ELECTRIC_SMELTERY_2 (8) |
+| slimefun:EARTH_SINGULARITY ×1 | slimefun:COMPRESSED_COBBLESTONE_4 ×1、slimefun:COAL_SINGULARITY ×1、slimefun:IRON_SINGULARITY ×1、slimefun:COPPER_SINGULARITY ×1、slimefun:LEAD_SINGULARITY ×1 | slimefun:SMELTERY | slimefun:ADVANCED_SMELTERY (1)、slimefun:ELECTRIC_SMELTERY (24)、slimefun:ELECTRIC_SMELTERY_2 (8) |
+| slimefun:FORTUNE_SINGULARITY ×1 | slimefun:GOLD_SINGULARITY ×1、slimefun:DIAMOND_SINGULARITY ×1、slimefun:EMERALD_SINGULARITY ×1、slimefun:NETHERITE_SINGULARITY ×1、slimefun:ADAMANTITE ×1 | slimefun:SMELTERY | slimefun:ADVANCED_SMELTERY (1)、slimefun:ELECTRIC_SMELTERY (24)、slimefun:ELECTRIC_SMELTERY_2 (8) |
+| slimefun:INFINITE_INGOT ×1 | slimefun:EARTH_SINGULARITY ×1、slimefun:MYTHRIL ×1、slimefun:FORTUNE_SINGULARITY ×1、slimefun:MAGIC_SINGULARITY ×1、slimefun:VOID_INGOT ×1、slimefun:METAL_SINGULARITY ×1 | slimefun:SMELTERY | slimefun:ADVANCED_SMELTERY (1)、slimefun:ELECTRIC_SMELTERY (24)、slimefun:ELECTRIC_SMELTERY_2 (8) |
+| slimefun:MAGIC_SINGULARITY ×1 | slimefun:REDSTONE_SINGULARITY ×1、slimefun:LAPIS_SINGULARITY ×1、slimefun:QUARTZ_SINGULARITY ×1、slimefun:MAGNESIUM_SINGULARITY ×1、slimefun:MAGNONIUM ×1 | slimefun:SMELTERY | slimefun:ADVANCED_SMELTERY (1)、slimefun:ELECTRIC_SMELTERY (24)、slimefun:ELECTRIC_SMELTERY_2 (8) |
+| slimefun:MAGNONIUM ×1 | slimefun:MAGSTEEL ×1、slimefun:MAGNESIUM_SINGULARITY ×1、slimefun:END_ESSENCE ×1 | slimefun:SMELTERY | slimefun:ADVANCED_SMELTERY (1)、slimefun:ELECTRIC_SMELTERY (24)、slimefun:ELECTRIC_SMELTERY_2 (8) |
+| slimefun:MAGSTEEL ×1 | slimefun:MAGNESIUM_INGOT ×1、slimefun:STEEL_INGOT ×1、slimefun:MAGNESIUM_DUST ×1 | slimefun:SMELTERY | slimefun:ADVANCED_SMELTERY (1)、slimefun:ELECTRIC_SMELTERY (24)、slimefun:ELECTRIC_SMELTERY_2 (8) |
+| slimefun:METAL_SINGULARITY ×1 | slimefun:SILVER_SINGULARITY ×1、slimefun:ALUMINUM_SINGULARITY ×1、slimefun:TIN_SINGULARITY ×1、slimefun:ZINC_SINGULARITY ×1、slimefun:TITANIUM ×1 | slimefun:SMELTERY | slimefun:ADVANCED_SMELTERY (1)、slimefun:ELECTRIC_SMELTERY (24)、slimefun:ELECTRIC_SMELTERY_2 (8) |
+| slimefun:MYTHRIL ×1 | slimefun:REINFORCED_ALLOY_INGOT ×1、slimefun:IRON_SINGULARITY ×1、slimefun:HARDENED_METAL_INGOT ×1 | slimefun:SMELTERY | slimefun:ADVANCED_SMELTERY (1)、slimefun:ELECTRIC_SMELTERY (24)、slimefun:ELECTRIC_SMELTERY_2 (8) |
+| slimefun:TITANIUM ×1 | slimefun:REINFORCED_ALLOY_INGOT ×1、slimefun:DAMASCUS_STEEL_INGOT ×1、slimefun:HARDENED_METAL_INGOT ×1 | slimefun:SMELTERY | slimefun:ADVANCED_SMELTERY (1)、slimefun:ELECTRIC_SMELTERY (24)、slimefun:ELECTRIC_SMELTERY_2 (8) |
+
+| 未推導的來源 | 代碼 | 原因 |
+| --- | --- | --- |
+
+| 通用規則 | 機器 | 適用配方數 | 排除 |
+| --- | --- | --- | --- |
+| AUTO_CRAFTER | slimefun:ENHANCED_AUTO_CRAFTER | 63 | 0 |
+| AUTO_CRAFTER | slimefun:ARMOR_AUTO_CRAFTER | 0 | 0 |
 
 ## 診斷
 
