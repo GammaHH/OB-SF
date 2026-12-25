@@ -5,6 +5,30 @@
 
 驗證器不採信預期表自述的身分：commit、JAR 清單、設定檔清單、環境與註冊內容雜湊都要和受版控的 profile（`expectedSha256`）相同，否則列為 UNTRUSTED_EXPECTATION。重複、空白或跨附屬同名的 ID 直接拒絕。
 
+## 三種驗證各證明什麼
+| 驗證 | 執行位置 | 需要的輸入 | 能證明 | 不能證明 |
+| --- | --- | --- | --- | --- |
+| 候選完整性（`lib/addon-candidate-integrity.cjs`） | GitHub CI 與本機 | 只有 repo 內的檔案 | 候選逐筆等於鎖定的預期表，內容與鎖定雜湊相同 | 來源可信、實機註冊、加工執行 |
+| 固定來源重播（`addon-parity.cjs`、`addon-forward.cjs`） | 有固定原始碼與 JAR 的本機 | 固定 commit、JAR | 候選與預期表確實由該版原始碼產生，且與 JAR 結構相符 | 實機註冊、加工執行 |
+| 註冊證據驗證（`addon-registration-verify.cjs`） | 有匯出包的本機 | 匯出包與外部指紋 | 伺服器註冊內容相同 | 加工執行 |
+
+候選、預期表與設定檔都在同一個 repo。三者若一起被改成一致，候選完整性仍會通過；只有重新執行固定來源重播，或以外部指紋驗證匯出包，才能發現。
+
+候選的 `items`、`processes`、`holds`、`delegated`、`constructions`、`coreDerived` 由設定檔的 `candidateSha256` 鎖定。
+
+## 隔離欄位
+下列欄位只存在於 `OB-SF Addon Forward Candidate 1`，不屬於正式 Normalized Schema，各自有版本。
+| 欄位 | 版本 | 內容 | 不可當成 |
+| --- | --- | --- | --- |
+| `constructions` | OB-SF Addon Construction 1 | 多方塊的方塊、格位與方向；`role` 區分設備建造（EQUIPMENT_CONSTRUCTION）與一次性世界擺放（WORLD_PLACEMENT） | 配方材料或每次加工消耗 |
+| `coreDerived.routes` | OB-SF Addon Core Derived 1 | 核心把磨石、碎礦機、冶煉爐配方轉發到電動機器的路線；配方提供者與機器提供者分開 | 新的物品配方、已註冊或已實測 |
+| `coreDerived.generalRules` | 同上 | 自動合成機與紅石多方塊的共用規則及適用、排除配方 | 逐筆複製的配方 |
+
+衍生路線只標 SOURCE_VERIFIED；推導所依據的核心方法都以雜湊鎖定，任一改變就整組停用並列 HOLD。
+
+## 原始碼指紋
+`astSha256` 只隨原始碼內容改變。檔案依相對路徑的字元順序排列，換行固定為 LF，`finalLocals` 只記錄基本型別的區域常數。以 JDK 17 與 25 執行結果相同；其他 JDK 版本未驗證。
+
 ## 匯出包
 須有 `manifest.json`、`registry.json`、`instrumentation.json`；檔案長度與雜湊相符、同一核心 JAR、時間順序合理、未截斷、無失敗紀錄。
 
