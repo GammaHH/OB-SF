@@ -172,3 +172,13 @@ test('dusts and alloys reach the electric machines of the core', () => {
     assert.equal(candidates.coreDerived.routes.every(route => route.recipeProvider === 'supreme' && route.machines.every(target => target.provider === 'slimefun5')), true);
     assert.deepEqual(candidates.coreDerived.holds, []);
 });
+
+test('every Supreme alloy also reaches the electric smeltery that InfinityExpansion provides', () => {
+    const { linkCoreMachines } = require('../../BIO engine/scripts/lib/addon-core-links.cjs');
+    const load = name => JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, '../../BIO engine/Addon Forward', name + '.candidates.json'), 'utf8'));
+    const supreme = load('supreme'), { links } = linkCoreMachines({ candidates: [supreme, load('infinityexpansion')] });
+    const routes = supreme.coreDerived.routes.filter(route => route.machineIdentifier === 'ELECTRIC_SMELTERY');
+    assert.equal(routes.length, 8);
+    assert.deepEqual(links.map(link => [link.routeId, link.machineId]).sort(), routes.map(route => [route.routeId, 'slimefun:ADVANCED_SMELTERY']).sort());
+    assert.ok(routes.some(route => route.outputs[0].id === 'slimefun:SUPREME_ALLOY_TITANIUM'));
+});

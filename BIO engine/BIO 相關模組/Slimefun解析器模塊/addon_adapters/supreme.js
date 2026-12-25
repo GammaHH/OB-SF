@@ -28,7 +28,7 @@ const profile = {
     jar: { commit: COMMIT, sha256: JAR, structuralParitySha256: '5224df11cc8c2c3f77c0e8f38cceffa712d6a00471269f187effe19aa01bdd3d' },
     registryEvidence: testServerEvidence,
     expectedSha256: '0c5dcb094524c33ecb774cb803014fafb5e8b4bfb5e977e5899257b2f23f9e82',
-    candidateSha256: 'e39bbe11d6ca25cb14fd598e5dd6f8611d6499062a5bd526fcf30f2c2e1a9ce2',
+    candidateSha256: '3ffad6f9587f46c24f11143a12c64d1cc3dc21915d45bf102e0a056faa64b0a6',
     configFiles: [{ file: 'Supreme/config.yml', sha256: '11c5899894630644af95365e274c7af5c14b8b623f65fb9dbcfc2e9609df603e' }],
     config: require('./supreme.config.json'),
     closedConfig: ['options', 'power-section', 'quarry-custom-output'],

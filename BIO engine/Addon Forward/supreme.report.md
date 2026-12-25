@@ -147,6 +147,8 @@ REGISTRATION_VERIFIED 只限已綁定快照所觀察到的註冊內容。匯出�
 
 ## 核心電動機器衍生路線（依核心分派規則推導，未經實機驗證）
 
+機器欄只含核心與本附屬的機器。核心也會派發給其他附屬中識別碼相同的機器，由 `scripts/lib/addon-core-links.cjs` 依各附屬宣告的機器關聯，不複製配方。
+
 | 產物 | 材料 | 來源設備 | 機器（ticks） |
 | --- | --- | --- | --- |
 | slimefun:SUPREME_ALLOY_ADAMANTIUM ×1 | slimefun:ALUMINUM_DUST ×1、slimefun:REINFORCED_ALLOY_INGOT ×1、slimefun:ALUMINUM_INGOT ×1 | slimefun:SMELTERY | slimefun:ELECTRIC_SMELTERY (24)、slimefun:ELECTRIC_SMELTERY_2 (8) |
@@ -160,6 +162,9 @@ REGISTRATION_VERIFIED 只限已綁定快照所觀察到的註冊內容。匯出�
 | slimefun:SUPREME_DUST_GLOW_INK ×4 | minecraft:glow_ink_sac ×1 | slimefun:GRIND_STONE | slimefun:ELECTRIC_ORE_GRINDER (8)、slimefun:ELECTRIC_ORE_GRINDER_2 (2)、slimefun:ELECTRIC_ORE_GRINDER_3 (0) |
 | slimefun:SUPREME_DUST_NETHERITE ×4 | minecraft:netherite_ingot ×1 | slimefun:GRIND_STONE | slimefun:ELECTRIC_ORE_GRINDER (8)、slimefun:ELECTRIC_ORE_GRINDER_2 (2)、slimefun:ELECTRIC_ORE_GRINDER_3 (0) |
 | slimefun:SUPREME_THORNERITE ×1 | slimefun:SUPREME_THORNIUM_INGOT ×1、slimefun:SUPREME_ALLOY_ADAMANTIUM ×1、slimefun:SUPREME_ALLOY_IRIDIUM ×1、slimefun:SUPREME_ALLOY_PLATINUM ×1、slimefun:SUPREME_ALLOY_TITANIUM ×1、slimefun:SUPREME_ALLOY_ZIRCONIUM ×1 | slimefun:SMELTERY | slimefun:ELECTRIC_SMELTERY (24)、slimefun:ELECTRIC_SMELTERY_2 (8) |
+
+| 本附屬提供的核心類機器 | 識別碼 | 速度 | 每 tick 耗電 | 輸入格 |
+| --- | --- | --- | --- | --- |
 
 | 未推導的來源 | 代碼 | 原因 |
 | --- | --- | --- |

@@ -134460,6 +134460,8 @@
  "coreDerived": {
   "schema": "OB-SF Addon Core Derived 1",
   "coreCommit": "3d284a62778991708f69274e4830c464e4aa8589",
+  "machineScope": "CORE_AND_PROVIDER",
+  "providedMachines": [],
   "routes": [
    {
     "routeId": "core-route-12b22d935f820322d0e09994",
