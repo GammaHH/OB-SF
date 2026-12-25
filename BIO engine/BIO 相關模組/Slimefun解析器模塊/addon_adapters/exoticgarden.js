@@ -37,7 +37,7 @@ const profile = {
     jar: { commit: COMMIT, sha256: JAR, structuralParitySha256: 'c209c27335946da6b721d24fb48fa9c5c69b38e72633490f3379ba0b9acf4a42' },
     registryEvidence: testServerEvidence,
     expectedSha256: '8400c103750096467f51d6029f97cbef7b77e77ede04fe1357022f3e86395230',
-    candidateSha256: '4a85f21d44d84f24a36fe6aaae4627afa666ced46d0304bcbf78d2439d05819e',
+    candidateSha256: '6b6cda4e0f8a1add943f19cf45a1a208bea9d79a569449ec7114a421b97a5e3d',
     configFiles: [{ file: 'ExoticGarden/config.yml', sha256: '935441ca6d6a49fb856d0409a7a1bf8ddc3812adec4d4bf52a6516a4848d7c13' }],
     config: { ...Object.fromEntries(grassKeys.map(key => ['grass-drops.' + key, true])), 'chances.TREE': GENERATION.tree, 'chances.BUSH': GENERATION.bush },
     closedConfig: ['chances', 'grass-drops'],
