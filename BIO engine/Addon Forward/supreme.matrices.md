@@ -17,15 +17,15 @@
 | NEW_COVERAGE | 373 |
 | UNCHANGED | 132 |
 
-外部取得配方的展示格不是消耗材料，只比對取得方式、來源物品 ID 與產量；兩側任一沒有來源資料即列為 ACQUISITION_NOT_COMPARED，不算相同。
+外部取得配方的展示格不是消耗材料，只比對取得方式、來源物品 ID 與產量；兩側任一沒有來源資料即列為 ACQUISITION_NOT_COMPARED，不算相同。舊來源仍在、另有新來源者為 ACQUISITION_EXTENDED。
 
-### 取得來源不同或未比對
+### 取得來源不同、增加或未比對
 
 | 產物 | 分類 | 舊展示來源 | 新來源 |
 | --- | --- | --- | --- |
-| slimefun:SUPREME_GENE_BERSERK | ACQUISITION_CHANGED | slimefun:SUPREME_TECH_MUTATION_I | 未記錄 |
-| slimefun:SUPREME_GENE_INTELLIGENCE | ACQUISITION_CHANGED | slimefun:SUPREME_TECH_MUTATION_I | 未記錄 |
-| slimefun:SUPREME_GENE_LUCK | ACQUISITION_CHANGED | slimefun:SUPREME_TECH_MUTATION_I | 未記錄 |
+| slimefun:SUPREME_GENE_BERSERK | ACQUISITION_CHANGED | slimefun:SUPREME_TECH_MUTATION_I | slimefun:ANCIENT_RUNE_FIRE、slimefun:SUPREME_DUST_NETHERITE |
+| slimefun:SUPREME_GENE_INTELLIGENCE | ACQUISITION_CHANGED | slimefun:SUPREME_TECH_MUTATION_I | slimefun:ANCIENT_RUNE_RAINBOW、slimefun:SUPREME_DUST_AMETHYST |
+| slimefun:SUPREME_GENE_LUCK | ACQUISITION_CHANGED | slimefun:SUPREME_TECH_MUTATION_I | slimefun:ANCIENT_RUNE_LIGHTNING、slimefun:SUPREME_DUST_GLOW_INK |
 | slimefun:SUPREME_SUPREME_NUGGET | ACQUISITION_NOT_COMPARED | 未記錄 | 未記錄 |
 | slimefun:SUPREME_THORNIUM_BIT | ACQUISITION_NOT_COMPARED | 未記錄 | 未記錄 |
 
