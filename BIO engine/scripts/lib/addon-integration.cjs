@@ -18,6 +18,22 @@ function readInput(file, fingerprint) {
     return JSON.parse(bytes.toString('utf8').replace(/^\uFEFF/, ''));
 }
 
+function realDirectory(value) {
+    try {
+        const real = fs.realpathSync.native(value);
+        return fs.statSync(real).isDirectory() ? real : null;
+    } catch { return null; }
+}
+
+function placementFailures({ expectedRoot, scriptRoot, top, scriptTop }) {
+    const worktree = realDirectory(top), expected = realDirectory(expectedRoot), scripts = realDirectory(scriptRoot), scriptWorktree = scriptTop && realDirectory(scriptTop);
+    if (!worktree || !expected || !scripts || !scriptWorktree) return ['無法確認整合工作樹、驗證器或預期表的實際目錄'];
+    const failures = [];
+    if (worktree !== scriptWorktree || !scripts.startsWith(path.join(worktree, 'BIO engine') + path.sep)) failures.push('驗證器與預期表不在同一個整合工作樹');
+    if (expected !== path.join(worktree, 'BIO engine', 'Addon Forward')) failures.push('--expected 必須是整合工作樹的 BIO engine/Addon Forward');
+    return failures;
+}
+
 function integrationFailures({ expectedRoot, input, scriptRoot, addons }) {
     const raw = (root, ...args) => { const run = spawnSync('git', ['-C', root, '--no-replace-objects', '-c', 'core.quotepath=false', ...args], { encoding: 'utf8', windowsHide: true, maxBuffer: 1 << 28 }); return run.status === 0 ? run.stdout : null; };
     const git = (...args) => raw(expectedRoot, ...args)?.trim() ?? null;
@@ -33,8 +49,7 @@ function integrationFailures({ expectedRoot, input, scriptRoot, addons }) {
     if (given.join() !== tracks.join()) failures.push('交件軌應為 ' + tracks.join('、') + '，輸入為 ' + (given.join('、') || '缺少'));
     const head = git('rev-parse', 'HEAD'), top = git('rev-parse', '--show-toplevel');
     if (!head) return { failures: [...failures, '預期表目錄不在 Git 工作樹內'] };
-    if (top !== raw(scriptRoot, 'rev-parse', '--show-toplevel')?.trim()) failures.push('驗證器與預期表不在同一個整合工作樹');
-    if (path.resolve(expectedRoot) !== path.resolve(top, 'BIO engine', 'Addon Forward')) failures.push('--expected 必須是整合工作樹的 BIO engine/Addon Forward');
+    failures.push(...placementFailures({ expectedRoot, scriptRoot, top, scriptTop: raw(scriptRoot, 'rev-parse', '--show-toplevel')?.trim() }));
     if (git('status', '--porcelain', '--untracked-files=all', '--', ':/') !== '') failures.push('整合工作樹有未提交的變更');
     if (git('status', '--porcelain', '--untracked-files=all', '--ignored', '--', ':/BIO engine') !== '') failures.push('BIO engine 內有未受版控的檔案');
     if ((git('ls-files', '-v', '--full-name', ':/') ?? '?').split('\n').some(line => !line.startsWith('H '))) failures.push('有檔案被標記為略過變更檢查');
@@ -86,4 +101,4 @@ function mergeFailures({ tracks, commits, trees, listing, git }) {
     return failures;
 }
 
-module.exports = { integrationFailures, readInput, SCOPE, INPUT_SCHEMA };
+module.exports = { integrationFailures, placementFailures, readInput, SCOPE, INPUT_SCHEMA };
