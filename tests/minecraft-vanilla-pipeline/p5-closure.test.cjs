@@ -752,7 +752,7 @@ test('fixed materials and alternative groups are compared by identity with its q
     const none = () => {}, permutations = [[first, second, fixed], [first, fixed, second], [second, first, fixed], [second, fixed, first], [fixed, first, second], [fixed, second, first]];
     const valid = [...permutations.map(value => [value, none]), [[first, first], none], [[fixed, item('iron', 2)], none], [[any(2, item('iron', 3)), fixed], none],
         [[item('iron', 2), item('gold', 2)], swap('iron', 'gold')], [[any(1, item('iron', 2), item('gold', 2))], swap('iron', 'gold')]];
-    const invalid = [[[first], swap('iron', 'gold')], [[first, second], swap('gold', 'copper')], [[fixed, item('gold', 2)], swap('iron', 'gold')], [[item('iron', 1), item('iron', 2), item('gold', 2)], swap('iron', 'gold')], [[any(1, item('iron', 1), item('gold', 1)), fixed], swap('iron', 'gold')],
+    const invalid = [[[any(2, item('iron', 1)), item('gold', 2)], swap('iron', 'gold')], [[item('gold', 2), any(2, item('iron', 1))], swap('iron', 'gold')], [[first], swap('iron', 'gold')], [[first, second], swap('gold', 'copper')], [[fixed, item('gold', 2)], swap('iron', 'gold')], [[item('iron', 1), item('iron', 2), item('gold', 2)], swap('iron', 'gold')], [[any(1, item('iron', 1), item('gold', 1)), fixed], swap('iron', 'gold')],
         [[any(1, item('iron', 1), item('copper', 1)), any(2, item('gold', 1), item('copper', 1))], swap('iron', 'gold')], ...permutations.map(value => [value, swap('iron', 'gold')]),
         [[first], edit(row('金錠', 3, 2), row('金錠', 2, 2))], [[first], edit(row('金錠', 3, 2), row('金錠', 0, 2))], [[first], edit(row('金錠', 3, 2), '')],
         [[first], edit(row('金錠', 3, 2), row('金錠', 3, 2) + row('銅錠', 0, 2))], [[first], edit(group(1), group(2))],
@@ -773,6 +773,7 @@ test('fixed materials and alternative groups are compared by identity with its q
         if (paged) f.write('MC-物品資料庫/木材.md', page('mc-item', 'id: PLANKS\nminecraft_tag: minecraft:planks\ntag_identity: minecraft:item_tag'));
         const tagged = batch();
         assert.equal(f.read(tagged.previews[0]).includes('木材'), paged);
+        assert.deepEqual(codes(f.accept(tagged)), []);
         if (!paged) f.write(paths.copper, ingot('stone'));
         if (paged) assert.equal(f.accept(tagged).status, 'READY');
         else rejects(tagged, ['NORMALIZED_MATERIAL_LINK_MISMATCH'], 'tag');

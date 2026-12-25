@@ -25,7 +25,7 @@ function ingredientTotals(ingredients) {
         : [[(value.kind === 'tag' ? '#' : '') + value.id, 1]];
     const totals = new Map();
     for (const ingredient of ingredients) {
-        const role = JSON.stringify(options(ingredient).map(option => JSON.stringify(option)).sort());
+        const role = JSON.stringify([ingredient.kind === 'item', ...options(ingredient).map(option => JSON.stringify(option)).sort()]);
         totals.set(role, (totals.get(role) || 0) + ingredient.qty);
     }
     return JSON.stringify([...totals].sort(([a], [b]) => a < b ? -1 : 1));
