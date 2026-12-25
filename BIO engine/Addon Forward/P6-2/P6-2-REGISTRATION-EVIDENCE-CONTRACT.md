@@ -8,7 +8,7 @@
 ## 三種驗證各證明什麼
 | 驗證 | 執行位置 | 需要的輸入 | 能證明 | 不能證明 |
 | --- | --- | --- | --- | --- |
-| 候選完整性（`lib/addon-candidate-integrity.cjs`） | GitHub CI 與本機 | 只有 repo 內的檔案 | 候選逐筆等於鎖定的預期表，內容與鎖定雜湊相同；空配方與 HOLD 有預期表或設定檔依據 | 來源可信、實機註冊、加工執行；流程、流程 HOLD 與核心機器規格只有雜湊鎖定 |
+| 候選完整性（`lib/addon-candidate-integrity.cjs`） | GitHub CI 與本機 | 只有 repo 內的檔案 | 候選逐筆等於鎖定的預期表，內容與鎖定雜湊相同；空配方與 HOLD 有預期表或設定檔依據 | 來源可信、實機註冊、加工執行；流程、流程 HOLD 與 `generalRules` 只有雜湊鎖定；原始碼指紋與機器來源位置的真實性仍須以固定來源重播證明 |
 | 固定來源重播（`addon-parity.cjs`、`addon-forward.cjs`） | 有固定原始碼與 JAR 的本機 | 固定 commit、JAR | 候選與預期表確實由該版原始碼產生，且與 JAR 結構相符 | 實機註冊、加工執行 |
 | 註冊證據驗證（`addon-registration-verify.cjs`） | 有匯出包的本機 | 匯出包與外部指紋 | 伺服器註冊內容相同 | 加工執行 |
 
