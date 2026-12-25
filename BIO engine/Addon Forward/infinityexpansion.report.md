@@ -128,6 +128,8 @@ REGISTRATION_VERIFIED 只限已綁定快照所觀察到的註冊內容。匯出�
 
 ## 核心電動機器衍生路線（依核心分派規則推導，未經實機驗證）
 
+機器欄只含核心與本附屬的機器。核心也會派發給其他附屬中識別碼相同的機器，由 `scripts/lib/addon-core-links.cjs` 依各附屬宣告的機器關聯，不複製配方。
+
 | 產物 | 材料 | 來源設備 | 機器（ticks） |
 | --- | --- | --- | --- |
 | slimefun:ADAMANTITE ×1 | slimefun:REDSTONE_ALLOY ×1、slimefun:DIAMOND_SINGULARITY ×1、slimefun:MAGSTEEL ×1 | slimefun:SMELTERY | slimefun:ADVANCED_SMELTERY (1)、slimefun:ELECTRIC_SMELTERY (24)、slimefun:ELECTRIC_SMELTERY_2 (8) |
@@ -140,6 +142,10 @@ REGISTRATION_VERIFIED 只限已綁定快照所觀察到的註冊內容。匯出�
 | slimefun:METAL_SINGULARITY ×1 | slimefun:SILVER_SINGULARITY ×1、slimefun:ALUMINUM_SINGULARITY ×1、slimefun:TIN_SINGULARITY ×1、slimefun:ZINC_SINGULARITY ×1、slimefun:TITANIUM ×1 | slimefun:SMELTERY | slimefun:ADVANCED_SMELTERY (1)、slimefun:ELECTRIC_SMELTERY (24)、slimefun:ELECTRIC_SMELTERY_2 (8) |
 | slimefun:MYTHRIL ×1 | slimefun:REINFORCED_ALLOY_INGOT ×1、slimefun:IRON_SINGULARITY ×1、slimefun:HARDENED_METAL_INGOT ×1 | slimefun:SMELTERY | slimefun:ADVANCED_SMELTERY (1)、slimefun:ELECTRIC_SMELTERY (24)、slimefun:ELECTRIC_SMELTERY_2 (8) |
 | slimefun:TITANIUM ×1 | slimefun:REINFORCED_ALLOY_INGOT ×1、slimefun:DAMASCUS_STEEL_INGOT ×1、slimefun:HARDENED_METAL_INGOT ×1 | slimefun:SMELTERY | slimefun:ADVANCED_SMELTERY (1)、slimefun:ELECTRIC_SMELTERY (24)、slimefun:ELECTRIC_SMELTERY_2 (8) |
+
+| 本附屬提供的核心類機器 | 識別碼 | 速度 | 每 tick 耗電 | 輸入格 |
+| --- | --- | --- | --- | --- |
+| slimefun:ADVANCED_SMELTERY | ELECTRIC_SMELTERY | 24 | 240 | 6 |
 
 | 未推導的來源 | 代碼 | 原因 |
 | --- | --- | --- |
