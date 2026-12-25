@@ -10,7 +10,7 @@
 | 與實機註冊一致 | 264 |
 | 與實機註冊不一致 | 0 |
 | 實機有、原始碼未解析 | 0 |
-| 加工配方／機器流程 | 181 |
+| 加工配方／機器流程 | 225 |
 | HOLD（含非配方與環境依賴） | 5 |
 | 沿用核心執行器的裝置 | 0 |
 | 待審中文名稱 | 264 |
@@ -20,17 +20,17 @@
 | 提供者 | 不同 ID 數 |
 | --- | --- |
 | exoticgarden | 264 |
-| minecraft | 66 |
-| slimefun5 | 15 |
+| minecraft | 74 |
+| slimefun5 | 18 |
 
-RecipeType 鍵（不是物品，不列入中文名稱）：exoticgarden:breaking_grass、exoticgarden:grass_seeds_use、exoticgarden:grow_tree、exoticgarden:harvest_bush、exoticgarden:harvest_plant、exoticgarden:harvest_tree、exoticgarden:kitchen、slimefun:enhanced_crafting_table、slimefun:grind_stone、slimefun:juicer、slimefun:multiblock
+RecipeType 鍵（不是物品，不列入中文名稱）：exoticgarden:breaking_grass、exoticgarden:chunk_populate、exoticgarden:grass_seeds_use、exoticgarden:grow_tree、exoticgarden:harvest_bush、exoticgarden:harvest_plant、exoticgarden:harvest_tree、exoticgarden:kitchen、exoticgarden:tree_leaves、slimefun:enhanced_crafting_table、slimefun:grind_stone、slimefun:juicer、slimefun:multiblock
 
 ## 證據層級
 
 | 層級 | 註冊配方 | 加工流程 |
 | --- | --- | --- |
-| SOURCE_VERIFIED | 264 | 181 |
-| JAR_SOURCE_PARITY_VERIFIED | 264 | 181 |
+| SOURCE_VERIFIED | 264 | 225 |
+| JAR_SOURCE_PARITY_VERIFIED | 264 | 225 |
 | JAR_SOURCE_PARITY_PARTIAL | 0 | 0 |
 | REGISTRATION_VERIFIED | 264 | 0 |
 | REGISTRATION_DERIVED | 0 | 0 |
@@ -44,10 +44,12 @@ REGISTRATION_VERIFIED 只限已綁定快照所觀察到的註冊內容。匯出�
 | 裝置 | 機制 | 筆數 |
 | --- | --- | --- |
 | exoticgarden:breaking_grass | WORLD_DROP | 1 |
+| exoticgarden:chunk_populate | WORLD_GENERATION | 33 |
 | exoticgarden:grass_seeds_use | BLOCK_TRANSFORM | 1 |
 | exoticgarden:grow_tree | WORLD_GROWTH | 11 |
 | exoticgarden:harvest_plant | WORLD_HARVEST | 41 |
 | exoticgarden:harvest_tree | WORLD_HARVEST | 11 |
+| exoticgarden:tree_leaves | WORLD_DROP | 11 |
 | slimefun:CROOK | TOOL_COLLECTION | 8 |
 | slimefun:KITCHEN | MULTIBLOCK_CRAFT | 108 |
 
@@ -65,6 +67,33 @@ REGISTRATION_VERIFIED 只限已綁定快照所觀察到的註冊內容。匯出�
 
 | 裝置 | 執行器類別 | 覆寫方法 | 設定 | 限制 |
 | --- | --- | --- | --- | --- |
+
+## 多方塊建造資訊（不是配方，也不是加工消耗）
+
+| 物品 | 用途 | 觸發格 | 方塊（格位：方塊） | 消耗 |
+| --- | --- | --- | --- | --- |
+| slimefun:KITCHEN | EQUIPMENT_CONSTRUCTION | 4 | 0: brick_stairs、1: brick_stairs、2: bricks、3: stone_pressure_plate、4: iron_trapdoor、5: bookshelf、6: furnace、7: dispenser、8: crafting_table | NOT_CONSUMED_BY_CRAFTING |
+
+| 未列入的結構 | 代碼 | 原因 |
+| --- | --- | --- |
+
+## 核心電動機器衍生路線（依核心分派規則推導，未經實機驗證）
+
+| 產物 | 材料 | 來源設備 | 機器（ticks） |
+| --- | --- | --- | --- |
+| slimefun:CORNMEAL ×1 | slimefun:CORN ×1 | slimefun:GRIND_STONE | slimefun:ELECTRIC_ORE_GRINDER (8)、slimefun:ELECTRIC_ORE_GRINDER_2 (2)、slimefun:ELECTRIC_ORE_GRINDER_3 (0) |
+| slimefun:ICE_CUBE ×4 | minecraft:ice ×1 | slimefun:GRIND_STONE | slimefun:ELECTRIC_ORE_GRINDER (8)、slimefun:ELECTRIC_ORE_GRINDER_2 (2)、slimefun:ELECTRIC_ORE_GRINDER_3 (0) |
+| slimefun:MAYO ×1 | minecraft:egg ×1 | slimefun:GRIND_STONE | slimefun:ELECTRIC_ORE_GRINDER (8)、slimefun:ELECTRIC_ORE_GRINDER_2 (2)、slimefun:ELECTRIC_ORE_GRINDER_3 (0) |
+| slimefun:MUSTARD ×1 | slimefun:MUSTARD_SEED ×1 | slimefun:GRIND_STONE | slimefun:ELECTRIC_ORE_GRINDER (8)、slimefun:ELECTRIC_ORE_GRINDER_2 (2)、slimefun:ELECTRIC_ORE_GRINDER_3 (0) |
+
+| 未推導的來源 | 代碼 | 原因 |
+| --- | --- | --- |
+
+| 通用規則 | 機器 | 適用配方數 | 排除 |
+| --- | --- | --- | --- |
+| AUTO_CRAFTER | slimefun:ENHANCED_AUTO_CRAFTER | 63 | 0 |
+| AUTO_CRAFTER | slimefun:ARMOR_AUTO_CRAFTER | 0 | 0 |
+| REDSTONE_MULTIBLOCK | slimefun:KITCHEN | — | 0 |
 
 ## 診斷
 

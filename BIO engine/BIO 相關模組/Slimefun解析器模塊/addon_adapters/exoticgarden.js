@@ -5,6 +5,12 @@ const { slimefunCore, testServerEvidence } = require('../addon_forward_profiles.
 const COMMIT = 'ff8233cd7f02f56906387c985664fb558d54c5db';
 const JAR = 'f7df6cb957c547c22bac261d1ec4140adc7ec7f3f66e62f084b77f8345ef21b7';
 const GRASS_CHANCE = 6 / 100, SAPLING_CHANCE = 25 / 100;
+const TREE_SAPLING_CHANCE = 25 / 100;
+const GENERATION = Object.freeze({ bush: 16, tree: 22 });
+const treeLeaves = Object.freeze({ CHERRY: ['oak', 204], COCONUT: ['birch', 109], DRAGON_FRUIT: ['jungle', 18], LEMON: ['birch', 86], LIME: ['jungle', 36], OAK_APPLE: ['oak', 50],
+    ORANGE: ['jungle', 159], PEACH: ['birch', 104], PEAR: ['birch', 205], PLUM: ['oak', 67], POMEGRANATE: ['birch', 29] });
+const LISTENER = 'io.github.thebusybiscuit.slimefun5.implementation.listeners.BlockListener.', SLIMEFUN_ITEM = 'io.github.thebusybiscuit.slimefun5.api.items.SlimefunItem.',
+    PLACEABLE = 'io.github.thebusybiscuit.slimefun5.core.attributes.Placeable.';
 const grassKeys = ['MELON_SEEDS', 'OAK_SAPLING', 'RASPBERRY_BUSH', 'BLUEBERRY_BUSH', 'PLUM_SAPLING', 'ONION_BUSH', 'CORN_BUSH', 'SWEET POTATO_BUSH',
     'ORANGE_SAPLING', 'CILANTRO_BUSH', 'PEACH_SAPLING', 'PALE_OAK_SAPLING', 'GRASS_SEEDS', 'WHEAT_SEEDS', 'CURRY LEAF_BUSH', 'BLACKBERRY_BUSH',
     'CHERRY_SAPLING', 'DARK_OAK_SAPLING', 'TOMATO_BUSH', 'OAK_APPLE_SAPLING', 'ACACIA_SAPLING', 'TEA LEAF_BUSH', 'BIRCH_SAPLING', 'DRAGON_FRUIT_SAPLING',
@@ -28,11 +34,13 @@ const profile = {
     minecraftVersion: '26.1.2',
     minecraftVersionConstant: 'MINECRAFT_1_26',
     materialTable: { version: '26.1.2', file: '參考資料/Minecraft/zh_tw.json' },
-    jar: { commit: COMMIT, sha256: JAR, structuralParitySha256: 'f75e6c730a897fe4b9219c71f7ec4acd92266d8f823067ee430a8860882d9b98' },
+    jar: { commit: COMMIT, sha256: JAR, structuralParitySha256: 'c209c27335946da6b721d24fb48fa9c5c69b38e72633490f3379ba0b9acf4a42' },
     registryEvidence: testServerEvidence,
     expectedSha256: '8400c103750096467f51d6029f97cbef7b77e77ede04fe1357022f3e86395230',
+    candidateSha256: '4a85f21d44d84f24a36fe6aaae4627afa666ced46d0304bcbf78d2439d05819e',
     configFiles: [{ file: 'ExoticGarden/config.yml', sha256: '935441ca6d6a49fb856d0409a7a1bf8ddc3812adec4d4bf52a6516a4848d7c13' }],
-    config: Object.fromEntries(grassKeys.map(key => ['grass-drops.' + key, true])),
+    config: { ...Object.fromEntries(grassKeys.map(key => ['grass-drops.' + key, true])), 'chances.TREE': GENERATION.tree, 'chances.BUSH': GENERATION.bush },
+    closedConfig: ['chances', 'grass-drops'],
     calls: {},
     tagCalls: { 'SAPLINGS.getValues': 'block/saplings', 'ExoticGarden.leaves': 'block/leaves' },
     externalTypes: { 'exoticgarden:breaking_grass': 'WORLD_DROP', 'exoticgarden:harvest_tree': 'WORLD_HARVEST', 'exoticgarden:harvest_bush': 'WORLD_HARVEST' },
@@ -46,9 +54,21 @@ const profile = {
         'GrassSeeds.getItemHandler': 'd38e104aa1b5089d',
         'Kitchen.onInteract': '3da1e21cd9add4ba',
         'PlantsListener.dropFruitFromTree': '1074f823a0665065',
+        'PlantsListener.growBush': '8b459d6fb0213998',
         'PlantsListener.growStructure': '81838a9897295e4b',
+        'PlantsListener.isFlat': 'f53bcf68f1d54e83',
+        'PlantsListener.onDecay': 'b073e210b29377b2',
+        'PlantsListener.onGenerate': '272769d0b1f26476',
         'PlantsListener.onHarvest': '96b3d48ac6f02906',
-        'Schematic.pasteSchematic': 'f38877671f22a827'
+        'PlantsListener.pasteTree': 'b8a51d2f0811cd77',
+        'Schematic.parseId': '5b0fc97a914b93b8',
+        'Schematic.pasteSchematic': 'f38877671f22a827',
+        'Tree.getItem': '90c89145abf1f9ec',
+        [LISTENER + 'onBlockBreak']: 'ffbc1e12428da4b9',
+        [LISTENER + 'callBlockHandler']: 'e093aac378851b60',
+        [LISTENER + 'dropItems']: '31d82aefae2d35ff',
+        [SLIMEFUN_ITEM + 'getDrops']: '80d03092548285e5',
+        [PLACEABLE + 'useVanillaBlockBreaking']: 'cb684913a62c686d'
     },
     sinks: []
 };
@@ -78,6 +98,26 @@ function derive({ vm, events, tools, locked, attempt, emit, hold, tags, material
             inputs: [{ id: sapling, qty: 1, consumed: true }], outputs: [], timing: null, matching: 'PLACED_BLOCK_ID', conditions: ['樹苗種在有效土壤並長成'],
             limits: ['產物是世界中的果樹，不是物品；果實方塊為 ' + fruit, '長成的每個樹葉方塊有 25% 機率帶有 ' + sapling + '，可再取回樹苗', '既有的實心方塊不會被覆蓋，受阻時果實較少'] });
         hold({ machine: null, code: 'YIELD_PER_SAPLING_UNKNOWN', reason: '每株樹苗的果實數取決於伺服器上的 schematic 與周圍方塊，未推定' });
+    });
+    if (all('Schematic.pasteSchematic', 'Schematic.parseId', 'Tree.getItem', 'PlantsListener.onDecay', LISTENER + 'onBlockBreak', LISTENER + 'callBlockHandler', LISTENER + 'dropItems',
+        SLIMEFUN_ITEM + 'getDrops', PLACEABLE + 'useVanillaBlockBreaking')) for (const { sapling, fruit } of trees()) attempt(null, () => {
+        const [wood, count] = treeLeaves[fruit.slice(9)] || [];
+        if (!wood) throw new Unresolved(fruit + ' 沒有已核對的樹葉材質');
+        emit({ mechanism: 'WORLD_DROP', recipeType: 'exoticgarden:tree_leaves', variant: 'TREE', inputs: [{ id: 'minecraft:' + wood + '_leaves', qty: 1, consumed: true }],
+            outputs: [{ id: sapling, qty: 1, probability: TREE_SAPLING_CHANCE }], timing: null, matching: 'PLACED_BLOCK_ID',
+            conditions: ['樹葉必須屬於 ' + fruit + ' 果樹（樹苗長成或世界生成）；一般樹葉不適用', '玩家以非創造模式破壞，或樹葉自然腐爛'],
+            limits: ['機率在果樹長成時逐格決定，不是破壞時才抽；可能整棵都沒有樹苗', '該來源版本的結構檔有 ' + count + ' 格樹葉，受阻的格位不會長出', '帶有樹苗的樹葉只掉樹苗，不掉原版樹葉掉落物'] });
+    });
+    if (all('PlantsListener.onGenerate', 'PlantsListener.pasteTree', 'PlantsListener.growBush', 'PlantsListener.isFlat')) attempt(null, () => {
+        const berries = values(field(plugin, 'berries'), 'berries'), wild = trees();
+        const generated = (variant, block, chance, limits) => emit({ mechanism: 'WORLD_GENERATION', recipeType: 'exoticgarden:chunk_populate', variant, inputs: [], outputs: [], timing: null, matching: 'CHUNK_POPULATE',
+            generates: { block, attemptChancePerChunk: chance }, conditions: ['新區塊生成，世界已啟用 Slimefun 且不在 world-blacklist', '選中的座標有適合的土壤，且高度大於 30'],
+            limits: ['產物是世界中的植株，不是物品', '機率只代表每個新區塊的嘗試，位置不合時不會生成；依設定 chances.BUSH=' + GENERATION.bush + '、chances.TREE=' + GENERATION.tree + ' 計算', ...limits] });
+        for (const berry of berries) {
+            const type = field(berry, 'type').enumName;
+            if (type !== 'ORE_PLANT') generated(type, own('slimefun:' + field(berry, 'id')), GENERATION.bush / 100 / berries.length, ['灌木判定先於果樹；抽到礦物植株時該區塊不生成任何植株']);
+        }
+        for (const { fruit } of wild) generated('TREE', fruit, (100 - GENERATION.bush) / 100 * GENERATION.tree / 100 / wild.length, ['只在灌木判定未中時嘗試', '需要 5×6×5 的平坦空間']);
     });
     if (all('ExoticGarden.harvestFruit', 'PlantsListener.dropFruitFromTree')) attempt(null, () => {
         for (const { sapling, fruit } of trees()) emit({ mechanism: 'WORLD_HARVEST', recipeType: 'exoticgarden:harvest_tree', variant: 'TREE',

@@ -2,7 +2,7 @@
  "schema": "OB-SF Addon Parity 1",
  "addon": "exoticgarden",
  "commit": "ff8233cd7f02f56906387c985664fb558d54c5db",
- "astSha256": "ea4a9f0467fc4c20634cb05b18097afd2d68b25d30c85b71a3fbfb48add67722",
+ "astSha256": "352b46619d91ff35a01f2c647c8185e903b7728a22df24111a8642abdac16990",
  "jarSha256": "f7df6cb957c547c22bac261d1ec4140adc7ec7f3f66e62f084b77f8345ef21b7",
  "coreJarSha256": "ba24c1eb2a5b148c4387457fa4dcfc710e48b0a9281cf5868715a3fa8807c4fc",
  "method": "逐檔雙向比對 AST 與 class 檔的字串、數值、靜態常數、呼叫、建構、欄位與陣列寫入、欄位與方法宣告；多出的數值逐一對應編譯器生成規則，無法解釋即為 PARTIAL。不比對運算子、分支方向、欄位讀取與執行順序，不是行為或位元組相同證明",

@@ -7,13 +7,13 @@
     "layer": "addon",
     "name": "addon",
     "commit": "ff8233cd7f02f56906387c985664fb558d54c5db",
-    "astSha256": "ea4a9f0467fc4c20634cb05b18097afd2d68b25d30c85b71a3fbfb48add67722"
+    "astSha256": "352b46619d91ff35a01f2c647c8185e903b7728a22df24111a8642abdac16990"
    },
    {
     "layer": "core",
     "name": "core",
     "commit": "3d284a62778991708f69274e4830c464e4aa8589",
-    "astSha256": "98ea407e83bd7bfad5dd23e437c2bac491f59318bf718c6ebbf58a5b9960483f"
+    "astSha256": "ef42fc2381b98f19e4be4256c149a92edb4bae2ed4d7c9e2c0c116a1ad777c7b"
    }
   ],
   "snapshot": null,
@@ -31,7 +31,7 @@
   "jar": {
    "commit": "ff8233cd7f02f56906387c985664fb558d54c5db",
    "sha256": "f7df6cb957c547c22bac261d1ec4140adc7ec7f3f66e62f084b77f8345ef21b7",
-   "structuralParitySha256": "f75e6c730a897fe4b9219c71f7ec4acd92266d8f823067ee430a8860882d9b98"
+   "structuralParitySha256": "c209c27335946da6b721d24fb48fa9c5c69b38e72633490f3379ba0b9acf4a42"
   },
   "providerJars": {},
   "binding": {
@@ -23678,6 +23678,1337 @@
   {
    "machine": null,
    "conditions": [
+    "樹葉必須屬於 slimefun:OAK_APPLE 果樹（樹苗長成或世界生成）；一般樹葉不適用",
+    "玩家以非創造模式破壞，或樹葉自然腐爛"
+   ],
+   "mechanism": "WORLD_DROP",
+   "recipeType": "exoticgarden:tree_leaves",
+   "variant": "TREE",
+   "inputs": [
+    {
+     "id": "minecraft:oak_leaves",
+     "qty": 1,
+     "consumed": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "slimefun:OAK_APPLE_SAPLING",
+     "qty": 1,
+     "probability": 0.25
+    }
+   ],
+   "timing": null,
+   "matching": "PLACED_BLOCK_ID",
+   "limits": [
+    "機率在果樹長成時逐格決定，不是破壞時才抽；可能整棵都沒有樹苗",
+    "該來源版本的結構檔有 50 格樹葉，受阻的格位不會長出",
+    "帶有樹苗的樹葉只掉樹苗，不掉原版樹葉掉落物"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "樹葉必須屬於 slimefun:COCONUT 果樹（樹苗長成或世界生成）；一般樹葉不適用",
+    "玩家以非創造模式破壞，或樹葉自然腐爛"
+   ],
+   "mechanism": "WORLD_DROP",
+   "recipeType": "exoticgarden:tree_leaves",
+   "variant": "TREE",
+   "inputs": [
+    {
+     "id": "minecraft:birch_leaves",
+     "qty": 1,
+     "consumed": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "slimefun:COCONUT_SAPLING",
+     "qty": 1,
+     "probability": 0.25
+    }
+   ],
+   "timing": null,
+   "matching": "PLACED_BLOCK_ID",
+   "limits": [
+    "機率在果樹長成時逐格決定，不是破壞時才抽；可能整棵都沒有樹苗",
+    "該來源版本的結構檔有 109 格樹葉，受阻的格位不會長出",
+    "帶有樹苗的樹葉只掉樹苗，不掉原版樹葉掉落物"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "樹葉必須屬於 slimefun:CHERRY 果樹（樹苗長成或世界生成）；一般樹葉不適用",
+    "玩家以非創造模式破壞，或樹葉自然腐爛"
+   ],
+   "mechanism": "WORLD_DROP",
+   "recipeType": "exoticgarden:tree_leaves",
+   "variant": "TREE",
+   "inputs": [
+    {
+     "id": "minecraft:oak_leaves",
+     "qty": 1,
+     "consumed": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "slimefun:CHERRY_SAPLING",
+     "qty": 1,
+     "probability": 0.25
+    }
+   ],
+   "timing": null,
+   "matching": "PLACED_BLOCK_ID",
+   "limits": [
+    "機率在果樹長成時逐格決定，不是破壞時才抽；可能整棵都沒有樹苗",
+    "該來源版本的結構檔有 204 格樹葉，受阻的格位不會長出",
+    "帶有樹苗的樹葉只掉樹苗，不掉原版樹葉掉落物"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "樹葉必須屬於 slimefun:POMEGRANATE 果樹（樹苗長成或世界生成）；一般樹葉不適用",
+    "玩家以非創造模式破壞，或樹葉自然腐爛"
+   ],
+   "mechanism": "WORLD_DROP",
+   "recipeType": "exoticgarden:tree_leaves",
+   "variant": "TREE",
+   "inputs": [
+    {
+     "id": "minecraft:birch_leaves",
+     "qty": 1,
+     "consumed": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "slimefun:POMEGRANATE_SAPLING",
+     "qty": 1,
+     "probability": 0.25
+    }
+   ],
+   "timing": null,
+   "matching": "PLACED_BLOCK_ID",
+   "limits": [
+    "機率在果樹長成時逐格決定，不是破壞時才抽；可能整棵都沒有樹苗",
+    "該來源版本的結構檔有 29 格樹葉，受阻的格位不會長出",
+    "帶有樹苗的樹葉只掉樹苗，不掉原版樹葉掉落物"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "樹葉必須屬於 slimefun:LEMON 果樹（樹苗長成或世界生成）；一般樹葉不適用",
+    "玩家以非創造模式破壞，或樹葉自然腐爛"
+   ],
+   "mechanism": "WORLD_DROP",
+   "recipeType": "exoticgarden:tree_leaves",
+   "variant": "TREE",
+   "inputs": [
+    {
+     "id": "minecraft:birch_leaves",
+     "qty": 1,
+     "consumed": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "slimefun:LEMON_SAPLING",
+     "qty": 1,
+     "probability": 0.25
+    }
+   ],
+   "timing": null,
+   "matching": "PLACED_BLOCK_ID",
+   "limits": [
+    "機率在果樹長成時逐格決定，不是破壞時才抽；可能整棵都沒有樹苗",
+    "該來源版本的結構檔有 86 格樹葉，受阻的格位不會長出",
+    "帶有樹苗的樹葉只掉樹苗，不掉原版樹葉掉落物"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "樹葉必須屬於 slimefun:PLUM 果樹（樹苗長成或世界生成）；一般樹葉不適用",
+    "玩家以非創造模式破壞，或樹葉自然腐爛"
+   ],
+   "mechanism": "WORLD_DROP",
+   "recipeType": "exoticgarden:tree_leaves",
+   "variant": "TREE",
+   "inputs": [
+    {
+     "id": "minecraft:oak_leaves",
+     "qty": 1,
+     "consumed": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "slimefun:PLUM_SAPLING",
+     "qty": 1,
+     "probability": 0.25
+    }
+   ],
+   "timing": null,
+   "matching": "PLACED_BLOCK_ID",
+   "limits": [
+    "機率在果樹長成時逐格決定，不是破壞時才抽；可能整棵都沒有樹苗",
+    "該來源版本的結構檔有 67 格樹葉，受阻的格位不會長出",
+    "帶有樹苗的樹葉只掉樹苗，不掉原版樹葉掉落物"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "樹葉必須屬於 slimefun:LIME 果樹（樹苗長成或世界生成）；一般樹葉不適用",
+    "玩家以非創造模式破壞，或樹葉自然腐爛"
+   ],
+   "mechanism": "WORLD_DROP",
+   "recipeType": "exoticgarden:tree_leaves",
+   "variant": "TREE",
+   "inputs": [
+    {
+     "id": "minecraft:jungle_leaves",
+     "qty": 1,
+     "consumed": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "slimefun:LIME_SAPLING",
+     "qty": 1,
+     "probability": 0.25
+    }
+   ],
+   "timing": null,
+   "matching": "PLACED_BLOCK_ID",
+   "limits": [
+    "機率在果樹長成時逐格決定，不是破壞時才抽；可能整棵都沒有樹苗",
+    "該來源版本的結構檔有 36 格樹葉，受阻的格位不會長出",
+    "帶有樹苗的樹葉只掉樹苗，不掉原版樹葉掉落物"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "樹葉必須屬於 slimefun:ORANGE 果樹（樹苗長成或世界生成）；一般樹葉不適用",
+    "玩家以非創造模式破壞，或樹葉自然腐爛"
+   ],
+   "mechanism": "WORLD_DROP",
+   "recipeType": "exoticgarden:tree_leaves",
+   "variant": "TREE",
+   "inputs": [
+    {
+     "id": "minecraft:jungle_leaves",
+     "qty": 1,
+     "consumed": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "slimefun:ORANGE_SAPLING",
+     "qty": 1,
+     "probability": 0.25
+    }
+   ],
+   "timing": null,
+   "matching": "PLACED_BLOCK_ID",
+   "limits": [
+    "機率在果樹長成時逐格決定，不是破壞時才抽；可能整棵都沒有樹苗",
+    "該來源版本的結構檔有 159 格樹葉，受阻的格位不會長出",
+    "帶有樹苗的樹葉只掉樹苗，不掉原版樹葉掉落物"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "樹葉必須屬於 slimefun:PEACH 果樹（樹苗長成或世界生成）；一般樹葉不適用",
+    "玩家以非創造模式破壞，或樹葉自然腐爛"
+   ],
+   "mechanism": "WORLD_DROP",
+   "recipeType": "exoticgarden:tree_leaves",
+   "variant": "TREE",
+   "inputs": [
+    {
+     "id": "minecraft:birch_leaves",
+     "qty": 1,
+     "consumed": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "slimefun:PEACH_SAPLING",
+     "qty": 1,
+     "probability": 0.25
+    }
+   ],
+   "timing": null,
+   "matching": "PLACED_BLOCK_ID",
+   "limits": [
+    "機率在果樹長成時逐格決定，不是破壞時才抽；可能整棵都沒有樹苗",
+    "該來源版本的結構檔有 104 格樹葉，受阻的格位不會長出",
+    "帶有樹苗的樹葉只掉樹苗，不掉原版樹葉掉落物"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "樹葉必須屬於 slimefun:PEAR 果樹（樹苗長成或世界生成）；一般樹葉不適用",
+    "玩家以非創造模式破壞，或樹葉自然腐爛"
+   ],
+   "mechanism": "WORLD_DROP",
+   "recipeType": "exoticgarden:tree_leaves",
+   "variant": "TREE",
+   "inputs": [
+    {
+     "id": "minecraft:birch_leaves",
+     "qty": 1,
+     "consumed": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "slimefun:PEAR_SAPLING",
+     "qty": 1,
+     "probability": 0.25
+    }
+   ],
+   "timing": null,
+   "matching": "PLACED_BLOCK_ID",
+   "limits": [
+    "機率在果樹長成時逐格決定，不是破壞時才抽；可能整棵都沒有樹苗",
+    "該來源版本的結構檔有 205 格樹葉，受阻的格位不會長出",
+    "帶有樹苗的樹葉只掉樹苗，不掉原版樹葉掉落物"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "樹葉必須屬於 slimefun:DRAGON_FRUIT 果樹（樹苗長成或世界生成）；一般樹葉不適用",
+    "玩家以非創造模式破壞，或樹葉自然腐爛"
+   ],
+   "mechanism": "WORLD_DROP",
+   "recipeType": "exoticgarden:tree_leaves",
+   "variant": "TREE",
+   "inputs": [
+    {
+     "id": "minecraft:jungle_leaves",
+     "qty": 1,
+     "consumed": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "slimefun:DRAGON_FRUIT_SAPLING",
+     "qty": 1,
+     "probability": 0.25
+    }
+   ],
+   "timing": null,
+   "matching": "PLACED_BLOCK_ID",
+   "limits": [
+    "機率在果樹長成時逐格決定，不是破壞時才抽；可能整棵都沒有樹苗",
+    "該來源版本的結構檔有 18 格樹葉，受阻的格位不會長出",
+    "帶有樹苗的樹葉只掉樹苗，不掉原版樹葉掉落物"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "新區塊生成，世界已啟用 Slimefun 且不在 world-blacklist",
+    "選中的座標有適合的土壤，且高度大於 30"
+   ],
+   "mechanism": "WORLD_GENERATION",
+   "recipeType": "exoticgarden:chunk_populate",
+   "variant": "BUSH",
+   "inputs": [],
+   "outputs": [],
+   "timing": null,
+   "matching": "CHUNK_POPULATE",
+   "generates": {
+    "block": "slimefun:GRAPE",
+    "attemptChancePerChunk": 0.003902439024390244
+   },
+   "limits": [
+    "產物是世界中的植株，不是物品",
+    "機率只代表每個新區塊的嘗試，位置不合時不會生成；依設定 chances.BUSH=16、chances.TREE=22 計算",
+    "灌木判定先於果樹；抽到礦物植株時該區塊不生成任何植株"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "新區塊生成，世界已啟用 Slimefun 且不在 world-blacklist",
+    "選中的座標有適合的土壤，且高度大於 30"
+   ],
+   "mechanism": "WORLD_GENERATION",
+   "recipeType": "exoticgarden:chunk_populate",
+   "variant": "BUSH",
+   "inputs": [],
+   "outputs": [],
+   "timing": null,
+   "matching": "CHUNK_POPULATE",
+   "generates": {
+    "block": "slimefun:BLUEBERRY",
+    "attemptChancePerChunk": 0.003902439024390244
+   },
+   "limits": [
+    "產物是世界中的植株，不是物品",
+    "機率只代表每個新區塊的嘗試，位置不合時不會生成；依設定 chances.BUSH=16、chances.TREE=22 計算",
+    "灌木判定先於果樹；抽到礦物植株時該區塊不生成任何植株"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "新區塊生成，世界已啟用 Slimefun 且不在 world-blacklist",
+    "選中的座標有適合的土壤，且高度大於 30"
+   ],
+   "mechanism": "WORLD_GENERATION",
+   "recipeType": "exoticgarden:chunk_populate",
+   "variant": "BUSH",
+   "inputs": [],
+   "outputs": [],
+   "timing": null,
+   "matching": "CHUNK_POPULATE",
+   "generates": {
+    "block": "slimefun:ELDERBERRY",
+    "attemptChancePerChunk": 0.003902439024390244
+   },
+   "limits": [
+    "產物是世界中的植株，不是物品",
+    "機率只代表每個新區塊的嘗試，位置不合時不會生成；依設定 chances.BUSH=16、chances.TREE=22 計算",
+    "灌木判定先於果樹；抽到礦物植株時該區塊不生成任何植株"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "新區塊生成，世界已啟用 Slimefun 且不在 world-blacklist",
+    "選中的座標有適合的土壤，且高度大於 30"
+   ],
+   "mechanism": "WORLD_GENERATION",
+   "recipeType": "exoticgarden:chunk_populate",
+   "variant": "BUSH",
+   "inputs": [],
+   "outputs": [],
+   "timing": null,
+   "matching": "CHUNK_POPULATE",
+   "generates": {
+    "block": "slimefun:RASPBERRY",
+    "attemptChancePerChunk": 0.003902439024390244
+   },
+   "limits": [
+    "產物是世界中的植株，不是物品",
+    "機率只代表每個新區塊的嘗試，位置不合時不會生成；依設定 chances.BUSH=16、chances.TREE=22 計算",
+    "灌木判定先於果樹；抽到礦物植株時該區塊不生成任何植株"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "新區塊生成，世界已啟用 Slimefun 且不在 world-blacklist",
+    "選中的座標有適合的土壤，且高度大於 30"
+   ],
+   "mechanism": "WORLD_GENERATION",
+   "recipeType": "exoticgarden:chunk_populate",
+   "variant": "BUSH",
+   "inputs": [],
+   "outputs": [],
+   "timing": null,
+   "matching": "CHUNK_POPULATE",
+   "generates": {
+    "block": "slimefun:BLACKBERRY",
+    "attemptChancePerChunk": 0.003902439024390244
+   },
+   "limits": [
+    "產物是世界中的植株，不是物品",
+    "機率只代表每個新區塊的嘗試，位置不合時不會生成；依設定 chances.BUSH=16、chances.TREE=22 計算",
+    "灌木判定先於果樹；抽到礦物植株時該區塊不生成任何植株"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "新區塊生成，世界已啟用 Slimefun 且不在 world-blacklist",
+    "選中的座標有適合的土壤，且高度大於 30"
+   ],
+   "mechanism": "WORLD_GENERATION",
+   "recipeType": "exoticgarden:chunk_populate",
+   "variant": "BUSH",
+   "inputs": [],
+   "outputs": [],
+   "timing": null,
+   "matching": "CHUNK_POPULATE",
+   "generates": {
+    "block": "slimefun:CRANBERRY",
+    "attemptChancePerChunk": 0.003902439024390244
+   },
+   "limits": [
+    "產物是世界中的植株，不是物品",
+    "機率只代表每個新區塊的嘗試，位置不合時不會生成；依設定 chances.BUSH=16、chances.TREE=22 計算",
+    "灌木判定先於果樹；抽到礦物植株時該區塊不生成任何植株"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "新區塊生成，世界已啟用 Slimefun 且不在 world-blacklist",
+    "選中的座標有適合的土壤，且高度大於 30"
+   ],
+   "mechanism": "WORLD_GENERATION",
+   "recipeType": "exoticgarden:chunk_populate",
+   "variant": "BUSH",
+   "inputs": [],
+   "outputs": [],
+   "timing": null,
+   "matching": "CHUNK_POPULATE",
+   "generates": {
+    "block": "slimefun:COWBERRY",
+    "attemptChancePerChunk": 0.003902439024390244
+   },
+   "limits": [
+    "產物是世界中的植株，不是物品",
+    "機率只代表每個新區塊的嘗試，位置不合時不會生成；依設定 chances.BUSH=16、chances.TREE=22 計算",
+    "灌木判定先於果樹；抽到礦物植株時該區塊不生成任何植株"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "新區塊生成，世界已啟用 Slimefun 且不在 world-blacklist",
+    "選中的座標有適合的土壤，且高度大於 30"
+   ],
+   "mechanism": "WORLD_GENERATION",
+   "recipeType": "exoticgarden:chunk_populate",
+   "variant": "FRUIT",
+   "inputs": [],
+   "outputs": [],
+   "timing": null,
+   "matching": "CHUNK_POPULATE",
+   "generates": {
+    "block": "slimefun:STRAWBERRY",
+    "attemptChancePerChunk": 0.003902439024390244
+   },
+   "limits": [
+    "產物是世界中的植株，不是物品",
+    "機率只代表每個新區塊的嘗試，位置不合時不會生成；依設定 chances.BUSH=16、chances.TREE=22 計算",
+    "灌木判定先於果樹；抽到礦物植株時該區塊不生成任何植株"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "新區塊生成，世界已啟用 Slimefun 且不在 world-blacklist",
+    "選中的座標有適合的土壤，且高度大於 30"
+   ],
+   "mechanism": "WORLD_GENERATION",
+   "recipeType": "exoticgarden:chunk_populate",
+   "variant": "FRUIT",
+   "inputs": [],
+   "outputs": [],
+   "timing": null,
+   "matching": "CHUNK_POPULATE",
+   "generates": {
+    "block": "slimefun:TOMATO",
+    "attemptChancePerChunk": 0.003902439024390244
+   },
+   "limits": [
+    "產物是世界中的植株，不是物品",
+    "機率只代表每個新區塊的嘗試，位置不合時不會生成；依設定 chances.BUSH=16、chances.TREE=22 計算",
+    "灌木判定先於果樹；抽到礦物植株時該區塊不生成任何植株"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "新區塊生成，世界已啟用 Slimefun 且不在 world-blacklist",
+    "選中的座標有適合的土壤，且高度大於 30"
+   ],
+   "mechanism": "WORLD_GENERATION",
+   "recipeType": "exoticgarden:chunk_populate",
+   "variant": "FRUIT",
+   "inputs": [],
+   "outputs": [],
+   "timing": null,
+   "matching": "CHUNK_POPULATE",
+   "generates": {
+    "block": "slimefun:LETTUCE",
+    "attemptChancePerChunk": 0.003902439024390244
+   },
+   "limits": [
+    "產物是世界中的植株，不是物品",
+    "機率只代表每個新區塊的嘗試，位置不合時不會生成；依設定 chances.BUSH=16、chances.TREE=22 計算",
+    "灌木判定先於果樹；抽到礦物植株時該區塊不生成任何植株"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "新區塊生成，世界已啟用 Slimefun 且不在 world-blacklist",
+    "選中的座標有適合的土壤，且高度大於 30"
+   ],
+   "mechanism": "WORLD_GENERATION",
+   "recipeType": "exoticgarden:chunk_populate",
+   "variant": "DOUBLE_PLANT",
+   "inputs": [],
+   "outputs": [],
+   "timing": null,
+   "matching": "CHUNK_POPULATE",
+   "generates": {
+    "block": "slimefun:TEA_LEAF",
+    "attemptChancePerChunk": 0.003902439024390244
+   },
+   "limits": [
+    "產物是世界中的植株，不是物品",
+    "機率只代表每個新區塊的嘗試，位置不合時不會生成；依設定 chances.BUSH=16、chances.TREE=22 計算",
+    "灌木判定先於果樹；抽到礦物植株時該區塊不生成任何植株"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "新區塊生成，世界已啟用 Slimefun 且不在 world-blacklist",
+    "選中的座標有適合的土壤，且高度大於 30"
+   ],
+   "mechanism": "WORLD_GENERATION",
+   "recipeType": "exoticgarden:chunk_populate",
+   "variant": "FRUIT",
+   "inputs": [],
+   "outputs": [],
+   "timing": null,
+   "matching": "CHUNK_POPULATE",
+   "generates": {
+    "block": "slimefun:CABBAGE",
+    "attemptChancePerChunk": 0.003902439024390244
+   },
+   "limits": [
+    "產物是世界中的植株，不是物品",
+    "機率只代表每個新區塊的嘗試，位置不合時不會生成；依設定 chances.BUSH=16、chances.TREE=22 計算",
+    "灌木判定先於果樹；抽到礦物植株時該區塊不生成任何植株"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "新區塊生成，世界已啟用 Slimefun 且不在 world-blacklist",
+    "選中的座標有適合的土壤，且高度大於 30"
+   ],
+   "mechanism": "WORLD_GENERATION",
+   "recipeType": "exoticgarden:chunk_populate",
+   "variant": "FRUIT",
+   "inputs": [],
+   "outputs": [],
+   "timing": null,
+   "matching": "CHUNK_POPULATE",
+   "generates": {
+    "block": "slimefun:SWEET_POTATO",
+    "attemptChancePerChunk": 0.003902439024390244
+   },
+   "limits": [
+    "產物是世界中的植株，不是物品",
+    "機率只代表每個新區塊的嘗試，位置不合時不會生成；依設定 chances.BUSH=16、chances.TREE=22 計算",
+    "灌木判定先於果樹；抽到礦物植株時該區塊不生成任何植株"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "新區塊生成，世界已啟用 Slimefun 且不在 world-blacklist",
+    "選中的座標有適合的土壤，且高度大於 30"
+   ],
+   "mechanism": "WORLD_GENERATION",
+   "recipeType": "exoticgarden:chunk_populate",
+   "variant": "FRUIT",
+   "inputs": [],
+   "outputs": [],
+   "timing": null,
+   "matching": "CHUNK_POPULATE",
+   "generates": {
+    "block": "slimefun:MUSTARD_SEED",
+    "attemptChancePerChunk": 0.003902439024390244
+   },
+   "limits": [
+    "產物是世界中的植株，不是物品",
+    "機率只代表每個新區塊的嘗試，位置不合時不會生成；依設定 chances.BUSH=16、chances.TREE=22 計算",
+    "灌木判定先於果樹；抽到礦物植株時該區塊不生成任何植株"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "新區塊生成，世界已啟用 Slimefun 且不在 world-blacklist",
+    "選中的座標有適合的土壤，且高度大於 30"
+   ],
+   "mechanism": "WORLD_GENERATION",
+   "recipeType": "exoticgarden:chunk_populate",
+   "variant": "DOUBLE_PLANT",
+   "inputs": [],
+   "outputs": [],
+   "timing": null,
+   "matching": "CHUNK_POPULATE",
+   "generates": {
+    "block": "slimefun:CURRY_LEAF",
+    "attemptChancePerChunk": 0.003902439024390244
+   },
+   "limits": [
+    "產物是世界中的植株，不是物品",
+    "機率只代表每個新區塊的嘗試，位置不合時不會生成；依設定 chances.BUSH=16、chances.TREE=22 計算",
+    "灌木判定先於果樹；抽到礦物植株時該區塊不生成任何植株"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "新區塊生成，世界已啟用 Slimefun 且不在 world-blacklist",
+    "選中的座標有適合的土壤，且高度大於 30"
+   ],
+   "mechanism": "WORLD_GENERATION",
+   "recipeType": "exoticgarden:chunk_populate",
+   "variant": "FRUIT",
+   "inputs": [],
+   "outputs": [],
+   "timing": null,
+   "matching": "CHUNK_POPULATE",
+   "generates": {
+    "block": "slimefun:ONION",
+    "attemptChancePerChunk": 0.003902439024390244
+   },
+   "limits": [
+    "產物是世界中的植株，不是物品",
+    "機率只代表每個新區塊的嘗試，位置不合時不會生成；依設定 chances.BUSH=16、chances.TREE=22 計算",
+    "灌木判定先於果樹；抽到礦物植株時該區塊不生成任何植株"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "新區塊生成，世界已啟用 Slimefun 且不在 world-blacklist",
+    "選中的座標有適合的土壤，且高度大於 30"
+   ],
+   "mechanism": "WORLD_GENERATION",
+   "recipeType": "exoticgarden:chunk_populate",
+   "variant": "FRUIT",
+   "inputs": [],
+   "outputs": [],
+   "timing": null,
+   "matching": "CHUNK_POPULATE",
+   "generates": {
+    "block": "slimefun:GARLIC",
+    "attemptChancePerChunk": 0.003902439024390244
+   },
+   "limits": [
+    "產物是世界中的植株，不是物品",
+    "機率只代表每個新區塊的嘗試，位置不合時不會生成；依設定 chances.BUSH=16、chances.TREE=22 計算",
+    "灌木判定先於果樹；抽到礦物植株時該區塊不生成任何植株"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "新區塊生成，世界已啟用 Slimefun 且不在 world-blacklist",
+    "選中的座標有適合的土壤，且高度大於 30"
+   ],
+   "mechanism": "WORLD_GENERATION",
+   "recipeType": "exoticgarden:chunk_populate",
+   "variant": "DOUBLE_PLANT",
+   "inputs": [],
+   "outputs": [],
+   "timing": null,
+   "matching": "CHUNK_POPULATE",
+   "generates": {
+    "block": "slimefun:CILANTRO",
+    "attemptChancePerChunk": 0.003902439024390244
+   },
+   "limits": [
+    "產物是世界中的植株，不是物品",
+    "機率只代表每個新區塊的嘗試，位置不合時不會生成；依設定 chances.BUSH=16、chances.TREE=22 計算",
+    "灌木判定先於果樹；抽到礦物植株時該區塊不生成任何植株"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "新區塊生成，世界已啟用 Slimefun 且不在 world-blacklist",
+    "選中的座標有適合的土壤，且高度大於 30"
+   ],
+   "mechanism": "WORLD_GENERATION",
+   "recipeType": "exoticgarden:chunk_populate",
+   "variant": "DOUBLE_PLANT",
+   "inputs": [],
+   "outputs": [],
+   "timing": null,
+   "matching": "CHUNK_POPULATE",
+   "generates": {
+    "block": "slimefun:BLACK_PEPPER",
+    "attemptChancePerChunk": 0.003902439024390244
+   },
+   "limits": [
+    "產物是世界中的植株，不是物品",
+    "機率只代表每個新區塊的嘗試，位置不合時不會生成；依設定 chances.BUSH=16、chances.TREE=22 計算",
+    "灌木判定先於果樹；抽到礦物植株時該區塊不生成任何植株"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "新區塊生成，世界已啟用 Slimefun 且不在 world-blacklist",
+    "選中的座標有適合的土壤，且高度大於 30"
+   ],
+   "mechanism": "WORLD_GENERATION",
+   "recipeType": "exoticgarden:chunk_populate",
+   "variant": "DOUBLE_PLANT",
+   "inputs": [],
+   "outputs": [],
+   "timing": null,
+   "matching": "CHUNK_POPULATE",
+   "generates": {
+    "block": "slimefun:CORN",
+    "attemptChancePerChunk": 0.003902439024390244
+   },
+   "limits": [
+    "產物是世界中的植株，不是物品",
+    "機率只代表每個新區塊的嘗試，位置不合時不會生成；依設定 chances.BUSH=16、chances.TREE=22 計算",
+    "灌木判定先於果樹；抽到礦物植株時該區塊不生成任何植株"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "新區塊生成，世界已啟用 Slimefun 且不在 world-blacklist",
+    "選中的座標有適合的土壤，且高度大於 30"
+   ],
+   "mechanism": "WORLD_GENERATION",
+   "recipeType": "exoticgarden:chunk_populate",
+   "variant": "DOUBLE_PLANT",
+   "inputs": [],
+   "outputs": [],
+   "timing": null,
+   "matching": "CHUNK_POPULATE",
+   "generates": {
+    "block": "slimefun:PINEAPPLE",
+    "attemptChancePerChunk": 0.003902439024390244
+   },
+   "limits": [
+    "產物是世界中的植株，不是物品",
+    "機率只代表每個新區塊的嘗試，位置不合時不會生成；依設定 chances.BUSH=16、chances.TREE=22 計算",
+    "灌木判定先於果樹；抽到礦物植株時該區塊不生成任何植株"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "新區塊生成，世界已啟用 Slimefun 且不在 world-blacklist",
+    "選中的座標有適合的土壤，且高度大於 30"
+   ],
+   "mechanism": "WORLD_GENERATION",
+   "recipeType": "exoticgarden:chunk_populate",
+   "variant": "DOUBLE_PLANT",
+   "inputs": [],
+   "outputs": [],
+   "timing": null,
+   "matching": "CHUNK_POPULATE",
+   "generates": {
+    "block": "slimefun:RED_BELL_PEPPER",
+    "attemptChancePerChunk": 0.003902439024390244
+   },
+   "limits": [
+    "產物是世界中的植株，不是物品",
+    "機率只代表每個新區塊的嘗試，位置不合時不會生成；依設定 chances.BUSH=16、chances.TREE=22 計算",
+    "灌木判定先於果樹；抽到礦物植株時該區塊不生成任何植株"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "新區塊生成，世界已啟用 Slimefun 且不在 world-blacklist",
+    "選中的座標有適合的土壤，且高度大於 30"
+   ],
+   "mechanism": "WORLD_GENERATION",
+   "recipeType": "exoticgarden:chunk_populate",
+   "variant": "TREE",
+   "inputs": [],
+   "outputs": [],
+   "timing": null,
+   "matching": "CHUNK_POPULATE",
+   "generates": {
+    "block": "slimefun:OAK_APPLE",
+    "attemptChancePerChunk": 0.0168
+   },
+   "limits": [
+    "產物是世界中的植株，不是物品",
+    "機率只代表每個新區塊的嘗試，位置不合時不會生成；依設定 chances.BUSH=16、chances.TREE=22 計算",
+    "只在灌木判定未中時嘗試",
+    "需要 5×6×5 的平坦空間"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "新區塊生成，世界已啟用 Slimefun 且不在 world-blacklist",
+    "選中的座標有適合的土壤，且高度大於 30"
+   ],
+   "mechanism": "WORLD_GENERATION",
+   "recipeType": "exoticgarden:chunk_populate",
+   "variant": "TREE",
+   "inputs": [],
+   "outputs": [],
+   "timing": null,
+   "matching": "CHUNK_POPULATE",
+   "generates": {
+    "block": "slimefun:COCONUT",
+    "attemptChancePerChunk": 0.0168
+   },
+   "limits": [
+    "產物是世界中的植株，不是物品",
+    "機率只代表每個新區塊的嘗試，位置不合時不會生成；依設定 chances.BUSH=16、chances.TREE=22 計算",
+    "只在灌木判定未中時嘗試",
+    "需要 5×6×5 的平坦空間"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "新區塊生成，世界已啟用 Slimefun 且不在 world-blacklist",
+    "選中的座標有適合的土壤，且高度大於 30"
+   ],
+   "mechanism": "WORLD_GENERATION",
+   "recipeType": "exoticgarden:chunk_populate",
+   "variant": "TREE",
+   "inputs": [],
+   "outputs": [],
+   "timing": null,
+   "matching": "CHUNK_POPULATE",
+   "generates": {
+    "block": "slimefun:CHERRY",
+    "attemptChancePerChunk": 0.0168
+   },
+   "limits": [
+    "產物是世界中的植株，不是物品",
+    "機率只代表每個新區塊的嘗試，位置不合時不會生成；依設定 chances.BUSH=16、chances.TREE=22 計算",
+    "只在灌木判定未中時嘗試",
+    "需要 5×6×5 的平坦空間"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "新區塊生成，世界已啟用 Slimefun 且不在 world-blacklist",
+    "選中的座標有適合的土壤，且高度大於 30"
+   ],
+   "mechanism": "WORLD_GENERATION",
+   "recipeType": "exoticgarden:chunk_populate",
+   "variant": "TREE",
+   "inputs": [],
+   "outputs": [],
+   "timing": null,
+   "matching": "CHUNK_POPULATE",
+   "generates": {
+    "block": "slimefun:POMEGRANATE",
+    "attemptChancePerChunk": 0.0168
+   },
+   "limits": [
+    "產物是世界中的植株，不是物品",
+    "機率只代表每個新區塊的嘗試，位置不合時不會生成；依設定 chances.BUSH=16、chances.TREE=22 計算",
+    "只在灌木判定未中時嘗試",
+    "需要 5×6×5 的平坦空間"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "新區塊生成，世界已啟用 Slimefun 且不在 world-blacklist",
+    "選中的座標有適合的土壤，且高度大於 30"
+   ],
+   "mechanism": "WORLD_GENERATION",
+   "recipeType": "exoticgarden:chunk_populate",
+   "variant": "TREE",
+   "inputs": [],
+   "outputs": [],
+   "timing": null,
+   "matching": "CHUNK_POPULATE",
+   "generates": {
+    "block": "slimefun:LEMON",
+    "attemptChancePerChunk": 0.0168
+   },
+   "limits": [
+    "產物是世界中的植株，不是物品",
+    "機率只代表每個新區塊的嘗試，位置不合時不會生成；依設定 chances.BUSH=16、chances.TREE=22 計算",
+    "只在灌木判定未中時嘗試",
+    "需要 5×6×5 的平坦空間"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "新區塊生成，世界已啟用 Slimefun 且不在 world-blacklist",
+    "選中的座標有適合的土壤，且高度大於 30"
+   ],
+   "mechanism": "WORLD_GENERATION",
+   "recipeType": "exoticgarden:chunk_populate",
+   "variant": "TREE",
+   "inputs": [],
+   "outputs": [],
+   "timing": null,
+   "matching": "CHUNK_POPULATE",
+   "generates": {
+    "block": "slimefun:PLUM",
+    "attemptChancePerChunk": 0.0168
+   },
+   "limits": [
+    "產物是世界中的植株，不是物品",
+    "機率只代表每個新區塊的嘗試，位置不合時不會生成；依設定 chances.BUSH=16、chances.TREE=22 計算",
+    "只在灌木判定未中時嘗試",
+    "需要 5×6×5 的平坦空間"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "新區塊生成，世界已啟用 Slimefun 且不在 world-blacklist",
+    "選中的座標有適合的土壤，且高度大於 30"
+   ],
+   "mechanism": "WORLD_GENERATION",
+   "recipeType": "exoticgarden:chunk_populate",
+   "variant": "TREE",
+   "inputs": [],
+   "outputs": [],
+   "timing": null,
+   "matching": "CHUNK_POPULATE",
+   "generates": {
+    "block": "slimefun:LIME",
+    "attemptChancePerChunk": 0.0168
+   },
+   "limits": [
+    "產物是世界中的植株，不是物品",
+    "機率只代表每個新區塊的嘗試，位置不合時不會生成；依設定 chances.BUSH=16、chances.TREE=22 計算",
+    "只在灌木判定未中時嘗試",
+    "需要 5×6×5 的平坦空間"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "新區塊生成，世界已啟用 Slimefun 且不在 world-blacklist",
+    "選中的座標有適合的土壤，且高度大於 30"
+   ],
+   "mechanism": "WORLD_GENERATION",
+   "recipeType": "exoticgarden:chunk_populate",
+   "variant": "TREE",
+   "inputs": [],
+   "outputs": [],
+   "timing": null,
+   "matching": "CHUNK_POPULATE",
+   "generates": {
+    "block": "slimefun:ORANGE",
+    "attemptChancePerChunk": 0.0168
+   },
+   "limits": [
+    "產物是世界中的植株，不是物品",
+    "機率只代表每個新區塊的嘗試，位置不合時不會生成；依設定 chances.BUSH=16、chances.TREE=22 計算",
+    "只在灌木判定未中時嘗試",
+    "需要 5×6×5 的平坦空間"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "新區塊生成，世界已啟用 Slimefun 且不在 world-blacklist",
+    "選中的座標有適合的土壤，且高度大於 30"
+   ],
+   "mechanism": "WORLD_GENERATION",
+   "recipeType": "exoticgarden:chunk_populate",
+   "variant": "TREE",
+   "inputs": [],
+   "outputs": [],
+   "timing": null,
+   "matching": "CHUNK_POPULATE",
+   "generates": {
+    "block": "slimefun:PEACH",
+    "attemptChancePerChunk": 0.0168
+   },
+   "limits": [
+    "產物是世界中的植株，不是物品",
+    "機率只代表每個新區塊的嘗試，位置不合時不會生成；依設定 chances.BUSH=16、chances.TREE=22 計算",
+    "只在灌木判定未中時嘗試",
+    "需要 5×6×5 的平坦空間"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "新區塊生成，世界已啟用 Slimefun 且不在 world-blacklist",
+    "選中的座標有適合的土壤，且高度大於 30"
+   ],
+   "mechanism": "WORLD_GENERATION",
+   "recipeType": "exoticgarden:chunk_populate",
+   "variant": "TREE",
+   "inputs": [],
+   "outputs": [],
+   "timing": null,
+   "matching": "CHUNK_POPULATE",
+   "generates": {
+    "block": "slimefun:PEAR",
+    "attemptChancePerChunk": 0.0168
+   },
+   "limits": [
+    "產物是世界中的植株，不是物品",
+    "機率只代表每個新區塊的嘗試，位置不合時不會生成；依設定 chances.BUSH=16、chances.TREE=22 計算",
+    "只在灌木判定未中時嘗試",
+    "需要 5×6×5 的平坦空間"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
+    "新區塊生成，世界已啟用 Slimefun 且不在 world-blacklist",
+    "選中的座標有適合的土壤，且高度大於 30"
+   ],
+   "mechanism": "WORLD_GENERATION",
+   "recipeType": "exoticgarden:chunk_populate",
+   "variant": "TREE",
+   "inputs": [],
+   "outputs": [],
+   "timing": null,
+   "matching": "CHUNK_POPULATE",
+   "generates": {
+    "block": "slimefun:DRAGON_FRUIT",
+    "attemptChancePerChunk": 0.0168
+   },
+   "limits": [
+    "產物是世界中的植株，不是物品",
+    "機率只代表每個新區塊的嘗試，位置不合時不會生成；依設定 chances.BUSH=16、chances.TREE=22 計算",
+    "只在灌木判定未中時嘗試",
+    "需要 5×6×5 的平坦空間"
+   ],
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "conditions": [
     "果樹已由樹苗長成，或為世界生成的野生果樹",
     "玩家具有破壞權限"
    ],
@@ -32393,6 +33724,585 @@
   }
  ],
  "delegated": [],
+ "constructions": {
+  "schema": "OB-SF Addon Construction 1",
+  "entries": [
+   {
+    "itemId": "slimefun:KITCHEN",
+    "provider": "exoticgarden",
+    "role": "EQUIPMENT_CONSTRUCTION",
+    "layout": {
+     "plane": "VERTICAL_3X3",
+     "height": 3,
+     "width": 3,
+     "depth": 1,
+     "origin": "CENTRE_CELL_4",
+     "sideAxis": "side=1 為 facing 方向，side=-1 為其反方向"
+    },
+    "cells": [
+     {
+      "index": 0,
+      "row": "TOP",
+      "side": 1,
+      "y": 1,
+      "block": "minecraft:brick_stairs",
+      "count": 1
+     },
+     {
+      "index": 1,
+      "row": "TOP",
+      "side": 0,
+      "y": 1,
+      "block": "minecraft:brick_stairs",
+      "count": 1
+     },
+     {
+      "index": 2,
+      "row": "TOP",
+      "side": -1,
+      "y": 1,
+      "block": "minecraft:bricks",
+      "count": 1
+     },
+     {
+      "index": 3,
+      "row": "MIDDLE",
+      "side": 1,
+      "y": 0,
+      "block": "minecraft:stone_pressure_plate",
+      "count": 1
+     },
+     {
+      "index": 4,
+      "row": "MIDDLE",
+      "side": 0,
+      "y": 0,
+      "block": "minecraft:iron_trapdoor",
+      "count": 1
+     },
+     {
+      "index": 5,
+      "row": "MIDDLE",
+      "side": -1,
+      "y": 0,
+      "block": "minecraft:bookshelf",
+      "count": 1
+     },
+     {
+      "index": 6,
+      "row": "BOTTOM",
+      "side": 1,
+      "y": -1,
+      "block": "minecraft:furnace",
+      "count": 1
+     },
+     {
+      "index": 7,
+      "row": "BOTTOM",
+      "side": 0,
+      "y": -1,
+      "block": "minecraft:dispenser",
+      "count": 1
+     },
+     {
+      "index": 8,
+      "row": "BOTTOM",
+      "side": -1,
+      "y": -1,
+      "block": "minecraft:crafting_table",
+      "count": 1
+     }
+    ],
+    "orientation": {
+     "facings": [
+      "NORTH",
+      "EAST",
+      "SOUTH",
+      "WEST"
+     ],
+     "symmetric": false
+    },
+    "trigger": {
+     "face": "SELF",
+     "cell": 4,
+     "action": "RIGHT_CLICK_MAIN_HAND"
+    },
+    "consumption": "NOT_CONSUMED_BY_CRAFTING",
+    "limits": [
+     "留空格不檢查方塊",
+     "結構比對只看方塊材質，不檢查朝向、樓梯上下或容器內容"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED",
+     "REGISTRATION_VERIFIED",
+     "JAR_SOURCE_PARITY_VERIFIED"
+    ],
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "repository": "Slimefun5/ExoticGarden",
+     "commit": "ff8233cd7f02f56906387c985664fb558d54c5db",
+     "file": "io/github/thebusybiscuit/exoticgarden/ExoticGarden.java",
+     "line": 408
+    }
+   }
+  ],
+  "holds": []
+ },
+ "coreDerived": {
+  "schema": "OB-SF Addon Core Derived 1",
+  "coreCommit": "3d284a62778991708f69274e4830c464e4aa8589",
+  "routes": [
+   {
+    "routeId": "core-route-0af1722696c71e71ed99c22c",
+    "machineIdentifier": "ELECTRIC_ORE_GRINDER",
+    "direction": "FORWARD",
+    "recipeProvider": "exoticgarden",
+    "derivedFrom": [
+     {
+      "itemId": "slimefun:CORNMEAL",
+      "recipeId": "recipe-c7f3b59a4eed8d981f366793",
+      "recipeType": "slimefun:grind_stone",
+      "sourceMachine": "slimefun:GRIND_STONE",
+      "registrationEvidence": [
+       "SOURCE_VERIFIED",
+       "REGISTRATION_VERIFIED",
+       "JAR_SOURCE_PARITY_VERIFIED"
+      ]
+     }
+    ],
+    "inputs": [
+     {
+      "id": "slimefun:CORN",
+      "qty": 1,
+      "consumed": true
+     }
+    ],
+    "outputs": [
+     {
+      "id": "slimefun:CORNMEAL",
+      "qty": 1
+     }
+    ],
+    "machines": [
+     {
+      "id": "slimefun:ELECTRIC_ORE_GRINDER",
+      "provider": "slimefun5",
+      "speed": 1,
+      "energyPerTick": 6,
+      "inputSlots": 2,
+      "ticks": 8
+     },
+     {
+      "id": "slimefun:ELECTRIC_ORE_GRINDER_2",
+      "provider": "slimefun5",
+      "speed": 4,
+      "energyPerTick": 15,
+      "inputSlots": 2,
+      "ticks": 2
+     },
+     {
+      "id": "slimefun:ELECTRIC_ORE_GRINDER_3",
+      "provider": "slimefun5",
+      "speed": 10,
+      "energyPerTick": 45,
+      "inputSlots": 2,
+      "ticks": 0
+     }
+    ],
+    "baseSeconds": 4,
+    "matching": "SIMILAR_STACK_FIRST_MATCH",
+    "conditions": [
+     "來源物品、來源設備 slimefun:GRIND_STONE 與目標機器皆啟用"
+    ],
+    "limits": [
+     "其他附屬以程式直接加入的同材料配方未比對",
+     "options.legacy-ore-grinder 為 true（核心預設）時依載入順序比對，否則先比輸入數量"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "registration": "NOT_VERIFIED",
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "repository": "Slimefun5/ExoticGarden",
+     "commit": "ff8233cd7f02f56906387c985664fb558d54c5db",
+     "file": "io/github/thebusybiscuit/exoticgarden/items/FoodRegistry.java",
+     "line": 106
+    }
+   },
+   {
+    "routeId": "core-route-27c0a7fa77229282d42b94ba",
+    "machineIdentifier": "ELECTRIC_ORE_GRINDER",
+    "direction": "FORWARD",
+    "recipeProvider": "exoticgarden",
+    "derivedFrom": [
+     {
+      "itemId": "slimefun:ICE_CUBE",
+      "recipeId": "recipe-1fb6bfa14421016ca50de245",
+      "recipeType": "slimefun:grind_stone",
+      "sourceMachine": "slimefun:GRIND_STONE",
+      "registrationEvidence": [
+       "SOURCE_VERIFIED",
+       "REGISTRATION_VERIFIED",
+       "JAR_SOURCE_PARITY_VERIFIED"
+      ]
+     }
+    ],
+    "inputs": [
+     {
+      "id": "minecraft:ice",
+      "qty": 1,
+      "consumed": true
+     }
+    ],
+    "outputs": [
+     {
+      "id": "slimefun:ICE_CUBE",
+      "qty": 4
+     }
+    ],
+    "machines": [
+     {
+      "id": "slimefun:ELECTRIC_ORE_GRINDER",
+      "provider": "slimefun5",
+      "speed": 1,
+      "energyPerTick": 6,
+      "inputSlots": 2,
+      "ticks": 8
+     },
+     {
+      "id": "slimefun:ELECTRIC_ORE_GRINDER_2",
+      "provider": "slimefun5",
+      "speed": 4,
+      "energyPerTick": 15,
+      "inputSlots": 2,
+      "ticks": 2
+     },
+     {
+      "id": "slimefun:ELECTRIC_ORE_GRINDER_3",
+      "provider": "slimefun5",
+      "speed": 10,
+      "energyPerTick": 45,
+      "inputSlots": 2,
+      "ticks": 0
+     }
+    ],
+    "baseSeconds": 4,
+    "matching": "SIMILAR_STACK_FIRST_MATCH",
+    "conditions": [
+     "來源物品、來源設備 slimefun:GRIND_STONE 與目標機器皆啟用"
+    ],
+    "limits": [
+     "其他附屬以程式直接加入的同材料配方未比對",
+     "options.legacy-ore-grinder 為 true（核心預設）時依載入順序比對，否則先比輸入數量"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "registration": "NOT_VERIFIED",
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "repository": "Slimefun5/ExoticGarden",
+     "commit": "ff8233cd7f02f56906387c985664fb558d54c5db",
+     "file": "io/github/thebusybiscuit/exoticgarden/ExoticGarden.java",
+     "line": 415
+    }
+   },
+   {
+    "routeId": "core-route-6b98db68cd40fbe5a6606dfa",
+    "machineIdentifier": "ELECTRIC_ORE_GRINDER",
+    "direction": "FORWARD",
+    "recipeProvider": "exoticgarden",
+    "derivedFrom": [
+     {
+      "itemId": "slimefun:MAYO",
+      "recipeId": "recipe-00f5851fc27da0dabf5f3d58",
+      "recipeType": "slimefun:grind_stone",
+      "sourceMachine": "slimefun:GRIND_STONE",
+      "registrationEvidence": [
+       "SOURCE_VERIFIED",
+       "REGISTRATION_VERIFIED",
+       "JAR_SOURCE_PARITY_VERIFIED"
+      ]
+     }
+    ],
+    "inputs": [
+     {
+      "id": "minecraft:egg",
+      "qty": 1,
+      "consumed": true
+     }
+    ],
+    "outputs": [
+     {
+      "id": "slimefun:MAYO",
+      "qty": 1
+     }
+    ],
+    "machines": [
+     {
+      "id": "slimefun:ELECTRIC_ORE_GRINDER",
+      "provider": "slimefun5",
+      "speed": 1,
+      "energyPerTick": 6,
+      "inputSlots": 2,
+      "ticks": 8
+     },
+     {
+      "id": "slimefun:ELECTRIC_ORE_GRINDER_2",
+      "provider": "slimefun5",
+      "speed": 4,
+      "energyPerTick": 15,
+      "inputSlots": 2,
+      "ticks": 2
+     },
+     {
+      "id": "slimefun:ELECTRIC_ORE_GRINDER_3",
+      "provider": "slimefun5",
+      "speed": 10,
+      "energyPerTick": 45,
+      "inputSlots": 2,
+      "ticks": 0
+     }
+    ],
+    "baseSeconds": 4,
+    "matching": "SIMILAR_STACK_FIRST_MATCH",
+    "conditions": [
+     "來源物品、來源設備 slimefun:GRIND_STONE 與目標機器皆啟用"
+    ],
+    "limits": [
+     "其他附屬以程式直接加入的同材料配方未比對",
+     "options.legacy-ore-grinder 為 true（核心預設）時依載入順序比對，否則先比輸入數量"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "registration": "NOT_VERIFIED",
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "repository": "Slimefun5/ExoticGarden",
+     "commit": "ff8233cd7f02f56906387c985664fb558d54c5db",
+     "file": "io/github/thebusybiscuit/exoticgarden/items/FoodRegistry.java",
+     "line": 86
+    }
+   },
+   {
+    "routeId": "core-route-a5811a6011720f3cfd5a00f8",
+    "machineIdentifier": "ELECTRIC_ORE_GRINDER",
+    "direction": "FORWARD",
+    "recipeProvider": "exoticgarden",
+    "derivedFrom": [
+     {
+      "itemId": "slimefun:MUSTARD",
+      "recipeId": "recipe-f81c16e275702e85418c804e",
+      "recipeType": "slimefun:grind_stone",
+      "sourceMachine": "slimefun:GRIND_STONE",
+      "registrationEvidence": [
+       "SOURCE_VERIFIED",
+       "REGISTRATION_VERIFIED",
+       "JAR_SOURCE_PARITY_VERIFIED"
+      ]
+     }
+    ],
+    "inputs": [
+     {
+      "id": "slimefun:MUSTARD_SEED",
+      "qty": 1,
+      "consumed": true
+     }
+    ],
+    "outputs": [
+     {
+      "id": "slimefun:MUSTARD",
+      "qty": 1
+     }
+    ],
+    "machines": [
+     {
+      "id": "slimefun:ELECTRIC_ORE_GRINDER",
+      "provider": "slimefun5",
+      "speed": 1,
+      "energyPerTick": 6,
+      "inputSlots": 2,
+      "ticks": 8
+     },
+     {
+      "id": "slimefun:ELECTRIC_ORE_GRINDER_2",
+      "provider": "slimefun5",
+      "speed": 4,
+      "energyPerTick": 15,
+      "inputSlots": 2,
+      "ticks": 2
+     },
+     {
+      "id": "slimefun:ELECTRIC_ORE_GRINDER_3",
+      "provider": "slimefun5",
+      "speed": 10,
+      "energyPerTick": 45,
+      "inputSlots": 2,
+      "ticks": 0
+     }
+    ],
+    "baseSeconds": 4,
+    "matching": "SIMILAR_STACK_FIRST_MATCH",
+    "conditions": [
+     "來源物品、來源設備 slimefun:GRIND_STONE 與目標機器皆啟用"
+    ],
+    "limits": [
+     "其他附屬以程式直接加入的同材料配方未比對",
+     "options.legacy-ore-grinder 為 true（核心預設）時依載入順序比對，否則先比輸入數量"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "registration": "NOT_VERIFIED",
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "repository": "Slimefun5/ExoticGarden",
+     "commit": "ff8233cd7f02f56906387c985664fb558d54c5db",
+     "file": "io/github/thebusybiscuit/exoticgarden/items/FoodRegistry.java",
+     "line": 91
+    }
+   }
+  ],
+  "holds": [],
+  "generalRules": [
+   {
+    "rule": "AUTO_CRAFTER",
+    "machine": "slimefun:ENHANCED_AUTO_CRAFTER",
+    "machineProvider": "slimefun5",
+    "targetRecipeType": "slimefun:enhanced_crafting_table",
+    "energyPerCraft": 16,
+    "applicableRecipeIds": [
+     "recipe-85df2c560a12b1ea5fbd7273",
+     "recipe-ed3f4c2d0edcc4a392ed0c5c",
+     "recipe-5ca002aa49507ca41c80fa41",
+     "recipe-d4cc75427cd3ec0035f929c7",
+     "recipe-43367134e7f25c12050d55c4",
+     "recipe-6dbc3cc4f9271daff60f63ca",
+     "recipe-88180cfea40eea349128341a",
+     "recipe-bf52a7febc45f0181b4a374a",
+     "recipe-22b6ce5050c113c73e6d2113",
+     "recipe-9f7c09fffd4f1fcf2174f9bc",
+     "recipe-f618b2b2a5b20b15c5c51128",
+     "recipe-8addfa4aedb2aae4e9b84763",
+     "recipe-34002d6619719718592cabdb",
+     "recipe-701632bcd8a9f60d18dc5402",
+     "recipe-743d68d1a3c049d19350a808",
+     "recipe-4f1c0b00faaf88b922bb9618",
+     "recipe-7923685e6a1bed267a71c029",
+     "recipe-8d0a889baa1cf8693f89e998",
+     "recipe-6f9f8a01d4e85eb44f016065",
+     "recipe-d61b772e75de780ce481f7e2",
+     "recipe-8bcfcff54a83f200f72548bd",
+     "recipe-7c4d17eee777ae83aa80d06c",
+     "recipe-2889d592dfa36f6bf854573d",
+     "recipe-e8a72a18d09b3f00183290d0",
+     "recipe-13c7ac411ac0cbf6e51d80cc",
+     "recipe-e11166772124ea042a566091",
+     "recipe-82ba877287bb410fa9a581eb",
+     "recipe-ad4b0f864f38fba75d7257f9",
+     "recipe-36599728055fb830f86b40c6",
+     "recipe-ce1eea8c8dcde0528c11984f",
+     "recipe-ac9db95ee464bc697896da09",
+     "recipe-721e582af2de170de609ef14",
+     "recipe-9bc189ac421b3d6d512449cc",
+     "recipe-9be7620b7a59c51e1d3f705f",
+     "recipe-963b6944899c66b127569899",
+     "recipe-d623c7e34a4f649ce8e92d35",
+     "recipe-c5977fda51e9fe390a4f0c85",
+     "recipe-75c584976499754463b56271",
+     "recipe-7d29d8ec67a7f5eef560da12",
+     "recipe-4b0515f2218269fa4072c8c9",
+     "recipe-3f390376fe97f5b93a4e66a0",
+     "recipe-32dccd2c70738eec20245a1c",
+     "recipe-cd6b29ef41e03e4fd35fc0d6",
+     "recipe-0564eb3f06d3945473eac3ac",
+     "recipe-5d2630df474b5aaa7be6ff5c",
+     "recipe-23a7c6225c7bb5cf8dc4f489",
+     "recipe-699677909306d4851d545caa",
+     "recipe-a763d8c10b8be88f30814c92",
+     "recipe-b5f6434e9376909738838d27",
+     "recipe-929faf2d11486ee41b37b971",
+     "recipe-c981bca6cd207b3453e9f2cb",
+     "recipe-ead9411d1fd667213c960092",
+     "recipe-5f60e59590ffb963c5733954",
+     "recipe-1464cfcb974f76017a4f1491",
+     "recipe-ba046ce527bd01ae81808ec0",
+     "recipe-5c4da9233216651258a9c903",
+     "recipe-3a359e3b3f30e0cf0b69c775",
+     "recipe-60848fa8989c69cf8a7c231d",
+     "recipe-7e6698686a552c70326f5177",
+     "recipe-378d75e8dae84d05dc770138",
+     "recipe-43ccb625905c61ea34abfb53",
+     "recipe-282185a97be2c2c94529ed43",
+     "recipe-1c9cc18d0d02c38e7a14a84f"
+    ],
+    "excluded": [],
+    "conditions": [
+     "玩家手持該物品設定配方，且可使用該物品",
+     "相鄰容器有材料與至少一個空格",
+     "以格為單位各扣 1 個，不要求容器內的排列"
+    ],
+    "limits": [
+     "只適用配方類型完全相同的物品註冊；未逐筆複製配方"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java",
+     "line": 2703
+    }
+   },
+   {
+    "rule": "AUTO_CRAFTER",
+    "machine": "slimefun:ARMOR_AUTO_CRAFTER",
+    "machineProvider": "slimefun5",
+    "targetRecipeType": "slimefun:armor_forge",
+    "energyPerCraft": 32,
+    "applicableRecipeIds": [],
+    "excluded": [],
+    "conditions": [
+     "玩家手持該物品設定配方，且可使用該物品",
+     "相鄰容器有材料與至少一個空格",
+     "以格為單位各扣 1 個，不要求容器內的排列"
+    ],
+    "limits": [
+     "只適用配方類型完全相同的物品註冊；未逐筆複製配方"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java",
+     "line": 2709
+    }
+   },
+   {
+    "rule": "REDSTONE_MULTIBLOCK",
+    "machines": [
+     "slimefun:KITCHEN"
+    ],
+    "excluded": [],
+    "conditions": [
+     "發射器收到紅石訊號",
+     "該多方塊已有擁有者，且擁有者已解鎖產物研究（auto-craft.bypass-research 可略過）"
+    ],
+    "limits": [
+     "只檢查材料總量，不檢查格位",
+     "不返還容器副產物，產物放入輸出箱或由發射器朝向拋出",
+     "每次訊號合成一次"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "execution": "NOT_VERIFIED"
+   }
+  ]
+ },
  "reconciliation": [
   {
    "id": "slimefun:ALUMINUM_ESSENCE",
@@ -33781,6 +35691,14 @@
    "status": "APPROVED_ZH_TW"
   },
   {
+   "id": "minecraft:bookshelf",
+   "provider": "minecraft",
+   "zhTw": "書櫃",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
    "id": "minecraft:bowl",
    "provider": "minecraft",
    "zhTw": "碗",
@@ -33792,6 +35710,22 @@
    "id": "minecraft:bread",
    "provider": "minecraft",
    "zhTw": "麵包",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
+   "id": "minecraft:brick_stairs",
+   "provider": "minecraft",
+   "zhTw": "紅磚階梯",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
+   "id": "minecraft:bricks",
+   "provider": "minecraft",
+   "zhTw": "紅磚",
    "zhCn": null,
    "en": null,
    "status": "APPROVED_ZH_TW"
@@ -33885,6 +35819,14 @@
    "status": "APPROVED_ZH_TW"
   },
   {
+   "id": "minecraft:crafting_table",
+   "provider": "minecraft",
+   "zhTw": "工作台",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
    "id": "minecraft:dark_oak_leaves",
    "provider": "minecraft",
    "zhTw": "黑橡木樹葉",
@@ -33917,6 +35859,14 @@
    "status": "APPROVED_ZH_TW"
   },
   {
+   "id": "minecraft:dispenser",
+   "provider": "minecraft",
+   "zhTw": "發射器",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
    "id": "minecraft:egg",
    "provider": "minecraft",
    "zhTw": "雞蛋",
@@ -33944,6 +35894,14 @@
    "id": "minecraft:flowering_azalea",
    "provider": "minecraft",
    "zhTw": "開花的杜鵑叢",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
+   "id": "minecraft:furnace",
+   "provider": "minecraft",
+   "zhTw": "熔爐",
    "zhCn": null,
    "en": null,
    "status": "APPROVED_ZH_TW"
@@ -33992,6 +35950,14 @@
    "id": "minecraft:iron_ingot",
    "provider": "minecraft",
    "zhTw": "鐵錠",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
+   "id": "minecraft:iron_trapdoor",
+   "provider": "minecraft",
+   "zhTw": "鐵地板門",
    "zhCn": null,
    "en": null,
    "status": "APPROVED_ZH_TW"
@@ -34200,6 +36166,14 @@
    "id": "minecraft:stick",
    "provider": "minecraft",
    "zhTw": "木棒",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
+   "id": "minecraft:stone_pressure_plate",
+   "provider": "minecraft",
+   "zhTw": "石製壓力板",
    "zhCn": null,
    "en": null,
    "status": "APPROVED_ZH_TW"
@@ -35131,6 +37105,30 @@
    "zhCn": "接骨木莓冰沙",
    "en": "Elderberry Smoothie",
    "status": "NEEDS_REVIEW"
+  },
+  {
+   "id": "slimefun:ELECTRIC_ORE_GRINDER",
+   "provider": "slimefun5",
+   "zhTw": "電動粉碎機",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
+   "id": "slimefun:ELECTRIC_ORE_GRINDER_2",
+   "provider": "slimefun5",
+   "zhTw": "電動粉碎機 (II)",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
+   "id": "slimefun:ELECTRIC_ORE_GRINDER_3",
+   "provider": "slimefun5",
+   "zhTw": "電動粉碎機 (III)",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
   },
   {
    "id": "slimefun:EMERALD_ESSENCE",
@@ -36479,12 +38477,14 @@
  ],
  "recipeTypeKeys": [
   "exoticgarden:breaking_grass",
+  "exoticgarden:chunk_populate",
   "exoticgarden:grass_seeds_use",
   "exoticgarden:grow_tree",
   "exoticgarden:harvest_bush",
   "exoticgarden:harvest_plant",
   "exoticgarden:harvest_tree",
   "exoticgarden:kitchen",
+  "exoticgarden:tree_leaves",
   "slimefun:enhanced_crafting_table",
   "slimefun:grind_stone",
   "slimefun:juicer",
