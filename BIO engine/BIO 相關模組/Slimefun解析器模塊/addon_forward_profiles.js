@@ -25,6 +25,8 @@ const forwardProfiles = Object.freeze({
         strictBodies: true,
         jar: Object.freeze({ commit: 'e20f4d43c61e43e0eba57b8fcfc0cc4df6ff75f6', sha256: '52e426a6297aabcc019c23a1e05ae7477edd12cfb112da7c03d2688a9b3c121b', parityEvidenceSha256: '527aabc817727f8fc8376ee590148c4f3f7077fb68418ac497e6e2451872485c', structuralParitySha256: 'd66323ddf1c63cf316218957e5f21e192c7a6d2e05558dff83c69709450d18df' }),
         providerId: 'infinityexpansion',
+        providedMachines: [{ machineIdentifier: 'ELECTRIC_SMELTERY', id: 'slimefun:ADVANCED_SMELTERY', speed: 24, energyPerTick: 240, inputSlots: 6,
+            source: { file: 'io/github/mooy1/infinityexpansion/items/SlimefunExtension.java', line: 229 } }],
         repository: 'Slimefun5/InfinityExpansion',
         ref: 'v1.1.3.10',
         commit: 'e20f4d43c61e43e0eba57b8fcfc0cc4df6ff75f6',
