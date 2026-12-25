@@ -42903,6 +42903,24 @@
  "coreDerived": {
   "schema": "OB-SF Addon Core Derived 1",
   "coreCommit": "3d284a62778991708f69274e4830c464e4aa8589",
+  "machineScope": "CORE_AND_PROVIDER",
+  "providedMachines": [
+   {
+    "machineIdentifier": "ELECTRIC_SMELTERY",
+    "id": "slimefun:ADVANCED_SMELTERY",
+    "provider": "infinityexpansion",
+    "speed": 24,
+    "energyPerTick": 240,
+    "inputSlots": 6,
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "source": {
+     "file": "io/github/mooy1/infinityexpansion/items/SlimefunExtension.java",
+     "line": 229
+    }
+   }
+  ],
   "routes": [
    {
     "routeId": "core-route-cda979583c652e59c32d6af7",
