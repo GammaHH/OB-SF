@@ -36,5 +36,8 @@ test('external acquisition is compared by its source, not by its display grid', 
     const grown = input => ({ ...outside([]), processes: [{ inputs: [tree(input)], outputs: [tree('FRUIT')] }] });
     assert.equal(status(grown('A')), 'UNCHANGED');
     assert.equal(status(grown('B')), 'ACQUISITION_CHANGED');
+    const both = { ...outside([]), processes: [...grown('A').processes, ...grown('B').processes] };
+    assert.equal(status(both), 'ACQUISITION_EXTENDED');
+    assert.match(matrices({ addon: 'demo', holds: [], reconciliation: [], ...both, processes: both.processes.map(entry => ({ ...entry, mechanism: 'X' })) }, outside([null, tree('A')])), /\| slimefun:FRUIT \| ACQUISITION_EXTENDED \| slimefun:A \| slimefun:A、slimefun:B \|/);
     assert.equal(status(outside([null, tree('A')], { output: 2 })), 'CORRECTION');
 });
