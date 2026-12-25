@@ -88,12 +88,12 @@ test('processes, holds, constructions and derived routes are pinned as well', ()
     for (const addon of routed) {
         const route = change => codes(addon, candidate => change(candidate.coreDerived.routes), { repin: true });
         assert.ok(route(routes => { routes[0].inputs[0].qty += 1; }).includes('ROUTE_CONTENT'), addon);
-        assert.ok(route(routes => { routes[0].derivedFrom[0].recipeId = 'recipe-other'; }).includes('ROUTE_ORIGIN'), addon);
+        assert.ok(route(routes => { routes[0].derivedFrom[0].recipeId = 'recipe-other'; }).includes('ROUTE_CONTENT'), addon);
         assert.ok(route(routes => { routes.push(routes[0]); }).includes('ROUTE_DUPLICATE'), addon);
-        assert.ok(route(routes => { routes[0].evidence.push('REGISTRATION_VERIFIED'); }).includes('ROUTE_EVIDENCE'), addon);
-        assert.ok(route(routes => { routes[0].recipeProvider = 'slimefun5'; }).includes('ROUTE_PROVIDER'), addon);
+        assert.ok(route(routes => { routes[0].evidence.push('REGISTRATION_VERIFIED'); }).includes('ROUTE_CONTENT'), addon);
+        assert.ok(route(routes => { routes[0].recipeProvider = 'slimefun5'; }).includes('ROUTE_CONTENT'), addon);
         assert.ok(route(routes => { routes.pop(); }).includes('ROUTE_COVERAGE'), addon);
-        assert.ok(route(routes => { routes[0].machines = []; }).includes('ROUTE_INCOMPLETE'), addon);
+        assert.ok(route(routes => { routes[0].machines = []; }).includes('ROUTE_MACHINES'), addon);
         const hidden = change => codes(addon, candidate => change(candidate.coreDerived), { repin: true });
         assert.ok(hidden(derived => { derived.routes = []; derived.holds.push({ code: 'CORE_METHOD_CHANGED', group: 'dispatch' }); }).includes('ROUTE_HOLD'), addon);
         assert.ok(route(routes => { routes.find(entry => entry.baseSeconds).machines.push({ id: 'slimefun:OTHER', provider: 'other', speed: 1, energyPerTick: 1, inputSlots: 6, ticks: 1 }); }).includes('ROUTE_MACHINES'), addon);
@@ -132,4 +132,53 @@ test('a route hold only counts with a real code, bound to its own recipe, that i
     assert.equal(qualified('constructor', 'Object', { recipeId: undefined, routeHolds: {} }), false);
     assert.equal(qualified('plain', 'FIRST_SLOT_EMPTY', { recipeId: 'recipe-empty' }), false);
     assert.equal(qualified('empty', 'INPUT_CONFLICT', { recipeId: 'recipe-plain', routeHolds: { empty: 'INPUT_CONFLICT' } }), false);
+});
+
+test('every field of a route is derived again from the pinned registration, so identity and duplicates cannot be forged', () => {
+    const routed = addons.filter(addon => read(addon + '.candidates.json').coreDerived.routes.length);
+    for (const addon of routed) {
+        const caught = change => codes(addon, candidate => change(candidate.coreDerived), { repin: true });
+        const forged = {
+            routeId: 'core-route-forged', machineIdentifier: 'ELECTRIC_INGOT_FACTORY', direction: 'OTHER', recipeProvider: 'other', derivedFrom: [], inputs: [], outputs: [], baseSeconds: 1, matching: 'OTHER',
+            conditions: [], limits: [], evidence: ['REGISTRATION_VERIFIED'], registration: 'VERIFIED', execution: 'VERIFIED', source: null
+        };
+        assert.deepEqual([...Object.keys(forged), 'machines'].sort(), Object.keys(read(addon + '.candidates.json').coreDerived.routes[0]).sort());
+        for (const [key, value] of Object.entries(forged)) assert.ok(caught(({ routes }) => { routes[0][key] = value; }).includes('ROUTE_CONTENT'), addon + ' ' + key);
+        if (read(addon + '.candidates.json').coreDerived.routes.length > 1) assert.ok(caught(({ routes }) => { [routes[0].routeId, routes[1].routeId] = [routes[1].routeId, routes[0].routeId]; }).includes('ROUTE_CONTENT'), addon);
+        assert.ok(caught(({ routes }) => { routes[0].extra = true; }).includes('ROUTE_CONTENT'), addon);
+        assert.ok(caught(({ routes }) => { routes.push({ ...routes[0], routeId: 'core-route-copy' }); }).includes('ROUTE_CONTENT'), addon);
+        assert.ok(caught(({ routes }) => { routes[0].machines.push(routes[0].machines[0]); }).includes('ROUTE_MACHINES'), addon);
+        assert.ok(caught(({ routes }) => { routes[0].machines[0].ticks += 1; }).includes('ROUTE_MACHINES'), addon);
+        const { routes } = read(addon + '.candidates.json').coreDerived, other = routes.findIndex(route => route.machineIdentifier !== routes[0].machineIdentifier);
+        if (other > 0) assert.ok(caught(derived => { const [left, right] = [derived.routes[0], derived.routes[other]]; [left.machineIdentifier, right.machineIdentifier] = [right.machineIdentifier, left.machineIdentifier]; }).includes('ROUTE_CONTENT'), addon);
+    }
+    const provider = codes('infinityexpansion', candidate => {
+        const { providedMachines, routes } = candidate.coreDerived;
+        providedMachines.push(providedMachines[0]);
+        for (const route of routes) route.machines.push(...route.machines.filter(machine => machine.provider === 'infinityexpansion'));
+    }, { repin: true });
+    assert.ok(provider.includes('PROVIDED_MACHINE') && provider.includes('ROUTE_MACHINES'));
+    const own = change => codes('infinityexpansion', candidate => change(candidate.coreDerived), { repin: true });
+    const without = derived => { for (const route of derived.routes) route.machines = route.machines.filter(machine => machine.provider === 'slimefun5'); };
+    assert.ok(own(derived => { derived.providedMachines = []; without(derived); }).includes('PROVIDED_MACHINE'));
+    assert.ok(own(derived => { derived.providedMachines[0].machineIdentifier = 'ELECTRIC_ORE_GRINDER'; without(derived); }).includes('PROVIDED_MACHINE'));
+    assert.ok(own(derived => { derived.providedMachines[0].speed = 1; }).includes('PROVIDED_MACHINE'));
+    assert.ok(own(derived => { delete derived.providedMachines[0].source; }).includes('PROVIDED_MACHINE'));
+    assert.ok(own(derived => { derived.providedMachines[0].source.line += 1; }).includes('PROVIDED_MACHINE'));
+    for (const addon of routed) assert.ok(codes(addon, candidate => { for (const route of candidate.coreDerived.routes) route.machines.shift(); }, { repin: true }).includes('ROUTE_MACHINES'), addon);
+});
+
+test('the sources a candidate names are the ones its profile pins, layer by layer', () => {
+    const zero = '0'.repeat(40);
+    for (const addon of addons) {
+        const caught = change => codes(addon, change, { repin: true });
+        const both = caught(candidate => { candidate.coreDerived.coreCommit = zero; candidate.inputs.sources.find(entry => entry.layer === 'core').commit = zero; });
+        assert.ok(both.includes('ROUTE_SOURCE') && both.includes('SOURCE_LAYERS'), addon);
+        const changes = {
+            'every commit': candidate => candidate.inputs.sources.forEach(entry => { entry.commit = zero; }), 'a second core': candidate => candidate.inputs.sources.push(candidate.inputs.sources.at(-1)),
+            'no sources': candidate => { candidate.inputs.sources = []; }, 'a layer': candidate => { candidate.inputs.sources[0].layer = 'library'; }, 'a fingerprint': candidate => { candidate.inputs.sources[0].astSha256 = 'x'; }
+        };
+        for (const [name, change] of Object.entries(changes)) assert.deepEqual(caught(change), ['SOURCE_LAYERS'], addon + ' ' + name);
+        assert.deepEqual(caught(candidate => { candidate.inputs.jar.sha256 = zero; }), ['SOURCE_JAR'], addon);
+    }
 });
