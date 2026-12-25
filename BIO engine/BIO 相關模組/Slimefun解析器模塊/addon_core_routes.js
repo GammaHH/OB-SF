@@ -167,6 +167,8 @@ const SOURCES = Object.freeze({
     'slimefun:ore_crusher': Object.freeze({ kind: 'GRINDER', machine: 'slimefun:ORE_CRUSHER' }),
     'slimefun:smeltery': Object.freeze({ kind: 'SMELTERY', machine: 'slimefun:SMELTERY' })
 });
+const IDENTIFIERS = Object.freeze(['ELECTRIC_ORE_GRINDER', 'ELECTRIC_SMELTERY', 'ELECTRIC_INGOT_FACTORY', 'ELECTRIC_INGOT_PULVERIZER']);
+const routeTicks = (seconds, speed) => Math.trunc(seconds * HALF_SECONDS / speed);
 const inputKey = list => list.map(entry => entry.id).sort().join('+');
 
 function registeredInputs(snapshot) {
@@ -183,7 +185,7 @@ function registeredInputs(snapshot) {
 
 function deriveRoutes({ vm, profile, events, items, processes, snapshot, catalogue }) {
     const routes = new Map(), holds = [];
-    const targets = Object.fromEntries(['ELECTRIC_ORE_GRINDER', 'ELECTRIC_SMELTERY', 'ELECTRIC_INGOT_FACTORY', 'ELECTRIC_INGOT_PULVERIZER'].map(name => [name, targetsOf(vm, catalogue, name)]));
+    const targets = Object.fromEntries(IDENTIFIERS.map(name => [name, targetsOf(vm, catalogue, name)]));
     const defaults = { GRINDER: ['GrindStone', 'OreCrusher'].map(name => defaultInputs(vm, name)), SMELTERY: [defaultInputs(vm, 'Smeltery')] };
     const registered = registeredInputs(snapshot);
     const candidates = items.flatMap(item => item.recipes.filter(recipe => Object.hasOwn(SOURCES, recipe.sourceTypeKey)).map(recipe => ({ item, recipe })));
@@ -215,7 +217,7 @@ function deriveRoutes({ vm, profile, events, items, processes, snapshot, catalog
                 : [['ELECTRIC_SMELTERY', 12, inputs, [output], 'FORWARD']];
         for (const [identifier, seconds, given, made, direction] of plans) {
             const machines = seconds === null ? [{ id: 'slimefun:MAKESHIFT_SMELTERY', provider: 'slimefun5' }]
-                : targets[identifier].map(({ source, ...target }) => ({ ...target, provider: target.provider === 'addon' ? profile.providerId : target.provider, ticks: Math.trunc(seconds * HALF_SECONDS / target.speed) }));
+                : targets[identifier].map(({ source, ...target }) => ({ ...target, provider: target.provider === 'addon' ? profile.providerId : target.provider, ticks: routeTicks(seconds, target.speed) }));
             if (!machines.length || (seconds !== null && machines.some(target => !Number.isInteger(target.speed) || !Number.isInteger(target.energyPerTick) || !Number.isInteger(target.inputSlots)))) { hold('TARGET_MACHINE_UNRESOLVED', identifier + ' 的機器設定未確認'); continue; }
             if (seconds !== null && machines.some(target => given.length > target.inputSlots)) { hold('INPUT_SLOTS_EXCEEDED', identifier + ' 的輸入格不足以同時放入所有材料'); continue; }
             const routeId = 'core-route-' + digest({ provider: profile.providerId, identifier, inputs: given, outputs: made }).slice(0, 24);
@@ -230,6 +232,11 @@ function deriveRoutes({ vm, profile, events, items, processes, snapshot, catalog
         }
     }
     return { routes: [...routes.values()], holds };
+}
+
+function providedMachines({ vm, profile, catalogue }) {
+    return IDENTIFIERS.flatMap(machineIdentifier => targetsOf(vm, catalogue, machineIdentifier).filter(target => target.provider === 'addon')
+        .map(({ source, ...target }) => ({ machineIdentifier, ...target, provider: profile.providerId, evidence: ['SOURCE_VERIFIED'], source })));
 }
 
 function autoCrafterRules({ vm, profile, items, catalogue }) {
@@ -277,7 +284,7 @@ function extractCoreRoutes({ vm, profile, items, processes, snapshot, blockTags,
     const generalRules = [...(open.autoCrafter ? autoCrafterRules({ vm, profile, items, catalogue }) : []),
         ...(open.redstone && constructions.entries.length ? [redstoneRule({ vm, constructions: constructions.entries, events })] : [])];
     return { constructions: { schema: CONSTRUCTION_SCHEMA, entries: constructions.entries, holds: constructions.holds },
-        coreDerived: { schema: DERIVED_SCHEMA, coreCommit: profile.core.commit, routes: derived.routes, holds: [...failures, ...derived.holds], generalRules } };
+        coreDerived: { schema: DERIVED_SCHEMA, coreCommit: profile.core.commit, machineScope: 'CORE_AND_PROVIDER', providedMachines: open.dispatch ? providedMachines({ vm, profile, catalogue }) : [], routes: derived.routes, holds: [...failures, ...derived.holds], generalRules } };
 }
 
-module.exports = { extractCoreRoutes, coreLocks, lockGroups, SOURCES, MULTIBLOCK_TAGS, CONSTRUCTION_SCHEMA, DERIVED_SCHEMA };
+module.exports = { extractCoreRoutes, coreLocks, lockGroups, routeTicks, IDENTIFIERS, SOURCES, MULTIBLOCK_TAGS, CONSTRUCTION_SCHEMA, DERIVED_SCHEMA };

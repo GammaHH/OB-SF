@@ -24,7 +24,7 @@ const profile = {
     jar: { commit: COMMIT, sha256: JAR, structuralParitySha256: '260f823a6b19e3207012f5813a80f85338ff0a072e2399bf4260dd9dc9abe6cb' },
     registryEvidence: testServerEvidence,
     expectedSha256: '91c065574163fe1ce577f4913c2064f3a546f6f07c7dcdef5aee7872a0daf300',
-    candidateSha256: 'dbad4765bf1455a3e71d4b8bfe8cb21ff9e0d9887902a889a2fb4539eaf22afb',
+    candidateSha256: 'c5a459f814bb172f0f5cdbbadd5c81e693a56b95110221982059c3c6b02bb6f9',
     configFiles: [{ file: 'Networks/config.yml', sha256: 'cd513232722a69003b2dd713854eea115f12179fb8f26b9ab1d0126477ef2d91' }],
     config: { 'auto-update': true },
     calls: {},
