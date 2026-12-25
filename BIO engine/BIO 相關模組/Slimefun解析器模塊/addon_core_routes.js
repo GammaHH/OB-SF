@@ -168,6 +168,10 @@ const SOURCES = Object.freeze({
     'slimefun:smeltery': Object.freeze({ kind: 'SMELTERY', machine: 'slimefun:SMELTERY' })
 });
 const IDENTIFIERS = Object.freeze(['ELECTRIC_ORE_GRINDER', 'ELECTRIC_SMELTERY', 'ELECTRIC_INGOT_FACTORY', 'ELECTRIC_INGOT_PULVERIZER']);
+const CORE_MACHINES = Object.freeze({
+    ELECTRIC_ORE_GRINDER: [{ id: 'slimefun:ELECTRIC_ORE_GRINDER', speed: 1, energyPerTick: 6, inputSlots: 2 }, { id: 'slimefun:ELECTRIC_ORE_GRINDER_2', speed: 4, energyPerTick: 15, inputSlots: 2 }, { id: 'slimefun:ELECTRIC_ORE_GRINDER_3', speed: 10, energyPerTick: 45, inputSlots: 2 }],
+    ELECTRIC_SMELTERY: [{ id: 'slimefun:ELECTRIC_SMELTERY', speed: 1, energyPerTick: 10, inputSlots: 6 }, { id: 'slimefun:ELECTRIC_SMELTERY_2', speed: 3, energyPerTick: 20, inputSlots: 6 }]
+});
 const routeTicks = (seconds, speed) => Math.trunc(seconds * HALF_SECONDS / speed);
 const inputKey = list => list.map(entry => entry.id).sort().join('+');
 
@@ -181,6 +185,24 @@ function registeredInputs(snapshot) {
         found.set(key, [...(found.get(key) || []), 'slimefun:' + item.id]);
     }
     return found;
+}
+
+function routePlans({ provider, item, recipe }) {
+    const { kind, machine } = SOURCES[recipe.sourceTypeKey];
+    const inputs = (kind === 'GRINDER' ? recipe.slots.slice(0, 1) : recipe.slots.filter(Boolean)).map(({ id, qty }) => ({ id, qty }));
+    const output = { id: recipe.product?.id ?? item.id, qty: recipe.output };
+    const dust = kind === 'SMELTERY' && inputs.length === 1 && /^slimefun:.*_DUST$/.test(inputs[0].id);
+    const plans = kind === 'GRINDER' ? [['ELECTRIC_ORE_GRINDER', 4, inputs, [output], 'FORWARD']]
+        : dust ? [['ELECTRIC_INGOT_FACTORY', 8, inputs, [output], 'FORWARD'], ['ELECTRIC_INGOT_PULVERIZER', 3, [output], inputs, 'REVERSE'], ['MAKESHIFT_SMELTERY', null, inputs, [output], 'FORWARD']]
+            : [['ELECTRIC_SMELTERY', 12, inputs, [output], 'FORWARD']];
+    return plans.map(([identifier, seconds, given, made, direction]) => ({
+        routeId: 'core-route-' + digest({ provider, identifier, inputs: given, outputs: made }).slice(0, 24), machineIdentifier: identifier, direction, recipeProvider: provider,
+        derivedFrom: [{ itemId: item.id, recipeId: recipe.recipeId, recipeType: recipe.sourceTypeKey, sourceMachine: machine, registrationEvidence: [...recipe.evidence] }],
+        inputs: given.map(entry => ({ ...entry, consumed: true })), outputs: made, baseSeconds: seconds,
+        matching: seconds === null ? 'MULTIBLOCK_SMELTERY' : 'SIMILAR_STACK_FIRST_MATCH',
+        conditions: ['來源物品、來源設備 ' + machine + ' 與目標機器皆啟用', ...(kind === 'SMELTERY' && seconds !== null ? ['配方依材料數由多到少比對'] : [])],
+        limits: ['其他附屬以程式直接加入的同材料配方未比對', ...(identifier === 'ELECTRIC_ORE_GRINDER' ? ['options.legacy-ore-grinder 為 true（核心預設）時依載入順序比對，否則先比輸入數量'] : [])],
+        evidence: ['SOURCE_VERIFIED'], registration: 'NOT_VERIFIED', execution: 'NOT_VERIFIED', source: recipe.source }));
 }
 
 function deriveRoutes({ vm, profile, events, items, processes, snapshot, catalogue }) {
@@ -200,7 +222,7 @@ function deriveRoutes({ vm, profile, events, items, processes, snapshot, catalog
         own.set(key, [...(own.get(key) || []), item.id]);
     }
     for (const { item, recipe } of candidates) {
-        const { kind, machine } = SOURCES[recipe.sourceTypeKey];
+        const { kind } = SOURCES[recipe.sourceTypeKey];
         const hold = (code, reason) => holds.push({ itemId: item.id, recipeId: recipe.recipeId, code, reason, source: recipe.source });
         if (!recipe.slots[0]) { hold('FIRST_SLOT_EMPTY', '核心只轉發第一格有材料的配方'); continue; }
         const inputs = (kind === 'GRINDER' ? recipe.slots.slice(0, 1) : recipe.slots.filter(Boolean)).map(({ id, qty }) => ({ id, qty }));
@@ -210,25 +232,15 @@ function deriveRoutes({ vm, profile, events, items, processes, snapshot, catalog
         const key = kind + '|' + inputKey(inputs);
         const rivals = [...new Set([...(own.get(key) || []), ...(registered.get(key) || [])])].filter(id => id !== item.id);
         if (rivals.length || (inputs.length === 1 && defaults[kind].some(list => list.has(inputs[0].id)))) { hold('INPUT_CONFLICT', '相同材料另有配方，實際先後取決於載入順序：' + (rivals.join('、') || '核心內建清單')); continue; }
-        const output = { id: recipe.product?.id ?? item.id, qty: recipe.output };
-        const dust = kind === 'SMELTERY' && inputs.length === 1 && /^slimefun:.*_DUST$/.test(inputs[0].id);
-        const plans = kind === 'GRINDER' ? [['ELECTRIC_ORE_GRINDER', 4, inputs, [output], 'FORWARD']]
-            : dust ? [['ELECTRIC_INGOT_FACTORY', 8, inputs, [output], 'FORWARD'], ['ELECTRIC_INGOT_PULVERIZER', 3, [output], inputs, 'REVERSE'], ['MAKESHIFT_SMELTERY', null, inputs, [output], 'FORWARD']]
-                : [['ELECTRIC_SMELTERY', 12, inputs, [output], 'FORWARD']];
-        for (const [identifier, seconds, given, made, direction] of plans) {
+        for (const plan of routePlans({ provider: profile.providerId, item, recipe })) {
+            const { machineIdentifier: identifier, baseSeconds: seconds, inputs: given } = plan;
             const machines = seconds === null ? [{ id: 'slimefun:MAKESHIFT_SMELTERY', provider: 'slimefun5' }]
                 : targets[identifier].map(({ source, ...target }) => ({ ...target, provider: target.provider === 'addon' ? profile.providerId : target.provider, ticks: routeTicks(seconds, target.speed) }));
             if (!machines.length || (seconds !== null && machines.some(target => !Number.isInteger(target.speed) || !Number.isInteger(target.energyPerTick) || !Number.isInteger(target.inputSlots)))) { hold('TARGET_MACHINE_UNRESOLVED', identifier + ' 的機器設定未確認'); continue; }
             if (seconds !== null && machines.some(target => given.length > target.inputSlots)) { hold('INPUT_SLOTS_EXCEEDED', identifier + ' 的輸入格不足以同時放入所有材料'); continue; }
-            const routeId = 'core-route-' + digest({ provider: profile.providerId, identifier, inputs: given, outputs: made }).slice(0, 24);
-            const origin = { itemId: item.id, recipeId: recipe.recipeId, recipeType: recipe.sourceTypeKey, sourceMachine: machine, registrationEvidence: [...recipe.evidence] };
-            if (routes.has(routeId)) { routes.get(routeId).derivedFrom.push(origin); continue; }
-            routes.set(routeId, { routeId, machineIdentifier: identifier, direction, recipeProvider: profile.providerId, derivedFrom: [origin],
-                inputs: given.map(entry => ({ ...entry, consumed: true })), outputs: made, machines, baseSeconds: seconds,
-                matching: seconds === null ? 'MULTIBLOCK_SMELTERY' : 'SIMILAR_STACK_FIRST_MATCH',
-                conditions: ['來源物品、來源設備 ' + machine + ' 與目標機器皆啟用', ...(kind === 'SMELTERY' && seconds !== null ? ['配方依材料數由多到少比對'] : [])],
-                limits: ['其他附屬以程式直接加入的同材料配方未比對', ...(identifier === 'ELECTRIC_ORE_GRINDER' ? ['options.legacy-ore-grinder 為 true（核心預設）時依載入順序比對，否則先比輸入數量'] : [])],
-                evidence: ['SOURCE_VERIFIED'], registration: 'NOT_VERIFIED', execution: 'NOT_VERIFIED', source: recipe.source });
+            if (routes.has(plan.routeId)) { routes.get(plan.routeId).derivedFrom.push(...plan.derivedFrom); continue; }
+            const { routeId, machineIdentifier, direction, recipeProvider, derivedFrom, inputs: listed, outputs, ...rest } = plan;
+            routes.set(routeId, { routeId, machineIdentifier, direction, recipeProvider, derivedFrom, inputs: listed, outputs, machines, ...rest });
         }
     }
     return { routes: [...routes.values()], holds };
@@ -287,4 +299,4 @@ function extractCoreRoutes({ vm, profile, items, processes, snapshot, blockTags,
         coreDerived: { schema: DERIVED_SCHEMA, coreCommit: profile.core.commit, machineScope: 'CORE_AND_PROVIDER', providedMachines: open.dispatch ? providedMachines({ vm, profile, catalogue }) : [], routes: derived.routes, holds: [...failures, ...derived.holds], generalRules } };
 }
 
-module.exports = { extractCoreRoutes, coreLocks, lockGroups, routeTicks, IDENTIFIERS, SOURCES, MULTIBLOCK_TAGS, CONSTRUCTION_SCHEMA, DERIVED_SCHEMA };
+module.exports = { extractCoreRoutes, coreLocks, lockGroups, routePlans, routeTicks, CORE_MACHINES, IDENTIFIERS, SOURCES, MULTIBLOCK_TAGS, CONSTRUCTION_SCHEMA, DERIVED_SCHEMA };

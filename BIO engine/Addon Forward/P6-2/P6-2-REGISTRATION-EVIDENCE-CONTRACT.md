@@ -8,7 +8,7 @@
 ## 三種驗證各證明什麼
 | 驗證 | 執行位置 | 需要的輸入 | 能證明 | 不能證明 |
 | --- | --- | --- | --- | --- |
-| 候選完整性（`lib/addon-candidate-integrity.cjs`） | GitHub CI 與本機 | 只有 repo 內的檔案 | 候選逐筆等於鎖定的預期表，內容與鎖定雜湊相同 | 來源可信、實機註冊、加工執行 |
+| 候選完整性（`lib/addon-candidate-integrity.cjs`） | GitHub CI 與本機 | 只有 repo 內的檔案 | 候選逐筆等於鎖定的預期表，內容與鎖定雜湊相同；空配方與 HOLD 有預期表或設定檔依據 | 來源可信、實機註冊、加工執行；流程、流程 HOLD 與核心機器規格只有雜湊鎖定 |
 | 固定來源重播（`addon-parity.cjs`、`addon-forward.cjs`） | 有固定原始碼與 JAR 的本機 | 固定 commit、JAR | 候選與預期表確實由該版原始碼產生，且與 JAR 結構相符 | 實機註冊、加工執行 |
 | 註冊證據驗證（`addon-registration-verify.cjs`） | 有匯出包的本機 | 匯出包與外部指紋 | 伺服器註冊內容相同 | 加工執行 |
 
@@ -22,6 +22,7 @@
 | --- | --- | --- | --- |
 | `constructions` | OB-SF Addon Construction 1 | 多方塊的方塊、格位與方向；`role` 區分設備建造（EQUIPMENT_CONSTRUCTION）與一次性世界擺放（WORLD_PLACEMENT） | 配方材料或每次加工消耗 |
 | `coreDerived.routes` | OB-SF Addon Core Derived 1 | 核心把磨石、碎礦機、冶煉爐配方轉發到電動機器的路線；配方提供者與機器提供者分開 | 新的物品配方、已註冊或已實測 |
+| `coreDerived.providedMachines` | 同上 | 本附屬提供、核心也會派發配方的機器；跨附屬關聯由 `addon-core-links.cjs` 計算，結構為 OB-SF Addon Core Machine Links 1 | 其他附屬的機器清單，或已實測的加工 |
 | `coreDerived.generalRules` | 同上 | 自動合成機與紅石多方塊的共用規則及適用、排除配方 | 逐筆複製的配方 |
 
 衍生路線只標 SOURCE_VERIFIED；推導所依據的核心方法都以雜湊鎖定，任一改變就整組停用並列 HOLD。
