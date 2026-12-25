@@ -140,3 +140,16 @@ test('a changed core method closes its group and nothing is derived', () => {
     assert.deepEqual([...new Set(closed.coreDerived.holds.map(hold => hold.group))].sort(), Object.keys(coreLocks).sort());
     assert.equal(closed.constructions.holds.every(hold => hold.code === 'CORE_METHOD_CHANGED'), true);
 });
+
+test('the committed shared addons describe the golem ritual and their own electric smeltery', () => {
+    const read = addon => JSON.parse(fs.readFileSync(require('node:path').join(__dirname, bio, 'Addon Forward', addon + '.candidates.json'), 'utf8'));
+    const dynatech = read('dynatech'), infinity = read('infinityexpansion'), networks = read('networks');
+    const [golem] = dynatech.constructions.entries;
+    assert.deepEqual([golem.itemId, golem.role, golem.consumption, golem.effect], ['slimefun:DYNATECH_WITHER_SKELETON_GOLEM', 'WORLD_PLACEMENT', 'STRUCTURE_CONSUMED_PER_USE', { spawnsEntity: 'WITHER_SKELETON', removesCells: [1, 4, 7] }]);
+    assert.deepEqual(golem.cells.map(cell => [cell.index, cell.block]), [[1, 'minecraft:carved_pumpkin'], [4, 'minecraft:polished_blackstone'], [7, 'minecraft:polished_blackstone']]);
+    assert.deepEqual(dynatech.constructions.holds.map(hold => hold.itemId), ['slimefun:DYNATECH_COAL_COKE_OVEN']);
+    assert.deepEqual(dynatech.coreDerived.routes.map(route => [route.outputs[0].id.slice(9), route.outputs[0].qty]).sort(), [['DYNATECH_ADVANCED_MACHINE_SCRAP', 8], ['DYNATECH_MACHINE_SCRAP', 8], ['DYNATECH_STAINLESS_STEEL_INGOT', 1], ['DYNATECH_STAR_DUST', 1]]);
+    assert.equal(infinity.coreDerived.routes.length, 10);
+    for (const route of infinity.coreDerived.routes) assert.deepEqual(route.machines.map(target => [target.id.slice(9), target.provider, target.ticks]), [['ADVANCED_SMELTERY', 'infinityexpansion', 1], ['ELECTRIC_SMELTERY', 'slimefun5', 24], ['ELECTRIC_SMELTERY_2', 'slimefun5', 8]]);
+    assert.deepEqual([networks.coreDerived.routes, networks.constructions.entries], [[], []]);
+});
