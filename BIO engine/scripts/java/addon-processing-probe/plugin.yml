@@ -1,0 +1,13 @@
+name: ObsfAddonProbe
+version: '1.0'
+main: AddonProcessingProbe
+api-version: '26.1.2'
+depend: [Slimefun]
+softdepend: [InfinityExpansion, DynaTech, ExoticGarden]
+commands:
+  obsfaddonprobe:
+    description: Read-only export of addon machine recipe lists
+    permission: obsf.addonprobe
+permissions:
+  obsf.addonprobe:
+    default: op
