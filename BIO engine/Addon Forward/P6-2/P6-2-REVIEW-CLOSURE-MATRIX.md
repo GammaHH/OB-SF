@@ -18,10 +18,14 @@
 | P6-2-A-R5 | #41 | 9b0925b8ae4e7c5725fadd3f2cb83055dfa298e8 | APPROVE_STATIC_ENGINEERING_ONLY（限自有差異） | 1/3；F-02 至 F-05 為新 finding，另計首次整改 |
 | P6-2-B-R5 | #42 | 757aa06da65f3c30dfe86b3a62f8d278f59366ea | APPROVE_STATIC_ENGINEERING_ONLY（限自有差異） | 2/3；F-02 至 F-04 為新 finding，另計首次整改 |
 | P6-2-R5-INTEGRATION | 三者 | 見送審的整合清單 | REQUEST_CHANGES | — |
-| P6-2-C-R6 | #40 | 見送審 manifest（程式碼 916e579ee42b0c0b53215caf3d1cb1a5d10634d1） | 待審 | F-02、F-04 各第 2 次整改，上限 3 |
-| P6-2-A-R6 | #41 | 024e2c0981ba989d8c0723618172af4828ce8d07 | 待審 | 只重新產生候選 |
-| P6-2-B-R6 | #42 | adbbe847e6265e355b3c775824c80138374c6dff | 待審 | 只重新產生候選，另加跨附屬測試 |
-| P6-2-R6-INTEGRATION | 三者 | 見送審的整合清單 | 待審 | — |
+| P6-2-C-R6 | #40 | bb65736a307080e596b5567a870d9ef685b0259d | REQUEST_CHANGES（F-04） | F-02、F-04 各第 2 次整改，上限 3 |
+| P6-2-A-R6 | #41 | 024e2c0981ba989d8c0723618172af4828ce8d07 | APPROVE_STATIC_ENGINEERING_ONLY（限自有差異） | 只重新產生候選 |
+| P6-2-B-R6 | #42 | adbbe847e6265e355b3c775824c80138374c6dff | APPROVE_STATIC_ENGINEERING_ONLY（限自有差異） | 只重新產生候選，另加跨附屬測試 |
+| P6-2-R6-INTEGRATION | 三者 | 見送審的整合清單 | REQUEST_CHANGES | — |
+| P6-2-C-R7 | #40 | 見送審 manifest（程式碼 9a562fd060d1be656559f00e805642b294cb2ce0） | 待審 | F-04 第 3 次整改，已達上限 |
+| P6-2-A-R7 | #41 | 550cae2bf38e8191d550e429005af0810d413476 | 待審 | 只併入共用修正 |
+| P6-2-B-R7 | #42 | 44511df43ff9b47a34cce11a1f33cf02bd7341f5 | 待審 | 只併入共用修正，另鎖定 8 條精確路線 |
+| P6-2-R7-INTEGRATION | 三者 | 見送審的整合清單 | 待審 | — |
 
 | Finding | 等級 | 修正 | 永久測試 | 狀態 |
 | --- | --- | --- | --- | --- |
@@ -40,9 +44,9 @@
 | C11 | HIGH | 比對欄位與陣列寫入次數、類別成員清單；多出的數值不分大小逐一解釋，無法解釋即 PARTIAL；Lombok 產生的方法逐一核對內容 | strict：十種額外欄位寫入、額外陣列寫入、無寫入的小數值、八組合法編譯器內容、常數預先運算、額外成員與 Lombok | CLOSED（R4） |
 | C12 | MEDIUM | 有外部指定值時只以該值判定，不符即列原因且不授證 | registration-verify：真 CLI 七組，含已釘選包配錯值、配正確值、未指定、未釘選新包 | CLOSED（R4） |
 | C13（＝Duet F-01，同一問題） | HIGH | 以檔案系統回報的實際目錄核對整合工作樹、驗證器與預期表；不同寫法的同一目錄接受，解析失敗、其他工作樹、相似名稱、越界與指向外部的連結一律拒絕；三軌 commit、tree 與清單核對未放寬 | registration-verify：大小寫、8.3 短名、junction 別名各可執行；相似名稱、巢狀目錄、外部連結、缺目錄拒絕；整套測試另以短路徑 TEMP 執行 | CLOSED（R5） |
-| F-02 | HIGH | 逐筆核對候選與鎖定的預期表：ID、九格、材料、數量、產物、配方類型與提供者；重算配方 ID 與指紋；候選全部內容另由設定檔的 `candidateSha256` 鎖定。R5 退回後：空配方、未解析狀態與 HOLD 只依鎖定的預期表或設定檔宣告判定，不採信候選自述 | candidate-integrity：每個附屬各 15 種竄改、候選與預期表同改、流程、HOLD、建造資訊、衍生路線；exoticgarden 與 supreme 重現 Duet 的兩個原始竄改；重算雜湊後自報未解析、無效或缺代碼的 HOLD、借用他項理由、清空機器皆拒絕；真正未解析與合法 HOLD 為正控 | FIXED_PENDING_REVIEW |
+| F-02 | HIGH | 逐筆核對候選與鎖定的預期表：ID、九格、材料、數量、產物、配方類型與提供者；重算配方 ID 與指紋；候選全部內容另由設定檔的 `candidateSha256` 鎖定。R5 退回後：空配方、未解析狀態與 HOLD 只依鎖定的預期表或設定檔宣告判定，不採信候選自述 | candidate-integrity：每個附屬各 15 種竄改、候選與預期表同改、流程、HOLD、建造資訊、衍生路線；exoticgarden 與 supreme 重現 Duet 的兩個原始竄改；重算雜湊後自報未解析、無效或缺代碼的 HOLD、借用他項理由、清空機器皆拒絕；真正未解析與合法 HOLD 為正控 | CLOSED（R6） |
 | F-03 | MEDIUM | 新增 `constructions`：格位、方塊、方向、觸發格與消耗語意分開記錄；KITCHEN、三台 Supreme 裝置與凋零骷髏儀式共 5 筆 | core-routes：觸發方向不明、會改變世界的結構、核心方法變更皆 HOLD；A、B 核對實際方塊 | CLOSED（R5） |
-| F-04 | MEDIUM | 新增 `coreDerived`：依核心 PostSetup 推導電動磨粉機、冶煉爐與鑄錠機路線共 29 筆；自動合成以規則表示。R5 退回後：附屬宣告自己提供的核心類機器，由 `addon-core-links.cjs` 關聯到其他附屬的路線，不複製配方 | core-routes：第一格空、多餘材料、重複材料、格數不足、同材料衝突、單一粉末、核心方法變更；core-links：啟用、停用、沒有提供者、順序與重複、格數不足；supreme：8 條合金路線 | FIXED_PENDING_REVIEW |
+| F-04 | MEDIUM | 新增 `coreDerived`：依核心 PostSetup 推導電動磨粉機、冶煉爐與鑄錠機路線共 29 筆；自動合成以規則表示。R5 退回後：附屬宣告自己提供的核心類機器，由 `addon-core-links.cjs` 關聯到其他附屬的路線，不複製配方。R6 退回後：檢查器由鎖定的註冊重新推導每條路線並逐欄比對；核心機器、附屬提供的機器（含來源位置）與各來源層 commit 都和鎖定值比對；候選未通過完整性檢查就不建立關聯 | core-routes：第一格空、多餘材料、重複材料、格數不足、同材料衝突、單一粉末、核心方法變更；core-links：啟用、停用、沒有提供者、順序與重複、格數不足；supreme：8 條合金路線；candidate-integrity：路線每個欄位的偽造、識別碼與 ID 對調、複製路線、重複或刪除機器、一致改錯核心版本 | FIXED_PENDING_REVIEW |
 | F-05 | MEDIUM | 11 種果樹樹苗由樹葉取回（25%，不保證）；33 種野生植株記錄嘗試機率；`CHERRY_SAPLING` 草地掉落維持 HOLD；`ICE_COLA` 不在此版本 | exoticgarden：機率、條件、涵蓋 11 種、野生植株無物品產出 | CLOSED（R5） |
 | F-06 | — | 上游既有行為，不代為修正 | — | HOLD |
 | F-07 | LOW | 差異來自 JDK 對區域常數的計算及檔案系統排序，與原始碼內容無關；改為固定排序、固定換行，只標記基本型別區域常數。指紋檢查保留 | ast-fingerprint：換行與簽出方式不影響、內容、增類別與搬檔會改變；五個附屬以 JDK 17 與 25 重播，結果逐位元組相同 | CLOSED（R5） |
