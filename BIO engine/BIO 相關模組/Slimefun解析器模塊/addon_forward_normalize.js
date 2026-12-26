@@ -32,9 +32,13 @@ function typeInfo(type, profile) {
     return { unknown: type.reason || 'RecipeType 未確認' };
 }
 
+const environmentKeys = Object.freeze(['schemaVersion', 'sf5Commit', 'jarSha256', 'minecraftVersion', 'paperBuild', 'phase']);
+
 function bindSnapshot(snapshot, environment) {
     if (!snapshot) return { bound: false, failures: ['未提供快照'] };
     if (!environment) return { bound: false, failures: ['設定檔未鎖定快照環境'] };
+    const incomplete = environmentKeys.filter(key => environment[key] === undefined || environment[key] === null || environment[key] === '');
+    if (incomplete.length) return { bound: false, failures: incomplete.map(key => '設定檔未鎖定必要環境欄位 ' + key) };
     const failures = Object.entries(environment).filter(([key, value]) => snapshot[key] !== value)
         .map(([key, value]) => key + ' 應為 ' + value + '，快照為 ' + (snapshot[key] ?? '缺少'));
     return { bound: !failures.length, failures };
@@ -105,13 +109,16 @@ function assemble({ events, profile, source, coreIds, foreignIds = new Map(), na
     const origin = id => (id.startsWith('minecraft:') ? 'minecraft' : coreIds.has(id) ? 'slimefun5'
         : confirmed.has(id) ? profile.providerId : foreignIds.get(id) || null);
     const references = new Map();
-    const reconciliation = [];
+    const reconciliation = [], registrations = [];
     for (const [id, event] of confirmed) {
         const item = items.get(id);
         const type = typeInfo(event.recipeType, profile);
         const slots = event.slots?.k === 'array' ? event.slots.values.map(slotValue) : null;
         const output = slotValue(event.output ?? { ...event.stack, k: 'item' });
         const entry = { type, slots, output };
+        const resolved = !event.object.tainted && Boolean(type?.key) && slots !== null && !slots.some(value => value?.unknown || value?.id === 'random') && !output.unknown;
+        registrations.push(resolved ? { id, recipeType: type.key, slots: slots.map(value => value && { id: value.id, qty: value.qty }), output: { id: output.id, qty: output.qty } }
+            : { id, unresolved: event.object.tainted || type?.unknown || slots?.find(value => value?.unknown)?.unknown || output.unknown || '註冊內容未確認' });
         if (records) reconciliation.push({ id, ...(snapshotBound ? reconcile(entry, records.get(id), source.pluginName) : { status: 'UNBOUND', differences: [] }) });
         const fail = (code, message) => {
             item.acquisition.push('UNRESOLVED');
@@ -120,7 +127,7 @@ function assemble({ events, profile, source, coreIds, foreignIds = new Map(), na
         if (!type || type.unknown || !type.key) { fail('RECIPE_TYPE_UNRESOLVED', type?.unknown || 'RecipeType 未確認'); continue; }
         if (event.object.tainted) { fail('REGISTRATION_UNRESOLVED', event.object.tainted); continue; }
         if (event.constructionUncertain?.length) report('REVIEW', 'CONSTRUCTOR_BRANCH_UNRESOLVED', [...new Set(event.constructionUncertain)].join('；'), { itemId: id });
-        const external = externalTypes[type.key];
+        const external = externalTypes[type.key] || profile.externalTypes?.[type.key];
         const bad = external ? null : (slots || [{ unknown: '配方不是陣列' }]).find(value => value && value.unknown);
         if (bad) { fail('INGREDIENT_UNRESOLVED', bad.unknown); continue; }
         if (!external) {
@@ -145,10 +152,15 @@ function assemble({ events, profile, source, coreIds, foreignIds = new Map(), na
             evidence: ['SOURCE_VERIFIED', ...(match === 'MATCH' ? ['REGISTRATION_VERIFIED'] : [])],
             warnings: [external ? '取得方式不可視為消耗材料；需人工解析取得語意' : '配方格位語意未經實機加工驗證'],
             source: { repository: source.repository, commit: source.commit, ...event.source } };
+        if (output.id !== id) {
+            recipe.product = { id: output.id, qty: output.qty, provider: origin(output.id) };
+            if (!recipe.product.provider) { fail('OUTPUT_UNRESOLVED', '產物沒有已確認的來源：' + output.id); continue; }
+            references.set(output.id, recipe.product.provider);
+        }
         if (match === 'MISMATCH') recipe.warnings.push('靜態解析與實機註冊快照不一致');
         if (slotRefs.some(value => value?.id === 'random')) fail('OUTPUT_UNRESOLVED', '材料含隨機堆疊');
         recipe.recipeId = 'recipe-' + hash({ provider: profile.providerId, itemId: id, sourceTypeKey: type.key,
-            machineId: recipe.machineId, output: recipe.output, ingredients, slots: slotRefs }).slice(0, 24);
+            machineId: recipe.machineId, output: recipe.output, ingredients, slots: slotRefs, ...(recipe.product ? { product: recipe.product.id } : {}) }).slice(0, 24);
         recipe.proof = { level: 'STATIC_SOURCE', fingerprint: hash(recipe) };
         item.recipes.push(recipe);
         item.acquisition.push(external || 'STATIC_RECIPE');
@@ -165,9 +177,10 @@ function assemble({ events, profile, source, coreIds, foreignIds = new Map(), na
             report('UNSUPPORTED', 'REGISTRY_ITEM_NOT_PARSED', '實機註冊物品未被靜態解析', { itemId: id });
         }
     }
+    for (const id of groups.keys()) if (items.has(id) && !confirmed.has(id)) registrations.push({ id, unresolved: '註冊條件未確認或重複註冊' });
     const sorted = [...items.values()].sort((a, b) => (a.id < b.id ? -1 : 1));
-    return { items: sorted, diagnostics, reconciliation: reconciliation.sort((a, b) => (a.id < b.id ? -1 : 1)),
+    return { items: sorted, diagnostics, registrations: registrations.sort((a, b) => (a.id < b.id ? -1 : 1)), reconciliation: reconciliation.sort((a, b) => (a.id < b.id ? -1 : 1)),
         references: [...references].sort(([a], [b]) => (a < b ? -1 : 1)).map(([id, provider]) => ({ id, provider })) };
 }
 
-module.exports = { assemble, bindSnapshot, reconcile, typeInfo, externalTypes, slotValue, hash };
+module.exports = { assemble, indexSnapshot, snapshotStack, bindSnapshot, environmentKeys, reconcile, typeInfo, externalTypes, slotValue, hash };

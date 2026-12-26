@@ -1,3 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
 "參考資料/Minecraft/zh_tw.json" text eol=lf
+"BIO engine/Addon Forward/parity/*.json" text eol=lf
+"參考資料/Minecraft/stack-sizes-*.json" text eol=lf

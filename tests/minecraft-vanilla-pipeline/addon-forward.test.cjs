@@ -180,8 +180,8 @@ test('registry reconciliation detects a single changed quantity', () => {
 });
 
 test('registry evidence needs a bound environment and one enabled record with an output', () => {
-    const environment = { sf5Commit: 'abc', jarSha256: 'jar', phase: 'postsetup' };
-    const good = { sf5Commit: 'abc', jarSha256: 'jar', phase: 'postsetup' };
+    const environment = { schemaVersion: 1, sf5Commit: 'abc', jarSha256: 'jar', minecraftVersion: '26.1.2', paperBuild: 'paper', phase: 'postsetup' };
+    const good = { ...environment };
     assert.equal(bindSnapshot(good, environment).bound, true);
     for (const bad of [{ sf5Commit: '000' }, { jarSha256: undefined }, { phase: 'enable' }, { phase: undefined }]) {
         assert.equal(bindSnapshot({ ...good, ...bad }, environment).bound, false, JSON.stringify(bad));
@@ -438,7 +438,7 @@ test('pinned addon sources replay deterministically against the registry snapsho
                 }
             }
             assert.equal(result.inputs.binding.parity.bound, true);
-            assert.ok(result.processes.every(process => process.evidence.includes('JAR_SOURCE_PARITY_VERIFIED')));
+            assert.ok(result.processes.every(process => process.evidence.includes(result.inputs.binding.parity.level)));
             assert.equal(result.reconciliation.filter(entry => entry.status === 'MATCH').length, items);
             assert.equal(result.reconciliation.length, items);
             assert.equal(result.processes.length, processes);
