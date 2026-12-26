@@ -8,11 +8,17 @@ const { parseFrontmatter } = require('../../BIO 相關模組/MC解析器模塊/b
 const reader = require('../../BIO 相關模組/搜尋介面模塊/bio_reader_v4');
 const { routeKeys } = require('../../BIO 相關模組/MC解析器模塊/bio/bio_update');
 const { normalizedSource, validateStageRecipes } = require('./normalized-source.cjs');
-const { recipeRefs, stripRecipeSource, publishedRecipeRefs } = require('./normalized-recipe-refs.cjs');
+const { recipeRefs, routeSource, stripRecipeSource, publishedRecipeRefs } = require('./normalized-recipe-refs.cjs');
 const { makeTagSnapshotLookup, tagGroupKey, verifyTagGroup } = require('./tag-recipe-convergence.cjs');
-const { formalPreferred, validatePreferredUpdate, replacePreferred } = require('./normalized-preferred.cjs');
+const { formalPreferred, validatePreferredUpdate, replacePreferred, updateStagePreferred } = require('./normalized-preferred.cjs');
+const { workspaceName } = require('./bio-workspace.cjs');
+const { readDecisionHistory, formalUpdateFolder } = require('./normalized-decision-history.cjs');
 const sha = text => createHash('sha256').update(text).digest('hex');
 const scalar = value => JSON.stringify(String(value));
+const stageNames = { early: '前期', mid: '中期', late: '後期' };
+function routeHold(message, details) {
+    return Object.assign(new Error(message), { routeHold: details });
+}
 function generateNormalizedBatch(root, input, decisions, { write = false, targets = null, fromFormal = false, candidate = null, stamp = new Date().toISOString().replace(/[:.]/g,'-') } = {}) {
     if (!/^[a-zA-Z0-9_-]+$/.test(stamp)) throw new Error('批次時間戳無效');
     if (fromFormal && !targets?.length) throw new Error('--from-formal 須明確指定 --target');
@@ -40,7 +46,10 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
     const evidence = '參考資料/OB-SF Normalized/' + stamp + '.json';
     const evidenceText = JSON.stringify(registry,null,2) + '\n';
     const artifacts = [], destinationPaths = new Set(), currentDocs = new Map(documents.map(value=>[value.path,value]));
-    const unchanged = [], routeDifferences = [];
+    const unchanged = [], routeDifferences = [], held = [];
+    const decisionFile = path.join(root, workspaceName(root, 'decisions'));
+    const storedDecisions = fs.existsSync(decisionFile) ? JSON.parse(fs.readFileSync(decisionFile, 'utf8')).normalizedTargets || {} : {};
+    const decisionHistory = readDecisionHistory(root);
     const aliases = new Map();
     const normalize = value => String(value).normalize('NFC').replace(/\.md$/i, '').toLowerCase();
     for (const entry of inventory.entries) {
@@ -85,7 +94,7 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
             return indent + '\t- [' + link.field + ':: ' + link.text + ']' + (value.qty===1?'':' (qty:: '+value.qty+')');
         })];
     }
-    for (const item of eligible) {
+    function generateItem(item) {
         if (!item.id.startsWith('slimefun:') && !item.id.startsWith('minecraft:')) throw new Error('此 namespace 尚未定義 BIO 身分 adapter：'+item.id);
         if(registry.provider_id==="slimefun5"&&!reader.canonicalEntry(catalog,item.id))throw Error("UNKNOWN_OUTPUT "+item.id);
         const existing = inventory.get('item', item.id);
@@ -127,13 +136,21 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
         for (const route of existingRoutes) {
             for (const id of routeIds(route)) seenSources.set(sourceKey(route, id), route);
         }
-        for (const [stage, id] of stageSelections) {
-            const selected = seenSources.get(sourceKey({ provider: provider.heading }, id));
-            const prior = existingRoutes.find(route => route.preferredStages?.includes(stage));
-            if (prior !== selected)
-                throw new Error('現有正式 BIO 的階段預設須在更新 Preview 中人工確認：' + stage + ' ' + target);
-        }
         const seenUnidentified = new Set(existingRoutes.filter(route => !route.sourceRecipeId).map(routeKey));
+        const sourceIds = new Set(item.recipes.map(recipe => recipe.recipeId));
+        const confirmed = new Set(), rebound = new Map(), bound = new Map();
+        const contentKey = route => {
+            const ingredients = route.ingredients.map(value => value.choices?.length
+                ? { ...value, name: '', type: undefined } : value);
+            try { return routeKey({ ...route, ingredients }); } catch { return null; }
+        };
+        const rebindable = existingRoutes.filter(route => !route.external && !route.tagRepresentative &&
+            !routeIds(route).some(id => sourceIds.has(id))).map(route => ({ route, key: contentKey(route),
+            withoutProvider: route.provider ? null : contentKey({ ...route, provider: provider.heading }) }));
+        const isChosen = ids => decision.preferredUpdate?.mode === 'replace' && ids.includes(decision.recipeId) ||
+            stageSelections.some(([, id]) => ids.includes(id));
+        const alternativeHold = (existingRoute, route, ids) => routeHold('選定的擇一材料與正式 BIO 目前顯示的預設材料不同，須人工確認：' + target, {
+            status: 'ALTERNATIVE_DEFAULT_HOLD', recipeId: ids, existingRoute: reader.recipeLabel(existingRoute), selectedRoute: reader.recipeLabel(route) });
         function addRoute(section, block, recipeIdOrIds, expectedOutputs) {
             const parsed = reader.parseBIO([...headings(section), ...block].join('\n'));
             if (parsed.diagnostics.length || parsed.recipes.length !== 1) throw new Error('候選取得路線無法唯一解析：' + item.id);
@@ -149,15 +166,41 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
                 const matched = ids.map(id => seenSources.get(sourceKey(route, id)));
                 const uniqueMatched = new Set(matched.filter(Boolean));
                 if (uniqueMatched.size > 1 || (uniqueMatched.size === 1 && matched.some(entry => !entry)))
-                    throw new Error('同一來源 Recipe ID 的配方內容已變更，請人工比對：' + ids[0]);
+                    throw routeHold('同一來源 Recipe ID 的配方內容已變更，請人工比對：' + ids[0], { status: 'RECIPE_CONTENT_HOLD', recipeId: ids });
                 const existingRoute = matched[0];
                 if (existingRoute) {
                     const existingIds = routeIds(existingRoute);
                     const sameIds = existingIds.length === ids.length && existingIds.every((id, index) => id === ids[index]);
-                    if (!sameIds || routeKey(existingRoute) !== routeKey(route) ||
+                    const exact = routeKey(existingRoute) === routeKey(route), key = contentKey(route);
+                    if (!sameIds || !exact && (!key || contentKey(existingRoute) !== key) ||
                         (existingRoute.sourceMachineId && existingRoute.sourceMachineId !== route.sourceMachineId))
-                        throw new Error('同一來源 Recipe ID 的配方內容已變更，請人工比對：' + ids[0]);
+                        throw routeHold('同一來源 Recipe ID 的配方內容已變更，請人工比對：' + ids[0] + '（' + target +
+                            '；正式 ' + reader.recipeLabel(existingRoute) + '；來源 ' + reader.recipeLabel(route) + '）', {
+                            status: 'RECIPE_CONTENT_HOLD', recipeId: ids, existingRoute: reader.recipeLabel(existingRoute), selectedRoute: reader.recipeLabel(route) });
+                    if (!exact && isChosen(ids)) throw alternativeHold(existingRoute, route, ids);
+                    confirmed.add(existingRoute);
+                    for (const id of ids) bound.set(id, existingRoute);
                     return;
+                }
+                const key = contentKey(route);
+                const same = key && rebindable.find(entry => entry.key === key && !confirmed.has(entry.route) &&
+                    (!entry.route.sourceMachineId || entry.route.sourceMachineId === route.sourceMachineId));
+                if (same) {
+                    if (isChosen(ids) && routeKey(same.route) !== routeKey(route)) throw alternativeHold(same.route, route, ids);
+                    confirmed.add(same.route);
+                    for (const id of ids) bound.set(id, same.route);
+                    rebound.set(same.route, { ids, machineId: route.sourceMachineId || null });
+                    const previous = routeIds(same.route);
+                    routeDifferences.push({ itemId: item.id, provider: registry.provider_id, recipeId: ids.length > 1 ? ids : ids[0],
+                        previousRecipeId: previous.length > 1 ? previous : previous[0] ?? null,
+                        status: 'EXISTING_ROUTE_REBOUND', existingRoutesRetained: true });
+                    return;
+                }
+                const unlabelled = key && rebindable.find(entry => entry.withoutProvider === key && !confirmed.has(entry.route));
+                if (unlabelled) {
+                    confirmed.add(unlabelled.route);
+                    routeDifferences.push({ itemId: item.id, provider: registry.provider_id, recipeId: ids.length > 1 ? ids : ids[0],
+                        status: 'EXISTING_ROUTE_PROVIDER_UNCONFIRMED', route: reader.recipeLabel(unlabelled.route), existingRoutesRetained: true });
                 }
                 for (const id of ids) seenSources.set(sourceKey(route, id), route);
             } else {
@@ -170,6 +213,7 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
             if (!sections.has(section)) sections.set(section, []);
             sections.get(section).push(...block);
         }
+        const missingRoutes = [];
         if (decision.external) {
             if (!decision.obtainment?.trim() || /[\r\n<>]/.test(decision.obtainment)) throw new Error('外部取得說明無效');
             addRoute('外部取得', [...(!original ? ['<!-- preferred -->'] : []), '- 外部取得：' + decision.obtainment]);
@@ -252,8 +296,31 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
                     ...(recipe.machineId ? ['<!-- obsf:source-machine ' + recipe.machineId + ' -->'] : [])],
                     ids.length > 1 ? ids : ids[0], expectedOutputs);
             }
+            for (const { route } of rebindable) {
+                if (confirmed.has(route) || route.provider !== provider.heading) continue;
+                const ids = routeIds(route);
+                const row = { itemId: item.id, provider: registry.provider_id, recipeId: ids.length > 1 ? ids : ids[0] ?? null,
+                    status: 'EXISTING_ROUTE_NOT_IN_SOURCE', route: reader.recipeLabel(route), preferred: Boolean(route.preferred),
+                    preferredStages: route.preferredStages || [], existingRoutesRetained: true };
+                missingRoutes.push({ row, route });
+                routeDifferences.push(row);
+            }
         }
-        if (!sections.size && !switchPreferred) { unchanged.push(item.id); continue; }
+        const stageEdits = [];
+        for (const [stage, id] of original ? stageSelections : []) {
+            const prior = existingRoutes.find(route => route.preferredStages?.includes(stage)), selected = bound.get(id);
+            if (prior === selected) continue;
+            if (prior) throw routeHold('現有正式 BIO 的' + stageNames[stage] + '預設與本次選擇無法證明是同一條配方，須人工確認：' + target +
+                '；正式 ' + reader.recipeLabel(prior) + '；本次選擇 ' + id + '。既有標記與決策均保留。要改選時，先以「清除既有預設」發布移除標記，再指定新配方', {
+                status: 'STAGE_PREFERRED_HOLD', stage, recipeId: id, existingRecipeId: routeIds(prior), existingRoute: reader.recipeLabel(prior) });
+            stageEdits.push({ stage, action: 'set', recipeId: id,
+                select: route => route.provider === provider.heading && routeIds(route).includes(id) });
+        }
+        for (const stage of original ? decision.clearedStages || [] : []) {
+            const prior = existingRoutes.find(route => route.preferredStages?.includes(stage));
+            if (prior) stageEdits.push({ stage, action: 'clear', recipeId: routeIds(prior)[0] ?? null });
+        }
+        if (!sections.size && !switchPreferred && !stageEdits.length && !missingRoutes.length) { unchanged.push(item.id); return; }
         const lines = [...sections].flatMap(([section, block]) => [...headings(section), ...block, '']);
         const preview = '@自動化BIO Preview/plugin/' + decision.name + '--' + stamp + '-' + sha(item.id).slice(0, 12) + '.preview.md';
         const metadata = { preview_source:'plugin', preview_mode:'plugin', preview_evidence:evidence,
@@ -277,20 +344,46 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
                 ...(sf?{}:{minecraft_id:item.id}), provider_id:registry.provider_id, generated_by:'obsf-normalized-generator', ...metadata };
             text = '---\n'+Object.entries(fields).map(([key,value])=>key+': '+scalar(value)).join('\n')+'\n---\n\n#未人工檢查\n#需攻略補充\n\n# 合成/取得\n\n'+lines.join('\n')+'\n# 用途\n\n- \n\n# 產物\n\n- \n';
         }
-        const metadataForParse = { ...parseFrontmatter(text), sourceRecipeRefs: publishedRefs.get(target) };
+        const metadataForParse = { ...parseFrontmatter(text), sourceRecipeRefs: reboundRefs(existingRoutes, publishedRefs.get(target), rebound) };
         if (switchPreferred) text = replacePreferred(text, metadataForParse, selectedPreferred);
+        text = updateStagePreferred(text, metadataForParse, stageEdits);
         const parsed = reader.parseBIO(text, metadataForParse);
+        for (const { row, route } of missingRoutes) row.source = routeSource(existingRoutes, parsed.recipes, route);
         if (parsed.diagnostics.length) throw new Error('產生的 BIO 未通過配方解析');
         const refs = recipeRefs(parsed.recipes);
         text = stripRecipeSource(text);
         if (reader.parseBIO(text, { ...metadataForParse, sourceRecipeRefs: refs }).diagnostics.length) throw new Error('產生的 BIO 來源配方索引無效');
-        artifacts.push({ path: preview, text, target, refs });
+        artifacts.push({ path: preview, text, target, refs, itemId: item.id,
+            stageChanges: stageEdits.map(({ stage, action, recipeId }) => ({ stage, action, recipeId })),
+            decision: queued ? { itemId: item.id, sha256: decisionHistory.state(item.id, storedDecisions[item.id] && decision) }
+                : { itemId: item.id, mode: 'formal-update' } });
     }
+    let firstHold;
+    for (const item of eligible) {
+        const checkpoint = routeDifferences.length;
+        try { generateItem(item); }
+        catch (error) {
+            if (!error.routeHold) throw error;
+            routeDifferences.length = checkpoint;
+            held.push({ itemId: item.id, ...error.routeHold, message: error.message });
+            firstHold ??= error;
+        }
+    }
+    if (held.length === eligible.length) throw firstHold;
     const manifest = { schemaVersion:1, kind:'obsf-bio-publication', batchDirectory:batch, inputFingerprint:inputFingerprint(root),
         ...(eligible.some(item => decisions[item.id]?.synthetic) ? { reviewOrigin: 'synthetic' } : {}),
         normalizedSourceSHA256:sha(evidenceText), normalizedFingerprint:registry.fingerprint, entries:[],
-        normalizedRecipeRefs: Object.fromEntries(artifacts.filter(value => value.refs).map(value => [value.target,value.refs])) };
+        normalizedRecipeRefs: Object.fromEntries(artifacts.filter(value => value.refs).map(value => [value.target,value.refs])),
+        reviewDecisions: Object.fromEntries(artifacts.map(value => [value.target, value.decision])),
+        stageChanges: Object.fromEntries(artifacts.filter(value => value.stageChanges.length).map(value => [value.target, value.stageChanges])),
+        ...(held.length ? { heldItems: held } : {}),
+        routeReviews: Object.fromEntries(artifacts.map(value => [value.target, routeDifferences.filter(row =>
+            row.itemId === value.itemId && ['EXISTING_ROUTE_NOT_IN_SOURCE', 'EXISTING_ROUTE_PROVIDER_UNCONFIRMED'].includes(row.status))])
+            .filter(([, rows]) => rows.length)) };
+    const formalUpdates = artifacts.filter(value => value.decision.mode === 'formal-update');
     const outputs = artifacts.length ? [{path:evidence,text:evidenceText}, ...artifacts,
+        ...(formalUpdates.length ? [{ path: formalUpdateFolder + '/' + stamp + '.json', text: JSON.stringify({ schemaVersion: 1, manifest: manifestPath,
+            normalizedSourceSHA256: sha(evidenceText), items: Object.fromEntries(formalUpdates.map(value => [value.target, value.itemId])) }, null, 2) + '\n' }] : []),
         {path:manifestPath,text:JSON.stringify(manifest,null,2)+'\n'}] : [];
     for (const output of outputs) if (fs.existsSync(path.join(root,output.path))) throw new Error('輸出已存在：'+output.path);
     if (write) for (const output of outputs) { fs.mkdirSync(path.dirname(path.join(root,output.path)),{recursive:true}); fs.writeFileSync(path.join(root,output.path),output.text,{flag:'wx'}); }
@@ -299,8 +392,20 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
         reviewedRoutes:eligible.filter(item=>!fromFormal && decisions[item.id]?.recipeId)
             .map(item=>({canonicalId:item.id,recipeId:decisions[item.id].recipeId,
                 existingPreferred:decisions[item.id].preferredUpdate?.mode ?? null}))} : {}),
-        unchanged, routeDifferences,
+        unchanged, held, routeDifferences,
         notSelected:registry.items.length-eligible.length, formalBIOsWritten:0 };
+}
+function reboundRefs(routes, published, rebound) {
+    if (!rebound.size) return published;
+    const counts = new Map(), refs = new Map((published || []).map(ref => [JSON.stringify(ref.slice(0, 2)), ref]));
+    for (const route of routes) {
+        if (route.external || route.tagRepresentative) continue;
+        const key = reader.sourceRouteKey(route), index = counts.get(key) || 0;
+        counts.set(key, index + 1);
+        const next = rebound.get(route);
+        if (next) refs.set(JSON.stringify([key, index]), [key, index, next.ids.length > 1 ? next.ids : next.ids[0], next.machineId]);
+    }
+    return [...refs.values()];
 }
 function resolveName(value, catalog, aliases, normalize) {
 

@@ -3,7 +3,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { names, workspaceName, collectionTexts } = require('./lib/bio-workspace.cjs');
-const { normalizedSource, renderNormalizedReview, parseNormalizedReview } = require('./lib/normalized-source.cjs');
+const { normalizedSource, renderNormalizedReview, parseNormalizedReview, draftDecisionState, draftFormalChanged, replaceDraftDecisionState } = require('./lib/normalized-source.cjs');
+const { stageLabels } = require('../normalized_review_form.js');
+const { recordDecisionChange, decisionState } = require('./lib/normalized-decision-history.cjs');
 const { inspectNormalizedReview, renderNormalizedBaseReview, stageNames } = require('./lib/normalized-review-dependencies.cjs');
 const { formalBIOIndex } = require('./lib/formal-bio-index.cjs');
 const { collectBIODocuments } = require('./lib/bio-documents.cjs');
@@ -63,14 +65,14 @@ function queue(ctx) {
     write(ctx.statePath,JSON.stringify({...ctx.state,normalized:ctx.relative,fingerprint:ctx.source.fingerprint},null,2)+'\n');
     return rows;
 }
-function renderActiveReviews(ctx,item) {
+function renderActiveReviews(ctx,item,decision=ctx.registry.normalizedTargets?.[item.id]) {
     const id=item.id;
     const current=ctx.registry.normalizedTargets || {};
     const match=ctx.index.inventory.get('item',id);
     const defaults={...current};
     if(!current[id] && match.presence==='PRESENT') defaults[id]={fingerprint:ctx.source.fingerprint,name:match.matches[0].name,folder:path.posix.dirname(match.matches[0].path)};
     return {
-        [names.recipeReview]:renderNormalizedReview({...ctx.source,items:[item]},defaults,{sourcePath:ctx.relative,formalIndex:ctx.index}),
+        [names.recipeReview]:renderNormalizedReview({...ctx.source,items:[item]},defaults,{sourcePath:ctx.relative,formalIndex:ctx.index,decisionState:decisionState(root,id,decision)}),
         [names.baseReview]:renderNormalizedBaseReview(id, current[id]?.fingerprint === ctx.source.fingerprint
             ? inspectNormalizedReview(ctx.source, ctx.index, current, id) : [])
     };
@@ -138,7 +140,9 @@ function startNormalizedReview(ctx, { reopen=false } = {}) {
         ctx.source.items.find(item=>item.id===ctx.state.current) : null;
     const marker='<!-- obsf:normalized-item '+Buffer.from(target).toString('base64url')+' -->';
     const alreadyActive=current?.id===target && recipeText.includes('sourceFingerprint: '+ctx.source.fingerprint) && recipeText.includes(marker);
-    if(alreadyActive && !reopen) {
+    const staleFormal=alreadyActive && draftFormalChanged(recipeText,ctx.index,target);
+    const staleDraft=alreadyActive && draftDecisionState(recipeText)!==decisionState(root,target,ctx.registry.normalizedTargets?.[target]) || staleFormal;
+    if(alreadyActive && !reopen && !staleDraft) {
         console.log((dryRun?'DRY-RUN: ':'')+'目前已啟用 '+target+'，保留審核內容');
         return;
     }
@@ -146,12 +150,13 @@ function startNormalizedReview(ctx, { reopen=false } = {}) {
     const hasCurrentFiles=[...snapshot.values()].some(content=>content!==null);
     const comparable=text=>text.replace(/^\uFEFF/,'').replace(/\r\n/g,'\n');
     const savedDocs=currentReady ? {...renderActiveReviews(ctx,current),[names.queue]:renderQueue(ctx,rows)} : {};
-    const needsBackup=hasCurrentFiles && !alreadyActive && (!currentReady || Object.entries(savedDocs).some(([file,expected])=>{
+    const needsBackup=staleDraft || hasCurrentFiles && !alreadyActive && (!currentReady || Object.entries(savedDocs).some(([file,expected])=>{
         const content=snapshot.get(file);
         return content!==null && comparable(content.toString('utf8'))!==expected;
     }));
     if(needsBackup && !backupCurrent) {
-        const message='目前 Review 可能含未保存決策或屬於其他來源。請先儲存編輯，再用 --backup-current 備份並切換至 '+target;
+        const message=staleFormal ? '審核草稿依據的正式 BIO 或 Preferred 已變更。請用 --backup-current 備份草稿並依目前正式 BIO 重新開啟 '+target : staleDraft ? '審核草稿依據的決策已變更、撤銷或無法確認。請用 --backup-current 備份草稿並依目前決策重新開啟 '+target :
+            '目前 Review 可能含未保存決策或屬於其他來源。請先儲存編輯，再用 --backup-current 備份並切換至 '+target;
         if(dryRun) { console.log('DRY-RUN BLOCKED: '+message); process.exitCode=3; return; }
         throw new Error(message);
     }
@@ -170,12 +175,14 @@ function startNormalizedReview(ctx, { reopen=false } = {}) {
     const latest=store().registry;
     if (JSON.stringify(latest.normalizedTargets?.[target]) !== JSON.stringify(saved))
         throw new Error('決策已變更，請重新載入 Decisions');
-    const drafts=renderActiveReviews(ctx,item);
+    const next={...saved,reviewed:false,sourcePath:ctx.relative};
+    const drafts=renderActiveReviews(ctx,item,next);
     for(const [file,content] of Object.entries(drafts)) {
-        if(!alreadyActive || file!==names.recipeReview) write(file,content);
+        const keepEdits=alreadyActive && !staleDraft && file===names.recipeReview;
+        write(file,keepEdits ? replaceDraftDecisionState(recipeText,decisionState(root,target,next)) : content);
     }
     ctx.registry=latest;
-    ctx.registry.normalizedTargets[target]={...saved,reviewed:false,sourcePath:ctx.relative};
+    ctx.registry.normalizedTargets[target]=next;
     writeReviewDecisionStore(ctx.registry,ctx.paths);
     ctx.state.current=target;
     queue(ctx);
@@ -223,7 +230,7 @@ function review() {
     } else if(action==='recalculate') {
         const item=ctx.source.items.find(value=>value.id===ctx.state.current);
         if(!item) throw new Error('請先 scan / next 啟用目標');
-        const prior=ctx.registry.normalizedTargets?.[item.id];
+        const prior=ctx.registry.normalizedTargets?.[item.id], priorState=decisionState(root,item.id,prior);
         if(prior?.reviewed && prior.fingerprint!==ctx.source.fingerprint) {
             const priorPath=normalizedDecisionSource(item.id,prior,{explicit:null,optional:true});
             if(priorPath) {
@@ -233,9 +240,24 @@ function review() {
                     ' 條配方。已儲存決策使用 '+priorCount+' 條的來源：'+priorPath+'。請從 Decisions 退回原來源修改。');
             }
         }
-        const result=parseNormalizedReview(fs.readFileSync(path.join(root,names.recipeReview),'utf8'),{...ctx.source,items:[item]},ctx.index.roots,ctx.index);
+        const draft=fs.readFileSync(path.join(root,names.recipeReview),'utf8');
+        const blockStale=()=>{
+            console.log('審核草稿依據的決策已變更、撤銷或無法確認，決策未變更。請執行 review start --target='+item.id+' --backup-current，備份草稿並依目前決策重新確認。');
+            process.exitCode=3;
+        };
+        if(draft.includes('sourceFingerprint: '+ctx.source.fingerprint) && draftDecisionState(draft)!==priorState) return blockStale();
+        const result=parseNormalizedReview(draft,{...ctx.source,items:[item]},ctx.index.roots,ctx.index);
         if(result.pending.length) { console.log(JSON.stringify(result.pending,null,2)); process.exitCode=3; return; }
-        result.decisions[item.id].sourcePath=ctx.relative;
+        const next=result.decisions[item.id];
+        const dropped=Object.entries(prior?.stageRecipeIds || {}).filter(([stage])=>
+            !next.stageRecipeIds?.[stage] && !result.clearedStages[item.id]?.includes(stage));
+        if(dropped.length) {
+            console.log('既有階段預設尚未處理，決策未變更。請重選配方，或選「清除既有預設」。頁面沒有此選項時，在該階段欄位填入 :clear：');
+            for(const [stage,id] of dropped) console.log('- '+stageLabels[stage]+'：'+id);
+            process.exitCode=3;
+            return;
+        }
+        next.sourcePath=ctx.relative;
         const decisions={...(ctx.registry.normalizedTargets || {}),...result.decisions};
         const dependencies=inspectNormalizedReview(ctx.source, ctx.index, decisions, item.id);
         write(names.baseReview,renderNormalizedBaseReview(item.id, dependencies));
@@ -246,8 +268,14 @@ function review() {
             if (trace.gaps.length) console.log(stageNames[trace.stage] + '有 ' + trace.gaps.length + ' 項依賴待確認，見 ' + names.baseReview);
         }
         if (dependencies.some(trace => trace.witness)) { process.exitCode=3; return; }
-        ctx.registry.normalizedTargets=decisions;
+        const latest=store().registry;
+        if(decisionState(root,item.id,latest.normalizedTargets?.[item.id])!==priorState) return blockStale();
+        recordDecisionChange(root,'recalculate',item.id,prior,next);
+        ctx.registry=latest;
+        ctx.registry.normalizedTargets={...(latest.normalizedTargets || {}),...result.decisions};
         writeReviewDecisionStore(ctx.registry,ctx.paths);
+        const saved=fs.readFileSync(path.join(root,names.recipeReview),'utf8');
+        if(draftDecisionState(saved)===priorState) write(names.recipeReview,replaceDraftDecisionState(saved,decisionState(root,item.id,next)));
         queue(ctx);
         console.log('READY: '+item.id);
     } else if(action==='next') {
@@ -258,9 +286,10 @@ function review() {
     } else if(action==='revoke') {
         const id=args[2];
         if(!ctx.registry.normalizedTargets?.[id]) throw new Error('沒有此 Normalized 決策');
+        const saved=recordDecisionChange(root,'revoke',id,ctx.registry.normalizedTargets[id],null);
         delete ctx.registry.normalizedTargets[id];
         writeReviewDecisionStore(ctx.registry,ctx.paths); queue(ctx);
-        console.log('Revoked: '+id);
+        console.log('Revoked: '+id+'，原決策保存於 '+saved);
     } else throw new Error('Normalized review 支援 scan / start / next / recalculate / revoke');
 }
 function main() {
