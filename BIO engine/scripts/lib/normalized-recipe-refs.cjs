@@ -21,7 +21,7 @@ function routeSource(formalRoutes, previewRoutes, route) {
     return { key, index: same(formalRoutes).indexOf(route), total: same(previewRoutes).length };
 }
 
-function removedMissingRoutes(rows, routes) {
+function removedRoutes(rows, routes) {
     const present = new Map(), groups = new Map();
     for (const route of routes) {
         if (route.external || route.tagRepresentative) continue;
@@ -29,7 +29,7 @@ function removedMissingRoutes(rows, routes) {
         present.set(key, (present.get(key) || 0) + 1);
     }
     for (const row of rows) {
-        if (row.status !== 'EXISTING_ROUTE_NOT_IN_SOURCE' || !row.source) continue;
+        if (!['EXISTING_ROUTE_NOT_IN_SOURCE', 'EXISTING_ROUTE_CHANGED'].includes(row.status) || !row.source) continue;
         if (!groups.has(row.source.key)) groups.set(row.source.key, []);
         groups.get(row.source.key).push(row);
     }
@@ -37,9 +37,9 @@ function removedMissingRoutes(rows, routes) {
         .slice(0, Math.max(0, group[0].source.total - (present.get(key) || 0))));
 }
 
-function withoutRetiredRefs(refs, retired) {
+function withoutRemovedRefs(refs, removed) {
     let kept = refs;
-    for (const { source: { key, index } } of retired) {
+    for (const { source: { key, index } } of removed) {
         kept = kept.filter(ref => ref[0] !== key || ref[1] !== index)
             .map(ref => ref[0] === key && ref[1] > index ? [key, ref[1] - 1, ...ref.slice(2)] : ref);
     }
@@ -65,4 +65,4 @@ function publishedRecipeRefs(root) {
     return refs;
 }
 
-module.exports = { routeSource, removedMissingRoutes, withoutRetiredRefs, recipeRefs, stripRecipeSource, publishedRecipeRefs };
+module.exports = { routeSource, removedRoutes, withoutRemovedRefs, recipeRefs, stripRecipeSource, publishedRecipeRefs };
