@@ -360,6 +360,7 @@ test('a retired route removed from the Preview needs approval and leaves its his
     assert.deepEqual(routesIn(f.read(TARGET)).map(route => route.ingredients[0].qty), [4, 1]);
     assert.match(f.read(TARGET), /人工攻略 !\[\[圖\.png\]\]/);
     const receipt = JSON.parse(f.read(published.receipt));
+    assert.ok(receipt.files[0].retiredRoutes?.length);
     assert.equal(receipt.files[0].retiredRoutes[0].recipeId, 'recipe-b');
     assert.equal(spawnSync('git', ['show', receipt.ref + ':' + TARGET], { cwd: f.root, encoding: 'utf8' }).stdout, formal);
     assert.deepEqual(f.generate(smaller, 'after').unchanged, [CAN]);
@@ -404,6 +405,7 @@ test('a stage marker follows a renamed or receipt-less route and unprovable stag
     assert.match(batch.previews[0], /其他--/);
     assert.equal(batch.routeDifferences.some(row => row.itemId === CAN), false);
     const scan = scanPublication(f.root, batch.manifest);
+    assert.ok(scan.heldItems?.length);
     assert.equal(scan.heldItems[0].itemId, CAN);
     assert.match(f.read(scan.materialReport), /STAGE_PREFERRED_HOLD.*slimefun:CAN.*前期/);
     f.publish(batch);
@@ -437,6 +439,7 @@ test('clearing a stage goes through decision, Preview, SCAN and Publication befo
     assert.notEqual(decisionDigest(cleared), decisionDigest(plain));
 
     const batch = f.generate(registry, 'clear', { clearedStages: ['early'] });
+    assert.equal(batch.previews.length, 1);
     assert.deepEqual(routesIn(f.read(batch.previews[0])).map(route => route.preferredStages || []), [[], ['late']]);
     untag(f, batch);
     const pending = scanPublication(f.root, batch.manifest);
@@ -930,6 +933,7 @@ test('rebinding needs the same machine ID, uses each route once and reports an u
     const f = fixture(t);
     f.publish(f.generate(normalizedSource(source(recipe('recipe-a', 4), machine(recipe('recipe-b', 2), 'PRESS_A'))), 'first'));
     const other = f.generate(normalizedSource(source(recipe('recipe-a', 4), machine(recipe('recipe-b9', 2), 'PRESS_B'))), 'machine');
+    assert.equal(other.previews.length, 1);
     assert.equal(routesIn(f.read(other.previews[0])).length, 3);
     assert.equal(other.routeDifferences.some(row => row.status === 'EXISTING_ROUTE_REBOUND'), false);
 
