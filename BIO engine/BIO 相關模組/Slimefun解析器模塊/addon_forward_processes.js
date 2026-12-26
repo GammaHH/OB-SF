@@ -9,8 +9,27 @@ const EXTRA_EXECUTORS = { GearTransformer: ['update', 'getOutput', 'getType'] };
 
 const canonical = node => JSON.stringify(node, (key, value) => (key === 'line' || key === 'types' ? undefined : value));
 
-function shapeHash(vm, cls) {
-    const names = [...EXECUTORS, ...(EXTRA_EXECUTORS[cls.name] || [])];
+function methodHash(vm, qualified) {
+    const [, owner, name, signature] = /^(.+)\.([^.(]+)(?:\(([^)]*)\))?$/.exec(qualified);
+    const cls = vm.classOf(owner);
+    const bodies = (name === '<init>' ? cls?.constructors || [] : (cls?.methods || []).filter(method => method.name === name))
+        .filter(method => method.body && (signature === undefined || method.params.map(param => param.type).join() === signature)).map(method => [method.params.length, method.body]);
+    if (name === '<clinit>') {
+        const members = [...(cls?.fields || []), ...(cls?.blocks || [])].filter(member => member.isStatic).sort((left, right) => (left.order ?? 0) - (right.order ?? 0));
+        bodies.push(...(cls?.constants || []).map(constant => ['constant', constant.name, constant.args]),
+            ...members.map(member => (member.body ? ['block', member.body] : ['field', member.name, member.type, Boolean(member.isFinal), member.v])));
+    }
+    for (const constant of cls?.constants || []) {
+        if (constant.body === true) return null;
+        for (const method of constant.body?.methods || []) if (method.name === name) bodies.push([constant.name, method.params.length, method.body]);
+    }
+    const opaque = node => Boolean(node) && typeof node === 'object' && ((node.k === 'unsupported' && node.text === undefined) || Object.values(node).some(opaque));
+    if (opaque(bodies)) return null;
+    return bodies.length ? crypto.createHash('sha256').update(canonical(bodies)).digest('hex').slice(0, 16) : null;
+}
+
+function shapeHash(vm, cls, adapter = null) {
+    const names = [...EXECUTORS, ...(EXTRA_EXECUTORS[cls.name] || []), ...(adapter?.executorMethods || [])];
     const bodies = [];
     for (const owner of vm.chainOf(cls)) {
         if (owner.layer === 'core') break;
@@ -487,25 +506,59 @@ function annotateMatchKeys(processes, materials, itemIds) {
     }
 }
 
-function extractProcesses({ vm, profile, events = vm.events, snapshot = null, materials = new Set(), itemIds = new Set() }) {
+const tools = Object.freeze({ Unresolved, need, integer, number, values, entries, stack, field, sum, energyOf, weighted });
+
+function methodLock({ vm, profile, holds, shapes }) {
+    const known = new Map();
+    return qualified => {
+        if (known.has(qualified)) return known.get(qualified);
+        const actual = methodHash(vm, qualified);
+        const matches = Boolean(actual) && profile.methodLocks?.[qualified] === actual;
+        shapes[qualified] = actual;
+        known.set(qualified, matches);
+        if (!matches) holds.push({ machine: null, code: 'EXECUTOR_SHAPE_CHANGED', reason: qualified + ' 方法雜湊 ' + actual + ' 與鎖定值 ' + (profile.methodLocks?.[qualified] || '未設定') + ' 不符' });
+        return matches;
+    };
+}
+
+function adapterProcesses({ vm, profile, adapter, events, snapshot, processes, holds, delegated, locked, tags, materials }) {
+    if (!adapter?.derive) return;
+    const attempt = (machine, work) => {
+        try { work(); }
+        catch (error) {
+            if (!(error instanceof Unresolved)) throw error;
+            holds.push({ machine, code: 'PROCESS_UNRESOLVED', reason: error.message });
+        }
+    };
+    adapter.derive({ vm, profile, events, snapshot, tools, locked, attempt, tags, materials,
+        emit: record => processes.push({ machine: null, conditions: [], ...record }), hold: record => holds.push({ machine: null, ...record }),
+        delegate: record => delegated.push({ overrides: [], settings: {}, ...record }) });
+}
+
+function extractProcesses({ vm, profile, events = vm.events, snapshot = null, materials = new Set(), itemIds = new Set(), adapter = null, tags = new Map() }) {
+    const known = { ...families, ...(adapter?.families || {}) };
+    const inert = { ...nonRecipe, ...(adapter?.nonRecipe || {}) };
+    const ambient = { ...environmental, ...(adapter?.environmental || {}) };
     const processes = [], holds = [], delegated = [], shapes = {};
     registryRecipes(vm, profile, events, processes, holds);
     injectedRecipes(snapshot, profile, processes, holds);
     sinkProcesses(vm, profile, processes, holds);
     crossMachineRecipes(profile, events, processes, holds, vm.coreItemIds());
     foreignRegistrations(snapshot, profile, holds);
+    const locked = methodLock({ vm, profile, holds, shapes });
+    adapterProcesses({ vm, profile, adapter, events, snapshot, processes, holds, delegated, locked, tags, materials });
     for (const event of events) {
         const { object, id } = event;
         const cls = object.cls;
         const name = object.type;
-        if (environmental[name]) {
-            holds.push({ machine: id, code: 'ENVIRONMENT_DEPENDENT', reason: environmental[name], source: event.source });
+        if (ambient[name]) {
+            holds.push({ machine: id, code: 'ENVIRONMENT_DEPENDENT', reason: ambient[name], source: event.source });
             continue;
         }
         const chain = vm.chainOf(cls);
         const ancestor = chain.find(owner => owner.layer === 'core');
-        const hash = cls.layer === 'core' ? null : shapeHash(vm, cls);
-        if (!hash && !families[name] && ancestor && /\.items\.(electric|geo|autocrafters)\b/.test(ancestor.package)) {
+        const hash = cls.layer === 'core' ? null : shapeHash(vm, cls, adapter);
+        if (!hash && !known[name] && ancestor && /\.items\.(electric|geo|autocrafters)\b/.test(ancestor.package)) {
             const overrides = chain.slice(0, chain.indexOf(ancestor)).flatMap(owner => (owner.methods || []).map(method => method.name));
             delegated.push({ machine: id, coreClass: ancestor.name, overrides,
                 settings: Object.fromEntries(Object.entries(object.coreSettings || {}).map(([key, value]) => [key, number(value)])) });
@@ -513,10 +566,10 @@ function extractProcesses({ vm, profile, events = vm.events, snapshot = null, ma
         }
         if (cls.layer === 'core') continue;
         if (hash) shapes[name] = hash;
-        const family = families[name];
+        const family = known[name];
         if (!family) {
-            if (nonRecipe[name]) holds.push({ machine: id, code: 'NOT_A_RECIPE', reason: nonRecipe[name], source: event.source });
-            else if (hash && !(name in nonRecipe)) holds.push({ machine: id, code: 'EXECUTOR_NOT_MODELLED', reason: name + ' 的執行邏輯尚未建模', source: event.source });
+            if (inert[name]) holds.push({ machine: id, code: 'NOT_A_RECIPE', reason: inert[name], source: event.source });
+            else if (hash && !(name in inert)) holds.push({ machine: id, code: 'EXECUTOR_NOT_MODELLED', reason: name + ' 的執行邏輯尚未建模', source: event.source });
             continue;
         }
         const expected = profile.shapeLocks?.[name];
@@ -524,11 +577,16 @@ function extractProcesses({ vm, profile, events = vm.events, snapshot = null, ma
             holds.push({ machine: id, code: 'EXECUTOR_SHAPE_CHANGED', reason: name + ' 執行方法雜湊 ' + hash + ' 與鎖定值 ' + (expected || '未設定') + ' 不符', source: event.source });
             continue;
         }
+        const unlocked = (adapter?.dependencies?.[name] || []).filter(method => !locked(method));
+        if (unlocked.length) {
+            holds.push({ machine: id, code: 'EXECUTOR_SHAPE_CHANGED', reason: name + ' 相依方法未鎖定：' + unlocked.join('、'), source: event.source });
+            continue;
+        }
         const emitted = [];
         const emit = record => emitted.push({ machine: id, energyPerTick: energyOf(object), conditions: [], ...record, source: event.source });
         try {
             const hold = (code, reason) => holds.push({ machine: id, code, reason, source: event.source });
-            family({ vm, object, events, emit, hold });
+            family({ vm, profile, object, id, events, emit, hold, tools });
             processes.push(...emitted);
         } catch (error) {
             if (!(error instanceof Unresolved)) throw error;
@@ -539,4 +597,4 @@ function extractProcesses({ vm, profile, events = vm.events, snapshot = null, ma
     return { processes, holds, delegated, shapes };
 }
 
-module.exports = { extractProcesses, shapeHash, families };
+module.exports = { extractProcesses, shapeHash, methodHash, families };

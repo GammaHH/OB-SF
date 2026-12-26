@@ -6,7 +6,20 @@ const CORE_PACKAGE = 'io.github.thebusybiscuit.slimefun5';
 class Dbl { constructor(value) { this.value = value; } }
 class Unknown { constructor(reason) { this.reason = reason; } }
 class Signal { constructor(type, value) { this.type = type; this.value = value; } }
-class JavaThrow extends Error {}
+class JavaThrow extends Error {
+    constructor(why, type = null) { super(why); this.type = type; }
+}
+
+const THROWABLE_PARENTS = Object.freeze({
+    Exception: 'Throwable', Error: 'Throwable', RuntimeException: 'Exception', ReflectiveOperationException: 'Exception', IOException: 'Exception', CloneNotSupportedException: 'Exception',
+    ClassNotFoundException: 'ReflectiveOperationException', NoSuchMethodException: 'ReflectiveOperationException', NoSuchFieldException: 'ReflectiveOperationException',
+    IllegalAccessException: 'ReflectiveOperationException', InvocationTargetException: 'ReflectiveOperationException', InstantiationException: 'ReflectiveOperationException',
+    IllegalArgumentException: 'RuntimeException', IllegalStateException: 'RuntimeException', NullPointerException: 'RuntimeException', ArithmeticException: 'RuntimeException',
+    ClassCastException: 'RuntimeException', UnsupportedOperationException: 'RuntimeException', IndexOutOfBoundsException: 'RuntimeException', NoSuchElementException: 'RuntimeException',
+    ConcurrentModificationException: 'RuntimeException', NumberFormatException: 'IllegalArgumentException', ArrayIndexOutOfBoundsException: 'IndexOutOfBoundsException',
+    StringIndexOutOfBoundsException: 'IndexOutOfBoundsException', LinkageError: 'Error', NoClassDefFoundError: 'LinkageError', IncompatibleClassChangeError: 'LinkageError',
+    NoSuchMethodError: 'IncompatibleClassChangeError', NoSuchFieldError: 'IncompatibleClassChangeError', ExceptionInInitializerError: 'LinkageError', AssertionError: 'Error'
+});
 let lastThrow = null;
 
 const unknown = reason => new Unknown(reason);
@@ -18,7 +31,30 @@ class Scope {
     find(name) { for (let scope = this; scope; scope = scope.parent) if (scope.vars.has(name)) return scope; return null; }
 }
 
-function createVm({ sources, profile, materials, tags, sinks = [], observe = [] }) {
+function expandLombok(cls) {
+    const has = (target, ...names) => names.some(name => target.lombok?.includes(name));
+    const fields = cls.fields.filter(field => !field.isStatic);
+    const read = name => ({ k: 'select', o: { k: 'name', n: 'this' }, n: name });
+    const assign = name => ({ k: 'expr', line: cls.line, v: { k: 'assign', target: read(name), v: { k: 'name', n: name } } });
+    const param = field => ({ n: field.name, type: field.type, varargs: false });
+    const declared = new Set(cls.methods.map(method => method.name));
+    const add = (name, params, returns, body, line) => {
+        if (!declared.has(name)) cls.methods.push({ name, isStatic: false, params, returns, body, line });
+    };
+    for (const field of fields) {
+        const flag = field.type === 'boolean' && /^is[A-Z]/.test(field.name);
+        const suffix = flag ? field.name.slice(2) : field.name[0].toUpperCase() + field.name.slice(1);
+        if (has(cls, 'Getter', 'Data') || has(field, 'Getter'))
+            add((field.type === 'boolean' ? 'is' : 'get') + suffix, [], field.type, [{ k: 'return', v: read(field.name), line: field.line }], field.line);
+        if (has(cls, 'Setter', 'Data') || has(field, 'Setter'))
+            add('set' + suffix, [param(field)], 'void', [assign(field.name)], field.line);
+    }
+    if (has(cls, 'AllArgsConstructor') || (has(cls, 'Builder') && !cls.constructors.length))
+        cls.constructors.push({ name: '<init>', isStatic: false, params: fields.map(param), returns: null, body: fields.map(field => assign(field.name)), line: fields[0]?.line });
+    if (has(cls, 'NoArgsConstructor') && fields.length) cls.constructors.push({ name: '<init>', isStatic: false, params: [], returns: null, body: [], line: fields[0]?.line });
+}
+
+function createVm({ sources, profile, materials, tags, sinks = [], observe = [], stackSizes = null }) {
     const observed = [];
     const dataClasses = new Set(['MachineRecipe', 'MachineFuel']);
     const byName = new Map();
@@ -28,6 +64,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
         for (const cls of ast.classes) {
             cls.layer = layer;
             cls.origin = origin;
+            if (!cls.lombokExpanded) { cls.lombokExpanded = true; expandLombok(cls); }
             byName.set(cls.name, [...(byName.get(cls.name) || []), cls]);
         }
     }
@@ -63,7 +100,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
     const extendsNamed = (cls, name) => chainOf(cls).some(value => value.name === name || shortType(value.extends) === name);
 
     const events = [], sinkCalls = [], diagnostics = [], configReads = new Map();
-    const visited = new Set(), statics = new Map(), initialising = new Set();
+    const visited = new Set(), statics = new Map(), initialising = new Set(), initialised = new Set();
     const itemObjects = new Map();
     let steps = 0, objectSequence = 0;
     const uncertainty = [];
@@ -97,10 +134,84 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
         }
         return null;
     }
-    function readStatic({ holder, field, constant }) {
-        const key = holder.file + '#' + holder.name + '.' + (field || constant).name;
+    const membersOf = (cls, isStatic) => [...cls.fields.filter(field => Boolean(field.isStatic) === isStatic), ...cls.blocks.filter(block => Boolean(block.isStatic) === isStatic)]
+        .sort((left, right) => (left.order ?? 0) - (right.order ?? 0));
+
+    const CONSTANT_TYPES = new Set(['int', 'long', 'short', 'byte', 'char', 'float', 'double', 'boolean', 'String']);
+    const RUNTIME_NODES = new Set(['call', 'new', 'newarray', 'lambda', 'methodref', 'index', 'assign', 'compound', 'instanceof']);
+    function constancy(node, cls, seen = new Set()) {
+        const combine = nodes => { const found = nodes.map(value => constancy(value, cls, seen)); return ['RUNTIME', 'UNKNOWN'].find(value => found.includes(value)) || 'CONSTANT'; };
+        if (!node) return 'UNKNOWN';
+        if (node.k === 'lit') return node.v === null ? 'RUNTIME' : 'CONSTANT';
+        if (RUNTIME_NODES.has(node.k)) return 'RUNTIME';
+        if (node.k === 'binary') return combine([node.l, node.r]);
+        if (node.k === 'cond') return combine([node.c, node.a, node.b]);
+        if (node.k === 'unary') return /CREMENT/.test(node.op) ? 'RUNTIME' : combine([node.v]);
+        if (node.k === 'cast') return CONSTANT_TYPES.has(shortType(node.type)) ? combine([node.v]) : 'RUNTIME';
+        const holder = node.k === 'name' ? cls : node.k === 'select' && node.o?.k === 'name' ? classOf(node.o.n, cls) : null;
+        const found = holder && staticField(holder, node.n);
+        if (!found?.field || seen.has(found.field)) return 'UNKNOWN';
+        if (!found.field.isFinal || !CONSTANT_TYPES.has(shortType(found.field.type))) return 'RUNTIME';
+        seen.add(found.field);
+        return constancy(found.field.v, found.holder, seen);
+    }
+    const constantVariables = new Map();
+    function isConstantVariable({ holder, field }) {
+        if (!field?.isFinal || !field.v || !CONSTANT_TYPES.has(shortType(field.type))) return false;
+        if (!constantVariables.has(field)) constantVariables.set(field, constancy(field.v, holder) === 'CONSTANT');
+        return constantVariables.get(field);
+    }
+    function valueBeforeInitialiser(field, cls, maybeFinal) {
+        if (maybeFinal && field.v && CONSTANT_TYPES.has(shortType(field.type)) && constancy(field.v, cls) !== 'RUNTIME') return unknown('欄位在初始化前被讀取 ' + cls.name + '.' + field.name);
+        return fieldDefault(field.type);
+    }
+
+    function initialise(cls, force = false) {
+        if (initialised.has(cls)) return;
+        const members = membersOf(cls, true);
+        if (!force && cls.layer === 'core' && !members.some(member => member.body)) return;
+        initialised.add(cls);
+        const parent = cls.kind === 'INTERFACE' ? null : parentOf(cls);
+        if (parent) initialise(parent);
+        const keyFor = field => staticKey({ holder: cls, field });
+        const pending = members.filter(member => member.body || (member.v && !statics.has(keyFor(member))));
+        for (const field of members) if (!field.body && !statics.has(keyFor(field)) && !isConstantVariable({ holder: cls, field })) statics.set(keyFor(field), valueBeforeInitialiser(field, cls, field.isFinal));
+        if (!cls.constants.length && !pending.length) return;
+        const frame = { cls, self: null, scope: new Scope(), line: (cls.constants[0] || pending[0]).line };
+        stack.push(frame);
+        try {
+            for (const constant of cls.constants) if (!statics.has(staticKey({ holder: cls, constant }))) evaluateStatic({ holder: cls, constant });
+            for (const member of pending) {
+                frame.line = member.line;
+                if (member.body) scoped(member.body, frame);
+                else evaluateStatic({ holder: cls, field: member });
+            }
+        } catch (error) {
+            if (!(error instanceof JavaThrow)) throw error;
+            report('ERROR', 'STATIC_INITIALISER_THREW', '靜態初始化拋出例外：' + cls.name + '（' + (lastThrow || error.message) + '）');
+            for (const constant of cls.constants) statics.set(staticKey({ holder: cls, constant }), unknown('靜態初始化失敗 ' + cls.name));
+            for (const field of members) if (!field.body && !isConstantVariable({ holder: cls, field })) statics.set(keyFor(field), unknown('靜態初始化失敗 ' + cls.name));
+        } finally { stack.pop(); }
+    }
+    function readStatic(found) {
+        const key = staticKey(found);
+        if (!isConstantVariable(found)) initialise(found.holder);
         if (statics.has(key)) return statics.get(key);
         if (initialising.has(key)) return unknown('靜態欄位循環 ' + key);
+        try { return evaluateStatic(found); }
+        catch (error) {
+            if (!(error instanceof JavaThrow)) throw error;
+            const value = unknown('靜態初始化拋出例外 ' + key);
+            statics.set(key, value);
+            return value;
+        }
+    }
+    function writeStatic(found, value) {
+        initialise(found.holder, true);
+        statics.set(staticKey(found), value);
+    }
+    function evaluateStatic({ holder, field, constant }) {
+        const key = staticKey({ holder, field, constant });
         initialising.add(key);
         const frame = { cls: holder, self: null, scope: new Scope(), line: (field || constant).line };
         stack.push(frame);
@@ -113,16 +224,13 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
                 statics.set(key, value);
                 if (constant.body) value.overridden = new Set((constant.body.methods || []).map(method => method.name));
                 construct(value, holder, constant.args.map(arg => evaluate(arg, frame)), frame);
-            } else if (field.v === null) value = null;
+            } else if (field.v === null) value = fieldDefault(field.type);
             else value = widen(evaluate(field.v, frame), field.type);
             if (value?.k === 'recipetype' && !value.constant) {
                 value.constant = field.name; value.holder = holder.name; value.layer = holder.layer;
                 if (holder.layer === 'core' && value.key) value.key = 'slimefun:' + value.key.split(':')[1];
             }
             if (value?.k === 'obj' && !value.constantName) value.constantName = (field || constant).name;
-        } catch (error) {
-            if (!(error instanceof JavaThrow)) throw error;
-            value = unknown('靜態初始化拋出例外 ' + key);
         } finally {
             stack.pop();
             initialising.delete(key);
@@ -143,20 +251,24 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
         const inner = { cls, self: object, scope: new Scope(), line: cls.fields[0]?.line };
         stack.push(inner);
         try {
-            for (const field of cls.fields.filter(value => !value.isStatic)) {
-                inner.line = field.line;
-                object.fields.set(field.name, field.v ? widen(evaluate(field.v, inner), field.type) : fieldDefault(field.type));
+            const members = membersOf(cls, false);
+            for (const field of members) if (!field.body) object.fields.set(field.name, valueBeforeInitialiser(field, cls, true));
+            for (const member of members) {
+                inner.line = member.line;
+                if (member.body) runBlock(member.body, inner);
+                else if (member.v) object.fields.set(member.name, widen(evaluate(member.v, inner), member.type));
             }
-            for (const block of cls.blocks.filter(value => !value.isStatic)) runBlock(block.body, inner);
         } finally { stack.pop(); }
     }
 
     function construct(object, cls, args, callerFrame, depth = 0) {
         if (depth > 40) { object.problem = '建構子鏈過深'; return; }
         if (depth === 0 && !object.constructorArgs) object.constructorArgs = args;
+        initialise(cls);
         object.chain.push(cls.name);
         if (cls.layer === 'core' && cls.name === 'SlimefunItem') return slimefunItemBase(object, args);
         if (cls.layer === 'core' && cls.name === 'RecipeType') { object.recipeTypeArgs = args; return; }
+        if (cls.layer === 'core' && cls.name === 'MultiBlockMachine') object.multiblockArgs = args;
         const parent = parentOf(cls);
         let chosen = null;
         if (cls.constructors.length) {
@@ -284,6 +396,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
         if (observe.some(value => value.owner === method.owner.name && value.method === name)) observed.push({ owner: method.owner.name, method: name, target: self, args: args.map(snapshot), source: where(), uncertain: [...uncertainty] });
         if (method.body === null) return failCall('抽象或原生方法 ' + method.owner.name + '.' + name, args);
         if (stack.length > 60) return failCall('呼叫深度過深 ' + name, args);
+        if (method.isStatic) initialise(method.owner);
         const inner = { cls: method.owner, self: method.isStatic ? null : self, scope: new Scope(), line: method.line };
         bind(inner, chosen, args);
         stack.push(inner);
@@ -364,7 +477,57 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
         visit(statements);
     }
 
-    const javaThrow = why => { lastThrow = why + ' @ ' + where().file + ':' + where().line; return new JavaThrow(why); };
+    const javaThrow = (why, type) => { lastThrow = why + ' @ ' + where().file + ':' + where().line; return new JavaThrow(why, type); };
+    const simpleType = name => name.replace(/<.*$/s, '').split('.').at(-1);
+
+    function throwableChain(type) {
+        const chain = [];
+        for (let name = type; name && !chain.includes(name);) {
+            chain.push(name);
+            if (name === 'Throwable') return { chain, complete: true };
+            const own = classOf(name);
+            name = own ? own.extends && simpleType(own.extends) : THROWABLE_PARENTS[name];
+        }
+        return { chain, complete: false };
+    }
+    function catchIndex(statement, type) {
+        const { chain, complete } = throwableChain(type);
+        for (const [index, entry] of (statement.caught || []).entries()) {
+            const accepts = entry.accepts.map(simpleType);
+            if (accepts.includes('Throwable') || accepts.some(name => chain.includes(name))) return index;
+            if (!complete) return null;
+        }
+        return statement.caught || !statement.catches.length ? -1 : null;
+    }
+    function thrownType(node, frame) {
+        if (node?.k === 'new') return simpleType(node.type);
+        if (node?.k === 'name') { const value = frame.scope.find(node.n)?.vars.get(node.n); if (value?.k === 'throwable') return value.type; }
+        return null;
+    }
+    function attemptStatement(statement, frame) {
+        let signal = null, failure = null;
+        try { signal = scoped(statement.body, frame); }
+        catch (error) {
+            if (!(error instanceof JavaThrow)) throw error;
+            const index = catchIndex(statement, error.type);
+            if (index === null) report('UNSUPPORTED', 'UNRESOLVED_CATCH', '無法判定例外 ' + (error.type || '未知型別') + ' 由哪個 catch 處理：' + error.message);
+            if (index === null || index < 0) failure = error;
+            else {
+                const outer = frame.scope;
+                frame.scope = new Scope(outer);
+                if (statement.caught) frame.scope.vars.set(statement.caught[index].n, { k: 'throwable', type: error.type });
+                try { signal = scoped(statement.catches[index], frame); }
+                catch (inner) {
+                    if (!(inner instanceof JavaThrow)) throw inner;
+                    failure = inner;
+                } finally { frame.scope = outer; }
+            }
+        }
+        const last = scoped(statement.finalizer, frame);
+        if (last) return last;
+        if (failure) throw failure;
+        return signal;
+    }
     function tick() { if (++steps > STEP_LIMIT) throw new Error('直譯步數超過上限'); }
 
     function runBlock(statements, frame) {
@@ -399,7 +562,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
             case 'return': return new Signal('return', statement.v ? evaluate(statement.v, frame) : null);
             case 'break': return new Signal('break');
             case 'continue': return new Signal('continue');
-            case 'throw': throw javaThrow('throw');
+            case 'throw': throw javaThrow('throw', thrownType(statement.v, frame));
             case 'if': {
                 const condition = evaluate(statement.c, frame);
                 if (condition === true) return scoped(statement.a, frame);
@@ -432,14 +595,15 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
                 return null;
             }
             case 'for':
+            case 'do':
             case 'while': {
                 const outer = frame.scope;
                 frame.scope = new Scope(outer);
                 try {
                     runBlock(statement.init || [], frame);
-                    for (;;) {
+                    for (let first = statement.k === 'do'; ; first = false) {
                         tick();
-                        const condition = statement.c ? evaluate(statement.c, frame) : true;
+                        const condition = statement.c && !first ? evaluate(statement.c, frame) : true;
                         if (condition === false) return null;
                         if (condition !== true) {
                             report('UNSUPPORTED', 'UNRESOLVED_LOOP', '迴圈條件未確認：' + (condition?.reason || ''));
@@ -453,15 +617,28 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
                     }
                 } finally { frame.scope = outer; }
             }
-            case 'try': {
-                let signal = null;
-                try { signal = scoped(statement.body, frame); }
-                catch (error) {
-                    if (!(error instanceof JavaThrow)) throw error;
-                    if (!statement.catches.length) throw error;
-                    signal = scoped(statement.catches[0], frame);
+            case 'switch': {
+                const value = evaluate(statement.v, frame);
+                if (value === null) throw javaThrow('switch null', 'NullPointerException');
+                const matches = label => (value?.enumName ? label.k === 'name' && label.n === value.enumName
+                    : value?.k === 'mat' ? label.k === 'name' && label.n.toLowerCase() === value.name : evaluate(label, frame) === value);
+                const known = value?.enumName || value?.k === 'mat' || typeof value === 'string' || Number.isInteger(value);
+                if (!known) {
+                    const reason = '未確認條件：' + (value?.reason || 'switch 值');
+                    report(JSON.stringify(statement.cases).includes('"n":"register"') ? 'UNSUPPORTED' : 'REVIEW', 'UNRESOLVED_CONDITION', reason);
+                    poisonStatements(statement.cases, frame, reason);
+                    return null;
                 }
-                return scoped(statement.finalizer, frame) || signal;
+                let start = statement.cases.findIndex(entry => entry.labels.some(matches));
+                if (start < 0) start = statement.cases.findIndex(entry => !entry.labels.length);
+                if (start < 0) return null;
+                const signal = scoped(statement.cases.slice(start).flatMap(entry => entry.body), frame);
+                return signal?.type === 'break' ? null : signal;
+            }
+            case 'try': {
+                if (!statement.resources) return attemptStatement(statement, frame);
+                report('UNSUPPORTED', 'UNSUPPORTED_STATEMENT', '未支援的敘述 TRY_WITH_RESOURCES');
+                return null;
             }
             default: {
                 report('UNSUPPORTED', 'UNSUPPORTED_STATEMENT', '未支援的敘述 ' + statement.syntax);
@@ -494,7 +671,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
         const floating = left instanceof Dbl || right instanceof Dbl;
         const compare = { LESS_THAN: a < b, LESS_THAN_EQUAL: a <= b, GREATER_THAN: a > b, GREATER_THAN_EQUAL: a >= b }[op];
         if (compare !== undefined) return compare;
-        if (!floating && (op === 'DIVIDE' || op === 'REMAINDER') && b === 0) throw javaThrow('除以零');
+        if (!floating && (op === 'DIVIDE' || op === 'REMAINDER') && b === 0) throw javaThrow('除以零', 'ArithmeticException');
         const result = { PLUS: a + b, MINUS: a - b, MULTIPLY: a * b, DIVIDE: a / b, REMAINDER: a % b }[op];
         if (result === undefined) return unknown('未支援的運算 ' + op);
         if (floating) return new Dbl(result);
@@ -508,13 +685,13 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
         if (frame.self && frame.self.fields.has(name)) return { get: () => frame.self.fields.get(name), set: value => frame.self.fields.set(name, value) };
         for (let cls = frame.cls; cls; cls = cls.outer ? classOf(cls.outer, cls) : null) {
             const found = staticField(cls, name);
-            if (found) return { get: () => readStatic(found), set: value => statics.set(staticKey(found), value) };
+            if (found) return { get: () => readStatic(found), set: value => writeStatic(found, value) };
         }
         const imports = topImports(frame.cls).map(value => value.split('.').slice(-2))
             .filter(([owner, member]) => (member === name || member === '*') && classOf(owner, frame.cls) && staticField(classOf(owner, frame.cls), name));
         if (imports.length === 1) {
             const found = staticField(classOf(imports[0][0], frame.cls), name);
-            return { get: () => readStatic(found), set: value => statics.set(staticKey(found), value) };
+            return { get: () => readStatic(found), set: value => writeStatic(found, value) };
         }
         return null;
     }
@@ -529,11 +706,13 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
         const name = qualifiedName(node);
         if (!name) return null;
         const head = name.split('.')[0];
+        if (head === 'this') return null;
         if (frame.scope.find(head) || (frame.self && frame.self.fields.has(head))) return null;
         if (node.k === 'name' && nameLookup(head, frame)) return null;
         if (!/^[A-Z]/.test(name.split('.').at(-1))) return null;
         const simple = name.split('.').at(-1);
         const owner = name.split('.').at(-2);
+        if (owner === 'Material' || owner === 'XMaterial') return null;
         if (owner && /^[A-Z]/.test(owner)) {
             const holder = classOf(owner, frame.cls);
             if (holder && staticField(holder, simple)) return null;
@@ -543,7 +722,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
 
     function member(target, name, node, frame) {
         if (isUnknown(target)) return target;
-        if (target === null) throw javaThrow('null 欄位 ' + name);
+        if (target === null) throw javaThrow('null 欄位 ' + name, 'NullPointerException');
         if (target.k === 'array' && name === 'length') return target.values.length;
         if (target.k === 'obj') {
             if (target.fields.has(name)) return target.tainted ? unknown(target.tainted) : target.fields.get(name);
@@ -554,6 +733,8 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
     }
 
     function classMember(type, name, frame) {
+        if (type.simple === 'Integer' && name === 'MAX_VALUE') return 0x7fffffff;
+        if (type.simple === 'Integer' && name === 'MIN_VALUE') return -0x80000000;
         if (type.simple === 'XMaterial' || type.simple === 'Material') return materialOf(name);
         if (type.cls) {
             const found = staticField(type.cls, name);
@@ -573,7 +754,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
         }
         if (target.k === 'select') {
             const type = typeRef(target.o, frame);
-            if (type?.cls) { const found = staticField(type.cls, target.n); if (found) statics.set(staticKey(found), keepFloating(readStatic(found), value)); return; }
+            if (type?.cls) { const found = staticField(type.cls, target.n); if (found) writeStatic(found, keepFloating(readStatic(found), value)); return; }
             const owner = evaluate(target.o, frame);
             if (owner?.k === 'obj') owner.fields.set(target.n, keepFloating(owner.fields.get(target.n), value));
             return;
@@ -582,7 +763,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
             const array = evaluate(target.a, frame), index = evaluate(target.i, frame);
             if (array?.k !== 'array') return;
             if (!Number.isInteger(index)) { taint(array, '陣列索引未確認'); return; }
-            if (index < 0 || index >= array.values.length) throw javaThrow('陣列越界 ' + index + '/' + array.values.length);
+            if (index < 0 || index >= array.values.length) throw javaThrow('陣列越界 ' + index + '/' + array.values.length, 'ArrayIndexOutOfBoundsException');
             array.values[index] = keepFloating(array.values[index], value);
         }
     }
@@ -663,7 +844,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
                 const array = evaluate(node.a, frame), index = evaluate(node.i, frame);
                 if (isUnknown(array)) return array;
                 if (array?.k !== 'array' || !Number.isInteger(index)) return unknown('陣列讀取未確認');
-                if (index < 0 || index >= array.values.length) throw javaThrow('陣列越界 ' + index + '/' + array.values.length);
+                if (index < 0 || index >= array.values.length) throw javaThrow('陣列越界 ' + index + '/' + array.values.length, 'ArrayIndexOutOfBoundsException');
                 return array.values[index];
             }
             case 'lambda': return { k: 'lambda', params: node.params, types: node.types, body: node.body, frame: { ...frame } };
@@ -696,6 +877,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
                 return item('random', 1, { choices: choices.map(value => ({ ...value })), randomClass: declared.name });
             return unknown('未建模的 ItemStack 子類別 ' + declared.name);
         }
+        if (declared.layer !== 'core' && shortType(declared.extends) === 'SlimefunItemStack') return stackSubclass(declared, args);
         const object = makeObject(declared);
         if (node.anonymous) {
             const anonymous = { ...node.anonymous, name: declared.name + '$anonymous', file: frame.cls.file, package: frame.cls.package, layer: frame.cls.layer, extends: declared.name, outer: frame.cls.name };
@@ -710,11 +892,24 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
         return object;
     }
 
+    function stackSubclass(cls, args) {
+        const chosen = choose(cls.constructors, args, cls);
+        const [first, ...rest] = chosen?.method.body || [];
+        if (first?.k !== 'expr' || first.v?.k !== 'call' || first.v.o !== null || first.v.n !== 'super' || rest.length)
+            return unknown('未建模的 SlimefunItemStack 子類別 ' + cls.name);
+        const inner = { cls, self: null, scope: new Scope(), line: chosen.method.line };
+        bind(inner, chosen, args);
+        stack.push(inner);
+        try { return intrinsicNew.SlimefunItemStack(first.v.args.map(arg => evaluate(arg, inner))); }
+        finally { stack.pop(); }
+    }
+
     function stackId(value) {
         return typeof value === 'string' && /^[A-Z0-9_]+$/.test(value) ? 'slimefun:' + value : null;
     }
 
     const intrinsicNew = {
+        Config: args => (args.length === 1 && (args[0]?.k === 'obj' || args[0]?.type === 'plugin') ? configRef() : unknown('設定檔來源未確認')),
         ItemStack: args => {
             const [base, qty = 1] = args;
             if (!Number.isInteger(qty)) return unknown('數量未確認');
@@ -825,8 +1020,14 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
         return value;
     }
 
+    const maxStackSize = name => {
+        const size = stackSizes?.get('minecraft:' + name);
+        return Number.isInteger(size) ? size : unknown('版本堆疊上限未確認：' + name);
+    };
+
     const stackMethods = {
-        item: target => item(target.id, target.qty, target.tainted ? { tainted: target.tainted } : {}),
+        item: target => item(target.id, target.qty, { ...(target.material ? { material: target.material } : {}), ...(target.tainted ? { tainted: target.tainted } : {}) }),
+        getMaxStackSize: target => maxStackSize(target.id.startsWith('minecraft:') ? target.id.slice(10) : target.material),
         clone: target => ({ ...target }),
         getAmount: target => target.qty,
         setAmount: (target, [qty]) => { if (Number.isInteger(qty)) target.qty = qty; else target.tainted = '數量未確認'; return null; },
@@ -856,12 +1057,45 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
         get: (target, [index]) => (Number.isInteger(index) && index >= 0 && index < target.values.length ? target.values[index] : unknown('索引超出範圍')),
         size: target => target.values.length,
         isEmpty: target => !target.values.length,
+        clear: target => {
+            if (uncertainty.length) target.tainted = 'list.clear 位於未確認路徑';
+            else target.values.length = 0;
+            return null;
+        },
         contains: (target, [value]) => (isUnknown(value) ? value : target.values.some(entry => keyOf(entry) === keyOf(value))),
         remove: (target) => { target.tainted = 'list.remove 未建模'; return unknown('list.remove'); },
         toArray: target => ({ k: 'array', values: [...target.values] }),
         forEach: (target, [fn]) => { for (const value of [...target.values]) invokeLambda(fn, [value]); return null; },
-        stream: () => unknown('stream 未建模'),
-        iterator: () => unknown('iterator 未建模')
+        stream: target => (target.tainted ? unknown(target.tainted) : list([...target.values])),
+        filter: (target, [fn]) => {
+            const kept = [];
+            for (const value of target.values) {
+                const accepted = invokeLambda(fn, [value]);
+                if (typeof accepted !== 'boolean') return unknown('stream 篩選條件未確認');
+                if (accepted) kept.push(value);
+            }
+            return list(kept);
+        },
+        map: (target, [fn]) => list(target.values.map(value => invokeLambda(fn, [value]))),
+        collect: (target, [collector]) => (collector?.k === 'ext' && collector.type === 'Collectors.toList' ? list([...target.values]) : unknown('stream 收集器未建模')),
+        iterator: target => (target.tainted ? unknown(target.tainted) : { k: 'iterator', source: target, values: [...target.values], index: 0, removed: true })
+    };
+
+    const iteratorMethods = {
+        hasNext: target => target.index < target.values.length,
+        next: target => {
+            if (target.index >= target.values.length) throw javaThrow('iterator 沒有下一個元素', 'NoSuchElementException');
+            target.removed = false;
+            return target.values[target.index++];
+        },
+        remove: target => {
+            if (target.removed) throw javaThrow('iterator.remove 狀態不合法', 'IllegalStateException');
+            target.removed = true;
+            const value = target.values[target.index - 1];
+            target.source.backing?.entries.delete(keyOf(value));
+            target.source.values.splice(target.source.values.indexOf(value), 1);
+            return null;
+        }
     };
 
     const mapMethods = {
@@ -886,7 +1120,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
             return target.entries.get(keyOf(key))[1];
         },
         size: target => target.entries.size,
-        keySet: target => list([...target.entries.values()].map(([key]) => key)),
+        keySet: target => Object.assign(list([...target.entries.values()].map(([key]) => key)), { backing: target }),
         values: target => list([...target.entries.values()].map(([, value]) => value)),
         entrySet: target => list([...target.entries.values()].map(([key, value]) => ({ k: 'pair', first: key, second: value }))),
         forEach: (target, [fn]) => { for (const [key, value] of [...target.entries.values()]) invokeLambda(fn, [key, value]); return null; }
@@ -913,10 +1147,19 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
         'Validate.notNull': () => null,
         'Validate.isTrue': () => null,
         'Preconditions.checkArgument': () => null,
-        'Preconditions.checkNotNull': args => { if (args[0] === null) throw javaThrow('checkNotNull ' + stack.slice(-4).map(f => f.cls?.name + ':' + f.line).join(' > ')); return args[0]; },
-        'Objects.requireNonNull': args => { if (args[0] === null) throw javaThrow('checkNotNull ' + stack.slice(-4).map(f => f.cls?.name + ':' + f.line).join(' > ')); return args[0]; },
+        'Preconditions.checkNotNull': args => { if (args[0] === null) throw javaThrow('checkNotNull ' + stack.slice(-4).map(f => f.cls?.name + ':' + f.line).join(' > '), 'NullPointerException'); return args[0]; },
+        'Objects.requireNonNull': args => { if (args[0] === null) throw javaThrow('checkNotNull ' + stack.slice(-4).map(f => f.cls?.name + ':' + f.line).join(' > '), 'NullPointerException'); return args[0]; },
         'Arrays.copyOf': ([source, length]) => (source?.k === 'array' && Number.isInteger(length) && length >= 0 && length <= 10000
             ? { k: 'array', values: Array.from({ length }, (_, index) => (index < source.values.length ? source.values[index] : null)) } : unknown('Arrays.copyOf')),
+        'Arrays.stream': ([source]) => (source?.k === 'array' ? list([...source.values]) : unknown('Arrays.stream')),
+        'Collectors.toList': () => ({ k: 'ext', type: 'Collectors.toList' }),
+        'Objects.nonNull': ([value]) => (isUnknown(value) ? value : value !== null),
+        'Objects.isNull': ([value]) => (isUnknown(value) ? value : value === null),
+        'Slimefun.getMinecraftVersion': () => {
+            const holder = classOf('MinecraftVersion');
+            const constant = holder?.constants.find(value => value.name === profile.minecraftVersionConstant);
+            return constant ? readStatic({ holder, constant }) : unknown('伺服器版本常數未提供');
+        },
         'Arrays.asList': args => list(args.length === 1 && args[0]?.k === 'array' ? [...args[0].values] : args),
         'List.of': args => list([...args]),
         'Set.of': args => Object.assign(list([...args]), { unique: true }),
@@ -953,7 +1196,14 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
     function configCall(target, name, args) {
         const path = typeof args[0] === 'string' ? (target.prefix ? target.prefix + '.' : '') + args[0] : null;
         if (path === null) return unknown('設定路徑未確認');
+        const closed = profile.closedConfig?.find(prefix => path === prefix || path.startsWith(prefix + '.'));
+        if (closed && !Object.keys(profile.config).some(key => key === path || key.startsWith(path + '.'))) {
+            if (name === 'getConfigurationSection' || (name === 'getString' && args.length === 1)) return null;
+            if (args.length > 1) return args[1];
+            return name === 'getBoolean' ? false : name === 'getInt' ? 0 : unknown('設定缺少 ' + path);
+        }
         if (name === 'getConfigurationSection') return configRef(path);
+        if (name === 'setDefaultValue') return null;
         if (name === 'getBoolean' || name === 'getInt' || name === 'getString') return config(path, {});
         if (name === 'getDouble') {
             const value = config(path, { double: true });
@@ -993,13 +1243,14 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
             if (target.cls?.layer === 'core') return failCall('核心靜態呼叫未建模 ' + target.cls.name + '.' + name, args);
             if (target.cls) {
                 if (target.cls.kind === 'ENUM' && name === 'values') return { k: 'array', values: target.cls.constants.map(constant => readStatic({ holder: target.cls, constant })) };
+                if (name === 'builder' && !args.length && target.cls.lombok?.includes('Builder')) return { k: 'builder', cls: target.cls, values: new Map() };
                 const value = invokeMethod(target.cls, name, args, null, frame);
                 if (value !== undefined) return value;
             }
             return failCall('未支援的靜態呼叫 ' + (target.cls?.name || target.name) + '.' + name, args);
         }
         if (isUnknown(target)) return failCall(target.reason, args);
-        if (target === null) throw javaThrow('null 呼叫 ' + name);
+        if (target === null) throw javaThrow('null 呼叫 ' + name, 'NullPointerException');
         if (typeof target === 'string') return stringMethods[name] ? stringMethods[name](target, args) : failCall('String.' + name, args);
         if (typeof target !== 'object') return failCall('原始型別呼叫 ' + name, args);
         switch (target.k) {
@@ -1009,11 +1260,13 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
                 return failCall(target.tainted, args);
             case 'list': return listMethods[name] ? listMethods[name](target, args) : failCall('List.' + name, args);
             case 'array': return name === 'clone' ? { k: 'array', values: [...target.values] } : failCall('Array.' + name, args);
+            case 'iterator': return iteratorMethods[name] ? iteratorMethods[name](target, args) : failCall('Iterator.' + name, args);
             case 'map': return mapMethods[name] ? mapMethods[name](target, args) : failCall('Map.' + name, args);
             case 'mat':
                 if (name === 'parseMaterial') return target;
                 if (name === 'parseItem') return item('minecraft:' + target.name, 1);
                 if (name === 'name' || name === 'toString') return target.name.toUpperCase();
+                if (name === 'getMaxStackSize') return maxStackSize(target.name);
                 return failCall('Material.' + name, args);
             case 'pair':
                 if (name === 'getKey' || name === 'getFirstValue' || name === 'getFirst') return target.first;
@@ -1024,6 +1277,17 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
                 if (name === 'getNamespace') return target.ns;
                 if (name === 'toString') return target.ns + ':' + target.key;
                 return failCall('NamespacedKey.' + name, args);
+            case 'builder': {
+                const fields = target.cls.fields.filter(field => !field.isStatic);
+                if (name === 'build' && !args.length) {
+                    const object = makeObject(target.cls);
+                    construct(object, target.cls, fields.map(field => (target.values.has(field.name) ? target.values.get(field.name) : fieldDefault(field.type))), frame);
+                    return object;
+                }
+                if (args.length !== 1 || !fields.some(field => field.name === name)) return failCall('Builder.' + name, args);
+                target.values.set(name, args[0]);
+                return target;
+            }
             case 'randomized':
                 if (name === 'add') { target.entries.push([snapshot(args[0]), args[1]]); return null; }
                 return failCall('RandomizedSet.' + name, args);
@@ -1056,12 +1320,22 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
         if (target.overridden?.has(name)) return failCall('列舉常數覆寫方法 ' + target.enumName + '.' + name, args);
         if (name === 'ordinal' && target.enumName) return target.ordinal;
         if (name === 'name' && target.enumName) return target.enumName;
+        if (target.type === 'MinecraftVersion' && target.cls.layer === 'core' && args.length === 1 && args[0]?.enumName) {
+            if (target.enumName === 'UNKNOWN' || target.enumName === 'UNIT_TEST') return unknown('虛擬伺服器版本');
+            if (name === 'isAtLeast') return target.ordinal >= args[0].ordinal;
+            if (name === 'isBefore') return target.ordinal < args[0].ordinal;
+        }
         const sink = methodsNamed(target.cls, name).find(method => sinks.some(value => value.owner === method.owner.name && value.method === name));
         const declaring = methodsNamed(target.cls, name)[0]?.owner;
         const coreBase = declaring?.layer === 'core' && !dataClasses.has(declaring.name);
         if (!sink && (coreBase || !methodsNamed(target.cls, name).length)) {
             if (name === 'register' && target.isItem) return args.length === 1 ? register(target) : null;
             if (target.isItem) {
+                if (name === 'getState') {
+                    const unregistered = !events.some(event => event.object === target) && classOf('ItemState')?.constants.find(value => value.name === 'UNREGISTERED');
+                    return unregistered ? readStatic({ holder: classOf('ItemState'), constant: unregistered }) : unknown('註冊後的物品狀態');
+                }
+                if (name === 'getSpeed' && Number.isInteger(target.coreSettings?.setProcessingSpeed)) return target.coreSettings.setProcessingSpeed;
                 if (name === 'getId') return target.spec.stack?.id?.slice(9) ?? unknown('getId');
                 if (name === 'getItem') return item(target.spec.stack.id, target.spec.stack.qty);
                 if (name === 'getRecipe') return target.spec.slots;
@@ -1134,6 +1408,7 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
     function run(entryClass, entryMethod) {
         const cls = classOf(entryClass);
         if (!cls) throw new Error('缺少 Addon 進入點 ' + entryClass);
+        initialise(cls);
         const plugin = makeObject(cls);
         initFields(plugin, cls, { cls, scope: new Scope() });
         for (const holder of chainOf(cls)) {
@@ -1173,7 +1448,12 @@ function createVm({ sources, profile, materials, tags, sinks = [], observe = [] 
         return ids;
     }
 
-    return { run, coreItemIds, assumedCoreItems, unvisitedRegistrations, classOf, chainOf, methodsNamed, events, observed, initialiseStatics: className => { const holder = classOf(className); return (holder?.fields || []).filter(field => field.mods?.includes('static') ?? true).map(field => ({ name: field.name, value: readStatic({ holder, field }) })); }, enumValues: className => { const holder = classOf(className); return (holder?.constants || []).map(constant => readStatic({ holder, constant })); }, sinkCalls, diagnostics, configReads, itemObjects,
+    const invoke = (object, name, args = []) => {
+        const value = invokeMethod(object.cls, name, args, object, stack.at(-1));
+        return value === undefined ? unknown('無此方法 ' + object.type + '.' + name) : value;
+    };
+
+    return { run, invoke, coreItemIds, assumedCoreItems, unvisitedRegistrations, classOf, chainOf, methodsNamed, events, observed, initialiseStatics: className => { const holder = classOf(className); return (holder?.fields || []).filter(field => field.mods?.includes('static') ?? true).map(field => ({ name: field.name, value: readStatic({ holder, field }) })); }, enumValues: className => { const holder = classOf(className); return (holder?.constants || []).map(constant => readStatic({ holder, constant })); }, sinkCalls, diagnostics, configReads, itemObjects,
         staticValue: (className, name) => { const holder = classOf(className); const found = holder && staticField(holder, name); return found ? readStatic(found) : unknown('無此靜態欄位'); } };
 }
 

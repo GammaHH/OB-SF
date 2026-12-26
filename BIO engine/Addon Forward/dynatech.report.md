@@ -22,8 +22,8 @@
 | dynatech | 123 |
 | exoticgarden | 104 |
 | infinityexpansion | 3 |
-| minecraft | 243 |
-| slimefun5 | 74 |
+| minecraft | 245 |
+| slimefun5 | 79 |
 
 exoticgarden：slimefun:ALUMINUM_ESSENCE、slimefun:ALUMINUM_PLANT、slimefun:BLACKBERRY、slimefun:BLACKBERRY_BUSH、slimefun:BLACK_PEPPER、slimefun:BLACK_PEPPER_BUSH、slimefun:BLUEBERRY、slimefun:BLUEBERRY_BUSH、slimefun:CABBAGE、slimefun:CABBAGE_BUSH、slimefun:CHERRY、slimefun:CHERRY_SAPLING、slimefun:CILANTRO、slimefun:CILANTRO_BUSH、slimefun:COAL_ESSENCE、slimefun:COAL_PLANT、slimefun:COCONUT、slimefun:COCONUT_SAPLING、slimefun:COPPER_ESSENCE、slimefun:COPPER_PLANT、slimefun:CORN、slimefun:CORN_BUSH、slimefun:COWBERRY、slimefun:COWBERRY_BUSH、slimefun:CRANBERRY、slimefun:CRANBERRY_BUSH、slimefun:CURRY_LEAF、slimefun:CURRY_LEAF_BUSH、slimefun:DIAMOND_ESSENCE、slimefun:DIAMOND_PLANT、slimefun:DIRT_ESSENCE、slimefun:DIRT_PLANT、slimefun:DRAGON_FRUIT、slimefun:DRAGON_FRUIT_SAPLING、slimefun:ELDERBERRY、slimefun:ELDERBERRY_BUSH、slimefun:EMERALD_ESSENCE、slimefun:EMERALD_PLANT、slimefun:ENDER_ESSENCE、slimefun:ENDER_PLANT、slimefun:GARLIC、slimefun:GARLIC_BUSH、slimefun:GLOWSTONE_ESSENCE、slimefun:GLOWSTONE_PLANT、slimefun:GOLD_ESSENCE、slimefun:GOLD_PLANT、slimefun:GRAPE、slimefun:GRAPE_BUSH、slimefun:IRON_ESSENCE、slimefun:IRON_PLANT、slimefun:LAPIS_ESSENCE、slimefun:LAPIS_PLANT、slimefun:LEAD_ESSENCE、slimefun:LEAD_PLANT、slimefun:LEMON、slimefun:LEMON_SAPLING、slimefun:LETTUCE、slimefun:LETTUCE_BUSH、slimefun:LIME、slimefun:LIME_SAPLING、slimefun:MUSTARD_SEED、slimefun:MUSTARD_SEED_BUSH、slimefun:NETHERITE_ESSENCE、slimefun:NETHERITE_PLANT、slimefun:OAK_APPLE、slimefun:OAK_APPLE_SAPLING、slimefun:OBSIDIAN_ESSENCE、slimefun:OBSIDIAN_PLANT、slimefun:ONION、slimefun:ONION_BUSH、slimefun:ORANGE、slimefun:ORANGE_SAPLING、slimefun:PEACH、slimefun:PEACH_SAPLING、slimefun:PEAR、slimefun:PEAR_SAPLING、slimefun:PINEAPPLE、slimefun:PINEAPPLE_BUSH、slimefun:PLUM、slimefun:PLUM_SAPLING、slimefun:POMEGRANATE、slimefun:POMEGRANATE_SAPLING、slimefun:QUARTZ_ESSENCE、slimefun:QUARTZ_PLANT、slimefun:RASPBERRY、slimefun:RASPBERRY_BUSH、slimefun:REDSTONE_ESSENCE、slimefun:REDSTONE_PLANT、slimefun:RED_BELL_PEPPER、slimefun:RED_BELL_PEPPER_BUSH、slimefun:SILVER_ESSENCE、slimefun:SILVER_PLANT、slimefun:SLIME_ESSENCE、slimefun:SLIME_PLANT、slimefun:STRAWBERRY、slimefun:STRAWBERRY_BUSH、slimefun:SWEET_POTATO、slimefun:SWEET_POTATO_BUSH、slimefun:TEA_LEAF、slimefun:TEA_LEAF_BUSH、slimefun:TIN_ESSENCE、slimefun:TIN_PLANT、slimefun:TOMATO、slimefun:TOMATO_BUSH
 
@@ -37,12 +37,13 @@ RecipeType 鍵（不是物品，不列入中文名稱）：dynatech:block_drop�
 | --- | --- | --- |
 | SOURCE_VERIFIED | 123 | 552 |
 | JAR_SOURCE_PARITY_VERIFIED | 123 | 552 |
+| JAR_SOURCE_PARITY_PARTIAL | 0 | 0 |
 | REGISTRATION_VERIFIED | 123 | 0 |
 | REGISTRATION_DERIVED | 0 | 137 |
 | EXECUTION_VERIFIED | 0 | 0 |
 
 加工流程沒有任何一筆取得 EXECUTION_VERIFIED；實機註冊快照不含機器加工配方。
-REGISTRATION_VERIFIED 只限已綁定快照所觀察到的註冊內容。快照未記錄附屬 JAR 雜湊，無法證明擷取當時的附屬 JAR；今日 JAR parity 不代表歷史身分或執行證明。
+REGISTRATION_VERIFIED 只限已綁定快照所觀察到的註冊內容。匯出包 manifest 記錄了擷取當時的附屬 JAR 雜湊，且與鎖定值相符；registry 本身不含 sessionId 與設定檔雜湊。
 
 ## 加工流程（依裝置）
 
@@ -131,16 +132,50 @@ REGISTRATION_VERIFIED 只限已綁定快照所觀察到的註冊內容。快照�
 
 ## 沿用核心執行器（跨 Provider 對帳）
 
-| 裝置 | 核心類別 | 覆寫方法 | 設定 |
+| 裝置 | 執行器類別 | 覆寫方法 | 設定 | 限制 |
+| --- | --- | --- | --- | --- |
+| slimefun:DYNATECH_KITCHEN_AUTO_CRAFTER | SlimefunAutoCrafter |  | {"setCapacity":512,"setEnergyConsumption":16} |  |
+
+## 多方塊建造資訊（不是配方，也不是加工消耗）
+
+| 物品 | 用途 | 觸發格 | 方塊（格位：方塊） | 消耗 |
+| --- | --- | --- | --- | --- |
+| slimefun:DYNATECH_WITHER_SKELETON_GOLEM | WORLD_PLACEMENT | 4 | 1: carved_pumpkin、4: polished_blackstone、7: polished_blackstone | STRUCTURE_CONSUMED_PER_USE |
+
+| 未列入的結構 | 代碼 | 原因 |
+| --- | --- | --- |
+| slimefun:DYNATECH_COAL_COKE_OVEN | CUSTOM_STRUCTURE_NOT_MODELLED | CokeOvenController 以自己的 3×3×3 條件判斷結構，尚未轉成建造資訊 |
+
+## 核心電動機器衍生路線（依核心分派規則推導，未經實機驗證）
+
+機器欄只含核心與本附屬的機器。核心也會派發給其他附屬中識別碼相同的機器，由 `scripts/lib/addon-core-links.cjs` 依各附屬宣告的機器關聯，不複製配方。
+
+| 產物 | 材料 | 來源設備 | 機器（ticks） |
 | --- | --- | --- | --- |
-| slimefun:DYNATECH_KITCHEN_AUTO_CRAFTER | SlimefunAutoCrafter |  | {"setCapacity":512,"setEnergyConsumption":16} |
+| slimefun:DYNATECH_ADVANCED_MACHINE_SCRAP ×8 | slimefun:PROGRAMMABLE_ANDROID_2 ×1 | slimefun:GRIND_STONE | slimefun:ELECTRIC_ORE_GRINDER (8)、slimefun:ELECTRIC_ORE_GRINDER_2 (2)、slimefun:ELECTRIC_ORE_GRINDER_3 (0) |
+| slimefun:DYNATECH_MACHINE_SCRAP ×8 | slimefun:PROGRAMMABLE_ANDROID ×1 | slimefun:GRIND_STONE | slimefun:ELECTRIC_ORE_GRINDER (8)、slimefun:ELECTRIC_ORE_GRINDER_2 (2)、slimefun:ELECTRIC_ORE_GRINDER_3 (0) |
+| slimefun:DYNATECH_STAINLESS_STEEL_INGOT ×1 | slimefun:STEEL_INGOT ×1、slimefun:IRON_DUST ×1、slimefun:ZINC_DUST ×1、slimefun:CARBON ×1 | slimefun:SMELTERY | slimefun:ELECTRIC_SMELTERY (24)、slimefun:ELECTRIC_SMELTERY_2 (8) |
+| slimefun:DYNATECH_STAR_DUST ×1 | slimefun:STARDUST_METEOR ×1 | slimefun:GRIND_STONE | slimefun:ELECTRIC_ORE_GRINDER (8)、slimefun:ELECTRIC_ORE_GRINDER_2 (2)、slimefun:ELECTRIC_ORE_GRINDER_3 (0) |
+
+| 本附屬提供的核心類機器 | 識別碼 | 速度 | 每 tick 耗電 | 輸入格 |
+| --- | --- | --- | --- | --- |
+
+| 未推導的來源 | 代碼 | 原因 |
+| --- | --- | --- |
+
+| 通用規則 | 機器 | 適用配方數 | 排除 |
+| --- | --- | --- | --- |
+| AUTO_CRAFTER | slimefun:ENHANCED_AUTO_CRAFTER | 81 | 0 |
+| AUTO_CRAFTER | slimefun:ARMOR_AUTO_CRAFTER | 0 | 0 |
+| AUTO_CRAFTER | slimefun:DYNATECH_KITCHEN_AUTO_CRAFTER | 0 | 0 |
+| REDSTONE_MULTIBLOCK |  | — | 1 |
 
 ## 診斷
 
 | 代碼 | 筆數 |
 | --- | --- |
-| UNEVALUATED_STATEMENT | 195 |
-| UNRESOLVED_CONDITION | 2 |
+| UNEVALUATED_STATEMENT | 246 |
+| UNRESOLVED_CONDITION | 14 |
 | UNRESOLVED_LOOP | 1 |
 
 ## 待審中文名稱

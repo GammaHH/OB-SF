@@ -1,0 +1,612 @@
+{
+ "schema": "OB-SF Addon Parity 1",
+ "addon": "dynatech",
+ "commit": "834e896564b4338145aa50f3315c96302885e50a",
+ "astSha256": "f79ebe6a002cd8e0f3ba7f432162a422375dc423a82641b746f1fb1362c4dfbb",
+ "jarSha256": "6345697813a811945c422156d85234e815683e2aa052d969b2304407843b5764",
+ "coreJarSha256": "ba24c1eb2a5b148c4387457fa4dcfc710e48b0a9281cf5868715a3fa8807c4fc",
+ "method": "逐檔雙向比對 AST 與 class 檔的字串、數值、靜態常數、呼叫、建構、欄位與陣列寫入、欄位與方法宣告；多出的數值逐一對應編譯器生成規則，無法解釋即為 PARTIAL。不比對運算子、分支方向、欄位讀取與執行順序，不是行為或位元組相同證明",
+ "verdict": "STRUCTURAL_MATCH",
+ "summary": {
+  "files": 115,
+  "match": 108,
+  "partial": 0,
+  "different": 0,
+  "notPackaged": 7,
+  "unmatchedClasses": 0
+ },
+ "unmatched": [],
+ "bundled": {
+  "dev/walshy/sfmetrics": 3,
+  "dev/walshy/sfmetrics/bstats": 1,
+  "dev/walshy/sfmetrics/bstats/bukkit": 1,
+  "dev/walshy/sfmetrics/bstats/charts": 8,
+  "dev/walshy/sfmetrics/bstats/config": 1,
+  "dev/walshy/sfmetrics/bstats/json": 3,
+  "dev/walshy/sfmetrics/charts": 19,
+  "me/profelements/dynatech/extrautils/enchants": 1,
+  "me/profelements/dynatech/extrautils/interfaces": 2,
+  "me/profelements/dynatech/extrautils/objects": 2,
+  "me/profelements/dynatech/extrautils/utils": 4
+ },
+ "files": [
+  {
+   "file": "dev/j3fftw/extrautils/enchants/GlowEnchant.java",
+   "status": "NOT_PACKAGED",
+   "classes": 0
+  },
+  {
+   "file": "dev/j3fftw/extrautils/interfaces/InventoryBlock.java",
+   "status": "NOT_PACKAGED",
+   "classes": 0
+  },
+  {
+   "file": "dev/j3fftw/extrautils/objects/DyeItem.java",
+   "status": "NOT_PACKAGED",
+   "classes": 0
+  },
+  {
+   "file": "dev/j3fftw/extrautils/objects/NonHopperableBlock.java",
+   "status": "NOT_PACKAGED",
+   "classes": 0
+  },
+  {
+   "file": "dev/j3fftw/extrautils/utils/Constants.java",
+   "status": "NOT_PACKAGED",
+   "classes": 0
+  },
+  {
+   "file": "dev/j3fftw/extrautils/utils/LoreBuilderDynamic.java",
+   "status": "NOT_PACKAGED",
+   "classes": 0
+  },
+  {
+   "file": "dev/j3fftw/extrautils/utils/Utils.java",
+   "status": "NOT_PACKAGED",
+   "classes": 0
+  },
+  {
+   "file": "me/profelements/dynatech/DynaTech.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/DynaTechLiquids.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/attributes/LiquidStorage.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/blocks/CokeOvenController.java",
+   "status": "MATCH",
+   "classes": 5
+  },
+  {
+   "file": "me/profelements/dynatech/blocks/IMultiblock.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/compat/Pdc.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/events/PicnicBasketFeedPlayerEvent.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/fluids/FluidStack.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/fluids/FluidTank.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/fluids/FluidTankAdapter.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/interfaces/LiquidContainer.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/RecipeBook.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/abstracts/AbstractContainer.java",
+   "status": "MATCH",
+   "classes": 4
+  },
+  {
+   "file": "me/profelements/dynatech/items/abstracts/AbstractElectricMachine.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/abstracts/AbstractElectricTicker.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/abstracts/AbstractGenerator.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/abstracts/AbstractMachine.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/abstracts/AbstractTicker.java",
+   "status": "MATCH",
+   "classes": 4
+  },
+  {
+   "file": "me/profelements/dynatech/items/abstracts/AbstractTickingContainer.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/backpacks/PicnicBasket.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/backpacks/SoulboundPicnicBacket.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/AntigravityBubble.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/BandaidManager.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/BarbedWire.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/FurnaceController.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/KitchenAutoCrafter.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/MaterialHive.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/PotionSprinkler.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/SeedPlucker.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/WeatherController.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/WirelessCharger.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/generators/ChippingGenerator.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/generators/CulinaryGenerator.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/generators/DragonEggGenerator.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/generators/EggMill.java",
+   "status": "MATCH",
+   "classes": 3
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/generators/HydroGenerator.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/generators/StardustReactor.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/generators/WaterMill.java",
+   "status": "MATCH",
+   "classes": 3
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/generators/WindMill.java",
+   "status": "MATCH",
+   "classes": 3
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/growthchambers/GrowthChamber.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/growthchambers/GrowthChamberEnd.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/growthchambers/GrowthChamberEndMK2.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/growthchambers/GrowthChamberMK2.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/growthchambers/GrowthChamberNether.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/growthchambers/GrowthChamberNetherMK2.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/growthchambers/GrowthChamberOcean.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/growthchambers/GrowthChamberOceanMK2.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/machines/MineralizedApiary.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/machines/Orechid.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/transfer/Tesseract.java",
+   "status": "MATCH",
+   "classes": 4
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/transfer/WirelessEnergyBank.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/transfer/WirelessEnergyPoint.java",
+   "status": "MATCH",
+   "classes": 4
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/transfer/WirelessItemInput.java",
+   "status": "MATCH",
+   "classes": 4
+  },
+  {
+   "file": "me/profelements/dynatech/items/electric/transfer/WirelessItemOutput.java",
+   "status": "MATCH",
+   "classes": 6
+  },
+  {
+   "file": "me/profelements/dynatech/items/machines/PetalApothecary.java",
+   "status": "MATCH",
+   "classes": 3,
+   "unsupported": [
+    "PRIMITIVE_TYPE"
+   ]
+  },
+  {
+   "file": "me/profelements/dynatech/items/misc/Bee.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/misc/DimensionalHomeDimension.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/misc/ItemBand.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/misc/MobDropItem.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/misc/StarDustMeteor.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/misc/VexGem.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/misc/WitherGolem.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/tools/AngelGem.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/tools/AutoInputUpgrade.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/tools/AutoOutputUpgrade.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/tools/DimensionalHome.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/tools/ElectricalStimulator.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/tools/InventoryFilter.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/tools/LiquidContainerItem.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/items/tools/LiquidTank.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/tools/Scoop.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/items/tools/TesseractBinder.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/listeners/BlockBreakBlockListener.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/listeners/CoalCokeListener.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/listeners/ElectricalStimulatorListener.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/listeners/ExoticGardenIntegrationListener.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/listeners/FluidTankCauldronListener.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/listeners/InventoryFilterListener.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/listeners/LiquidTankCauldronListener.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/listeners/PicnicBasketListener.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/listeners/RegistryListeners.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/listeners/UpgradesListener.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/registries/ItemGroups.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/registries/Items.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/registries/RecipeTypes.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/registries/Recipes.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/registries/Registries.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "me/profelements/dynatech/registries/Registry.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/registries/TypedKey.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/registries/events/RegistryAddEvent.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/registries/events/RegistryFreezeEvent.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/registries/events/RegistryRemoveEvent.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/setup/DynaTechItemsSetup.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/tasks/ItemBandTask.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/utils/ChestMenuUtils.java",
+   "status": "MATCH",
+   "classes": 6
+  },
+  {
+   "file": "me/profelements/dynatech/utils/EnergyUtils.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/utils/EntityCompat.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/utils/EntityTypeCompat.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/utils/HeadUtils.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/utils/ItemWrapper.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/utils/Liquid.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/utils/LiquidRegistry.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/utils/MaterialCompat.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/utils/Recipe.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/utils/RecipeRegistry.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/utils/SoundCompat.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/utils/TagCompat.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "me/profelements/dynatech/utils/TimedRecipe.java",
+   "status": "MATCH",
+   "classes": 1
+  }
+ ]
+}

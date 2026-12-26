@@ -1,0 +1,453 @@
+{
+ "schema": "OB-SF Addon Parity 1",
+ "addon": "networks",
+ "commit": "79d93f9fb4bf9c7c903ecd6fe818affb53d92bcf",
+ "astSha256": "0807698d2372da03649629d949a875d0b5be2040183578e47c756948db2bc808",
+ "jarSha256": "c8aedbfc6df5b80a613532253bf0c4cc81dfa55bba901183b7a6748291cfd26e",
+ "coreJarSha256": "ba24c1eb2a5b148c4387457fa4dcfc710e48b0a9281cf5868715a3fa8807c4fc",
+ "method": "逐檔雙向比對 AST 與 class 檔的字串、數值、靜態常數、呼叫、建構、欄位與陣列寫入、欄位與方法宣告；多出的數值逐一對應編譯器生成規則，無法解釋即為 PARTIAL。不比對運算子、分支方向、欄位讀取與執行順序，不是行為或位元組相同證明",
+ "verdict": "STRUCTURAL_MATCH",
+ "summary": {
+  "files": 85,
+  "match": 85,
+  "partial": 0,
+  "different": 0,
+  "notPackaged": 0,
+  "unmatchedClasses": 0
+ },
+ "unmatched": [],
+ "bundled": {},
+ "files": [
+  {
+   "file": "io/github/sefiraat/networks/NetworkStorage.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/Networks.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/commands/NetworksMain.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/compat/Pdc.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/listeners/ExplosiveToolListener.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/listeners/SyncListener.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/managers/ListenerManager.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/managers/SupportedPluginManager.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/network/GridItemRequest.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/network/NetworkNode.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "io/github/sefiraat/networks/network/NetworkRoot.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "io/github/sefiraat/networks/network/NodeDefinition.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/network/NodeType.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/network/SupportedRecipes.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/network/barrel/BarrelCore.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/network/barrel/BarrelType.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/network/barrel/InfinityBarrel.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/network/barrel/NetworkStorage.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/network/stackcaches/BarrelIdentity.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/network/stackcaches/BlueprintInstance.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/network/stackcaches/CardInstance.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/network/stackcaches/ItemRequest.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/network/stackcaches/ItemStackCache.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/network/stackcaches/QuantumCache.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/NetworkSlimefunItems.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/NetworksItemGroups.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/NetworksSlimefunItemStacks.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/groups/DummyItemGroup.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/network/AdminDebuggable.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/network/NetworkAutoCrafter.java",
+   "status": "MATCH",
+   "classes": 3
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/network/NetworkBestPusher.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/network/NetworkBridge.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/network/NetworkCell.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/network/NetworkControlV.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/network/NetworkControlX.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/network/NetworkController.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/network/NetworkDirectional.java",
+   "status": "MATCH",
+   "classes": 5
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/network/NetworkEncoder.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/network/NetworkExport.java",
+   "status": "MATCH",
+   "classes": 4
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/network/NetworkGrabber.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/network/NetworkGreedyBlock.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/network/NetworkImport.java",
+   "status": "MATCH",
+   "classes": 3
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/network/NetworkMonitor.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/network/NetworkObject.java",
+   "status": "MATCH",
+   "classes": 5
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/network/NetworkPowerDisplay.java",
+   "status": "MATCH",
+   "classes": 3
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/network/NetworkPowerNode.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/network/NetworkPowerOutlet.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/network/NetworkPurger.java",
+   "status": "MATCH",
+   "classes": 4
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/network/NetworkPusher.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/network/NetworkQuantumStorage.java",
+   "status": "MATCH",
+   "classes": 5
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/network/NetworkQuantumWorkbench.java",
+   "status": "MATCH",
+   "classes": 3
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/network/NetworkVacuum.java",
+   "status": "MATCH",
+   "classes": 3
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/network/NetworkVanillaGrabber.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/network/NetworkVanillaPusher.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/network/NetworkWirelessReceiver.java",
+   "status": "MATCH",
+   "classes": 3
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/network/NetworkWirelessTransmitter.java",
+   "status": "MATCH",
+   "classes": 3
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/network/grid/AbstractGrid.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/network/grid/GridCache.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/network/grid/NetworkCraftingGrid.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/network/grid/NetworkGrid.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/tools/CanCooldown.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/tools/CraftingBlueprint.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/tools/NetworkAdminDebugger.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/tools/NetworkCard.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/tools/NetworkConfigurator.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/tools/NetworkCrayon.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/tools/NetworkProbe.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/tools/NetworkRake.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/tools/NetworkRemote.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "io/github/sefiraat/networks/slimefun/tools/NetworkWirelessConfigurator.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "io/github/sefiraat/networks/utils/ColorCompat.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "io/github/sefiraat/networks/utils/HandCompat.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/utils/Keys.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/utils/MaterialCompat.java",
+   "status": "MATCH",
+   "classes": 1,
+   "unsupported": [
+    "ARRAY_TYPE"
+   ]
+  },
+  {
+   "file": "io/github/sefiraat/networks/utils/NetworkUtils.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/utils/ParticleCompat.java",
+   "status": "MATCH",
+   "classes": 1,
+   "unsupported": [
+    "PRIMITIVE_TYPE"
+   ]
+  },
+  {
+   "file": "io/github/sefiraat/networks/utils/StackUtils.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/utils/StringUtils.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/utils/Theme.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/utils/datatypes/DataTypeMethods.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/utils/datatypes/PersistentAmountInstanceType.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/utils/datatypes/PersistentCardInstanceType.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/utils/datatypes/PersistentCraftingBlueprintType.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/utils/datatypes/PersistentQuantumStorageType.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "io/github/sefiraat/networks/utils/datatypes/SerializationUtils.java",
+   "status": "MATCH",
+   "classes": 1
+  }
+ ]
+}

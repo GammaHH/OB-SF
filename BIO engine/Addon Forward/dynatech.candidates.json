@@ -7,41 +7,50 @@
     "layer": "addon",
     "name": "addon",
     "commit": "834e896564b4338145aa50f3315c96302885e50a",
-    "astSha256": "78e55099a5a3e1b0fd55d1d08f3a16edfd674a2955d4131208677242ec6374f8"
+    "astSha256": "f79ebe6a002cd8e0f3ba7f432162a422375dc423a82641b746f1fb1362c4dfbb"
    },
    {
     "layer": "dependency",
     "name": "infinityexpansion",
     "commit": "e20f4d43c61e43e0eba57b8fcfc0cc4df6ff75f6",
-    "astSha256": "f91bd2c1fd67d010e6009ccca40788caaa7b70d9763f2f7d1dfde533370d7823"
+    "astSha256": "515a1e457d4af4e078fe4db114d152d531d8fc2d952941f67e34b2862f9b121d"
    },
    {
     "layer": "library",
     "name": "infinitylib",
     "commit": "dfcdfd12c69bc559486488e9f69f3832be976358",
-    "astSha256": "b46135891f037c9e86c52202203887490e7b2cef44cfbe60c4f07b9952db0b86"
+    "astSha256": "dfd08f5c73d6b27630110371f3e697dd6494bedeba0ec6ae86e2501b02e4dc31"
    },
    {
     "layer": "dependency",
     "name": "exoticgarden",
     "commit": "ff8233cd7f02f56906387c985664fb558d54c5db",
-    "astSha256": "a374c3fef1571047aac717bc7c639df93ce6d8d4d38be08a01788f73c0c2588d"
+    "astSha256": "da29e4604ef4c0039d56f8d65ac6923fcd52e0fcca08ac7f82e9a6d0d06dc127"
    },
    {
     "layer": "core",
     "name": "core",
     "commit": "3d284a62778991708f69274e4830c464e4aa8589",
-    "astSha256": "8c7297d2e22c3dbbf1af10d3fc5cea8ace28b5e02fc67622fd6f31fc3df61ce9"
+    "astSha256": "ef42fc2381b98f19e4be4256c149a92edb4bae2ed4d7c9e2c0c116a1ad777c7b"
    }
   ],
-  "snapshot": {
-   "file": "registry-2026-12-02T14-36-46.458601100Z-a5fac1fa-c4b2-4b0c-a1c5-3e0c95a3b8b6.json",
-   "sha256": "f5d2c16270e97fa689f87cf5c0c037b11fef3d00db264c1393bd00095ea0fb31"
+  "snapshot": null,
+  "bundle": {
+   "directory": "bundle-2026-12-18T15-08-52.278111800Z-dee6e7eb-e639-48cf-8d15-1de02fee7441",
+   "manifestSha256": "237a892fee7258ec566b7c0fbc2e4f69a9a472183118aaf1a119fabc0c2ef689",
+   "registrySha256": "80f08a63402a15a3851f4ce805962a1e8c8d3de850b4c23576ab36e4da6a9867",
+   "instrumentationSha256": "cb2af37d9ae4d410ee6810136fe847123d59b5431139d0445202152f929aee56",
+   "sessionId": "09c3e491-2931-4dc2-8e94-88ad097b61aa",
+   "capturedAt": "2026-12-18T15:08:52.554104300Z",
+   "captureTrigger": "startup-auto",
+   "context": "freezer-false",
+   "coreJarSha256": "ba24c1eb2a5b148c4387457fa4dcfc710e48b0a9281cf5868715a3fa8807c4fc"
   },
   "jar": {
    "commit": "834e896564b4338145aa50f3315c96302885e50a",
    "sha256": "6345697813a811945c422156d85234e815683e2aa052d969b2304407843b5764",
-   "parityEvidenceSha256": "527aabc817727f8fc8376ee590148c4f3f7077fb68418ac497e6e2451872485c"
+   "parityEvidenceSha256": "527aabc817727f8fc8376ee590148c4f3f7077fb68418ac497e6e2451872485c",
+   "structuralParitySha256": "026d8786d913b1cc0a1bbbf043cac0c250afb1a6359a35f06ee3613139b80c8c"
   },
   "providerJars": {
    "InfinityExpansion": "52e426a6297aabcc019c23a1e05ae7477edd12cfb112da7c03d2688a9b3c121b"
@@ -53,9 +62,23 @@
    },
    "parity": {
     "bound": true,
+    "failures": [],
+    "level": "JAR_SOURCE_PARITY_VERIFIED",
+    "notPackaged": [
+     "dev/j3fftw/extrautils/enchants/GlowEnchant.java",
+     "dev/j3fftw/extrautils/interfaces/InventoryBlock.java",
+     "dev/j3fftw/extrautils/objects/DyeItem.java",
+     "dev/j3fftw/extrautils/objects/NonHopperableBlock.java",
+     "dev/j3fftw/extrautils/utils/Constants.java",
+     "dev/j3fftw/extrautils/utils/LoreBuilderDynamic.java",
+     "dev/j3fftw/extrautils/utils/Utils.java"
+    ]
+   },
+   "config": {
+    "bound": true,
     "failures": []
    },
-   "snapshotAddonJar": "快照未記錄附屬 JAR 雜湊，無法證明擷取當時的附屬 JAR；今日 JAR parity 不代表歷史身分或執行證明"
+   "snapshotAddonJar": "匯出包 manifest 記錄了擷取當時的附屬 JAR 雜湊，且與鎖定值相符；registry 本身不含 sessionId 與設定檔雜湊"
   },
   "configReads": {
    "options.disable-dimensionalhome-world": false,
@@ -13307,6 +13330,568 @@
  ],
  "processes": [
   {
+   "machine": null,
+   "recipeType": "slimefun:enhanced_crafting_table",
+   "mechanism": "RECIPE_TYPE_REGISTRATION",
+   "slots": [
+    {
+     "id": "minecraft:stick",
+     "qty": 1
+    },
+    {
+     "id": "minecraft:oak_log",
+     "qty": 1
+    },
+    {
+     "id": "minecraft:stick",
+     "qty": 1
+    },
+    {
+     "id": "minecraft:oak_log",
+     "qty": 1
+    },
+    {
+     "id": "minecraft:redstone_block",
+     "qty": 1
+    },
+    {
+     "id": "minecraft:oak_log",
+     "qty": 1
+    },
+    {
+     "id": "minecraft:stick",
+     "qty": 1
+    },
+    {
+     "id": "minecraft:oak_log",
+     "qty": 1
+    },
+    {
+     "id": "minecraft:stick",
+     "qty": 1
+    }
+   ],
+   "inputs": [
+    {
+     "id": "minecraft:stick",
+     "qty": 4,
+     "consumed": true
+    },
+    {
+     "id": "minecraft:oak_log",
+     "qty": 4,
+     "consumed": true
+    },
+    {
+     "id": "minecraft:redstone_block",
+     "qty": 1,
+     "consumed": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "slimefun:DYNATECH_WOOD_MACHINE_CORE",
+     "qty": 1
+    }
+   ],
+   "matching": "RECIPE_TYPE",
+   "timing": null,
+   "conditions": [
+    "由 slimefun:enhanced_crafting_table 的核心執行裝置處理"
+   ],
+   "source": {
+    "file": "me/profelements/dynatech/registries/Recipes.java",
+    "line": 78
+   },
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "recipeType": "slimefun:enhanced_crafting_table",
+   "mechanism": "RECIPE_TYPE_REGISTRATION",
+   "slots": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "id": "slimefun:DYNATECH_STAINLESS_STEEL_INGOT",
+     "qty": 1
+    },
+    null,
+    {
+     "id": "slimefun:DYNATECH_STAINLESS_STEEL_ROTOR",
+     "qty": 1
+    },
+    {
+     "id": "slimefun:DYNATECH_DEGRADED_WATER_MILL",
+     "qty": 1
+    },
+    {
+     "id": "slimefun:DYNATECH_STAINLESS_STEEL_ROTOR",
+     "qty": 1
+    }
+   ],
+   "inputs": [
+    {
+     "id": "slimefun:DYNATECH_STAINLESS_STEEL_INGOT",
+     "qty": 1,
+     "consumed": true
+    },
+    {
+     "id": "slimefun:DYNATECH_STAINLESS_STEEL_ROTOR",
+     "qty": 2,
+     "consumed": true
+    },
+    {
+     "id": "slimefun:DYNATECH_DEGRADED_WATER_MILL",
+     "qty": 1,
+     "consumed": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "slimefun:DYNATECH_WATER_MILL",
+     "qty": 1
+    }
+   ],
+   "matching": "RECIPE_TYPE",
+   "timing": null,
+   "conditions": [
+    "由 slimefun:enhanced_crafting_table 的核心執行裝置處理"
+   ],
+   "source": {
+    "file": "me/profelements/dynatech/registries/Recipes.java",
+    "line": 236
+   },
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "recipeType": "slimefun:enhanced_crafting_table",
+   "mechanism": "RECIPE_TYPE_REGISTRATION",
+   "slots": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "id": "slimefun:DYNATECH_STAINLESS_STEEL_INGOT",
+     "qty": 1
+    },
+    null,
+    {
+     "id": "slimefun:DYNATECH_STAINLESS_STEEL_ROTOR",
+     "qty": 1
+    },
+    {
+     "id": "slimefun:DYNATECH_DEGRADED_WATER_MILL_2",
+     "qty": 1
+    },
+    {
+     "id": "slimefun:DYNATECH_STAINLESS_STEEL_ROTOR",
+     "qty": 1
+    }
+   ],
+   "inputs": [
+    {
+     "id": "slimefun:DYNATECH_STAINLESS_STEEL_INGOT",
+     "qty": 1,
+     "consumed": true
+    },
+    {
+     "id": "slimefun:DYNATECH_STAINLESS_STEEL_ROTOR",
+     "qty": 2,
+     "consumed": true
+    },
+    {
+     "id": "slimefun:DYNATECH_DEGRADED_WATER_MILL_2",
+     "qty": 1,
+     "consumed": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "slimefun:DYNATECH_WATER_MILL_2",
+     "qty": 1
+    }
+   ],
+   "matching": "RECIPE_TYPE",
+   "timing": null,
+   "conditions": [
+    "由 slimefun:enhanced_crafting_table 的核心執行裝置處理"
+   ],
+   "source": {
+    "file": "me/profelements/dynatech/registries/Recipes.java",
+    "line": 264
+   },
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "recipeType": "slimefun:enhanced_crafting_table",
+   "mechanism": "RECIPE_TYPE_REGISTRATION",
+   "slots": [
+    null,
+    {
+     "id": "minecraft:iron_ingot",
+     "qty": 1
+    },
+    null,
+    {
+     "id": "minecraft:iron_ingot",
+     "qty": 1
+    },
+    {
+     "id": "slimefun:DYNATECH_DEGRADED_WIND_MILL",
+     "qty": 1
+    },
+    {
+     "id": "minecraft:iron_ingot",
+     "qty": 1
+    },
+    {
+     "id": "minecraft:iron_block",
+     "qty": 1
+    },
+    {
+     "id": "minecraft:iron_ingot",
+     "qty": 1
+    },
+    {
+     "id": "minecraft:iron_block",
+     "qty": 1
+    }
+   ],
+   "inputs": [
+    {
+     "id": "minecraft:iron_ingot",
+     "qty": 4,
+     "consumed": true
+    },
+    {
+     "id": "slimefun:DYNATECH_DEGRADED_WIND_MILL",
+     "qty": 1,
+     "consumed": true
+    },
+    {
+     "id": "minecraft:iron_block",
+     "qty": 2,
+     "consumed": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "slimefun:DYNATECH_WIND_MILL",
+     "qty": 1
+    }
+   ],
+   "matching": "RECIPE_TYPE",
+   "timing": null,
+   "conditions": [
+    "由 slimefun:enhanced_crafting_table 的核心執行裝置處理"
+   ],
+   "source": {
+    "file": "me/profelements/dynatech/registries/Recipes.java",
+    "line": 291
+   },
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "recipeType": "slimefun:enhanced_crafting_table",
+   "mechanism": "RECIPE_TYPE_REGISTRATION",
+   "slots": [
+    null,
+    {
+     "id": "minecraft:iron_ingot",
+     "qty": 1
+    },
+    null,
+    {
+     "id": "minecraft:iron_ingot",
+     "qty": 1
+    },
+    {
+     "id": "slimefun:DYNATECH_DEGRADED_WIND_MILL_2",
+     "qty": 1
+    },
+    {
+     "id": "minecraft:iron_ingot",
+     "qty": 1
+    },
+    {
+     "id": "minecraft:iron_block",
+     "qty": 1
+    },
+    {
+     "id": "minecraft:iron_ingot",
+     "qty": 1
+    },
+    {
+     "id": "minecraft:iron_block",
+     "qty": 1
+    }
+   ],
+   "inputs": [
+    {
+     "id": "minecraft:iron_ingot",
+     "qty": 4,
+     "consumed": true
+    },
+    {
+     "id": "slimefun:DYNATECH_DEGRADED_WIND_MILL_2",
+     "qty": 1,
+     "consumed": true
+    },
+    {
+     "id": "minecraft:iron_block",
+     "qty": 2,
+     "consumed": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "slimefun:DYNATECH_WIND_MILL_2",
+     "qty": 1
+    }
+   ],
+   "matching": "RECIPE_TYPE",
+   "timing": null,
+   "conditions": [
+    "由 slimefun:enhanced_crafting_table 的核心執行裝置處理"
+   ],
+   "source": {
+    "file": "me/profelements/dynatech/registries/Recipes.java",
+    "line": 317
+   },
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "recipeType": "slimefun:magic_workbench",
+   "mechanism": "RECIPE_TYPE_REGISTRATION",
+   "slots": [
+    {
+     "id": "slimefun:MAGIC_LUMP_1",
+     "qty": 1
+    },
+    {
+     "id": "minecraft:end_stone",
+     "qty": 1
+    },
+    {
+     "id": "slimefun:MAGIC_LUMP_1",
+     "qty": 1
+    },
+    {
+     "id": "minecraft:chorus_fruit",
+     "qty": 1
+    },
+    {
+     "id": "slimefun:DYNATECH_DEGRADED_EGG_MILL",
+     "qty": 1
+    },
+    {
+     "id": "minecraft:chorus_fruit",
+     "qty": 1
+    },
+    {
+     "id": "slimefun:MAGIC_LUMP_1",
+     "qty": 1
+    },
+    {
+     "id": "minecraft:end_stone",
+     "qty": 1
+    },
+    {
+     "id": "slimefun:MAGIC_LUMP_1",
+     "qty": 1
+    }
+   ],
+   "inputs": [
+    {
+     "id": "slimefun:MAGIC_LUMP_1",
+     "qty": 4,
+     "consumed": true
+    },
+    {
+     "id": "minecraft:end_stone",
+     "qty": 2,
+     "consumed": true
+    },
+    {
+     "id": "minecraft:chorus_fruit",
+     "qty": 2,
+     "consumed": true
+    },
+    {
+     "id": "slimefun:DYNATECH_DEGRADED_EGG_MILL",
+     "qty": 1,
+     "consumed": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "slimefun:DYNATECH_EGG_MILL",
+     "qty": 1
+    }
+   ],
+   "matching": "RECIPE_TYPE",
+   "timing": null,
+   "conditions": [
+    "由 slimefun:magic_workbench 的核心執行裝置處理"
+   ],
+   "source": {
+    "file": "me/profelements/dynatech/registries/Recipes.java",
+    "line": 341
+   },
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "recipeType": "slimefun:magic_workbench",
+   "mechanism": "RECIPE_TYPE_REGISTRATION",
+   "slots": [
+    {
+     "id": "slimefun:MAGIC_LUMP_1",
+     "qty": 1
+    },
+    {
+     "id": "minecraft:end_stone",
+     "qty": 1
+    },
+    {
+     "id": "slimefun:MAGIC_LUMP_1",
+     "qty": 1
+    },
+    {
+     "id": "minecraft:chorus_fruit",
+     "qty": 1
+    },
+    {
+     "id": "slimefun:DYNATECH_DEGRADED_EGG_MILL_2",
+     "qty": 1
+    },
+    {
+     "id": "minecraft:chorus_fruit",
+     "qty": 1
+    },
+    {
+     "id": "slimefun:MAGIC_LUMP_1",
+     "qty": 1
+    },
+    {
+     "id": "minecraft:end_stone",
+     "qty": 1
+    },
+    {
+     "id": "slimefun:MAGIC_LUMP_1",
+     "qty": 1
+    }
+   ],
+   "inputs": [
+    {
+     "id": "slimefun:MAGIC_LUMP_1",
+     "qty": 4,
+     "consumed": true
+    },
+    {
+     "id": "minecraft:end_stone",
+     "qty": 2,
+     "consumed": true
+    },
+    {
+     "id": "minecraft:chorus_fruit",
+     "qty": 2,
+     "consumed": true
+    },
+    {
+     "id": "slimefun:DYNATECH_DEGRADED_EGG_MILL_2",
+     "qty": 1,
+     "consumed": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "slimefun:DYNATECH_EGG_MILL_2",
+     "qty": 1
+    }
+   ],
+   "matching": "RECIPE_TYPE",
+   "timing": null,
+   "conditions": [
+    "由 slimefun:magic_workbench 的核心執行裝置處理"
+   ],
+   "source": {
+    "file": "me/profelements/dynatech/registries/Recipes.java",
+    "line": 365
+   },
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": "slimefun:DYNATECH_COAL_COKE_OVEN",
+   "mechanism": "MULTIBLOCK_PROCESS",
+   "inputs": [
+    {
+     "id": "minecraft:charcoal",
+     "qty": 1,
+     "consumed": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "minecraft:coal",
+     "qty": 1
+    }
+   ],
+   "timing": {
+    "ticks": 160
+   },
+   "matching": "CONTAINER_CONTAINS_FIRST_MATCH",
+   "conditions": [
+    "多方塊結構有效",
+    "輸入與輸出容器各一"
+   ],
+   "source": {
+    "file": "me/profelements/dynatech/registries/Recipes.java",
+    "line": 404
+   },
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
    "machine": "slimefun:DYNATECH_COAL_COKE_OVEN",
    "mechanism": "MULTIBLOCK_PROCESS",
    "inputs": [
@@ -13333,6 +13918,213 @@
    "source": {
     "file": "me/profelements/dynatech/registries/Recipes.java",
     "line": 423
+   },
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "recipeType": "slimefun:magic_workbench",
+   "mechanism": "RECIPE_TYPE_REGISTRATION",
+   "slots": [
+    null,
+    {
+     "id": "slimefun:SYNTHETIC_SAPPHIRE",
+     "qty": 1
+    },
+    null,
+    {
+     "id": "minecraft:phantom_membrane",
+     "qty": 1
+    },
+    {
+     "id": "slimefun:MAGIC_LUMP_3",
+     "qty": 1
+    },
+    {
+     "id": "minecraft:phantom_membrane",
+     "qty": 1
+    },
+    {
+     "id": "slimefun:DYNATECH_STAR_DUST",
+     "qty": 1
+    },
+    {
+     "id": "slimefun:DYNATECH_STAR_DUST",
+     "qty": 1
+    },
+    {
+     "id": "slimefun:DYNATECH_STAR_DUST",
+     "qty": 1
+    }
+   ],
+   "inputs": [
+    {
+     "id": "slimefun:SYNTHETIC_SAPPHIRE",
+     "qty": 1,
+     "consumed": true
+    },
+    {
+     "id": "minecraft:phantom_membrane",
+     "qty": 2,
+     "consumed": true
+    },
+    {
+     "id": "slimefun:MAGIC_LUMP_3",
+     "qty": 1,
+     "consumed": true
+    },
+    {
+     "id": "slimefun:DYNATECH_STAR_DUST",
+     "qty": 3,
+     "consumed": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "slimefun:DYNATECH_VEX_GEM",
+     "qty": 1
+    }
+   ],
+   "matching": "RECIPE_TYPE",
+   "timing": null,
+   "conditions": [
+    "由 slimefun:magic_workbench 的核心執行裝置處理"
+   ],
+   "source": {
+    "file": "me/profelements/dynatech/registries/Recipes.java",
+    "line": 485
+   },
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": null,
+   "recipeType": "slimefun:enhanced_crafting_table",
+   "mechanism": "RECIPE_TYPE_REGISTRATION",
+   "slots": [
+    {
+     "id": "slimefun:STEEL_PLATE",
+     "qty": 1
+    },
+    {
+     "id": "slimefun:DYNATECH_END_GROWTH_CHAMBER",
+     "qty": 1
+    },
+    {
+     "id": "slimefun:STEEL_PLATE",
+     "qty": 1
+    },
+    {
+     "id": "minecraft:purpur_pillar",
+     "qty": 1
+    },
+    {
+     "id": "minecraft:purple_stained_glass",
+     "qty": 1
+    },
+    {
+     "id": "minecraft:end_stone_bricks",
+     "qty": 1
+    },
+    {
+     "id": "slimefun:STEEL_PLATE",
+     "qty": 1
+    },
+    {
+     "id": "slimefun:DYNATECH_END_GROWTH_CHAMBER",
+     "qty": 1
+    },
+    {
+     "id": "slimefun:STEEL_PLATE",
+     "qty": 1
+    }
+   ],
+   "inputs": [
+    {
+     "id": "slimefun:STEEL_PLATE",
+     "qty": 4,
+     "consumed": true
+    },
+    {
+     "id": "slimefun:DYNATECH_END_GROWTH_CHAMBER",
+     "qty": 2,
+     "consumed": true
+    },
+    {
+     "id": "minecraft:purpur_pillar",
+     "qty": 1,
+     "consumed": true
+    },
+    {
+     "id": "minecraft:purple_stained_glass",
+     "qty": 1,
+     "consumed": true
+    },
+    {
+     "id": "minecraft:end_stone_bricks",
+     "qty": 1,
+     "consumed": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "slimefun:DYNATECH_END_GROWTH_CHAMBER",
+     "qty": 1
+    }
+   ],
+   "matching": "RECIPE_TYPE",
+   "timing": null,
+   "conditions": [
+    "由 slimefun:enhanced_crafting_table 的核心執行裝置處理"
+   ],
+   "source": {
+    "file": "me/profelements/dynatech/registries/Recipes.java",
+    "line": 718
+   },
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": "slimefun:DYNATECH_PETAL_APOTHECARY",
+   "mechanism": "DROPPED_ITEM_CRAFT",
+   "inputs": [
+    {
+     "id": "minecraft:bone",
+     "qty": 1,
+     "consumed": true
+    },
+    {
+     "id": "minecraft:wheat_seeds",
+     "qty": 1,
+     "consumed": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "minecraft:wheat",
+     "qty": 1
+    }
+   ],
+   "timing": null,
+   "matching": "EXACT_STACKS_UNORDERED",
+   "conditions": [
+    "花藥台方塊可讀到水位，每次合成水位減一",
+    "掉落物逐一吸入，堆疊與數量須完全相符",
+    "登錄鍵為實驗配方"
+   ],
+   "source": {
+    "file": "me/profelements/dynatech/registries/Recipes.java",
+    "line": 914
    },
    "evidence": [
     "SOURCE_VERIFIED",
@@ -14829,775 +15621,6 @@
    "source": {
     "file": "me/profelements/dynatech/registries/Recipes.java",
     "line": 52
-   },
-   "evidence": [
-    "SOURCE_VERIFIED",
-    "JAR_SOURCE_PARITY_VERIFIED"
-   ],
-   "execution": "NOT_VERIFIED"
-  },
-  {
-   "machine": null,
-   "recipeType": "slimefun:enhanced_crafting_table",
-   "mechanism": "RECIPE_TYPE_REGISTRATION",
-   "slots": [
-    {
-     "id": "minecraft:stick",
-     "qty": 1
-    },
-    {
-     "id": "minecraft:oak_log",
-     "qty": 1
-    },
-    {
-     "id": "minecraft:stick",
-     "qty": 1
-    },
-    {
-     "id": "minecraft:oak_log",
-     "qty": 1
-    },
-    {
-     "id": "minecraft:redstone_block",
-     "qty": 1
-    },
-    {
-     "id": "minecraft:oak_log",
-     "qty": 1
-    },
-    {
-     "id": "minecraft:stick",
-     "qty": 1
-    },
-    {
-     "id": "minecraft:oak_log",
-     "qty": 1
-    },
-    {
-     "id": "minecraft:stick",
-     "qty": 1
-    }
-   ],
-   "inputs": [
-    {
-     "id": "minecraft:stick",
-     "qty": 4,
-     "consumed": true
-    },
-    {
-     "id": "minecraft:oak_log",
-     "qty": 4,
-     "consumed": true
-    },
-    {
-     "id": "minecraft:redstone_block",
-     "qty": 1,
-     "consumed": true
-    }
-   ],
-   "outputs": [
-    {
-     "id": "slimefun:DYNATECH_WOOD_MACHINE_CORE",
-     "qty": 1
-    }
-   ],
-   "matching": "RECIPE_TYPE",
-   "timing": null,
-   "conditions": [
-    "由 slimefun:enhanced_crafting_table 的核心執行裝置處理"
-   ],
-   "source": {
-    "file": "me/profelements/dynatech/registries/Recipes.java",
-    "line": 78
-   },
-   "evidence": [
-    "SOURCE_VERIFIED",
-    "JAR_SOURCE_PARITY_VERIFIED"
-   ],
-   "execution": "NOT_VERIFIED"
-  },
-  {
-   "machine": null,
-   "recipeType": "slimefun:enhanced_crafting_table",
-   "mechanism": "RECIPE_TYPE_REGISTRATION",
-   "slots": [
-    null,
-    null,
-    null,
-    null,
-    {
-     "id": "slimefun:DYNATECH_STAINLESS_STEEL_INGOT",
-     "qty": 1
-    },
-    null,
-    {
-     "id": "slimefun:DYNATECH_STAINLESS_STEEL_ROTOR",
-     "qty": 1
-    },
-    {
-     "id": "slimefun:DYNATECH_DEGRADED_WATER_MILL",
-     "qty": 1
-    },
-    {
-     "id": "slimefun:DYNATECH_STAINLESS_STEEL_ROTOR",
-     "qty": 1
-    }
-   ],
-   "inputs": [
-    {
-     "id": "slimefun:DYNATECH_STAINLESS_STEEL_INGOT",
-     "qty": 1,
-     "consumed": true
-    },
-    {
-     "id": "slimefun:DYNATECH_STAINLESS_STEEL_ROTOR",
-     "qty": 2,
-     "consumed": true
-    },
-    {
-     "id": "slimefun:DYNATECH_DEGRADED_WATER_MILL",
-     "qty": 1,
-     "consumed": true
-    }
-   ],
-   "outputs": [
-    {
-     "id": "slimefun:DYNATECH_WATER_MILL",
-     "qty": 1
-    }
-   ],
-   "matching": "RECIPE_TYPE",
-   "timing": null,
-   "conditions": [
-    "由 slimefun:enhanced_crafting_table 的核心執行裝置處理"
-   ],
-   "source": {
-    "file": "me/profelements/dynatech/registries/Recipes.java",
-    "line": 236
-   },
-   "evidence": [
-    "SOURCE_VERIFIED",
-    "JAR_SOURCE_PARITY_VERIFIED"
-   ],
-   "execution": "NOT_VERIFIED"
-  },
-  {
-   "machine": null,
-   "recipeType": "slimefun:enhanced_crafting_table",
-   "mechanism": "RECIPE_TYPE_REGISTRATION",
-   "slots": [
-    null,
-    null,
-    null,
-    null,
-    {
-     "id": "slimefun:DYNATECH_STAINLESS_STEEL_INGOT",
-     "qty": 1
-    },
-    null,
-    {
-     "id": "slimefun:DYNATECH_STAINLESS_STEEL_ROTOR",
-     "qty": 1
-    },
-    {
-     "id": "slimefun:DYNATECH_DEGRADED_WATER_MILL_2",
-     "qty": 1
-    },
-    {
-     "id": "slimefun:DYNATECH_STAINLESS_STEEL_ROTOR",
-     "qty": 1
-    }
-   ],
-   "inputs": [
-    {
-     "id": "slimefun:DYNATECH_STAINLESS_STEEL_INGOT",
-     "qty": 1,
-     "consumed": true
-    },
-    {
-     "id": "slimefun:DYNATECH_STAINLESS_STEEL_ROTOR",
-     "qty": 2,
-     "consumed": true
-    },
-    {
-     "id": "slimefun:DYNATECH_DEGRADED_WATER_MILL_2",
-     "qty": 1,
-     "consumed": true
-    }
-   ],
-   "outputs": [
-    {
-     "id": "slimefun:DYNATECH_WATER_MILL_2",
-     "qty": 1
-    }
-   ],
-   "matching": "RECIPE_TYPE",
-   "timing": null,
-   "conditions": [
-    "由 slimefun:enhanced_crafting_table 的核心執行裝置處理"
-   ],
-   "source": {
-    "file": "me/profelements/dynatech/registries/Recipes.java",
-    "line": 264
-   },
-   "evidence": [
-    "SOURCE_VERIFIED",
-    "JAR_SOURCE_PARITY_VERIFIED"
-   ],
-   "execution": "NOT_VERIFIED"
-  },
-  {
-   "machine": null,
-   "recipeType": "slimefun:enhanced_crafting_table",
-   "mechanism": "RECIPE_TYPE_REGISTRATION",
-   "slots": [
-    null,
-    {
-     "id": "minecraft:iron_ingot",
-     "qty": 1
-    },
-    null,
-    {
-     "id": "minecraft:iron_ingot",
-     "qty": 1
-    },
-    {
-     "id": "slimefun:DYNATECH_DEGRADED_WIND_MILL",
-     "qty": 1
-    },
-    {
-     "id": "minecraft:iron_ingot",
-     "qty": 1
-    },
-    {
-     "id": "minecraft:iron_block",
-     "qty": 1
-    },
-    {
-     "id": "minecraft:iron_ingot",
-     "qty": 1
-    },
-    {
-     "id": "minecraft:iron_block",
-     "qty": 1
-    }
-   ],
-   "inputs": [
-    {
-     "id": "minecraft:iron_ingot",
-     "qty": 4,
-     "consumed": true
-    },
-    {
-     "id": "slimefun:DYNATECH_DEGRADED_WIND_MILL",
-     "qty": 1,
-     "consumed": true
-    },
-    {
-     "id": "minecraft:iron_block",
-     "qty": 2,
-     "consumed": true
-    }
-   ],
-   "outputs": [
-    {
-     "id": "slimefun:DYNATECH_WIND_MILL",
-     "qty": 1
-    }
-   ],
-   "matching": "RECIPE_TYPE",
-   "timing": null,
-   "conditions": [
-    "由 slimefun:enhanced_crafting_table 的核心執行裝置處理"
-   ],
-   "source": {
-    "file": "me/profelements/dynatech/registries/Recipes.java",
-    "line": 291
-   },
-   "evidence": [
-    "SOURCE_VERIFIED",
-    "JAR_SOURCE_PARITY_VERIFIED"
-   ],
-   "execution": "NOT_VERIFIED"
-  },
-  {
-   "machine": null,
-   "recipeType": "slimefun:enhanced_crafting_table",
-   "mechanism": "RECIPE_TYPE_REGISTRATION",
-   "slots": [
-    null,
-    {
-     "id": "minecraft:iron_ingot",
-     "qty": 1
-    },
-    null,
-    {
-     "id": "minecraft:iron_ingot",
-     "qty": 1
-    },
-    {
-     "id": "slimefun:DYNATECH_DEGRADED_WIND_MILL_2",
-     "qty": 1
-    },
-    {
-     "id": "minecraft:iron_ingot",
-     "qty": 1
-    },
-    {
-     "id": "minecraft:iron_block",
-     "qty": 1
-    },
-    {
-     "id": "minecraft:iron_ingot",
-     "qty": 1
-    },
-    {
-     "id": "minecraft:iron_block",
-     "qty": 1
-    }
-   ],
-   "inputs": [
-    {
-     "id": "minecraft:iron_ingot",
-     "qty": 4,
-     "consumed": true
-    },
-    {
-     "id": "slimefun:DYNATECH_DEGRADED_WIND_MILL_2",
-     "qty": 1,
-     "consumed": true
-    },
-    {
-     "id": "minecraft:iron_block",
-     "qty": 2,
-     "consumed": true
-    }
-   ],
-   "outputs": [
-    {
-     "id": "slimefun:DYNATECH_WIND_MILL_2",
-     "qty": 1
-    }
-   ],
-   "matching": "RECIPE_TYPE",
-   "timing": null,
-   "conditions": [
-    "由 slimefun:enhanced_crafting_table 的核心執行裝置處理"
-   ],
-   "source": {
-    "file": "me/profelements/dynatech/registries/Recipes.java",
-    "line": 317
-   },
-   "evidence": [
-    "SOURCE_VERIFIED",
-    "JAR_SOURCE_PARITY_VERIFIED"
-   ],
-   "execution": "NOT_VERIFIED"
-  },
-  {
-   "machine": null,
-   "recipeType": "slimefun:magic_workbench",
-   "mechanism": "RECIPE_TYPE_REGISTRATION",
-   "slots": [
-    {
-     "id": "slimefun:MAGIC_LUMP_1",
-     "qty": 1
-    },
-    {
-     "id": "minecraft:end_stone",
-     "qty": 1
-    },
-    {
-     "id": "slimefun:MAGIC_LUMP_1",
-     "qty": 1
-    },
-    {
-     "id": "minecraft:chorus_fruit",
-     "qty": 1
-    },
-    {
-     "id": "slimefun:DYNATECH_DEGRADED_EGG_MILL",
-     "qty": 1
-    },
-    {
-     "id": "minecraft:chorus_fruit",
-     "qty": 1
-    },
-    {
-     "id": "slimefun:MAGIC_LUMP_1",
-     "qty": 1
-    },
-    {
-     "id": "minecraft:end_stone",
-     "qty": 1
-    },
-    {
-     "id": "slimefun:MAGIC_LUMP_1",
-     "qty": 1
-    }
-   ],
-   "inputs": [
-    {
-     "id": "slimefun:MAGIC_LUMP_1",
-     "qty": 4,
-     "consumed": true
-    },
-    {
-     "id": "minecraft:end_stone",
-     "qty": 2,
-     "consumed": true
-    },
-    {
-     "id": "minecraft:chorus_fruit",
-     "qty": 2,
-     "consumed": true
-    },
-    {
-     "id": "slimefun:DYNATECH_DEGRADED_EGG_MILL",
-     "qty": 1,
-     "consumed": true
-    }
-   ],
-   "outputs": [
-    {
-     "id": "slimefun:DYNATECH_EGG_MILL",
-     "qty": 1
-    }
-   ],
-   "matching": "RECIPE_TYPE",
-   "timing": null,
-   "conditions": [
-    "由 slimefun:magic_workbench 的核心執行裝置處理"
-   ],
-   "source": {
-    "file": "me/profelements/dynatech/registries/Recipes.java",
-    "line": 341
-   },
-   "evidence": [
-    "SOURCE_VERIFIED",
-    "JAR_SOURCE_PARITY_VERIFIED"
-   ],
-   "execution": "NOT_VERIFIED"
-  },
-  {
-   "machine": null,
-   "recipeType": "slimefun:magic_workbench",
-   "mechanism": "RECIPE_TYPE_REGISTRATION",
-   "slots": [
-    {
-     "id": "slimefun:MAGIC_LUMP_1",
-     "qty": 1
-    },
-    {
-     "id": "minecraft:end_stone",
-     "qty": 1
-    },
-    {
-     "id": "slimefun:MAGIC_LUMP_1",
-     "qty": 1
-    },
-    {
-     "id": "minecraft:chorus_fruit",
-     "qty": 1
-    },
-    {
-     "id": "slimefun:DYNATECH_DEGRADED_EGG_MILL_2",
-     "qty": 1
-    },
-    {
-     "id": "minecraft:chorus_fruit",
-     "qty": 1
-    },
-    {
-     "id": "slimefun:MAGIC_LUMP_1",
-     "qty": 1
-    },
-    {
-     "id": "minecraft:end_stone",
-     "qty": 1
-    },
-    {
-     "id": "slimefun:MAGIC_LUMP_1",
-     "qty": 1
-    }
-   ],
-   "inputs": [
-    {
-     "id": "slimefun:MAGIC_LUMP_1",
-     "qty": 4,
-     "consumed": true
-    },
-    {
-     "id": "minecraft:end_stone",
-     "qty": 2,
-     "consumed": true
-    },
-    {
-     "id": "minecraft:chorus_fruit",
-     "qty": 2,
-     "consumed": true
-    },
-    {
-     "id": "slimefun:DYNATECH_DEGRADED_EGG_MILL_2",
-     "qty": 1,
-     "consumed": true
-    }
-   ],
-   "outputs": [
-    {
-     "id": "slimefun:DYNATECH_EGG_MILL_2",
-     "qty": 1
-    }
-   ],
-   "matching": "RECIPE_TYPE",
-   "timing": null,
-   "conditions": [
-    "由 slimefun:magic_workbench 的核心執行裝置處理"
-   ],
-   "source": {
-    "file": "me/profelements/dynatech/registries/Recipes.java",
-    "line": 365
-   },
-   "evidence": [
-    "SOURCE_VERIFIED",
-    "JAR_SOURCE_PARITY_VERIFIED"
-   ],
-   "execution": "NOT_VERIFIED"
-  },
-  {
-   "machine": "slimefun:DYNATECH_COAL_COKE_OVEN",
-   "mechanism": "MULTIBLOCK_PROCESS",
-   "inputs": [
-    {
-     "id": "minecraft:charcoal",
-     "qty": 1,
-     "consumed": true
-    }
-   ],
-   "outputs": [
-    {
-     "id": "minecraft:coal",
-     "qty": 1
-    }
-   ],
-   "timing": {
-    "ticks": 160
-   },
-   "matching": "CONTAINER_CONTAINS_FIRST_MATCH",
-   "conditions": [
-    "多方塊結構有效",
-    "輸入與輸出容器各一"
-   ],
-   "source": {
-    "file": "me/profelements/dynatech/registries/Recipes.java",
-    "line": 404
-   },
-   "evidence": [
-    "SOURCE_VERIFIED",
-    "JAR_SOURCE_PARITY_VERIFIED"
-   ],
-   "execution": "NOT_VERIFIED"
-  },
-  {
-   "machine": null,
-   "recipeType": "slimefun:magic_workbench",
-   "mechanism": "RECIPE_TYPE_REGISTRATION",
-   "slots": [
-    null,
-    {
-     "id": "slimefun:SYNTHETIC_SAPPHIRE",
-     "qty": 1
-    },
-    null,
-    {
-     "id": "minecraft:phantom_membrane",
-     "qty": 1
-    },
-    {
-     "id": "slimefun:MAGIC_LUMP_3",
-     "qty": 1
-    },
-    {
-     "id": "minecraft:phantom_membrane",
-     "qty": 1
-    },
-    {
-     "id": "slimefun:DYNATECH_STAR_DUST",
-     "qty": 1
-    },
-    {
-     "id": "slimefun:DYNATECH_STAR_DUST",
-     "qty": 1
-    },
-    {
-     "id": "slimefun:DYNATECH_STAR_DUST",
-     "qty": 1
-    }
-   ],
-   "inputs": [
-    {
-     "id": "slimefun:SYNTHETIC_SAPPHIRE",
-     "qty": 1,
-     "consumed": true
-    },
-    {
-     "id": "minecraft:phantom_membrane",
-     "qty": 2,
-     "consumed": true
-    },
-    {
-     "id": "slimefun:MAGIC_LUMP_3",
-     "qty": 1,
-     "consumed": true
-    },
-    {
-     "id": "slimefun:DYNATECH_STAR_DUST",
-     "qty": 3,
-     "consumed": true
-    }
-   ],
-   "outputs": [
-    {
-     "id": "slimefun:DYNATECH_VEX_GEM",
-     "qty": 1
-    }
-   ],
-   "matching": "RECIPE_TYPE",
-   "timing": null,
-   "conditions": [
-    "由 slimefun:magic_workbench 的核心執行裝置處理"
-   ],
-   "source": {
-    "file": "me/profelements/dynatech/registries/Recipes.java",
-    "line": 485
-   },
-   "evidence": [
-    "SOURCE_VERIFIED",
-    "JAR_SOURCE_PARITY_VERIFIED"
-   ],
-   "execution": "NOT_VERIFIED"
-  },
-  {
-   "machine": null,
-   "recipeType": "slimefun:enhanced_crafting_table",
-   "mechanism": "RECIPE_TYPE_REGISTRATION",
-   "slots": [
-    {
-     "id": "slimefun:STEEL_PLATE",
-     "qty": 1
-    },
-    {
-     "id": "slimefun:DYNATECH_END_GROWTH_CHAMBER",
-     "qty": 1
-    },
-    {
-     "id": "slimefun:STEEL_PLATE",
-     "qty": 1
-    },
-    {
-     "id": "minecraft:purpur_pillar",
-     "qty": 1
-    },
-    {
-     "id": "minecraft:purple_stained_glass",
-     "qty": 1
-    },
-    {
-     "id": "minecraft:end_stone_bricks",
-     "qty": 1
-    },
-    {
-     "id": "slimefun:STEEL_PLATE",
-     "qty": 1
-    },
-    {
-     "id": "slimefun:DYNATECH_END_GROWTH_CHAMBER",
-     "qty": 1
-    },
-    {
-     "id": "slimefun:STEEL_PLATE",
-     "qty": 1
-    }
-   ],
-   "inputs": [
-    {
-     "id": "slimefun:STEEL_PLATE",
-     "qty": 4,
-     "consumed": true
-    },
-    {
-     "id": "slimefun:DYNATECH_END_GROWTH_CHAMBER",
-     "qty": 2,
-     "consumed": true
-    },
-    {
-     "id": "minecraft:purpur_pillar",
-     "qty": 1,
-     "consumed": true
-    },
-    {
-     "id": "minecraft:purple_stained_glass",
-     "qty": 1,
-     "consumed": true
-    },
-    {
-     "id": "minecraft:end_stone_bricks",
-     "qty": 1,
-     "consumed": true
-    }
-   ],
-   "outputs": [
-    {
-     "id": "slimefun:DYNATECH_END_GROWTH_CHAMBER",
-     "qty": 1
-    }
-   ],
-   "matching": "RECIPE_TYPE",
-   "timing": null,
-   "conditions": [
-    "由 slimefun:enhanced_crafting_table 的核心執行裝置處理"
-   ],
-   "source": {
-    "file": "me/profelements/dynatech/registries/Recipes.java",
-    "line": 718
-   },
-   "evidence": [
-    "SOURCE_VERIFIED",
-    "JAR_SOURCE_PARITY_VERIFIED"
-   ],
-   "execution": "NOT_VERIFIED"
-  },
-  {
-   "machine": "slimefun:DYNATECH_PETAL_APOTHECARY",
-   "mechanism": "DROPPED_ITEM_CRAFT",
-   "inputs": [
-    {
-     "id": "minecraft:bone",
-     "qty": 1,
-     "consumed": true
-    },
-    {
-     "id": "minecraft:wheat_seeds",
-     "qty": 1,
-     "consumed": true
-    }
-   ],
-   "outputs": [
-    {
-     "id": "minecraft:wheat",
-     "qty": 1
-    }
-   ],
-   "timing": null,
-   "matching": "EXACT_STACKS_UNORDERED",
-   "conditions": [
-    "花藥台方塊可讀到水位，每次合成水位減一",
-    "掉落物逐一吸入，堆疊與數量須完全相符",
-    "登錄鍵為實驗配方"
-   ],
-   "source": {
-    "file": "me/profelements/dynatech/registries/Recipes.java",
-    "line": 914
    },
    "evidence": [
     "SOURCE_VERIFIED",
@@ -32602,18 +32625,6 @@
    ],
    "outputs": [
     {
-     "id": "slimefun:DYNATECH_LIVINGROCK",
-     "qty": 1,
-     "weight": 1,
-     "probability": 0.058823529411764705
-    },
-    {
-     "id": "slimefun:DYNATECH_LIVINGWOOD",
-     "qty": 1,
-     "weight": 1,
-     "probability": 0.058823529411764705
-    },
-    {
      "id": "minecraft:coal_ore",
      "qty": 1,
      "weight": 3,
@@ -32654,42 +32665,18 @@
      "qty": 1,
      "weight": 1,
      "probability": 0.058823529411764705
-    }
-   ],
-   "timing": {
-    "everyDynaTechTicks": 10
-   },
-   "matching": "ADJACENT_BLOCK",
-   "source": {
-    "file": "me/profelements/dynatech/setup/DynaTechItemsSetup.java",
-    "line": 343
-   },
-   "evidence": [
-    "SOURCE_VERIFIED",
-    "JAR_SOURCE_PARITY_VERIFIED"
-   ],
-   "execution": "NOT_VERIFIED"
-  },
-  {
-   "machine": "slimefun:DYNATECH_ORECHID",
-   "energyPerTick": 1024,
-   "conditions": [
-    "相鄰方塊；每次轉換扣一次電力"
-   ],
-   "mechanism": "BLOCK_TRANSFORM",
-   "inputs": [
+    },
     {
-     "id": "minecraft:dark_oak_log",
+     "id": "slimefun:DYNATECH_LIVINGROCK",
      "qty": 1,
-     "consumed": true
-    }
-   ],
-   "outputs": [
+     "weight": 1,
+     "probability": 0.058823529411764705
+    },
     {
      "id": "slimefun:DYNATECH_LIVINGWOOD",
      "qty": 1,
      "weight": 1,
-     "probability": 1
+     "probability": 0.058823529411764705
     }
    ],
    "timing": {
@@ -32750,6 +32737,42 @@
      "qty": 1,
      "weight": 5,
      "probability": 0.2631578947368421
+    }
+   ],
+   "timing": {
+    "everyDynaTechTicks": 10
+   },
+   "matching": "ADJACENT_BLOCK",
+   "source": {
+    "file": "me/profelements/dynatech/setup/DynaTechItemsSetup.java",
+    "line": 343
+   },
+   "evidence": [
+    "SOURCE_VERIFIED",
+    "JAR_SOURCE_PARITY_VERIFIED"
+   ],
+   "execution": "NOT_VERIFIED"
+  },
+  {
+   "machine": "slimefun:DYNATECH_ORECHID",
+   "energyPerTick": 1024,
+   "conditions": [
+    "相鄰方塊；每次轉換扣一次電力"
+   ],
+   "mechanism": "BLOCK_TRANSFORM",
+   "inputs": [
+    {
+     "id": "minecraft:dark_oak_log",
+     "qty": 1,
+     "consumed": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "slimefun:DYNATECH_LIVINGWOOD",
+     "qty": 1,
+     "weight": 1,
+     "probability": 1
     }
    ],
    "timing": {
@@ -33844,6 +33867,611 @@
    }
   }
  ],
+ "constructions": {
+  "schema": "OB-SF Addon Construction 1",
+  "entries": [
+   {
+    "itemId": "slimefun:DYNATECH_WITHER_SKELETON_GOLEM",
+    "provider": "dynatech",
+    "role": "WORLD_PLACEMENT",
+    "layout": {
+     "plane": "VERTICAL_3X3",
+     "height": 3,
+     "width": 3,
+     "depth": 1,
+     "origin": "CENTRE_CELL_4",
+     "sideAxis": "side=1 為 facing 方向，side=-1 為其反方向"
+    },
+    "cells": [
+     {
+      "index": 1,
+      "row": "TOP",
+      "side": 0,
+      "y": 1,
+      "block": "minecraft:carved_pumpkin",
+      "count": 1
+     },
+     {
+      "index": 4,
+      "row": "MIDDLE",
+      "side": 0,
+      "y": 0,
+      "block": "minecraft:polished_blackstone",
+      "count": 1
+     },
+     {
+      "index": 7,
+      "row": "BOTTOM",
+      "side": 0,
+      "y": -1,
+      "block": "minecraft:polished_blackstone",
+      "count": 1
+     }
+    ],
+    "orientation": {
+     "facings": [
+      "NORTH",
+      "EAST",
+      "SOUTH",
+      "WEST"
+     ],
+     "symmetric": true
+    },
+    "trigger": {
+     "face": "SELF",
+     "cell": 4,
+     "action": "RIGHT_CLICK_MAIN_HAND"
+    },
+    "consumption": "STRUCTURE_CONSUMED_PER_USE",
+    "effect": {
+     "spawnsEntity": "WITHER_SKELETON",
+     "removesCells": [
+      1,
+      4,
+      7
+     ]
+    },
+    "limits": [
+     "留空格不檢查方塊",
+     "結構比對只看方塊材質，不檢查朝向、樓梯上下或容器內容",
+     "每次互動移除整組方塊並生成一隻凋零骷髏，不是設備，也不是物品配方"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED",
+     "REGISTRATION_VERIFIED",
+     "JAR_SOURCE_PARITY_VERIFIED"
+    ],
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "repository": "Slimefun5/DynaTech",
+     "commit": "834e896564b4338145aa50f3315c96302885e50a",
+     "file": "me/profelements/dynatech/setup/DynaTechItemsSetup.java",
+     "line": 204
+    }
+   }
+  ],
+  "holds": [
+   {
+    "itemId": "slimefun:DYNATECH_COAL_COKE_OVEN",
+    "code": "CUSTOM_STRUCTURE_NOT_MODELLED",
+    "reason": "CokeOvenController 以自己的 3×3×3 條件判斷結構，尚未轉成建造資訊",
+    "source": {
+     "file": "me/profelements/dynatech/setup/DynaTechItemsSetup.java",
+     "line": 635
+    }
+   }
+  ]
+ },
+ "coreDerived": {
+  "schema": "OB-SF Addon Core Derived 1",
+  "coreCommit": "3d284a62778991708f69274e4830c464e4aa8589",
+  "machineScope": "CORE_AND_PROVIDER",
+  "providedMachines": [],
+  "routes": [
+   {
+    "routeId": "core-route-c36a82d548fbd33604375ee7",
+    "machineIdentifier": "ELECTRIC_ORE_GRINDER",
+    "direction": "FORWARD",
+    "recipeProvider": "dynatech",
+    "derivedFrom": [
+     {
+      "itemId": "slimefun:DYNATECH_ADVANCED_MACHINE_SCRAP",
+      "recipeId": "recipe-a02cb2429f3f59c30a323310",
+      "recipeType": "slimefun:grind_stone",
+      "sourceMachine": "slimefun:GRIND_STONE",
+      "registrationEvidence": [
+       "SOURCE_VERIFIED",
+       "REGISTRATION_VERIFIED",
+       "JAR_SOURCE_PARITY_VERIFIED"
+      ]
+     }
+    ],
+    "inputs": [
+     {
+      "id": "slimefun:PROGRAMMABLE_ANDROID_2",
+      "qty": 1,
+      "consumed": true
+     }
+    ],
+    "outputs": [
+     {
+      "id": "slimefun:DYNATECH_ADVANCED_MACHINE_SCRAP",
+      "qty": 8
+     }
+    ],
+    "machines": [
+     {
+      "id": "slimefun:ELECTRIC_ORE_GRINDER",
+      "provider": "slimefun5",
+      "speed": 1,
+      "energyPerTick": 6,
+      "inputSlots": 2,
+      "ticks": 8
+     },
+     {
+      "id": "slimefun:ELECTRIC_ORE_GRINDER_2",
+      "provider": "slimefun5",
+      "speed": 4,
+      "energyPerTick": 15,
+      "inputSlots": 2,
+      "ticks": 2
+     },
+     {
+      "id": "slimefun:ELECTRIC_ORE_GRINDER_3",
+      "provider": "slimefun5",
+      "speed": 10,
+      "energyPerTick": 45,
+      "inputSlots": 2,
+      "ticks": 0
+     }
+    ],
+    "baseSeconds": 4,
+    "matching": "SIMILAR_STACK_FIRST_MATCH",
+    "conditions": [
+     "來源物品、來源設備 slimefun:GRIND_STONE 與目標機器皆啟用"
+    ],
+    "limits": [
+     "其他附屬以程式直接加入的同材料配方未比對",
+     "options.legacy-ore-grinder 為 true（核心預設）時依載入順序比對，否則先比輸入數量"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "registration": "NOT_VERIFIED",
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "repository": "Slimefun5/DynaTech",
+     "commit": "834e896564b4338145aa50f3315c96302885e50a",
+     "file": "me/profelements/dynatech/setup/DynaTechItemsSetup.java",
+     "line": 110
+    }
+   },
+   {
+    "routeId": "core-route-da4550817ebce439d488ea4e",
+    "machineIdentifier": "ELECTRIC_ORE_GRINDER",
+    "direction": "FORWARD",
+    "recipeProvider": "dynatech",
+    "derivedFrom": [
+     {
+      "itemId": "slimefun:DYNATECH_MACHINE_SCRAP",
+      "recipeId": "recipe-508811d05809110d5cc33d76",
+      "recipeType": "slimefun:grind_stone",
+      "sourceMachine": "slimefun:GRIND_STONE",
+      "registrationEvidence": [
+       "SOURCE_VERIFIED",
+       "REGISTRATION_VERIFIED",
+       "JAR_SOURCE_PARITY_VERIFIED"
+      ]
+     }
+    ],
+    "inputs": [
+     {
+      "id": "slimefun:PROGRAMMABLE_ANDROID",
+      "qty": 1,
+      "consumed": true
+     }
+    ],
+    "outputs": [
+     {
+      "id": "slimefun:DYNATECH_MACHINE_SCRAP",
+      "qty": 8
+     }
+    ],
+    "machines": [
+     {
+      "id": "slimefun:ELECTRIC_ORE_GRINDER",
+      "provider": "slimefun5",
+      "speed": 1,
+      "energyPerTick": 6,
+      "inputSlots": 2,
+      "ticks": 8
+     },
+     {
+      "id": "slimefun:ELECTRIC_ORE_GRINDER_2",
+      "provider": "slimefun5",
+      "speed": 4,
+      "energyPerTick": 15,
+      "inputSlots": 2,
+      "ticks": 2
+     },
+     {
+      "id": "slimefun:ELECTRIC_ORE_GRINDER_3",
+      "provider": "slimefun5",
+      "speed": 10,
+      "energyPerTick": 45,
+      "inputSlots": 2,
+      "ticks": 0
+     }
+    ],
+    "baseSeconds": 4,
+    "matching": "SIMILAR_STACK_FIRST_MATCH",
+    "conditions": [
+     "來源物品、來源設備 slimefun:GRIND_STONE 與目標機器皆啟用"
+    ],
+    "limits": [
+     "其他附屬以程式直接加入的同材料配方未比對",
+     "options.legacy-ore-grinder 為 true（核心預設）時依載入順序比對，否則先比輸入數量"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "registration": "NOT_VERIFIED",
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "repository": "Slimefun5/DynaTech",
+     "commit": "834e896564b4338145aa50f3315c96302885e50a",
+     "file": "me/profelements/dynatech/setup/DynaTechItemsSetup.java",
+     "line": 106
+    }
+   },
+   {
+    "routeId": "core-route-3787275b5f590aa87ca92579",
+    "machineIdentifier": "ELECTRIC_SMELTERY",
+    "direction": "FORWARD",
+    "recipeProvider": "dynatech",
+    "derivedFrom": [
+     {
+      "itemId": "slimefun:DYNATECH_STAINLESS_STEEL_INGOT",
+      "recipeId": "recipe-6635be78cdb643bed706cf64",
+      "recipeType": "slimefun:smeltery",
+      "sourceMachine": "slimefun:SMELTERY",
+      "registrationEvidence": [
+       "SOURCE_VERIFIED",
+       "REGISTRATION_VERIFIED",
+       "JAR_SOURCE_PARITY_VERIFIED"
+      ]
+     }
+    ],
+    "inputs": [
+     {
+      "id": "slimefun:STEEL_INGOT",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:IRON_DUST",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:ZINC_DUST",
+      "qty": 1,
+      "consumed": true
+     },
+     {
+      "id": "slimefun:CARBON",
+      "qty": 1,
+      "consumed": true
+     }
+    ],
+    "outputs": [
+     {
+      "id": "slimefun:DYNATECH_STAINLESS_STEEL_INGOT",
+      "qty": 1
+     }
+    ],
+    "machines": [
+     {
+      "id": "slimefun:ELECTRIC_SMELTERY",
+      "provider": "slimefun5",
+      "speed": 1,
+      "energyPerTick": 10,
+      "inputSlots": 6,
+      "ticks": 24
+     },
+     {
+      "id": "slimefun:ELECTRIC_SMELTERY_2",
+      "provider": "slimefun5",
+      "speed": 3,
+      "energyPerTick": 20,
+      "inputSlots": 6,
+      "ticks": 8
+     }
+    ],
+    "baseSeconds": 12,
+    "matching": "SIMILAR_STACK_FIRST_MATCH",
+    "conditions": [
+     "來源物品、來源設備 slimefun:SMELTERY 與目標機器皆啟用",
+     "配方依材料數由多到少比對"
+    ],
+    "limits": [
+     "其他附屬以程式直接加入的同材料配方未比對"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "registration": "NOT_VERIFIED",
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "repository": "Slimefun5/DynaTech",
+     "commit": "834e896564b4338145aa50f3315c96302885e50a",
+     "file": "me/profelements/dynatech/setup/DynaTechItemsSetup.java",
+     "line": 574
+    }
+   },
+   {
+    "routeId": "core-route-ef490cbe40f20c2b09fed253",
+    "machineIdentifier": "ELECTRIC_ORE_GRINDER",
+    "direction": "FORWARD",
+    "recipeProvider": "dynatech",
+    "derivedFrom": [
+     {
+      "itemId": "slimefun:DYNATECH_STAR_DUST",
+      "recipeId": "recipe-97260a65f19f441a0156a1de",
+      "recipeType": "slimefun:grind_stone",
+      "sourceMachine": "slimefun:GRIND_STONE",
+      "registrationEvidence": [
+       "SOURCE_VERIFIED",
+       "REGISTRATION_VERIFIED",
+       "JAR_SOURCE_PARITY_VERIFIED"
+      ]
+     }
+    ],
+    "inputs": [
+     {
+      "id": "slimefun:STARDUST_METEOR",
+      "qty": 1,
+      "consumed": true
+     }
+    ],
+    "outputs": [
+     {
+      "id": "slimefun:DYNATECH_STAR_DUST",
+      "qty": 1
+     }
+    ],
+    "machines": [
+     {
+      "id": "slimefun:ELECTRIC_ORE_GRINDER",
+      "provider": "slimefun5",
+      "speed": 1,
+      "energyPerTick": 6,
+      "inputSlots": 2,
+      "ticks": 8
+     },
+     {
+      "id": "slimefun:ELECTRIC_ORE_GRINDER_2",
+      "provider": "slimefun5",
+      "speed": 4,
+      "energyPerTick": 15,
+      "inputSlots": 2,
+      "ticks": 2
+     },
+     {
+      "id": "slimefun:ELECTRIC_ORE_GRINDER_3",
+      "provider": "slimefun5",
+      "speed": 10,
+      "energyPerTick": 45,
+      "inputSlots": 2,
+      "ticks": 0
+     }
+    ],
+    "baseSeconds": 4,
+    "matching": "SIMILAR_STACK_FIRST_MATCH",
+    "conditions": [
+     "來源物品、來源設備 slimefun:GRIND_STONE 與目標機器皆啟用"
+    ],
+    "limits": [
+     "其他附屬以程式直接加入的同材料配方未比對",
+     "options.legacy-ore-grinder 為 true（核心預設）時依載入順序比對，否則先比輸入數量"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "registration": "NOT_VERIFIED",
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "repository": "Slimefun5/DynaTech",
+     "commit": "834e896564b4338145aa50f3315c96302885e50a",
+     "file": "me/profelements/dynatech/setup/DynaTechItemsSetup.java",
+     "line": 117
+    }
+   }
+  ],
+  "holds": [],
+  "generalRules": [
+   {
+    "rule": "AUTO_CRAFTER",
+    "machine": "slimefun:ENHANCED_AUTO_CRAFTER",
+    "machineProvider": "slimefun5",
+    "targetRecipeType": "slimefun:enhanced_crafting_table",
+    "energyPerCraft": 16,
+    "applicableRecipeIds": [
+     "recipe-3cd17fda5b97528593898a9e",
+     "recipe-5c43711123cd1dde9cf46e9f",
+     "recipe-41d47dd8dc3ab3d5eb11a4f9",
+     "recipe-42216161d1ffef8e347f7bc7",
+     "recipe-c4cd8a6f9c09a78e13141a87",
+     "recipe-ba9524edd60086187b7d2465",
+     "recipe-abe7c8be31db3cb6e3f6a618",
+     "recipe-d709f1de17e936082e058bb3",
+     "recipe-5f607d71dda58674f1414165",
+     "recipe-c8b27dc12917cbe52ea652d2",
+     "recipe-ab58583cd7aeeeabef503551",
+     "recipe-eb62eae0c236a6d4b0e6dc31",
+     "recipe-2078d5f80927a43fe6db0184",
+     "recipe-2ee243136e865c21c5461ebf",
+     "recipe-0aa4782102fde6c8a58ca4a8",
+     "recipe-8f322e777cd79798da1c232f",
+     "recipe-44818a191cfecb6c612081cb",
+     "recipe-961ccea9647ebc13e5fcebdf",
+     "recipe-9df1695fa256fd308f3a1ca8",
+     "recipe-db0986651760c301dc8e6cf4",
+     "recipe-0556664d8ccb483f5e26c362",
+     "recipe-1e1b857322409bbc3a33c815",
+     "recipe-8ea61a0f4548c204e05e695a",
+     "recipe-0774e0562abac1a766270439",
+     "recipe-07eba2b786e7fd943ae813aa",
+     "recipe-c897c4df0e1e83232aa798e3",
+     "recipe-8923051c81173af388e2b7f6",
+     "recipe-658afaa853c577ba16406d40",
+     "recipe-c8638b363b5416ec1aeb7743",
+     "recipe-5246c52c88db415893d928d7",
+     "recipe-5f56f8a082d64b667340566e",
+     "recipe-9b7602445fe8d6e71c1d2382",
+     "recipe-b5dd88b871d6c6d5ab6f107a",
+     "recipe-ec0a7effb44c70390c635c96",
+     "recipe-886ce04259ce049a260bf359",
+     "recipe-4e2b3fd7c05c202e942bb456",
+     "recipe-f25222252e3c580bf838d571",
+     "recipe-c20439e1f10511b28d29f6e5",
+     "recipe-7220bb00ca50d6f7c00b0a4f",
+     "recipe-3b2084bff99efe80ec905faf",
+     "recipe-f3b7f435b8c286bfc78868d5",
+     "recipe-da5cf4dd05e1bff0e7ba6264",
+     "recipe-f51f56fb055b5b7c439e1e3e",
+     "recipe-e0a70838d025ce042d785a37",
+     "recipe-f3e5d97d3c30d3f42ee16162",
+     "recipe-90dee272724f282928be2361",
+     "recipe-4bac9ca89a2e5ea03b27fcd3",
+     "recipe-6a69699f7c620b3a8bfc85c0",
+     "recipe-f281f8bd85e6f8863eb2dfbb",
+     "recipe-2a8a93fa429770fc10a824d0",
+     "recipe-5b388602ca1f412597de9677",
+     "recipe-fe7d6b62893653701a7f091d",
+     "recipe-c6771741115a2bb31ff4a93d",
+     "recipe-600b0d36fb29842749b217a8",
+     "recipe-7bdcb0a984fcf59751dad723",
+     "recipe-508522b5c3481575f6d2a8ba",
+     "recipe-af6636a57e3288e87520184b",
+     "recipe-b69a2b101bf66bb0b91f4200",
+     "recipe-b628f4a5ac714e9e3a823e52",
+     "recipe-a6aa02ee99493db9529121df",
+     "recipe-d1c46bb31a1f9bc57d4da671",
+     "recipe-737a467973f5c30c5207a470",
+     "recipe-24b51f6613ef637b4c908ac3",
+     "recipe-e020d569b902ef72c81c7225",
+     "recipe-2d6995a33404fbee260ed23d",
+     "recipe-be4b06050ffb3dd9f4e55479",
+     "recipe-dc75e7e60af750782ca54356",
+     "recipe-c38be995cb0799f72a706968",
+     "recipe-b32d7bd2e763ec570733df64",
+     "recipe-330d0ab1b217df91fb5c7994",
+     "recipe-bbf94c49df4947b8f8dea926",
+     "recipe-49bd5df92a003337b562a295",
+     "recipe-2f10ee0281ce4f844a45f94d",
+     "recipe-9954f47c885cb3ac1710a911",
+     "recipe-3d680d28c141e3b209201c6f",
+     "recipe-b935d98e275c9cfe8334bc7d",
+     "recipe-292e977525170b935d9aec85",
+     "recipe-3db531c3f09d50b47f669800",
+     "recipe-c2fe3d3151e998bfe6b1dce9",
+     "recipe-a65621a87f19e04c2d3d9fbc",
+     "recipe-e69bf65e38e27b30d131e514"
+    ],
+    "excluded": [],
+    "conditions": [
+     "玩家手持該物品設定配方，且可使用該物品",
+     "相鄰容器有材料與至少一個空格",
+     "以格為單位各扣 1 個，不要求容器內的排列"
+    ],
+    "limits": [
+     "只適用配方類型完全相同的物品註冊；未逐筆複製配方"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java",
+     "line": 2703
+    }
+   },
+   {
+    "rule": "AUTO_CRAFTER",
+    "machine": "slimefun:ARMOR_AUTO_CRAFTER",
+    "machineProvider": "slimefun5",
+    "targetRecipeType": "slimefun:armor_forge",
+    "energyPerCraft": 32,
+    "applicableRecipeIds": [],
+    "excluded": [],
+    "conditions": [
+     "玩家手持該物品設定配方，且可使用該物品",
+     "相鄰容器有材料與至少一個空格",
+     "以格為單位各扣 1 個，不要求容器內的排列"
+    ],
+    "limits": [
+     "只適用配方類型完全相同的物品註冊；未逐筆複製配方"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java",
+     "line": 2709
+    }
+   },
+   {
+    "rule": "AUTO_CRAFTER",
+    "machine": "slimefun:DYNATECH_KITCHEN_AUTO_CRAFTER",
+    "machineProvider": "dynatech",
+    "targetRecipeType": "exoticgarden:kitchen",
+    "energyPerCraft": 16,
+    "applicableRecipeIds": [],
+    "excluded": [],
+    "conditions": [
+     "玩家手持該物品設定配方，且可使用該物品",
+     "相鄰容器有材料與至少一個空格",
+     "以格為單位各扣 1 個，不要求容器內的排列"
+    ],
+    "limits": [
+     "只適用配方類型完全相同的物品註冊；未逐筆複製配方"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "execution": "NOT_VERIFIED",
+    "source": {
+     "file": "me/profelements/dynatech/setup/DynaTechItemsSetup.java",
+     "line": 208
+    }
+   },
+   {
+    "rule": "REDSTONE_MULTIBLOCK",
+    "machines": [],
+    "excluded": [
+     {
+      "itemId": "slimefun:DYNATECH_WITHER_SKELETON_GOLEM",
+      "reason": "結構沒有發射器"
+     }
+    ],
+    "conditions": [
+     "發射器收到紅石訊號",
+     "該多方塊已有擁有者，且擁有者已解鎖產物研究（auto-craft.bypass-research 可略過）"
+    ],
+    "limits": [
+     "只檢查材料總量，不檢查格位",
+     "不返還容器副產物，產物放入輸出箱或由發射器朝向拋出",
+     "每次訊號合成一次"
+    ],
+    "evidence": [
+     "SOURCE_VERIFIED"
+    ],
+    "execution": "NOT_VERIFIED"
+   }
+  ]
+ },
  "reconciliation": [
   {
    "id": "slimefun:DYNATECH_ADVANCED_MACHINE_SCRAP",
@@ -34770,6 +35398,14 @@
    "id": "minecraft:carrot",
    "provider": "minecraft",
    "zhTw": "胡蘿蔔",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
+   "id": "minecraft:carved_pumpkin",
+   "provider": "minecraft",
+   "zhTw": "雕刻過的南瓜",
    "zhCn": null,
    "en": null,
    "status": "APPROVED_ZH_TW"
@@ -35770,6 +36406,14 @@
    "id": "minecraft:pink_tulip",
    "provider": "minecraft",
    "zhTw": "粉紅色鬱金香",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
+   "id": "minecraft:polished_blackstone",
+   "provider": "minecraft",
+   "zhTw": "拋光黑石",
    "zhCn": null,
    "en": null,
    "status": "APPROVED_ZH_TW"
@@ -37903,6 +38547,46 @@
    "status": "APPROVED_ZH_TW"
   },
   {
+   "id": "slimefun:ELECTRIC_ORE_GRINDER",
+   "provider": "slimefun5",
+   "zhTw": "電動粉碎機",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
+   "id": "slimefun:ELECTRIC_ORE_GRINDER_2",
+   "provider": "slimefun5",
+   "zhTw": "電動粉碎機 (II)",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
+   "id": "slimefun:ELECTRIC_ORE_GRINDER_3",
+   "provider": "slimefun5",
+   "zhTw": "電動粉碎機 (III)",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
+   "id": "slimefun:ELECTRIC_SMELTERY",
+   "provider": "slimefun5",
+   "zhTw": "電動冶煉爐",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
+   "id": "slimefun:ELECTRIC_SMELTERY_2",
+   "provider": "slimefun5",
+   "zhTw": "電動冶煉爐 - II",
+   "zhCn": null,
+   "en": null,
+   "status": "APPROVED_ZH_TW"
+  },
+  {
    "id": "slimefun:EMERALD_ESSENCE",
    "provider": "exoticgarden",
    "zhTw": null,
@@ -38885,6 +39569,15 @@
   },
   {
    "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：伺服器版本常數未提供",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedItemFlag.java",
+    "line": 28
+   }
+  },
+  {
+   "status": "REVIEW",
    "code": "UNEVALUATED_STATEMENT",
    "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
    "source": {
@@ -38899,6 +39592,564 @@
    "source": {
     "file": "io/github/thebusybiscuit/slimefun5/api/items/ItemGroup.java",
     "line": 87
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/api/items/ItemGroup.java",
+    "line": 87
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/api/items/ItemGroup.java",
+    "line": 87
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/api/items/ItemGroup.java",
+    "line": 87
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/api/items/ItemGroup.java",
+    "line": 87
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/api/items/ItemGroup.java",
+    "line": 87
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 ItemMetaCompat.setUnbreakable",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 113
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 ItemMetaCompat.setUnbreakable",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 117
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 ItemMetaCompat.setUnbreakable",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 121
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 ItemMetaCompat.setUnbreakable",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 125
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 ItemMetaCompat.setUnbreakable",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 129
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 ItemMetaCompat.setUnbreakable",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 133
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 ItemMetaCompat.setUnbreakable",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 137
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：instanceof 未確認",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedEnchantment.java",
+    "line": 47
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：instanceof 未確認",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedEnchantment.java",
+    "line": 47
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：instanceof 未確認",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedEnchantment.java",
+    "line": 47
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：instanceof 未確認",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedEnchantment.java",
+    "line": 47
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：instanceof 未確認",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedEnchantment.java",
+    "line": 47
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：instanceof 未確認",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedEnchantment.java",
+    "line": 47
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：instanceof 未確認",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedEnchantment.java",
+    "line": 47
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：instanceof 未確認",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedEnchantment.java",
+    "line": 47
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：instanceof 未確認",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedEnchantment.java",
+    "line": 47
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：instanceof 未確認",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/utils/compatibility/VersionedEnchantment.java",
+    "line": 47
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 288
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 290
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 291
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 292
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 293
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 296
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 297
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 299
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 300
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 301
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 302
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 305
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 306
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 308
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 309
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 310
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 311
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 314
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 315
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 317
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 318
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 319
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 320
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 328
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 329
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 331
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 332
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 333
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 334
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 337
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 338
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 340
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 341
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 342
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "物品被未支援的方法呼叫：addUnsafeEnchantments",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 343
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 580
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 584
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNRESOLVED_CONDITION",
+   "message": "未確認條件：回傳值取決於未確認路徑 getKey",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+    "line": 853
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心方法未建模 SlimefunItem.getRecipes",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/api/recipes/RecipeType.java",
+    "line": 56
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心方法未建模 SlimefunItem.getRecipes",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/api/recipes/RecipeType.java",
+    "line": 56
    }
   },
   {
@@ -38935,24 +40186,6 @@
    "source": {
     "file": "io/github/thebusybiscuit/slimefun5/api/recipes/RecipeType.java",
     "line": 56
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNEVALUATED_STATEMENT",
-   "message": "核心方法未建模 SlimefunItem.getRecipes",
-   "source": {
-    "file": "io/github/thebusybiscuit/slimefun5/api/recipes/RecipeType.java",
-    "line": 56
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNEVALUATED_STATEMENT",
-   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
-   "source": {
-    "file": "io/github/thebusybiscuit/slimefun5/api/items/ItemGroup.java",
-    "line": 87
    }
   },
   {
@@ -39480,15 +40713,6 @@
   {
    "status": "REVIEW",
    "code": "UNEVALUATED_STATEMENT",
-   "message": "核心方法未建模 SlimefunItem.getRecipes",
-   "source": {
-    "file": "io/github/thebusybiscuit/slimefun5/api/recipes/RecipeType.java",
-    "line": 56
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNEVALUATED_STATEMENT",
    "message": "核心方法未建模 AngelGem.addItemSetting",
    "source": {
     "file": "me/profelements/dynatech/items/tools/AngelGem.java",
@@ -39502,6 +40726,69 @@
    "source": {
     "file": "io/github/thebusybiscuit/slimefun5/api/recipes/RecipeType.java",
     "line": 56
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/api/items/ItemGroup.java",
+    "line": 87
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/api/items/ItemGroup.java",
+    "line": 87
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/api/items/ItemGroup.java",
+    "line": 87
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/api/items/ItemGroup.java",
+    "line": 87
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/api/items/ItemGroup.java",
+    "line": 87
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/api/items/ItemGroup.java",
+    "line": 87
+   }
+  },
+  {
+   "status": "REVIEW",
+   "code": "UNEVALUATED_STATEMENT",
+   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
+   "source": {
+    "file": "io/github/thebusybiscuit/slimefun5/api/items/ItemGroup.java",
+    "line": 87
    }
   },
   {
@@ -39538,15 +40825,6 @@
    "source": {
     "file": "io/github/thebusybiscuit/slimefun5/core/multiblocks/MultiBlockMachine.java",
     "line": 75
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNEVALUATED_STATEMENT",
-   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
-   "source": {
-    "file": "io/github/thebusybiscuit/slimefun5/api/items/ItemGroup.java",
-    "line": 87
    }
   },
   {
@@ -39763,15 +41041,6 @@
    "source": {
     "file": "me/profelements/dynatech/items/electric/MaterialHive.java",
     "line": 54
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNEVALUATED_STATEMENT",
-   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
-   "source": {
-    "file": "io/github/thebusybiscuit/slimefun5/api/items/ItemGroup.java",
-    "line": 87
    }
   },
   {
@@ -40497,28 +41766,10 @@
   {
    "status": "REVIEW",
    "code": "UNEVALUATED_STATEMENT",
-   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
-   "source": {
-    "file": "io/github/thebusybiscuit/slimefun5/api/items/ItemGroup.java",
-    "line": 87
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNEVALUATED_STATEMENT",
    "message": "未支援的靜態呼叫 Class.forName",
    "source": {
     "file": "me/profelements/dynatech/items/tools/LiquidTank.java",
     "line": 53
-   }
-  },
-  {
-   "status": "REVIEW",
-   "code": "UNEVALUATED_STATEMENT",
-   "message": "核心靜態呼叫未建模 VersionedItemFlag.addFlags",
-   "source": {
-    "file": "io/github/thebusybiscuit/slimefun5/api/items/ItemGroup.java",
-    "line": 87
    }
   },
   {
