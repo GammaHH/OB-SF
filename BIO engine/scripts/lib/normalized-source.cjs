@@ -1,5 +1,5 @@
 const { createHash } = require('node:crypto');
-const { reviewFormBlock, stageLabels, readStageRoutes, stageRouteLines, readPreferredUpdate, preferredUpdateLines } = require('../../normalized_review_form');
+const { reviewFormBlock, stageLabels, clearStage, readStageRoutes, stageRouteLines, priorStageLines, readPreferredUpdate, preferredUpdateLines } = require('../../normalized_review_form');
 const { formalPreferred, validatePreferredUpdate } = require('./normalized-preferred.cjs');
 const { parseChance } = require('../../BIO 相關模組/搜尋介面模塊/bio_reader_v4');
 const { scopeLine, compatibilityLine } = require('./registration-evidence-scope.cjs');
@@ -68,23 +68,44 @@ function validateStageRecipes(item, stages, external) {
     }
 }
 
-function renderNormalizedReview(registry, existing = {}, { sourcePath, formalIndex } = {}) {
+const draftStateLine = /^sourceDecision: (\S+)[ \t]*$/m;
+const rebasedNotice = '正式 BIO 在上次審核後已變更，通用預設處理已回到 preserve。請確認目前的正式 Preferred 後重新儲存。';
+function draftDecisionState(text) {
+    return text.match(/^(?:\uFEFF)?---\r?\n[\s\S]*?^---\r?$/m)?.[0].match(draftStateLine)?.[1] || null;
+}
+function draftFormalChanged(text, formalIndex, id) {
+    try {
+        const update = readPreferredUpdate(text);
+        if (update) validatePreferredUpdate(update, formalPreferred(formalIndex, id));
+        return false;
+    } catch { return true; }
+}
+function replaceDraftDecisionState(text, state) {
+    return text.replace(draftStateLine, () => 'sourceDecision: ' + state).replace(new RegExp('^' + rebasedNotice + '\\r?\\n(?:\\r?\\n)?', 'm'), '');
+}
+
+function renderNormalizedReview(registry, existing = {}, { sourcePath, formalIndex, decisionState } = {}) {
     const lines = ['---','type: bio-recipe-review','source_adapter: normalized', 'sourceFingerprint: ' + registry.fingerprint,'---','',
         '# BIO Recipe Review','', '逐項填入名稱與正式資料夾，並選一條路線。勾選配方表示已閱讀來源、layout 與 warnings；不會把未知配方自動當作 Base。', '',
         '重新計算後，到 [[BIO Base Material Review]] 查看材料、設備與循環診斷。', ''];
     if (registry.provider_id==='slimefun5' && /^sha256:[0-9a-f]{64}$/.test(registry.registryFingerprint))
         lines.splice(4,0,'p5CandidateParent: '+registry.registryFingerprint);
+    if (decisionState) lines.splice(4, 0, 'sourceDecision: ' + decisionState);
     if (sourcePath) lines.push('來源：`' + sourcePath + '`', '');
     if (registry.items.length === 1) lines.push(...reviewFormBlock(registry.provider_id), '');
     for (const item of registry.items) {
         const prior = existing[item.id]?.fingerprint === registry.fingerprint ? existing[item.id] : {};
         const formal = formalIndex ? formalPreferred(formalIndex, item.id) : null;
-        const preferredUpdate = prior.preferredUpdate || (formal ? { mode: 'preserve', path: formal.path, sha256: formal.sha256 } : undefined);
+        const rebased = Boolean(prior.preferredUpdate && formal &&
+            (prior.preferredUpdate.path !== formal.path || prior.preferredUpdate.sha256 !== formal.sha256));
+        if (rebased) lines.push(rebasedNotice, '');
+        const preferredUpdate = !rebased && prior.preferredUpdate || (formal ? { mode: 'preserve', path: formal.path, sha256: formal.sha256 } : undefined);
         lines.push('<!-- obsf:normalized-item ' + token(item.id) + ' -->', '## ' + item.id,
             '- 中文名稱：' + (prior.name || item.localizedName || ''), '- 正式資料夾：' + (prior.folder || ''),
             '- 外部取得說明：' + (prior.obtainment || ''),
             ...preferredUpdateLines(preferredUpdate),
-            ...stageRouteLines(prior.stageRecipeIds),
+            ...stageRouteLines({ ...Object.fromEntries((existing[item.id]?.clearedStages || []).map(stage => [stage, clearStage])), ...prior.stageRecipeIds }),
+            ...priorStageLines(existing[item.id]?.stageRecipeIds),
             '- [' + (prior.external ? 'x' : ' ') + '] 改採人工確認的外部取得 <!-- obsf:normalized-external -->');
         for (const recipe of item.recipes) {
             lines.push('- [' + (prior.recipeId === recipe.recipeId && !prior.external ? 'x' : ' ') + '] `' + recipe.recipeId + '` ' +
@@ -106,7 +127,7 @@ function renderNormalizedReview(registry, existing = {}, { sourcePath, formalInd
 }
 function parseNormalizedReview(text, registry, roots, formalIndex) {
     if (!text.includes('sourceFingerprint: ' + registry.fingerprint)) throw new Error('Review 來源已變更，請重新 scan');
-    const decisions = {}, pending = [];
+    const decisions = {}, pending = [], clearedStages = {};
     for (const item of registry.items) {
         const start = '<!-- obsf:normalized-item ' + token(item.id) + ' -->';
         const index = text.indexOf(start);
@@ -129,7 +150,9 @@ function parseNormalizedReview(text, registry, roots, formalIndex) {
         else if (!external && (!recipe || ['SPECIAL','UNSUPPORTED','ERROR'].includes(recipe.status) || recipe.recipeKind === 'external')) reason = '此路線須以 Mini Parser 或外部取得補完';
         if (!reason) {
             try {
-                stageRecipeIds = readStageRoutes(body);
+                const stages = Object.entries(readStageRoutes(body));
+                clearedStages[item.id] = stages.filter(([, id]) => id === clearStage).map(([stage]) => stage);
+                stageRecipeIds = Object.fromEntries(stages.filter(([, id]) => id !== clearStage));
                 validateStageRecipes(item, stageRecipeIds, external);
                 preferredUpdate = readPreferredUpdate(body);
                 if (preferredUpdate && formalIndex) validatePreferredUpdate(preferredUpdate, formalPreferred(formalIndex, item.id));
@@ -140,8 +163,9 @@ function parseNormalizedReview(text, registry, roots, formalIndex) {
             obtainment, recipeId: external ? null : recipe.recipeId, reviewed: true,
             ...(/^reviewOrigin:[ \t]*synthetic[ \t]*\r?$/m.test(text) ? { synthetic: true } : {}),
             ...(preferredUpdate ? { preferredUpdate } : {}),
-            ...(Object.keys(stageRecipeIds).length ? { stageRecipeIds } : {}) };
+            ...(Object.keys(stageRecipeIds).length ? { stageRecipeIds } : {}),
+            ...(clearedStages[item.id].length ? { clearedStages: clearedStages[item.id] } : {}) };
     }
-    return { decisions, pending };
+    return { decisions, pending, clearedStages };
 }
-module.exports = { normalizedSource, renderNormalizedReview, parseNormalizedReview, validateStageRecipes };
+module.exports = { draftDecisionState, draftFormalChanged, replaceDraftDecisionState, normalizedSource, renderNormalizedReview, parseNormalizedReview, validateStageRecipes };

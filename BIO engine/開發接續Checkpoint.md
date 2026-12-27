@@ -1,5 +1,19 @@
 # P4 v2 自主週期 Checkpoint — 2026-12-04
 
+## P5 架構契約整改 2026-12-24（最新）
+
+分支 `claude/p5-closure`，基準 aff574477b2b92882373ba5f4e9d6cd144a3a9fb。狀態為候選，待 dot 或 Duet 獨立審查，尚未合併或部署。
+
+- 重新計算不再靜默移除既有階段預設，須重選或明確清除。
+- 決策變更與撤銷會保存原決策。
+- 發布收據遺失或來源 ID 改名時，Update Preview 不再重複附加相同路線。
+- 新來源缺少的正式路線會保留並列入 SCAN 審核。
+- 審核決策變更或撤銷後，舊 Preview 不能通過 SCAN。
+
+回歸測試為 `tests/minecraft-vanilla-pipeline/p5-closure.test.cjs`。本機須以 JDK 25 執行。
+
+未完成：1,213 條來源使用的 40 種生產設備中，32 種沒有正式 BIO，相關更新會被 SCAN 阻擋。鵝卵石前中後期預設的清除來源待 HH 確認。Obsidian UAT、Probe 實機證據及獨立審查仍未完成。BASE 能否自動切斷通用循環（868d1c0）待 HH 決定，本分支未採用。
+
 ## 本輪有效入口
 
 ### PR26 Independent Review 修正（2026-12-06，最新）

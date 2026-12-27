@@ -102,7 +102,7 @@ function loadSharedPlanningContext() {
     if (globalErrors.length > 0) {
         throw new Error(`Global Decision／Tag Mapping 無效：${globalErrors[0].message}`);
     }
-    return { runtime, fingerprint, globalBaseIndex, globalDecisionIndex, tagMapping, groupMapping,
+    return { runtime, fingerprint, decisionRegistry, globalBaseIndex, globalDecisionIndex, tagMapping, groupMapping,
         machineMapping, machineMappingSHA256: machineMappingBytes ? createHash("sha256").update(machineMappingBytes).digest("hex") : null };
 }
 
@@ -796,7 +796,7 @@ function preview(rawTargets) {
                     approved: false, diagnostics: sourcePath ? [{ code: "EXISTING_COLLECTION_REVIEW", message: "驗收集合內容與原人工資料；發布仍檢查原文保留" }] : [] });
             }
         }
-        publication = publicationManifest(vaultRoot, runDirectory, records);
+        publication = publicationManifest(vaultRoot, runDirectory, records, shared.decisionRegistry);
     }
     const uniqueMachineDiagnostics = [...new Map(machineMappingDiagnostics.map(diagnostic =>
         [JSON.stringify(diagnostic), diagnostic])).values()];

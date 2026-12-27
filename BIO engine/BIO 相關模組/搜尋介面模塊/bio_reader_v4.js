@@ -743,6 +743,18 @@ function canonicalEntry(catalog,id) {
     const x=catalog.items[id];
     return x.id===id && x.localization && !x.conflict ? x : null;
 }
+function identityConflict(page) {
+    const type=String(page?.type ?? ""), id=String(page?.id ?? "");
+    const group=page?.derived_group, tag=page?.minecraft_tag;
+    if(type.startsWith("sf-"))return Boolean(page.minecraft_id || tag || group || (id.includes(":") && !id.startsWith("slimefun:")));
+    if(group || tag)return Boolean(group && tag || page.minecraft_id || id.includes(":")) || (group
+        ? typeof group!=="string" || !/^obsf:[a-z0-9_./-]+$/.test(group)
+        : typeof tag!=="string" || !/^#?(?:minecraft:)?[a-z0-9_./-]+$/.test(tag));
+    if(!/^mc-(?:item|drop)$/.test(type))return false;
+    const names=[id,page.minecraft_id].filter(Boolean).map(value=>String(value).toLowerCase());
+    return names.some(value=>value.includes(":") && !value.startsWith("minecraft:")) ||
+        new Set(names.map(value=>value.replace(/^minecraft:/,""))).size>1;
+}
 function pageIdentity(page) {
     const raw=page?.minecraft_id || page?.id;
     if(typeof raw!=="string")return null;
@@ -839,7 +851,7 @@ function choiceStore(storage,prefix){
             persist(next);transient.delete(p);
         }};
 }
-Object.assign(module.exports,{selectionId,restoreChoice,canonicalEntry,canonicalView,decisionState,recordDecision,pageIdentity,pageFor,uniqueIndex,choiceStore});
+Object.assign(module.exports,{selectionId,restoreChoice,canonicalEntry,canonicalView,decisionState,recordDecision,identityConflict,pageIdentity,pageFor,uniqueIndex,choiceStore});
 
 const baselineParent='sha256:2f65bd5ac55334b8c01442c149eabc80d4ba1a57276719df973ec8f0610170d5';
 const candidateParent='sha256:d559a3bd3dbbe0b50586cb2b7d6976b723baaef5e9ee7cb8faa45ddc4e9d7d71';

@@ -6,6 +6,8 @@ const externalRoute = ':external';
 const activeReviewPath = 'BIO-相關介面/BIO Recipe Review.md';
 const stageLabels = { early: '前期預設', mid: '中期預設', late: '後期預設' };
 const stageField = /^- (前期預設|中期預設|後期預設)：(.*)$/;
+const priorStageField = /^- 既有(前期預設|中期預設|後期預設)：(\S+)[ \t]*$/;
+const clearStage = ':clear';
 const reviewStatePath = '開發資料/review/bio-normalized-review.json';
 const runningReviews = globalThis[Symbol.for('obsf.normalizedReviewRuns')] ??= new WeakMap();
 const preferredFields = ['通用預設處理', '既有正式 BIO', '既有 BIO SHA256'];
@@ -46,6 +48,15 @@ function readStageRoutes(body) {
 function stageRouteLines(stages = {}) {
     return Object.entries(stageLabels).filter(([stage]) => stages[stage])
         .map(([stage, label]) => '- ' + label + '：' + stages[stage]);
+}
+
+function priorStageLines(stages) {
+    return stageRouteLines(stages).map(line => line.replace(/^- /, '- 既有'));
+}
+
+function readPriorStages(body) {
+    const rows = body.split(/\r?\n/).map(line => line.match(priorStageField)).filter(Boolean);
+    return Object.fromEntries(rows.map(([, label, id]) => [Object.keys(stageLabels).find(stage => stageLabels[stage] === label), id]));
 }
 
 function reviewFormBlock(providerId) {
@@ -100,6 +111,7 @@ function readDraft(text) {
     if (externalRows[0][1] !== ' ') chosen.push(externalRoute);
     const parent=text.split(/^---\r?$/m)[1]?.match(/^p5CandidateParent: (sha256:[a-f0-9]{64})\r?$/m)?.[1];
     return { fingerprint, parent, itemToken: start[1], start: start.index, end, block, fields, recipes, stageRecipeIds: readStageRoutes(block),
+        priorStages: readPriorStages(block),
         preferredUpdate: readPreferredUpdate(block),
         route: chosen.length === 1 ? chosen[0] : '' };
 }
@@ -121,10 +133,10 @@ function saveDraft(text, opened, values, roots) {
         throw new Error('找不到選定的配方');
     const stageRecipeIds = values.stageRecipeIds ?? draft.stageRecipeIds;
     for (const [stage, id] of Object.entries(stageRecipeIds)) {
-        if (!Object.hasOwn(stageLabels, stage) || !draft.recipes.some(recipe => recipe.id === id))
+        if (!Object.hasOwn(stageLabels, stage) || (id !== clearStage && !draft.recipes.some(recipe => recipe.id === id)))
             throw new Error('找不到選定的階段配方：' + id);
     }
-    if (values.route === externalRoute && Object.keys(stageRecipeIds).length)
+    if (values.route === externalRoute && Object.values(stageRecipeIds).some(id => id !== clearStage))
         throw new Error('採用外部取得時請清除階段預設');
     const newline = draft.block.includes('\r\n') ? '\r\n' : '\n';
     const preferredUpdate = values.preferredUpdate ?? draft.preferredUpdate;
@@ -575,17 +587,21 @@ async function renderReviewForm(app, dv, providerId, loadNode = globalThis.requi
         const routeMissing = '請先核對並選擇「' + routeLabel + '」；未選定路線無法儲存草稿。';
         const stages = Object.entries(stageLabels).map(([stage, label]) => {
             const control = labeled(label, 'select');
-            addRouteOption(control, '', '留空');
+            const prior = opened.priorStages[stage];
+            addRouteOption(control, '', prior ? '待確認，既有 ' + prior : '留空');
+            const cleared = opened.stageRecipeIds[stage] === clearStage;
+            if (prior || cleared) addRouteOption(control, clearStage, ('清除既有預設 ' + (prior || '')).trim());
             addRecipeOptions(control);
             control.value = opened.stageRecipeIds[stage] || '';
             return [stage, control];
         });
-        panel.createEl('p', { text: '前／中／後期皆可留空。留空保留既有階段設定，沒有時沿用通用預設；指定配方時獨立檢查該階段。保留既有通用預設時，本次來源審核配方不取代通用計算路線。' });
+        panel.createEl('p', { text: '前／中／後期皆可留空。留空會保留正式 BIO 的階段標記，沒有時沿用通用預設；指定配方時獨立檢查該階段。已儲存的決策有階段預設時，須重選配方或選「清除既有預設」，才能重新計算。保留既有通用預設時，本次來源審核配方不取代通用計算路線。' });
         const obtainment = labeled(fieldLabels.obtainment, 'input', { type: 'text' });
+        const clearable = stage => Boolean(opened.priorStages[stage]) || opened.stageRecipeIds[stage] === clearStage;
         const showExternal = () => {
             const external = route.value === externalRoute;
             obtainment.disabled = !external;
-            for (const [, control] of stages) control.disabled = external;
+            for (const [stage, control] of stages) control.disabled = external && !clearable(stage);
         };
         name.value = opened.fields.name;
         folder.value = opened.fields.folder || (providerRoots.length === 1 ? providerRoots[0] : '');
@@ -635,8 +651,9 @@ async function renderReviewForm(app, dv, providerId, loadNode = globalThis.requi
             session.busy = true;
             report('儲存審核草稿中');
             try {
-                const stageRecipeIds = route.value === externalRoute ? {} :
-                    Object.fromEntries(stages.map(([stage, control]) => [stage, control.value]).filter(([, id]) => id));
+                const stageRecipeIds = Object.fromEntries(stages.filter(([stage]) =>
+                    route.value !== externalRoute || clearable(stage))
+                    .map(([stage, control]) => [stage, control.value]).filter(([, id]) => id));
                 const values = { name: name.value, folder: folder.value, route: route.value,
                     obtainment: obtainment.value, stageRecipeIds,
                     ...(formal ? { preferredUpdate: { mode: preferredMode.value, path: formal.path, sha256: formal.sha256 } } : {}) };
@@ -664,5 +681,5 @@ async function renderReviewForm(app, dv, providerId, loadNode = globalThis.requi
     }
 }
 
-module.exports = { showMinecraftReturn, confirmReopen, showReturn, candidateContext, readCandidate, previewReviewed, mountDecisions, bindCandidate, stageLabels, readStageRoutes, stageRouteLines, reviewFormBlock, readDraft, saveDraft, renderReviewForm,
+module.exports = { showMinecraftReturn, confirmReopen, showReturn, candidateContext, readCandidate, previewReviewed, mountDecisions, bindCandidate, stageLabels, clearStage, readStageRoutes, stageRouteLines, priorStageLines, reviewFormBlock, readDraft, saveDraft, renderReviewForm,
     readPreferredUpdate, preferredUpdateLines };
