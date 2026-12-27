@@ -133,14 +133,77 @@ test('a formal route missing from the new source is retained, diagnosed and appr
     assert.equal(routesIn(f.read(TARGET)).length, 3);
 });
 
-test('changed content under one recipe ID stops the target and shows both versions', t => {
+const receipts = f => fs.readdirSync(path.join(f.root, '開發資料/review/bio-publications')).filter(name => name.endsWith('.json')).sort()
+    .map(name => JSON.parse(f.read('開發資料/review/bio-publications/' + name)));
+const formalHash = f => ({ mode: 'replace', path: TARGET, sha256: createHash('sha256').update(f.read(TARGET)).digest('hex') });
+
+test('changed Preferred content under one ID gives a side-by-side Preview that needs a new approval', t => {
+    const f = fixture(t);
+    f.publish(f.generate(normalizedSource(source(recipe('recipe-a', 4), recipe('recipe-b', 2))), 'first'));
+    const manual = f.read(TARGET).replace('# 用途\n', '# 用途\n\n人工攻略 ![[圖.png]]\n');
+    f.write(TARGET, manual);
+    const changedSource = normalizedSource(source(recipe('recipe-a', 5, 6), recipe('recipe-b', 2)));
+    const batch = f.generate(changedSource, 'changed');
+    const row = batch.routeDifferences.find(value => value.status === 'EXISTING_ROUTE_CHANGED');
+    assert.deepEqual(row.changes, [{ field: '材料', before: '鐵錠 ×4', after: '鐵錠 ×5' }, { field: '批產量', before: '8', after: '6' }]);
+    assert.equal(row.preferred, true);
+    const preview = f.read(batch.previews[0]);
+    assert.deepEqual(routesIn(preview).map(route => [route.ingredients[0].qty, route.output, route.preferred]),
+        [[4, 8, true], [2, 8, false], [5, 6, false]]);
+    assert.match(preview, /人工攻略 !\[\[圖\.png\]\]/);
+    assert.equal(f.read(TARGET), manual);
+
+    const scan = f.accept(batch);
+    assert.equal(scan.pending.status, 'REVIEW');
+    assert.deepEqual(scan.pending.diagnostics.map(issue => issue.code), ['PREFERRED_ROUTE_CHANGED', 'PREFERRED_CHANGE_REVIEW']);
+    assert.match(f.read(scan.materialReport), /材料 · 正式 鐵錠 ×4 → 來源 鐵錠 ×5[\s\S]*批產量 · 正式 8 → 來源 6/);
+    f.write(batch.previews[0], f.read(batch.previews[0]) + '\n補充\n');
+    assert.equal(scanPublication(f.root, batch.manifest).status, 'REVIEW');
+    f.publish(batch);
+    const refs = receipts(f).at(-1).files.find(file => file.path === TARGET).sourceRecipeRefs;
+    const bound = reader.parseBIO(f.read(TARGET), { sourceRecipeRefs: refs }).recipes;
+    assert.deepEqual(bound.map(route => [route.ingredients[0].qty, route.sourceRecipeId || null, route.preferred]),
+        [[4, null, true], [2, 'recipe-b', false], [5, 'recipe-a', false]]);
+    const again = f.generate(changedSource, 'again');
+    assert.deepEqual(again.routeDifferences.map(value => [value.status, value.preferred]), [['EXISTING_ROUTE_NOT_IN_SOURCE', true]]);
+    assert.equal(routesIn(f.read(again.previews[0])).length, 3);
+});
+
+test('an explicit replace decision moves Preferred to the changed version only in the Preview', t => {
     const f = fixture(t);
     f.publish(f.generate(normalizedSource(source(recipe('recipe-a', 4))), 'first'));
     const formal = f.read(TARGET);
-    assert.throws(() => f.generate(normalizedSource(source(recipe('recipe-a', 4, 6))), 'changed'),
-        error => /配方內容已變更/.test(error.message) && /output 8\/批/.test(error.message) && /output 6\/批/.test(error.message));
+    const batch = f.generate(normalizedSource(source(recipe('recipe-a', 4, 6))), 'changed', { preferredUpdate: formalHash(f) });
+    assert.deepEqual(routesIn(f.read(batch.previews[0])).map(route => [route.output, route.preferred]), [[8, false], [6, true]]);
+    const scan = f.accept(batch);
+    assert.deepEqual(scan.pending.diagnostics.map(issue => issue.code).sort(), ['EXISTING_ROUTE_CHANGED', 'PREFERRED_CHANGE_REVIEW']);
     assert.equal(f.read(TARGET), formal);
-    assert.equal(f.exists('@自動化BIO Preview/batch/normalized-changed'), false);
+});
+
+test('changed stage routes keep the stage on the old version and other targets are not stopped', t => {
+    const f = fixture(t);
+    const first = f.generate(normalizedSource(source(recipe('recipe-a', 4), recipe('recipe-b', 2))), 'first', { stageRecipeIds: { early: 'recipe-b' } });
+    f.publish(first);
+    const batch = f.generate(normalizedSource(source(recipe('recipe-a', 4), recipe('recipe-b', 3))), 'changed', { stageRecipeIds: { early: 'recipe-b' } });
+    const routes = routesIn(f.read(batch.previews[0]));
+    assert.deepEqual(routes.map(route => [route.ingredients[0].qty, route.preferredStages || []]), [[4, []], [2, ['early']], [3, []]]);
+    const pending = f.accept(batch).pending;
+    assert.ok(pending.diagnostics.some(issue => issue.code === 'PREFERRED_ROUTE_CHANGED' && /early/.test(issue.message)));
+});
+
+test('removing the old version in the Preview still needs approval and leaves one version', t => {
+    const f = fixture(t);
+    f.publish(f.generate(normalizedSource(source(recipe('recipe-a', 4), recipe('recipe-b', 2))), 'first'));
+    const batch = f.generate(normalizedSource(source(recipe('recipe-a', 4), recipe('recipe-b', 3))), 'changed');
+    const preview = f.read(batch.previews[0]);
+    const old = preview.split('- **生產設備**').find(part => part.includes('(qty:: 2)'));
+    const removed = '- **生產設備**' + old.slice(0, old.indexOf('[output:: 8]') + '[output:: 8]'.length) + '\n';
+    assert.ok(preview.includes(removed));
+    f.write(batch.previews[0], preview.replace(removed, ''));
+    const scan = f.publish(batch);
+    assert.ok(scan.pending.diagnostics.some(issue => issue.code === 'EXISTING_ROUTE_CHANGED' && /已移除/.test(issue.message)));
+    assert.ok(scan.pending.diagnostics.some(issue => issue.code === 'PREVIEW_CONTENT_MISSING'));
+    assert.deepEqual(routesIn(f.read(TARGET)).map(route => route.ingredients[0].qty), [4, 3]);
 });
 
 test('recalculate on another source never drops saved stage choices without an explicit clear', t => {
@@ -412,17 +475,44 @@ test('a stage marker follows a renamed or receipt-less route and unprovable stag
     assert.equal(f.read(TARGET), formal);
 });
 
-test('changed content under one recipe ID holds that item and still generates the others', t => {
+test('a changed machine binding with the same text holds that item and still generates the others', t => {
+    const machine = (value, id) => ({ ...value, machineId: 'slimefun:' + id });
     const f = fixture(t), input = (...recipes) => ({ ...source(...recipes), items: [...source(...recipes).items, { id: 'slimefun:OTHER', name: 'Other', recipes: [recipe('recipe-o', 3)] }] });
-    f.publish(f.generate(normalizedSource(input(recipe('recipe-a', 4), recipe('recipe-b', 2))), 'first', { stageRecipeIds: { early: 'recipe-b' } }));
-    const formal = f.read(TARGET), registry = normalizedSource(input(recipe('recipe-a', 4), recipe('recipe-b', 7)));
-    const decisions = { ...decide(registry, { stageRecipeIds: { early: 'recipe-b' } }),
-        'slimefun:OTHER': { ...decide(registry)[CAN], name: '其他', recipeId: 'recipe-o' } };
-    const batch = generateNormalizedBatch(f.root, registry, decisions, { write: true, stamp: 'content' });
+    f.publish(f.generate(normalizedSource(input(recipe('recipe-a', 4), machine(recipe('recipe-b', 2), 'PRESS_A'))), 'first'));
+    const formal = f.read(TARGET), registry = normalizedSource(input(recipe('recipe-a', 4), machine(recipe('recipe-b', 2), 'PRESS_B')));
+    const decisions = { ...decide(registry), 'slimefun:OTHER': { ...decide(registry)[CAN], name: '其他', recipeId: 'recipe-o' } };
+    const batch = generateNormalizedBatch(f.root, registry, decisions, { write: true, stamp: 'binding' });
     assert.deepEqual(batch.held.map(row => [row.itemId, row.status, row.recipeId]), [[CAN, 'RECIPE_CONTENT_HOLD', ['recipe-b']]]);
     assert.equal(batch.previews.length, 1);
     f.publish(batch);
     assert.equal(f.read(TARGET), formal);
+});
+
+test('a stage kept on the old version is held until it is cleared, then can take the new version', t => {
+    const f = fixture(t), stages = () => routesIn(f.read(TARGET)).map(route => [route.ingredients[0].qty, route.preferredStages || []]);
+    f.publish(f.generate(normalizedSource(source(recipe('recipe-a', 4), recipe('recipe-b', 2))), 'first', { stageRecipeIds: { early: 'recipe-b' } }));
+    const changed = normalizedSource(source(recipe('recipe-a', 4), recipe('recipe-b', 3)));
+    f.publish(f.generate(changed, 'changed', { stageRecipeIds: { early: 'recipe-b' } }));
+    assert.deepEqual(stages(), [[4, []], [2, ['early']], [3, []]]);
+    assert.throws(() => f.generate(changed, 'held', { stageRecipeIds: { early: 'recipe-b' } }), /前期預設.*人工確認/);
+    f.publish(f.generate(changed, 'clear', { clearedStages: ['early'] }));
+    f.publish(f.generate(changed, 'set', { stageRecipeIds: { early: 'recipe-b' } }));
+    assert.deepEqual(stages(), [[4, []], [2, []], [3, ['early']]]);
+});
+
+test('removing the old version beside an identical route keeps that route bound', t => {
+    for (const changed of ['recipe-b1', 'recipe-b2']) {
+        const f = fixture(t), qty = id => id === changed ? 7 : 2;
+        f.publish(f.generate(normalizedSource(source(recipe('recipe-a', 4), recipe('recipe-b1', 2), recipe('recipe-b2', 2))), 'first'));
+        const next = normalizedSource(source(recipe('recipe-a', 4), recipe('recipe-b1', qty('recipe-b1')), recipe('recipe-b2', qty('recipe-b2'))));
+        const batch = f.generate(next, 'changed');
+        f.write(batch.previews[0], f.read(batch.previews[0]).replace(/- \*\*生產設備\*\*[^\n]*\n[^\n]*\(qty:: 2\)\n[^\n]*output[^\n]*\n/, ''));
+        f.publish(batch);
+        assert.deepEqual(routesIn(f.read(TARGET)).map(route => route.ingredients[0].qty), [4, 2, 7]);
+        const again = f.generate(next, 'after');
+        assert.deepEqual(again.unchanged, [CAN]);
+        assert.deepEqual(again.routeDifferences, []);
+    }
 });
 
 test('clearing a stage goes through decision, Preview, SCAN and Publication before another route can take it', t => {
@@ -953,4 +1043,168 @@ test('rebinding needs the same machine ID, uses each route once and reports an u
     const unlabelled = plain.generate(registry, 'unlabelled');
     assert.ok(unlabelled.routeDifferences.some(row => row.status === 'EXISTING_ROUTE_PROVIDER_UNCONFIRMED' && row.recipeId === 'recipe-a'));
     assert.ok(codes(scanPublication(plain.root, unlabelled.manifest)).includes('EXISTING_ROUTE_PROVIDER_UNCONFIRMED'));
+});
+
+const sf5 = f => {
+    f.write('Recipe Mapping Draft.md', mapping.replaceAll('slimefun4', 'slimefun5').replaceAll('Slimefun4', 'SF5-原版')
+        .replace('| TEST | 無/手動 | true |', '| TEST | 無/手動 | true |\n| PRESS | 壓床 | true |\n| BENCH | 工作桌 | true |')
+        .replace('| SF5-原版 | 無/手動 | 常規 | true |', '| SF5-原版 | 壓床 | 常規 | true |\n| SF5-原版 | 工作桌 | 常規 | true |'));
+    f.write('SF-Test/工作桌.md', '---\ntype: sf-item\nid: BENCH\n---\n# 合成/取得\n### 外部取得\n<!-- preferred -->\n- 外部取得：測試機台。\n');
+    const inputs = list => list.map(([id, qty]) => ({ kind: 'item', id, qty }));
+    const made = (id, recipeId, machineId, materials) => ({ id, name: id, recipes: [{ recipeId, sourceType: machineId.slice(9), section: '常規', machineId, output: 1, ingredients: inputs(materials), status: 'OK', warnings: [], source: { file: 'Setup.java', line: 2 } }] });
+    const raw = { schema: 'OB-SF Normalized Recipe V1', provider_id: 'slimefun5', source: { repository: 'Slimefun5/Slimefun5', commit: '3d284a62778991708f69274e4830c464e4aa8589' },
+        items: [made('slimefun:PLATE', 'recipe-plate', 'slimefun:BENCH', [['minecraft:iron_ingot', 1]]),
+            made('slimefun:PRESS', 'recipe-press', 'slimefun:BENCH', [['slimefun:PLATE', 2]]),
+            made('slimefun:GEAR', 'recipe-gear', 'slimefun:PRESS', [['slimefun:PLATE', 3]])] };
+    const names = { 'slimefun:PLATE': '鐵板', 'slimefun:PRESS': '壓床', 'slimefun:GEAR': '齒輪' };
+    require('../fixtures/p5-catalog.cjs')(f.write, { ...names, 'minecraft:iron_ingot': '鐵錠', 'slimefun:BENCH': '工作桌' }, ['PRESS', 'BENCH']);
+    const file = path.join(f.root, 'BIO engine/p5-identity.json'), catalog = JSON.parse(fs.readFileSync(file, 'utf8'));
+    catalog.items['slimefun:BENCH'].target = 'SF-Test/工作桌';
+    catalog.items['minecraft:iron_ingot'].target = 'MC-物品資料庫/鐵錠';
+    for (const item of raw.items) for (const row of item.recipes) catalog.routes[row.recipeId] = { output: item.id, machine: row.machineId,
+        provider: 'SF5-原版', qty: row.output, inputs: row.ingredients.map(({ id, qty }) => ({ id, qty })) };
+    const text = JSON.stringify(catalog);
+    f.write('BIO engine/p5-identity.json', text);
+    f.write('BIO engine/p5-identity.sha256', createHash('sha256').update(text).digest('hex'));
+    const registry = normalizedSource(raw);
+    return { catalog, run: (ids, stamp) => generateNormalizedBatch(f.root, registry, Object.fromEntries(raw.items.map(item => [item.id, {
+        fingerprint: registry.fingerprint, provider_id: 'slimefun5', name: names[item.id], folder: 'SF-Test', external: false, obtainment: '',
+        recipeId: item.recipes[0].recipeId, reviewed: true }])), { targets: ids, write: true, stamp }) };
+};
+
+test('SF5 BIOs that use each other can be scanned and published in one batch by canonical ID', t => {
+    const f = fixture(t), { run } = sf5(f);
+    const alone = f.accept(run(['slimefun:GEAR'], 'alone'));
+    assert.ok(alone.diagnostics.some(issue => issue.code === 'UNRESOLVED_MATERIAL' && issue.message === 'slimefun:PLATE'));
+    assert.equal(alone.status, 'BLOCKED');
+    fs.rmSync(path.join(f.root, '@自動化BIO Preview'), { recursive: true });
+    f.publish(run(['slimefun:PLATE', 'slimefun:PRESS', 'slimefun:GEAR'], 'together'));
+    assert.equal(f.exists('SF-Test/齒輪.md'), true);
+});
+
+test('links to BIOs published after the identity table was frozen stay valid, other names do not', t => {
+    const f = fixture(t), { run, catalog } = sf5(f);
+    f.publish(run(['slimefun:PLATE', 'slimefun:PRESS'], 'first'));
+    const batch = run(['slimefun:GEAR'], 'later'), preview = f.read(batch.previews[0]);
+    assert.match(preview, /\[\[SF-Test\/壓床\|壓床\]\][\s\S]*\[\[SF-Test\/鐵板\|鐵板\]\]/);
+    f.publish(batch);
+    const refs = receipts(f).at(-1).files.find(file => file.path === 'SF-Test/齒輪.md').sourceRecipeRefs;
+    const [route] = reader.parseBIO(f.read('SF-Test/齒輪.md'), { sourceRecipeRefs: refs }).recipes;
+    const live = reader.withLiveTargets(catalog, reader.liveTargets([
+        { id: 'PLATE', type: 'sf-item', file: { path: 'SF-Test/鐵板.md' } }, { id: 'PRESS', type: 'sf-item', file: { path: 'SF-Test/壓床.md' } },
+        { id: 'PLATE', type: 'sf-item', file: { path: '@自動化BIO Preview/plugin/鐵板.preview.md' } },
+        { id: 'GEAR', type: 'sf-item', file: { path: 'SF-Test/甲.md' } }, { id: 'GEAR', type: 'sf-item', file: { path: 'SF-Test/乙.md' } },
+        { id: 'BENCH', type: 'sf-item', file: { path: 'SF-Test/別的桌子.md' } }]));
+    assert.equal(reader.canonicalView(route, live, 'slimefun:GEAR').identityError, undefined);
+    assert.equal(reader.canonicalView({ ...route, machine: 'SF-Test/假壓床' }, live, 'slimefun:GEAR').identityError, 'MACHINE_LINK_IDENTITY');
+    assert.equal(reader.canonicalView({ ...route, ingredients: [{ ...route.ingredients[0], name: 'SF-Test/壓床' }] }, live, 'slimefun:GEAR').identityError, 'INPUT_LINK_IDENTITY');
+    assert.equal(live.items['slimefun:GEAR'].target, catalog.items['slimefun:GEAR'].target);
+    assert.equal(live.items['slimefun:BENCH'].target, 'SF-Test/工作桌');
+    assert.equal(reader.canonicalView(route, catalog, 'slimefun:GEAR').identityError, 'MACHINE_LINK_IDENTITY');
+});
+
+test('a BIO whose type and ID belong to different namespaces is no material, machine or page for either ID', t => {
+    const route = '# 合成/取得\n### 外部取得\n<!-- preferred -->\n- 外部取得：測試。\n';
+    const page = (type, fields) => '---\ntype: ' + type + '\n' + fields + '\n---\n' + route;
+    for (const [type, fields, status] of [['sf-item', 'id: PLATE', 'READY'], ['sf-item', 'id: PLATE\nminecraft_id: minecraft:stone', 'BLOCKED'],
+        ['sf-item', 'id: PLATE\nminecraft_tag: minecraft:planks', 'BLOCKED'], ['mc-item', 'id: PLATE\nminecraft_id: slimefun:PLATE', 'BLOCKED'],
+        ['mc-item', 'id: slimefun:PLATE\nminecraft_id: minecraft:stone', 'BLOCKED'], ['mc-drop', 'id: slimefun:PLATE\nminecraft_id: minecraft:stone', 'BLOCKED'],
+        ['mc-item', 'id: STONE\nminecraft_id: minecraft:stone\naliases:\n  - slimefun:PLATE', 'BLOCKED'], ['mc-tag', 'id: slimefun:PLATE', 'BLOCKED'],
+        ['sf-item', 'id: plate', 'BLOCKED'], ['sf-item', 'id: OTHER\naliases:\n  - slimefun:PLATE', 'BLOCKED'],
+        ['sf-item', 'id: PLATE\naliases:\n  - minecraft:stone\n  - 舊鐵板', 'READY']]) {
+        const f = fixture(t), { run } = sf5(f);
+        f.write('SF-Test/鐵板.md', page(type, fields));
+        const batch = run(['slimefun:PRESS'], 'plate');
+        if (type === 'mc-item' && fields.startsWith('id: PLATE')) f.write(batch.previews[0], f.read(batch.previews[0]).replace(/\[item:: slimefun:PLATE\]/, '[item:: [[SF-Test/鐵板|鐵板]]]'));
+        const scan = f.accept(batch);
+        assert.equal(scan.status, status, fields + JSON.stringify(codes(scan)));
+        if (status === 'READY') continue;
+        assert.ok(codes(scan).includes('UNRESOLVED_MATERIAL'));
+        assert.throws(() => publishBIOBatch(f.root, batch.manifest, { central: true, write: true }));
+        assert.equal(f.exists('SF-Test/壓床.md'), false);
+    }
+    const late = fixture(t), pending = sf5(late).run(['slimefun:PRESS'], 'late');
+    late.accept(pending);
+    const group = 'derived_group: slimefun:PLATE', stone = 'id: STONE\nminecraft_id: minecraft:stone\n';
+    for (const [type, fields, resolved] of [['sf-item', 'id: PLATE', true], ['sf-item', 'id: OTHER\n' + group], ['sf-item', 'id: PLATE\nderived_group: obsf:plate'],
+        ['mc-item', 'id: STONE\n' + group], ['mc-item', stone + group], ['mc-drop', 'id: slimefun:PLATE\nminecraft_id: minecraft:stone\n' + group],
+        ['mc-tag', 'id: STONE\n' + group], ['mc-tag', 'id: slimefun:PLATE']]) {
+        late.write('SF-Test/鐵板.md', page(type, fields));
+        assert.equal(!codes(scanPublication(late.root, pending.manifest)).includes('UNRESOLVED_MATERIAL'), Boolean(resolved), type + fields);
+    }
+
+    const press = fixture(t), { run } = sf5(press);
+    press.write('SF-Test/鐵板.md', page('sf-item', 'id: PLATE'));
+    for (const [index, [type, fields]] of [['sf-item', 'id: PRESS\nminecraft_id: minecraft:stone'], ['sf-item', 'id: press'],
+        ['sf-item', 'id: OTHER\naliases:\n  - slimefun:PRESS'], ['mc-item', 'id: STONE\nminecraft_id: minecraft:stone\naliases:\n  - slimefun:PRESS']].entries()) {
+        press.write('SF-Test/壓床.md', page(type, fields));
+        const scan = press.accept(run(['slimefun:GEAR'], 'gear' + index));
+        assert.equal(scan.status, 'BLOCKED', fields);
+        assert.ok(codes(scan).includes(index ? 'NORMALIZED_MACHINE_LINK_MISMATCH' : 'UNRESOLVED_MACHINE'), fields);
+    }
+    press.write('SF-Test/壓床.md', page('sf-item', 'id: PRESS'));
+    assert.equal(press.accept(run(['slimefun:GEAR'], 'gear')).status, 'READY');
+
+    const identity = value => reader.pageIdentity({ file: {}, ...value });
+    for (const [value, expected] of [[{ type: 'sf-item', id: 'PLATE' }, 'slimefun:PLATE'], [{ type: 'sf-drop', id: 'slimefun:PLATE' }, 'slimefun:PLATE'],
+        [{ type: 'mc-item', id: 'STONE', minecraft_id: 'minecraft:stone' }, 'minecraft:stone'],
+        [{ type: 'sf-item', id: 'PLATE', minecraft_id: 'minecraft:stone' }, null], [{ type: 'sf-item', id: 'minecraft:stone' }, null],
+        [{ type: 'mc-item', id: 'STONE', minecraft_id: 'slimefun:PLATE' }, null], [{ type: 'mc-item', id: 'slimefun:PLATE' }, null],
+        [{ type: 'mc-item', id: 'slimefun:PLATE', minecraft_id: 'minecraft:stone' }, null], [{ type: 'mc-item', id: 'DIRT', minecraft_id: 'minecraft:stone' }, null],
+        [{ type: 'mc-item', id: 'minecraft:stone', minecraft_id: 'minecraft:stone' }, 'minecraft:stone']])
+        assert.equal(identity(value), expected, JSON.stringify(value));
+    for (const [value, conflict] of [[{ type: 'mc-tag', id: 'custom:planks' }, false], [{ type: 'mc-item', id: 'ANY_BED', derived_group: 'obsf:color_family/bed' }, false],
+        [{ type: 'mc-item', id: 'LOGS', minecraft_tag: 'minecraft:logs' }, false], [{ type: 'mc-tag', id: 'PLANKS', minecraft_tag: '#minecraft:planks' }, false],
+        [{ type: 'mc-item', id: 'ANY_BED', derived_group: 'minecraft:bed' }, true], [{ type: 'mc-item', id: 'LOGS', minecraft_tag: 'slimefun:logs' }, true],
+        [{ type: 'mc-item', id: 'ANY_BED', derived_group: 'obsf:bed', minecraft_tag: 'minecraft:beds' }, true],
+        [{ type: 'mc-item', id: 'ANY_BED', derived_group: 'obsf:bed', minecraft_id: 'minecraft:red_bed' }, true],
+        [{ type: 'mc-tag', id: 'slimefun:PLATE', minecraft_tag: 'minecraft:logs' }, true]]) {
+        assert.equal(reader.identityConflict(value), conflict, JSON.stringify(value));
+        assert.equal(identity(value), null);
+    }
+    assert.equal(identity({ type: 'mc-tag', id: 'slimefun:PLATE' }), null);
+});
+
+test('V4 rebuilds its live BIO links from the frozen identity table on every reload', () => {
+    const text = fs.readFileSync(path.resolve(__dirname, '../../黏液科技DB 搜尋介面V4.md'), 'utf8').replace(/\r\n/g, '\n');
+    const part = (from, to) => { const at = text.indexOf(from); assert.ok(at > 0); return text.slice(at, text.indexOf(to, at)); };
+    const load = part('let bioPages =', '// ==='), reload = part('bioPages = catalog.pages', 'uniqueFolders =');
+    const plate = name => ({ type: 'sf-item', id: 'PLATE', file: { path: 'SF-Test/' + name + '.md' } });
+    const other = { type: 'sf-item', id: 'BENCH', file: { path: 'SF-Test/別的桌子.md' } };
+    const pinned = { parent: 'sha256:pinned', items: { 'slimefun:PLATE': { id: 'slimefun:PLATE', localization: '鐵板' },
+        'slimefun:BENCH': { id: 'slimefun:BENCH', localization: '工作桌', target: 'SF-Test/工作桌' } } }, frozen = JSON.stringify(pinned);
+    const state = vm.createContext({ allPages: [other], canonicalCatalog: pinned, bioReaderV4: reader, isBio: () => true, catalog: null });
+    vm.runInContext(load, state);
+    const seen = [];
+    for (const pages of [[plate('鐵板')], [plate('鐵板'), plate('重複')], [plate('搬移')], [], [plate('鐵板'), other]]) {
+        state.catalog = { pages };
+        vm.runInContext(reload, state);
+        seen.push(state.canonicalCatalog.items['slimefun:PLATE'].target);
+        assert.equal(state.canonicalCatalog.items['slimefun:BENCH'].target, 'SF-Test/工作桌');
+        assert.equal(state.canonicalCatalog.parent, pinned.parent);
+    }
+    assert.deepEqual(seen, ['SF-Test/鐵板', undefined, 'SF-Test/搬移', undefined, 'SF-Test/鐵板']);
+    assert.equal(JSON.stringify(pinned), frozen);
+});
+
+test('keeping an old version, publishing and reopening does not get stuck or change the published BIO', t => {
+    const f = fixture(t), file = '參考資料/new Normalized Recipes.json';
+    f.publish(f.generate(normalizedSource(source(recipe('recipe-a', 4), recipe('recipe-b', 2))), 'first'));
+    const raw = source(recipe('recipe-a', 7), recipe('recipe-b', 2));
+    f.write(file, JSON.stringify(raw));
+    const generate = stamp => generateNormalizedBatch(f.root, normalizedSource(raw), f.saved(), { write: true, stamp });
+    const save = (...open) => {
+        assert.equal(f.cli(file, ...open).status, 0);
+        f.write(REVIEW, f.read(REVIEW).replace(/^- \[x\]/gm, '- [ ]').replace('- [ ] `recipe-a`', '- [x] `recipe-a`'));
+        assert.equal(f.cli(file, 'recalculate').status, 0);
+    };
+    save('start', '--target=' + CAN);
+    f.publish(generate('kept'));
+    const formal = f.read(TARGET), shape = text => routesIn(text).map(route => [route.ingredients[0].qty, route.preferred]);
+    assert.deepEqual(shape(formal), [[4, true], [2, false], [7, false]]);
+    assert.throws(() => generate('stale'), /重新開啟審核/);
+    save('reopen', '--target=' + CAN, '--backup-current');
+    const again = generate('again');
+    assert.deepEqual(shape(f.read(again.previews[0])), shape(formal));
+    assert.equal(f.read(TARGET), formal);
 });

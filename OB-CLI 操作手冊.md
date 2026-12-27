@@ -397,12 +397,12 @@ node 'BIO engine/scripts/ob-cli.cjs' preview --normalized="開發資料/review/p
 - 保留人工圖文與備註。
 - 依 Provider 與配方語意比對。
 - 避免加入相同 Provider 的重複配方。發布收據遺失，或來源 Recipe ID 改名而內容相同時，沿用原路線並重新綁定 ID（`EXISTING_ROUTE_REBOUND`）。擇一材料比對完整選項與數量，不看目前顯示哪一個。
-- 階段預設在重新綁定後才比對。內容相同就沿用標記。無法證明相同時，該物品列為 `STAGE_PREFERRED_HOLD`，保留正式標記與決策，同批其他物品照常產生。要改選配方，先清除既有預設並發布，再指定新配方。同一 Recipe ID 的內容已變更（`RECIPE_CONTENT_HOLD`）或改選不同的擇一材料（`ALTERNATIVE_DEFAULT_HOLD`）時，也只保留該物品。
+- 階段預設在重新綁定後才比對。內容相同就沿用標記。無法證明相同時，該物品列為 `STAGE_PREFERRED_HOLD`，保留正式標記與決策，同批其他物品照常產生。要改選配方，先清除既有預設並發布，再指定新配方。同一 Recipe ID 只有設備綁定改變、配方文字相同（`RECIPE_CONTENT_HOLD`），或改選不同的擇一材料（`ALTERNATIVE_DEFAULT_HOLD`）時，也只保留該物品。
 - 新來源沒有的正式路線會保留，並在 SCAN 列為 `EXISTING_ROUTE_NOT_IN_SOURCE`。來源只有減少、沒有新增時也會產生 Preview。來源缺少不代表已退役：
   - 要保留：在審核報告勾選該項。
   - 要退役：在 Preview 刪除整條路線（含它的標記），重跑 SCAN。確認 `EXISTING_ROUTE_RETIRED` 與被刪除的內容後勾選，再發布。原內容保留在還原點，發布紀錄會寫入 `retiredRoutes`。
 - 相同內容但未標示來源插件的舊路線，列為 `EXISTING_ROUTE_PROVIDER_UNCONFIRMED`，由人工確認是否移除重複項。
-- 相同 Recipe ID 的內容變更時停止產生，並列出正式與來源兩個版本。
+- 相同 Recipe ID 的內容變更時，舊版留在原位並解除 ID 綁定，新版附加於後。SCAN 列出設備、材料、產量等差異（`EXISTING_ROUTE_CHANGED`）。Preferred 或階段預設仍指向舊版時列為 `PREFERRED_ROUTE_CHANGED`，須改選或確認保留。
 - 新的取得方式作為候選加入 Preview。
 
 如果原本只有一條有效配方，新增後變成多條但沒有 Preferred，應交由人工決定。
