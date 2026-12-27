@@ -1,0 +1,6 @@
+Exception in thread "main" java.lang.AssertionError: CAUGHT [UNVERIFIED REGISTRATION STARTUP, SITE 259, READ 20, ignored, REGULATOR COMMIT 1]
+	at Suite.ok(Suite.java:12)
+	at FixTests.ok(FixTests.java:7)
+	at FixTests.caught(FixTests.java:117)
+	at FixTests.run(FixTests.java:121)
+	at Suite.main(Suite.java:186)

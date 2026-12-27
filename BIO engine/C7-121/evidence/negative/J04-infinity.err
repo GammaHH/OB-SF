@@ -1,0 +1,4 @@
+Exception in thread "main" java.lang.AssertionError: missed machine
+	at FixTests.reject(FixTests.java:9)
+	at Suite.identity(Suite.java:86)
+	at Suite.main(Suite.java:186)

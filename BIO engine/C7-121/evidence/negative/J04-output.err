@@ -1,0 +1,4 @@
+Exception in thread "main" java.lang.AssertionError: MADE source
+	at Suite.ok(Suite.java:12)
+	at Suite.branches(Suite.java:97)
+	at Suite.main(Suite.java:186)

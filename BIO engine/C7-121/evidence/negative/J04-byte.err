@@ -1,0 +1,4 @@
+Exception in thread "main" java.lang.AssertionError: missed modified
+	at FixTests.reject(FixTests.java:9)
+	at Suite.group(Suite.java:48)
+	at Suite.main(Suite.java:182)

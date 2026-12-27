@@ -1,0 +1,5 @@
+Exception in thread "main" java.lang.AssertionError: missed unreachable site
+	at FixTests.reject(FixTests.java:9)
+	at FixTests.sites(FixTests.java:38)
+	at Suite.group(Suite.java:49)
+	at Suite.main(Suite.java:182)

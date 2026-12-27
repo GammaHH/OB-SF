@@ -1,0 +1,369 @@
+[
+  [
+    "J01-bulk",
+    "{d.fail(\"bulk bypass\");delete(d,false,true);}",
+    "{d.note(\"ignored\");}",
+    "bulk bypass"
+  ],
+  [
+    "J01-legit",
+    "f.forwarded=true",
+    "f.forwarded=false",
+    "EARLY"
+  ],
+  [
+    "J01-id-change",
+    "!d.registry.equals(value)",
+    "value==null",
+    "id DUST_EXTRACTOR"
+  ],
+  [
+    "J01-id-remove",
+    "!d.registry.equals(value)",
+    "value!=null&&!d.registry.equals(value)",
+    "id null"
+  ],
+  [
+    "J01-move",
+    "if(target!=null)delete(target,false,true);",
+    "",
+    "move"
+  ],
+  [
+    "J01-delete",
+    "if(d!=null)delete(d,false,true);",
+    "if(d!=null&&method.startsWith(\"move\"))delete(d,false,true);",
+    "actual deletion"
+  ],
+  [
+    "J02-now",
+    "if(!commit)d.fail(\"REMOVED\");",
+    "",
+    "REMOVED"
+  ],
+  [
+    "J02-late",
+    "if(retired||pending)",
+    "if(retired)",
+    "old step"
+  ],
+  [
+    "J02-cancel",
+    "if(cancelled){d.pending=false;return;}",
+    "if(cancelled){d.fail(\"cancel\");return;}",
+    "cancel"
+  ],
+  [
+    "J03-parent",
+    "top().id==h",
+    "true",
+    "FAULT lost",
+    "lost"
+  ],
+  [
+    "J03-root",
+    "if((method.equals(\"tick\")||method.equals(\"regulator\"))&&top()!=null)",
+    "if(false)",
+    "FAULT root",
+    "root"
+  ],
+  [
+    "J03-mark",
+    "broken();return false;",
+    "return false;",
+    "FAULT mark",
+    "mark"
+  ],
+  [
+    "J03-power",
+    "broken();return false;",
+    "return false;",
+    "FAULT power",
+    "power"
+  ],
+  [
+    "J03-clock",
+    "broken();return false;",
+    "return false;",
+    "FAULT clock",
+    "clock"
+  ],
+  [
+    "J03-wrong",
+    "broken();return false;",
+    "return false;",
+    "FAULT wrong",
+    "wrong"
+  ],
+  [
+    "J03-old",
+    "||h>0&&h<floor",
+    "",
+    "stale",
+    "stale"
+  ],
+  [
+    "K2-return",
+    "c.pop().iconst_1().putstatic",
+    "Label skip=c.newLabel();c.dup().ifnull(skip).athrow().labelBinding(skip).pop().iconst_1().putstatic",
+    "NoSuchMethodError",
+    "return",
+    "Weave"
+  ],
+  [
+    "J03-fault",
+    "return !faulted&&!revoked",
+    "return !revoked",
+    "global fault",
+    "fault"
+  ],
+  [
+    "J04-machine",
+    "if(!ALLOWED.contains(id))",
+    "if(!ALLOWED.contains(id)&&!id.equals(\"DUST_EXTRACTOR\"))",
+    "missed machine"
+  ],
+  [
+    "J04-infinity",
+    "if(!ALLOWED.contains(id))",
+    "if(!ALLOWED.contains(id)&&!id.equals(\"INFINITY_DUST_EXTRACTOR\"))",
+    "missed machine"
+  ],
+  [
+    "J04-byte",
+    "Pins.require(Arrays.equals(e.getValue(),trusted.get(name)),\"modified\");",
+    "",
+    "missed modified",
+    "Suite",
+    "Weave"
+  ],
+  [
+    "J04-missing",
+    "Pins.require(Pins.describe(code,ins.get(off)).strip().equals(e.getValue()),\"missing site\");",
+    "",
+    "TickerTask.probe()V@4",
+    "Suite",
+    "Weave"
+  ],
+  [
+    "J04-unreachable",
+    "Pins.require(seen.contains(off),\"unreachable site\");",
+    "",
+    "missed unreachable site",
+    "Suite",
+    "Weave"
+  ],
+  [
+    "J04-held",
+    "held=true,retired",
+    "held=false,retired",
+    "held"
+  ],
+  [
+    "J04-check",
+    "?\"CHECK\":\"OUTPUT\"",
+    "?\"OUTPUT\":\"OUTPUT\"",
+    "EARLY source"
+  ],
+  [
+    "J04-output",
+    "?\"CHECK\":\"OUTPUT\"",
+    "?\"CHECK\":\"CHECK\"",
+    "MADE source"
+  ],
+  [
+    "J04-dispatch",
+    "if(method.equals(\"tick\"))direct.remove();",
+    "",
+    "unverified dispatch"
+  ],
+  [
+    "J04-duplicate",
+    "if(positions.containsKey(key))",
+    "if(false)",
+    "missed duplicate position"
+  ],
+  [
+    "J04-removed",
+    "d.fail(\"removed\");",
+    "",
+    "actual deletion"
+  ],
+  [
+    "J04-stale",
+    "d.fail(\"stale delete\");return;",
+    "positions.remove(d.key);return;",
+    "stale delete"
+  ],
+  [
+    "J04-zero",
+    "if(value<=0||value<clock)",
+    "if(value<0||value<clock)",
+    "clock"
+  ],
+  [
+    "J04-reopen",
+    "if(faulted)throw new IllegalStateException(\"faulted\");",
+    "",
+    "fault reopen",
+    "fault"
+  ],
+  [
+    "K4-off",
+    "||h==-1",
+    "",
+    "disabled return"
+  ],
+  [
+    "J05-caught",
+    "top().d.fail(\"CAUGHT\")",
+    "top().d.note(\"ignored\")",
+    "CAUGHT"
+  ],
+  [
+    "K2-throw",
+    "c.pop().iconst_1().putstatic",
+    "Label skip=c.newLabel();c.dup().ifnull(skip).athrow().labelBinding(skip).pop().iconst_1().putstatic",
+    "NoSuchMethodError",
+    "throw",
+    "Weave"
+  ],
+  [
+    "K2-cleanup",
+    "try{disable();}catch(Throwable ignored){}",
+    "disable();",
+    "StackOverflowError",
+    "cleanup"
+  ],
+  [
+    "J04-Gate",
+    "staged!=null&&!Bridge.faulted",
+    "staged!=null",
+    "IllegalStateException: faulted",
+    "Suite",
+    "Gate"
+  ],
+  [
+    "F1-02",
+    "{d.fail(\"bulk bypass\");delete(d,false,true);}",
+    "{d.fail(\"bulk bypass\");}",
+    "bulk retired"
+  ],
+  [
+    "F1-03-entry",
+    "verifySites(key,code,plan.get(key));",
+    "",
+    "TickerTask.probe",
+    "Suite",
+    "Weave"
+  ],
+  [
+    "F1-03-plan",
+    "Pins.require(Pins.hash(lines",
+    "if(false)Pins.require(Pins.hash(lines",
+    "missed plan",
+    "Suite",
+    "Weave"
+  ],
+  [
+    "F1-03-cover",
+    "Pins.require(found.equals(plan.keySet()),\"coverage\");",
+    "",
+    "missed coverage",
+    "Suite",
+    "Weave"
+  ],
+  [
+    "F1-03-remaining",
+    "Pins.require(remaining.isEmpty(),\"missing offset\");",
+    "",
+    "missed missing offset",
+    "Suite",
+    "Weave"
+  ],
+  [
+    "F1-04-pos",
+    "parent.d!=d||!parent.forwarded",
+    "!parent.forwarded",
+    "delegation 1"
+  ],
+  [
+    "F1-04-permit",
+    "parent.d!=d||!parent.forwarded",
+    "parent.d!=d",
+    "delegation 0"
+  ],
+  [
+    "F1-04-once",
+    "else parent.forwarded=false;",
+    "else parent.forwarded=true;",
+    "delegation 2"
+  ],
+  [
+    "F1-05-pin",
+    "if(handler>=0)Pins.require",
+    "if(false)Pins.require",
+    "missing site",
+    "Suite",
+    "Weave"
+  ],
+  [
+    "F1-05-root",
+    "method.equals(\"tick\")||method.equals(\"regulator\")",
+    "method.equals(\"tick\")",
+    "FAULT rootReg",
+    "rootReg"
+  ],
+  [
+    "F1-06-nextSet",
+    "if(parent!=null&&parent.origin!=null){",
+    "if(false){",
+    "FAULT nextSet",
+    "nextSet"
+  ],
+  [
+    "F1-06-nextGet",
+    "if(parent!=null&&parent.origin!=null){",
+    "if(false){",
+    "FAULT nextGet",
+    "nextGet"
+  ],
+  [
+    "F1-06-nextStorage",
+    "if(parent!=null&&parent.origin!=null){",
+    "if(false){",
+    "FAULT nextStorage",
+    "nextStorage"
+  ],
+  [
+    "F1-01-setCharge",
+    "originalHandlers.add(ex);",
+    "c.with(ex);",
+    "protected setCharge",
+    "setCharge",
+    "Weave"
+  ],
+  [
+    "F1-01-addCharge",
+    "originalHandlers.add(ex);",
+    "c.with(ex);",
+    "protected addCharge",
+    "addCharge",
+    "Weave"
+  ],
+  [
+    "F1-01-removeCharge",
+    "originalHandlers.add(ex);",
+    "c.with(ex);",
+    "protected removeCharge",
+    "removeCharge",
+    "Weave"
+  ],
+  [
+    "C2-missing-parent",
+    "throw new IllegalStateException(\"missing parent\");",
+    "{}",
+    "FAULT missingParent",
+    "missingParent"
+  ]
+]

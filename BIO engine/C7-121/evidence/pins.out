@@ -1,0 +1,71 @@
+InfinityExpansion-1.1.3.10.jar 52e426a6297aabcc019c23a1e05ae7477edd12cfb112da7c03d2688a9b3c121b
+Slimefun-5.0.0-UNOFFICIAL.jar ba24c1eb2a5b148c4387457fa4dcfc710e48b0a9281cf5868715a3fa8807c4fc
+AbstractMachineBlock.tick(Lorg/bukkit/block/Block;Lme/mrCookieSlime/Slimefun/api/inventory/BlockMenu;)V
+12 IF_ICMPGE 36
+19 IFEQ 57
+33 GOTO 57
+39 INVOKEVIRTUAL io/github/mooy1/infinityexpansion/infinitylib/machines/AbstractMachineBlock.process(Lorg/bukkit/block/Block;Lme/mrCookieSlime/Slimefun/api/inventory/BlockMenu;)Z
+42 IFEQ 57
+54 INVOKEVIRTUAL io/github/mooy1/infinityexpansion/infinitylib/machines/AbstractMachineBlock.removeCharge(Lorg/bukkit/Location;I)V
+57 RETURN 
+BlockStorage.addBlockInfo(Lorg/bukkit/Location;Ljava/lang/String;Ljava/lang/String;)V
+0 ALOAD_0 
+BlockStorage.addBlockInfo(Lio/github/thebusybiscuit/slimefun5/libraries/dough/blocks/BlockPosition;Ljava/lang/String;Ljava/lang/String;)V
+0 ALOAD_0 
+BlockStorage.addBlockInfo(Lorg/bukkit/block/Block;Ljava/lang/String;Ljava/lang/String;)V
+0 ALOAD_0 
+BlockStorage.addBlockInfo(Lorg/bukkit/block/Block;Ljava/lang/String;Ljava/lang/String;Z)V
+0 ALOAD_0 
+BlockStorage.addBlockInfo(Lio/github/thebusybiscuit/slimefun5/libraries/dough/blocks/BlockPosition;Ljava/lang/String;Ljava/lang/String;Z)V
+0 ALOAD_0 
+BlockStorage.addBlockInfo(Lorg/bukkit/Location;Ljava/lang/String;Ljava/lang/String;Z)V
+0 ALOAD_0 
+34 INVOKESTATIC me/mrCookieSlime/Slimefun/api/BlockStorage.setBlockInfo(Lorg/bukkit/Location;Lme/mrCookieSlime/CSCoreLibPlugin/Configuration/Config;Z)V
+BlockStorage.setBlockInfo(Lorg/bukkit/Location;Lme/mrCookieSlime/CSCoreLibPlugin/Configuration/Config;Z)V
+0 ALOAD_0 
+BlockStorage.setBlockInfo(Lorg/bukkit/block/Block;Ljava/lang/String;Z)V
+0 ALOAD_0 
+8 INVOKESTATIC me/mrCookieSlime/Slimefun/api/BlockStorage.setBlockInfo(Lorg/bukkit/Location;Ljava/lang/String;Z)V
+BlockStorage.setBlockInfo(Lorg/bukkit/Location;Ljava/lang/String;Z)V
+0 ALOAD_1 
+28 INVOKESTATIC me/mrCookieSlime/Slimefun/api/BlockStorage.setBlockInfo(Lorg/bukkit/Location;Lme/mrCookieSlime/CSCoreLibPlugin/Configuration/Config;Z)V
+BlockStorage.deleteLocationInfoUnsafely(Lorg/bukkit/Location;Z)V
+0 ALOAD_0 
+BlockStorage.moveLocationInfoUnsafely(Lorg/bukkit/Location;Lorg/bukkit/Location;)V
+0 ALOAD_0 
+24 INVOKESTATIC me/mrCookieSlime/Slimefun/api/BlockStorage.setBlockInfo(Lorg/bukkit/Location;Lme/mrCookieSlime/CSCoreLibPlugin/Configuration/Config;Z)V
+EnergyNet.tick(Lorg/bukkit/block/Block;)V
+60 RETURN 
+259 INVOKEINTERFACE io/github/thebusybiscuit/slimefun5/core/attributes/EnergyNetComponent.setCharge(Lorg/bukkit/Location;I)V
+283 INVOKEINTERFACE io/github/thebusybiscuit/slimefun5/core/attributes/EnergyNetComponent.setCharge(Lorg/bukkit/Location;I)V
+334 RETURN 
+EnergyNetComponent.getCharge(Lorg/bukkit/Location;)I
+EnergyNetComponent.getCharge(Lorg/bukkit/Location;Lme/mrCookieSlime/CSCoreLibPlugin/Configuration/Config;)I
+EnergyNetComponent.setCharge(Lorg/bukkit/Location;I)V
+catch 81
+catch 81
+46 IF_ICMPEQ 78
+57 INVOKESTATIC me/mrCookieSlime/Slimefun/api/BlockStorage.addBlockInfo(Lorg/bukkit/Location;Ljava/lang/String;Ljava/lang/String;Z)V
+EnergyNetComponent.addCharge(Lorg/bukkit/Location;I)V
+catch 89
+catch 89
+65 INVOKESTATIC me/mrCookieSlime/Slimefun/api/BlockStorage.addBlockInfo(Lorg/bukkit/Location;Ljava/lang/String;Ljava/lang/String;Z)V
+EnergyNetComponent.removeCharge(Lorg/bukkit/Location;I)V
+catch 88
+catch 88
+64 INVOKESTATIC me/mrCookieSlime/Slimefun/api/BlockStorage.addBlockInfo(Lorg/bukkit/Location;Ljava/lang/String;Ljava/lang/String;Z)V
+MachineBlock.process(Lorg/bukkit/block/Block;Lme/mrCookieSlime/Slimefun/api/inventory/BlockMenu;)Z
+0 INVOKESTATIC io/github/mooy1/infinityexpansion/infinitylib/core/AbstractAddon.slimefunTickCount()I
+12 IRETURN 
+60 INVOKEVIRTUAL io/github/mooy1/infinityexpansion/infinitylib/machines/MachineBlock.getOutput([Lorg/bukkit/inventory/ItemStack;)Lio/github/mooy1/infinityexpansion/infinitylib/machines/MachineBlockRecipe;
+86 INVOKEVIRTUAL me/mrCookieSlime/Slimefun/api/inventory/BlockMenu.pushItem(Lorg/bukkit/inventory/ItemStack;[I)Lorg/bukkit/inventory/ItemStack;
+114 INVOKEVIRTUAL io/github/mooy1/infinityexpansion/infinitylib/machines/MachineBlockRecipe.consume()V
+136 IRETURN 
+156 IRETURN 
+176 IRETURN 
+TickerTask.tickLocation(Ljava/util/Set;Lorg/bukkit/Location;)V
+80 INVOKESTATIC io/github/thebusybiscuit/slimefun5/implementation/Slimefun.runSync(Ljava/lang/Runnable;)Lorg/bukkit/scheduler/BukkitTask;
+132 INVOKESPECIAL io/github/thebusybiscuit/slimefun5/implementation/tasks/TickerTask.tickBlock(Lorg/bukkit/Location;Lorg/bukkit/block/Block;Lio/github/thebusybiscuit/slimefun5/api/items/SlimefunItem;Lme/mrCookieSlime/CSCoreLibPlugin/Configuration/Config;J)V
+TickerTask.queueDelete(Lorg/bukkit/Location;Z)V
+TickerTask.queueDelete(Ljava/util/Collection;Z)V
+TickerTask.queueDelete(Ljava/util/Map;)V

@@ -1,0 +1,5 @@
+Exception in thread "main" java.lang.AssertionError: clock [UNVERIFIED REGISTRATION STARTUP, READ 20, MADE, READ 20, OUTPUT COMMIT 1, END]
+	at Suite.ok(Suite.java:12)
+	at Controls.reason(Controls.java:5)
+	at FixTests.run(FixTests.java:124)
+	at Suite.main(Suite.java:186)

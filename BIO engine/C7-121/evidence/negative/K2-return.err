@@ -1,0 +1,2 @@
+Exception in thread "main" java.lang.NoSuchMethodError: 'void Bridge.absentForTest()'
+	at PairTests.main(PairTests.java:94)
