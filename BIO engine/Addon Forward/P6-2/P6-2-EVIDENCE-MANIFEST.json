@@ -1,0 +1,293 @@
+{
+ "schema": "OB-SF P6-2 Evidence 1",
+ "note": "sha256 為 git blob 內容（LF）的雜湊；bundles 為五個附屬預期表對既有匯出包的離線比對，execution 為 NOT_RUN",
+ "files": [
+  {
+   "track": "C",
+   "pr": 40,
+   "commit": "9a562fd060d1be656559f00e805642b294cb2ce0",
+   "path": "BIO engine/Addon Forward/infinityexpansion.candidates.json",
+   "sha256": "c63c17516cd344104d24ea8c8013228b7ab0234253d4f740335e575adc7aea97"
+  },
+  {
+   "track": "C",
+   "pr": 40,
+   "commit": "9a562fd060d1be656559f00e805642b294cb2ce0",
+   "path": "BIO engine/Addon Forward/infinityexpansion.expected.json",
+   "sha256": "e8f3202e35b64b6c24ccf6a5846a6ba0a84949759f97e79200844f601083b322"
+  },
+  {
+   "track": "C",
+   "pr": 40,
+   "commit": "9a562fd060d1be656559f00e805642b294cb2ce0",
+   "path": "BIO engine/Addon Forward/infinityexpansion.report.md",
+   "sha256": "5f2de11b46b72870a58aae205d2496b6f654af82c6c459a33f8d1596f9202837"
+  },
+  {
+   "track": "C",
+   "pr": 40,
+   "commit": "9a562fd060d1be656559f00e805642b294cb2ce0",
+   "path": "BIO engine/Addon Forward/parity/infinityexpansion.parity.json",
+   "sha256": "d66323ddf1c63cf316218957e5f21e192c7a6d2e05558dff83c69709450d18df"
+  },
+  {
+   "track": "C",
+   "pr": 40,
+   "commit": "9a562fd060d1be656559f00e805642b294cb2ce0",
+   "path": "BIO engine/Addon Forward/dynatech.candidates.json",
+   "sha256": "a10928665f9d46f5db2eff08cfaf07846869f949a2e592d7e4e7476afe184e1a"
+  },
+  {
+   "track": "C",
+   "pr": 40,
+   "commit": "9a562fd060d1be656559f00e805642b294cb2ce0",
+   "path": "BIO engine/Addon Forward/dynatech.expected.json",
+   "sha256": "d5434d5dfb73311852c745a595e48858ddc3b230619423a58ea3e27a55778af3"
+  },
+  {
+   "track": "C",
+   "pr": 40,
+   "commit": "9a562fd060d1be656559f00e805642b294cb2ce0",
+   "path": "BIO engine/Addon Forward/dynatech.report.md",
+   "sha256": "d87da7c8e504a7f3ce202c9088587f9d4c3f9edcf1633dcafb5213880916862d"
+  },
+  {
+   "track": "C",
+   "pr": 40,
+   "commit": "9a562fd060d1be656559f00e805642b294cb2ce0",
+   "path": "BIO engine/Addon Forward/parity/dynatech.parity.json",
+   "sha256": "026d8786d913b1cc0a1bbbf043cac0c250afb1a6359a35f06ee3613139b80c8c"
+  },
+  {
+   "track": "C",
+   "pr": 40,
+   "commit": "9a562fd060d1be656559f00e805642b294cb2ce0",
+   "path": "BIO engine/Addon Forward/networks.candidates.json",
+   "sha256": "93af3e2f2ed113c14ec017ae8062e472b41854436df1b60670ef11141d6ea792"
+  },
+  {
+   "track": "C",
+   "pr": 40,
+   "commit": "9a562fd060d1be656559f00e805642b294cb2ce0",
+   "path": "BIO engine/Addon Forward/networks.expected.json",
+   "sha256": "d05b6f8517cdd48aff9ebc342a9971eb93d83eec153338d826a749d53ad3753b"
+  },
+  {
+   "track": "C",
+   "pr": 40,
+   "commit": "9a562fd060d1be656559f00e805642b294cb2ce0",
+   "path": "BIO engine/Addon Forward/networks.report.md",
+   "sha256": "7b76bb19d559601b754738cd23a930684727cccf4d82c9d6cded958f73a43971"
+  },
+  {
+   "track": "C",
+   "pr": 40,
+   "commit": "9a562fd060d1be656559f00e805642b294cb2ce0",
+   "path": "BIO engine/Addon Forward/parity/networks.parity.json",
+   "sha256": "260f823a6b19e3207012f5813a80f85338ff0a072e2399bf4260dd9dc9abe6cb"
+  },
+  {
+   "track": "A",
+   "pr": 41,
+   "commit": "550cae2bf38e8191d550e429005af0810d413476",
+   "path": "BIO engine/Addon Forward/exoticgarden.candidates.json",
+   "sha256": "85ec4508db5e40acfaee52cf7842970044de9cefcf93d02c4222da0e84574108"
+  },
+  {
+   "track": "A",
+   "pr": 41,
+   "commit": "550cae2bf38e8191d550e429005af0810d413476",
+   "path": "BIO engine/Addon Forward/exoticgarden.expected.json",
+   "sha256": "33e22410d52b40c28010cf24fceb0a0cd7b3cb4451062de67694855e69d48930"
+  },
+  {
+   "track": "A",
+   "pr": 41,
+   "commit": "550cae2bf38e8191d550e429005af0810d413476",
+   "path": "BIO engine/Addon Forward/exoticgarden.report.md",
+   "sha256": "6a93b83baef08461db1065af921d3a0b506135b6cd3bd55e729ab262e133202b"
+  },
+  {
+   "track": "A",
+   "pr": 41,
+   "commit": "550cae2bf38e8191d550e429005af0810d413476",
+   "path": "BIO engine/Addon Forward/exoticgarden.matrices.md",
+   "sha256": "f8779d7a8cb3678a27e5ab1e19c0c3662bd88b435788b1033e59dfd435ae14a8"
+  },
+  {
+   "track": "A",
+   "pr": 41,
+   "commit": "550cae2bf38e8191d550e429005af0810d413476",
+   "path": "BIO engine/Addon Forward/exoticgarden.cross-provider.md",
+   "sha256": "00f7ed79f377de8b7d3277e482beb8cd7fc5f5459633302ffb8b4bf828103689"
+  },
+  {
+   "track": "A",
+   "pr": 41,
+   "commit": "550cae2bf38e8191d550e429005af0810d413476",
+   "path": "BIO engine/Addon Forward/exoticgarden.checkpoint.md",
+   "sha256": "98d468700e3631bb0d29efe8c0cbee9e44bff71fb9c45b764aa12e7ed12893de"
+  },
+  {
+   "track": "A",
+   "pr": 41,
+   "commit": "550cae2bf38e8191d550e429005af0810d413476",
+   "path": "BIO engine/Addon Forward/parity/exoticgarden.parity.json",
+   "sha256": "c209c27335946da6b721d24fb48fa9c5c69b38e72633490f3379ba0b9acf4a42"
+  },
+  {
+   "track": "B",
+   "pr": 42,
+   "commit": "44511df43ff9b47a34cce11a1f33cf02bd7341f5",
+   "path": "BIO engine/Addon Forward/supreme.candidates.json",
+   "sha256": "db96ee6b674e941198b26ed6c4e63a7380008245f93477205e4d7c3aa2198b5c"
+  },
+  {
+   "track": "B",
+   "pr": 42,
+   "commit": "44511df43ff9b47a34cce11a1f33cf02bd7341f5",
+   "path": "BIO engine/Addon Forward/supreme.expected.json",
+   "sha256": "6dda2195938e6507ecc2de7b5ac85d22c520a81a135ae0ce583f35e5a831e3b8"
+  },
+  {
+   "track": "B",
+   "pr": 42,
+   "commit": "44511df43ff9b47a34cce11a1f33cf02bd7341f5",
+   "path": "BIO engine/Addon Forward/supreme.report.md",
+   "sha256": "38488152a2f65b1b950c781c7da360eb0d474e5bfa26ff79660b7f2cc4c122d5"
+  },
+  {
+   "track": "B",
+   "pr": 42,
+   "commit": "44511df43ff9b47a34cce11a1f33cf02bd7341f5",
+   "path": "BIO engine/Addon Forward/supreme.matrices.md",
+   "sha256": "8e411a74af65cc66b4f09d14d8e65274ceec56b35b74dda853fdc0cfcd3b7954"
+  },
+  {
+   "track": "B",
+   "pr": 42,
+   "commit": "44511df43ff9b47a34cce11a1f33cf02bd7341f5",
+   "path": "BIO engine/Addon Forward/supreme.history.json",
+   "sha256": "0eb816beb16231e7f255d335b0215ac6278b7a2671e147e268369bd82b7d5c4f"
+  },
+  {
+   "track": "B",
+   "pr": 42,
+   "commit": "44511df43ff9b47a34cce11a1f33cf02bd7341f5",
+   "path": "BIO engine/Addon Forward/supreme.config-matrix.md",
+   "sha256": "e9a4fb3a437862f5104f20d25fbc718c2367e30da6a0c596a960d3dbba9146ce"
+  },
+  {
+   "track": "B",
+   "pr": 42,
+   "commit": "44511df43ff9b47a34cce11a1f33cf02bd7341f5",
+   "path": "BIO engine/Addon Forward/supreme.checkpoint.md",
+   "sha256": "113e626243da5901cc2fbfbfe1e69f10e4b66b05fcba289a59b8dadba5a9be94"
+  },
+  {
+   "track": "B",
+   "pr": 42,
+   "commit": "44511df43ff9b47a34cce11a1f33cf02bd7341f5",
+   "path": "BIO engine/Addon Forward/parity/supreme.parity.json",
+   "sha256": "5224df11cc8c2c3f77c0e8f38cceffa712d6a00471269f187effe19aa01bdd3d"
+  }
+ ],
+ "bundles": [
+  {
+   "bundle": "bundle-2026-12-04T13-05-24.630586900Z-5b2c384d-e392-477d-8821-5bf4ef5c3982",
+   "manifestSha256": "859f72342059473dff096fd3d06172a89fa59466fc9de2d0394c2bd069d1721e",
+   "sessionId": "b1c9b3f3-ee48-4748-a5d8-fc9d898d074c",
+   "verdict": "CONTENT_MATCH"
+  },
+  {
+   "bundle": "bundle-2026-12-18T15-08-52.278111800Z-dee6e7eb-e639-48cf-8d15-1de02fee7441",
+   "manifestSha256": "237a892fee7258ec566b7c0fbc2e4f69a9a472183118aaf1a119fabc0c2ef689",
+   "sessionId": "09c3e491-2931-4dc2-8e94-88ad097b61aa",
+   "verdict": "PASS"
+  },
+  {
+   "bundle": "bundle-2026-12-18T15-09-56.384549700Z-4c2fafc6-2f2f-4517-a94e-5caaedc1ec76",
+   "manifestSha256": "e77050d98295c9d7bd5fbbfeb8b1bac9f12efd172794e9300d67602ac66ef8e8",
+   "sessionId": "09c3e491-2931-4dc2-8e94-88ad097b61aa",
+   "verdict": "CONTENT_MATCH"
+  },
+  {
+   "bundle": "bundle-2026-12-18T15-13-12.331774100Z-32c48c15-0afb-4227-9dd0-de347bbd840e",
+   "manifestSha256": "f921a0a9e07a511bdf9aeb0f8423aa2732a12b852120f7e83559bbe3df0bcaad",
+   "sessionId": "09c3e491-2931-4dc2-8e94-88ad097b61aa",
+   "verdict": "CONTENT_MATCH"
+  },
+  {
+   "bundle": "bundle-2026-12-18T15-14-15.968295400Z-aee6684b-9fe3-47c8-8566-3b1d8d7ae1c9",
+   "manifestSha256": "8a5fb79c3e5516fdad84a779bbf3db81b1fc6d16cb10aa8726d0665654e2e41d",
+   "sessionId": "09c3e491-2931-4dc2-8e94-88ad097b61aa",
+   "verdict": "CONTENT_MATCH"
+  },
+  {
+   "bundle": "bundle-2026-12-18T15-15-49.670244400Z-f4104881-fdd9-460c-99c3-7ee41a5e13ac",
+   "manifestSha256": "fe482eba5b1b1f08f07ef7a9d734b341a77648f0b80221ce8464f75980a815a6",
+   "sessionId": "09c3e491-2931-4dc2-8e94-88ad097b61aa",
+   "verdict": "CONTENT_MATCH"
+  },
+  {
+   "bundle": "bundle-2026-12-18T15-20-51.044470100Z-cd7f503d-90ab-4e9b-a10e-edc81ef4d01d",
+   "manifestSha256": "7f0de7423a6df71e63e6694cf62e07b7f7af0ae5f23c027e8fd440edc9c88d7b",
+   "sessionId": "09c3e491-2931-4dc2-8e94-88ad097b61aa",
+   "verdict": "CONTENT_MATCH"
+  },
+  {
+   "bundle": "bundle-2026-12-18T15-26-24.410470500Z-c64afe13-0aaa-4f86-bdb4-2cc1c309185e",
+   "manifestSha256": "edf0f77d1e2f5c4f59cb2f82163d6371b6ac4449e5c77253cce0ae0aebc0aadd",
+   "sessionId": "09c3e491-2931-4dc2-8e94-88ad097b61aa",
+   "verdict": "CONTENT_MATCH"
+  },
+  {
+   "bundle": "bundle-2026-12-18T15-31-45.646331300Z-d454c59c-c0d6-4aad-bdba-fc9be26b9b52",
+   "manifestSha256": "b7f1670e1d8e528769200b57684b98a87b6a465497483e4eef8aec1d4b288688",
+   "sessionId": "09c3e491-2931-4dc2-8e94-88ad097b61aa",
+   "verdict": "CONTENT_MATCH"
+  },
+  {
+   "bundle": "bundle-2026-12-18T15-35-17.662597200Z-14c493be-26c7-4217-9362-b3b9204a3cfe",
+   "manifestSha256": "bb29f32dd31a54e231f3bd2bfc299818169a7a8dfcd760b28541b60606883fa0",
+   "sessionId": "09c3e491-2931-4dc2-8e94-88ad097b61aa",
+   "verdict": "CONTENT_MATCH"
+  },
+  {
+   "bundle": "bundle-2026-12-18T15-40-36.563619900Z-da9faaff-94f1-4d61-bd54-70a2dcd690d9",
+   "manifestSha256": "4dea9ddd5ea77546fe8adc7206f4d8c34ac4e25f79ca30f4f7e2af1a05caee20",
+   "sessionId": "09c3e491-2931-4dc2-8e94-88ad097b61aa",
+   "verdict": "CONTENT_MATCH"
+  },
+  {
+   "bundle": "bundle-2026-12-18T15-46-20.358999200Z-4d16f401-daa9-4fdf-b92a-4f69a796aee9",
+   "manifestSha256": "511fd9c5bd9df2bdd8983f709ae11081509df866ef9ea058432e8bf7377d35cd",
+   "sessionId": "09c3e491-2931-4dc2-8e94-88ad097b61aa",
+   "verdict": "CONTENT_MATCH"
+  },
+  {
+   "bundle": "bundle-2026-12-18T15-48-05.536067200Z-561d236f-592f-4b8a-8d47-791e198f08bd",
+   "manifestSha256": "25aaf40c58348c97e5b19bf31316a03435645762cf6990e1d11490083bd34e5c",
+   "sessionId": "754be2ed-0e30-4ee6-bf2f-3549ca13d07e",
+   "verdict": "CONTENT_MATCH"
+  },
+  {
+   "bundle": "bundle-2026-12-18T15-48-16.611164100Z-1c7bcada-40fe-4531-abbf-885910dd0d3a",
+   "manifestSha256": "fb0c4612661b503c495239b2772cf4cebbba1d44f066b1965ce31408f3dcfb8f",
+   "sessionId": "754be2ed-0e30-4ee6-bf2f-3549ca13d07e",
+   "verdict": "CONTENT_MATCH"
+  },
+  {
+   "bundle": "bundle-2026-12-18T15-48-32.024298800Z-ea6a7c03-9bbd-447e-8df3-130252edfb09",
+   "manifestSha256": "3239e22136400b2787bef0d6b8c81b109f382564888b26af295c5117b45e76ff",
+   "sessionId": "754be2ed-0e30-4ee6-bf2f-3549ca13d07e",
+   "verdict": "CONTENT_MATCH"
+  },
+  {
+   "bundle": "bundle-2026-12-18T15-51-52.511868300Z-d0b8ee5d-d347-456b-ba5f-d3e64c458b86",
+   "manifestSha256": "18d9fb49e38e31552e5718d7f1f10244b7c0ca4e82771c963999e657af87fd1c",
+   "sessionId": "754be2ed-0e30-4ee6-bf2f-3549ca13d07e",
+   "verdict": "CONTENT_MATCH"
+  }
+ ]
+}

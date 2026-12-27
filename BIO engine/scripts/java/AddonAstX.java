@@ -7,9 +7,24 @@ import com.sun.source.tree.*;
 import com.sun.source.util.*;
 
 public class AddonAstX {
+    static boolean strict;
     static CompilationUnitTree unit;
     static SourcePositions positions;
     static List<Object> classes = new ArrayList<>();
+
+    static final Set<String> LOMBOK = Set.of("Getter", "Setter", "Builder", "Data", "AllArgsConstructor", "NoArgsConstructor", "UtilityClass");
+
+    static final Set<String> finalLocals = new TreeSet<>();
+
+    static void lombok(Map<String, Object> target, ModifiersTree modifiers) {
+        if (unit.getImports().stream().noneMatch(entry -> entry.getQualifiedIdentifier().toString().startsWith("lombok."))) return;
+        List<Object> names = new ArrayList<>();
+        for (AnnotationTree annotation : modifiers.getAnnotations()) {
+            String name = annotation.getAnnotationType().toString();
+            if (LOMBOK.contains(name)) names.add(name);
+        }
+        if (!names.isEmpty()) target.put("lombok", names);
+    }
 
     static long line(Tree tree) {
         long at = positions.getStartPosition(unit, tree);
@@ -81,7 +96,9 @@ public class AddonAstX {
     }
 
     static Map<String, Object> unsupported(Tree tree) {
-        return obj("k", "unsupported", "syntax", tree.getKind().name(), "line", line(tree));
+        Map<String, Object> result = obj("k", "unsupported", "syntax", tree.getKind().name(), "line", line(tree));
+        if (strict) result.put("text", tree.toString().replaceAll("\\s+", " "));
+        return result;
     }
 
     static List<Object> statements(StatementTree tree) {
@@ -94,6 +111,7 @@ public class AddonAstX {
         } else if (tree instanceof ExpressionStatementTree t) {
             result.add(obj("k", "expr", "v", expr(t.getExpression()), "line", line(t)));
         } else if (tree instanceof VariableTree t) {
+            if (t.getInitializer() != null && t.getModifiers().getFlags().contains(Modifier.FINAL) && t.getType() instanceof PrimitiveTypeTree) finalLocals.add(t.getName().toString());
             result.add(obj("k", "var", "n", t.getName().toString(), "type", t.getType() == null ? null : t.getType().toString(),
                 "v", expr(t.getInitializer()), "line", line(t)));
         } else if (tree instanceof ReturnTree t) {
@@ -112,21 +130,45 @@ public class AddonAstX {
                 "body", statements(t.getStatement()), "line", line(t)));
         } else if (tree instanceof WhileLoopTree t) {
             result.add(obj("k", "while", "c", expr(t.getCondition()), "body", statements(t.getStatement()), "line", line(t)));
+        } else if (strict && tree instanceof DoWhileLoopTree t) {
+            result.add(obj("k", "do", "c", expr(t.getCondition()), "body", statements(t.getStatement()), "line", line(t)));
         } else if (tree instanceof BreakTree t && t.getLabel() == null) {
             result.add(obj("k", "break", "line", line(t)));
         } else if (tree instanceof ContinueTree t && t.getLabel() == null) {
             result.add(obj("k", "continue", "line", line(t)));
         } else if (tree instanceof ThrowTree t) {
-            result.add(obj("k", "throw", "line", line(t)));
-        } else if (tree instanceof TryTree t && t.getResources().isEmpty()) {
-            List<Object> catches = new ArrayList<>();
-            for (CatchTree c : t.getCatches()) catches.add(statements(c.getBlock()));
-            result.add(obj("k", "try", "body", statements(t.getBlock()), "catches", catches,
-                "finalizer", statements(t.getFinallyBlock()), "line", line(t)));
+            Map<String, Object> thrown = obj("k", "throw", "line", line(t));
+            if (strict) thrown.put("v", expr(t.getExpression()));
+            result.add(thrown);
+        } else if (tree instanceof TryTree t && (strict || t.getResources().isEmpty())) {
+            List<Object> catches = new ArrayList<>(), caught = new ArrayList<>(), resources = new ArrayList<>();
+            for (CatchTree c : t.getCatches()) {
+                catches.add(statements(c.getBlock()));
+                caught.add(obj("n", c.getParameter().getName().toString(), "accepts", List.of(c.getParameter().getType().toString().split("\\s*\\|\\s*"))));
+            }
+            for (Tree r : t.getResources()) {
+                if (r instanceof StatementTree s) resources.addAll(statements(s));
+                else resources.add(obj("k", "expr", "v", expr(r), "line", line(r)));
+            }
+            Map<String, Object> attempt = obj("k", "try", "body", statements(t.getBlock()), "catches", catches,
+                "finalizer", statements(t.getFinallyBlock()), "line", line(t));
+            if (strict && !caught.isEmpty()) attempt.put("caught", caught);
+            if (!resources.isEmpty()) attempt.put("resources", resources);
+            result.add(attempt);
+        } else if (strict && tree instanceof SwitchTree t && t.getCases().stream().allMatch(c -> c.getStatements() != null)) {
+            List<Object> cases = new ArrayList<>();
+            for (CaseTree c : t.getCases()) {
+                List<Object> body = new ArrayList<>();
+                for (StatementTree s : c.getStatements()) body.addAll(statements(s));
+                cases.add(obj("labels", exprs(c.getExpressions()), "body", body));
+            }
+            result.add(obj("k", "switch", "v", expr(t.getExpression()), "cases", cases, "line", line(t)));
         } else if (tree instanceof EmptyStatementTree) {
             return result;
         } else {
-            result.add(obj("k", "unsupported", "syntax", tree.getKind().name(), "line", line(tree)));
+            Map<String, Object> opaque = unsupported(tree);
+            if (strict && tree instanceof LabeledStatementTree t) opaque.put("body", statements(t.getStatement()));
+            result.add(opaque);
         }
         return result;
     }
@@ -150,7 +192,10 @@ public class AddonAstX {
             constants = new ArrayList<>(), blocks = new ArrayList<>(), interfaces = new ArrayList<>();
         for (Tree i : tree.getImplementsClause()) interfaces.add(i.toString());
         boolean isEnum = tree.getKind() == Tree.Kind.ENUM, isInterface = tree.getKind() == Tree.Kind.INTERFACE;
+        boolean interleaved = tree.getMembers().stream().anyMatch(member -> member instanceof BlockTree);
+        int order = 0;
         for (Tree member : tree.getMembers()) {
+            order++;
             if (member instanceof ClassTree nested) {
                 String nestedName = nested.getSimpleName().toString();
                 Map<String, Object> inner = collect(nested, packageName, file, nestedName,
@@ -165,22 +210,28 @@ public class AddonAstX {
                     && init.getIdentifier().toString().equals(name);
                 if (constant) {
                     NewClassTree init = (NewClassTree) field.getInitializer();
-                    constants.add(obj("name", field.getName().toString(), "args", exprs(init.getArguments()), "body", init.getClassBody() != null,
-                        "line", line(field)));
+                    constants.add(obj("name", field.getName().toString(), "args", exprs(init.getArguments()), "body", init.getClassBody() == null ? false
+                        : strict ? collect(init.getClassBody(), "", "", "$anonymous", name) : true, "line", line(field)));
                 } else {
                     boolean isStatic = isInterface || field.getModifiers().getFlags().contains(Modifier.STATIC);
-                    fields.add(obj("name", field.getName().toString(), "type", field.getType().toString(),
-                        "v", expr(field.getInitializer()), "isStatic", isStatic, "line", line(field)));
+                    Map<String, Object> entry = obj("name", field.getName().toString(), "type", field.getType().toString(),
+                        "v", expr(field.getInitializer()), "isStatic", isStatic, "line", line(field));
+                    if (isStatic && (isInterface || field.getModifiers().getFlags().contains(Modifier.FINAL))) entry.put("isFinal", true);
+                    if (interleaved) entry.put("order", order);
+                    lombok(entry, field.getModifiers());
+                    fields.add(entry);
                 }
             } else if (member instanceof MethodTree m) {
                 (m.getName().contentEquals("<init>") ? constructors : methods).add(method(m));
             } else if (member instanceof BlockTree block) {
-                blocks.add(obj("isStatic", block.isStatic(), "body", statements(block), "line", line(block)));
+                blocks.add(obj("isStatic", block.isStatic(), "body", statements(block), "line", line(block), "order", order));
             }
         }
-        return obj("name", name, "kind", tree.getKind().name(), "package", packageName, "file", file, "extends", superName,
+        Map<String, Object> result = obj("name", name, "kind", tree.getKind().name(), "package", packageName, "file", file, "extends", superName,
             "interfaces", interfaces, "constants", constants, "fields", fields, "methods", methods,
             "constructors", constructors, "blocks", blocks);
+        lombok(result, tree.getModifiers());
+        return result;
     }
 
     static void json(Object value, StringBuilder out) {
@@ -220,9 +271,11 @@ public class AddonAstX {
 
     public static void main(String[] args) throws Exception {
         Path root = Path.of(args[0]).toRealPath(), output = Path.of(args[1]);
+        strict = args.length > 2 && args[2].equals("strict");
         List<Path> files;
         try (var walk = Files.walk(root)) {
-            files = walk.filter(p -> p.toString().endsWith(".java") && Files.isRegularFile(p) && !Files.isSymbolicLink(p)).sorted().toList();
+            files = walk.filter(p -> p.toString().endsWith(".java") && Files.isRegularFile(p) && !Files.isSymbolicLink(p))
+                .sorted(Comparator.comparing(p -> root.relativize(p).toString().replace('\\', '/'))).toList();
         }
         JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
         DiagnosticCollector<JavaFileObject> diagnostics = new DiagnosticCollector<>();
@@ -240,9 +293,11 @@ public class AddonAstX {
                     if (entry.isStatic()) imports.add(entry.getQualifiedIdentifier().toString());
                 for (Tree type : parsed.getTypeDecls()) {
                     if (type instanceof ClassTree tree) {
+                        finalLocals.clear();
                         Map<String, Object> cls = collect(tree, packageName, file, tree.getSimpleName().toString(),
                             tree.getExtendsClause() == null ? null : tree.getExtendsClause().toString());
                         cls.put("staticImports", imports);
+                        if (strict && !finalLocals.isEmpty()) cls.put("finalLocals", new ArrayList<>(finalLocals));
                         classes.add(cls);
                     }
                 }

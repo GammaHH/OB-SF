@@ -1,0 +1,833 @@
+{
+ "schema": "OB-SF Addon Parity 1",
+ "addon": "supreme",
+ "commit": "64e8819cc7f5c5e5b47f27d2acf63825427e33bd",
+ "astSha256": "7de4a03951bd50c0495b1fa490f8442e8f6d50cea20563e3fd86cbcc1c1714b3",
+ "jarSha256": "b7c4086f8e79e43b3b54e43e29c725aaa7715e22f2b35d28cc9cf771fc97be3c",
+ "coreJarSha256": "ba24c1eb2a5b148c4387457fa4dcfc710e48b0a9281cf5868715a3fa8807c4fc",
+ "method": "逐檔雙向比對 AST 與 class 檔的字串、數值、靜態常數、呼叫、建構、欄位與陣列寫入、欄位與方法宣告；多出的數值逐一對應編譯器生成規則，無法解釋即為 PARTIAL。不比對運算子、分支方向、欄位讀取與執行順序，不是行為或位元組相同證明",
+ "verdict": "STRUCTURAL_MATCH",
+ "summary": {
+  "files": 105,
+  "match": 105,
+  "partial": 0,
+  "different": 0,
+  "notPackaged": 0,
+  "unmatchedClasses": 0
+ },
+ "unmatched": [],
+ "bundled": {},
+ "files": [
+  {
+   "file": "com/github/relativobr/supreme/Supreme.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/SupremeLocalization.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/gear/AbstractArmor.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/gear/AbstractWeapons.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/gear/ArmorBasic.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/gear/ArmorThornium.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/gear/WeaponsBasic.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/gear/WeaponsThornium.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/generators/GeneratorMob.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/generators/SupremeCapacitor.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/generators/SupremeGenerator.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/generic/electric/EnergyCapacitor.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/generic/electric/EnergyGenerator.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/generic/electric/GenerationType.java",
+   "status": "MATCH",
+   "classes": 8,
+   "generated": [
+    "GenerationType.getToString",
+    "GenerationType.valueOf",
+    "GenerationType.values"
+   ]
+  },
+  {
+   "file": "com/github/relativobr/supreme/generic/machine/GenericMachine.java",
+   "status": "MATCH",
+   "classes": 4
+  },
+  {
+   "file": "com/github/relativobr/supreme/generic/machine/SimpleItemContainerMachine.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/generic/machine/SimpleItemWithLargeContainerMachine.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/generic/recipe/AbstractItemRecipe.java",
+   "status": "MATCH",
+   "classes": 1,
+   "generated": [
+    "AbstractItemRecipe.canEqual",
+    "AbstractItemRecipe.equals",
+    "AbstractItemRecipe.getInput",
+    "AbstractItemRecipe.getOutput",
+    "AbstractItemRecipe.hashCode",
+    "AbstractItemRecipe.setInput",
+    "AbstractItemRecipe.setOutput",
+    "AbstractItemRecipe.toString"
+   ]
+  },
+  {
+   "file": "com/github/relativobr/supreme/generic/recipe/CustomCoreRecipe.java",
+   "status": "MATCH",
+   "classes": 1,
+   "generated": [
+    "CustomCoreRecipe.equals",
+    "CustomCoreRecipe.getLastItem",
+    "CustomCoreRecipe.getMainItem",
+    "CustomCoreRecipe.getMaterial",
+    "CustomCoreRecipe.getName",
+    "CustomCoreRecipe.getSecondItem",
+    "CustomCoreRecipe.hashCode",
+    "CustomCoreRecipe.setLastItem",
+    "CustomCoreRecipe.setMainItem",
+    "CustomCoreRecipe.setMaterial",
+    "CustomCoreRecipe.setName",
+    "CustomCoreRecipe.setSecondItem",
+    "CustomCoreRecipe.toString"
+   ]
+  },
+  {
+   "file": "com/github/relativobr/supreme/generic/recipe/InventoryRecipe.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/libs/guizhanlib/localization/Language.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/libs/guizhanlib/localization/Localization.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/libs/guizhanlib/slimefun/machines/MenuBlock.java",
+   "status": "MATCH",
+   "classes": 4
+  },
+  {
+   "file": "com/github/relativobr/supreme/libs/guizhanlib/slimefun/machines/MenuBlockPreset.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/libs/guizhanlib/utils/ChatUtil.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/libs/guizhanlib/utils/StringUtil.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/machine/AbstractQuarry.java",
+   "status": "MATCH",
+   "classes": 3
+  },
+  {
+   "file": "com/github/relativobr/supreme/machine/AbstractQuarryOutputItem.java",
+   "status": "MATCH",
+   "classes": 2,
+   "generated": [
+    "AbstractQuarryOutputItem.builder",
+    "AbstractQuarryOutputItem.getChance",
+    "AbstractQuarryOutputItem.getItemStack",
+    "AbstractQuarryOutputItem.setChance",
+    "AbstractQuarryOutputItem.setItemStack",
+    "AbstractQuarryOutputItemBuilder.build",
+    "AbstractQuarryOutputItemBuilder.chance",
+    "AbstractQuarryOutputItemBuilder.itemStack",
+    "AbstractQuarryOutputItemBuilder.toString"
+   ]
+  },
+  {
+   "file": "com/github/relativobr/supreme/machine/CheckInventory.java",
+   "status": "MATCH",
+   "classes": 4,
+   "generated": [
+    "CheckInventory.isLight",
+    "CheckInventory.setLight"
+   ]
+  },
+  {
+   "file": "com/github/relativobr/supreme/machine/ElectricCrafter.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/machine/ForgeIngot.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/machine/ForgeMagical.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/machine/Foundry.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/machine/MagicAltar.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/machine/MobCollector.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "com/github/relativobr/supreme/machine/SupremeQuarry.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/machine/VirtualAquarium.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "com/github/relativobr/supreme/machine/VirtualGarden.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "com/github/relativobr/supreme/machine/multiblock/ElectricCoreFabricator.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/machine/multiblock/ElectricGearFabricator.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/machine/multiblock/ElectricMagicalFabricator.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/machine/multiblock/MultiBlockCoreFabricator.java",
+   "status": "MATCH",
+   "classes": 1,
+   "unsupported": [
+    "CONTINUE"
+   ]
+  },
+  {
+   "file": "com/github/relativobr/supreme/machine/multiblock/MultiBlockGearFabricator.java",
+   "status": "MATCH",
+   "classes": 1,
+   "unsupported": [
+    "CONTINUE"
+   ]
+  },
+  {
+   "file": "com/github/relativobr/supreme/machine/multiblock/MultiBlockMagicalFabricator.java",
+   "status": "MATCH",
+   "classes": 1,
+   "unsupported": [
+    "CONTINUE"
+   ]
+  },
+  {
+   "file": "com/github/relativobr/supreme/machine/recipe/MobCollectorMachineRecipe.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/machine/recipe/MobTechCollectorMachineRecipe.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/machine/recipe/VirtualAquariumMachineRecipe.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/machine/recipe/VirtualGardenMachineRecipe.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/machine/tech/CollectorTechGeneric.java",
+   "status": "MATCH",
+   "classes": 1,
+   "generated": [
+    "CollectorTechGeneric.getEntity",
+    "CollectorTechGeneric.getGetCharge",
+    "CollectorTechGeneric.getMaxCharge",
+    "CollectorTechGeneric.getMobTechGeneric",
+    "CollectorTechGeneric.setEntity",
+    "CollectorTechGeneric.setGetCharge",
+    "CollectorTechGeneric.setMaxCharge",
+    "CollectorTechGeneric.setMobTechGeneric"
+   ]
+  },
+  {
+   "file": "com/github/relativobr/supreme/machine/tech/MobTechCollector.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "com/github/relativobr/supreme/machine/tech/MobTechGeneric.java",
+   "status": "MATCH",
+   "classes": 2,
+   "generated": [
+    "MobTechGeneric.getId",
+    "MobTechGeneric.getMobTechType",
+    "MobTechGeneric.getName",
+    "MobTechGeneric.getTexture",
+    "MobTechGeneric.setId",
+    "MobTechGeneric.setMobTechType",
+    "MobTechGeneric.setName",
+    "MobTechGeneric.setTexture",
+    "MobTechType.valueOf",
+    "MobTechType.values"
+   ]
+  },
+  {
+   "file": "com/github/relativobr/supreme/machine/tech/MobTechMutationGeneric.java",
+   "status": "MATCH",
+   "classes": 1,
+   "generated": [
+    "MobTechMutationGeneric.getChance",
+    "MobTechMutationGeneric.getInput1",
+    "MobTechMutationGeneric.getInput2",
+    "MobTechMutationGeneric.getOutput",
+    "MobTechMutationGeneric.setChance",
+    "MobTechMutationGeneric.setInput1",
+    "MobTechMutationGeneric.setInput2",
+    "MobTechMutationGeneric.setOutput"
+   ]
+  },
+  {
+   "file": "com/github/relativobr/supreme/machine/tech/TechGenerator.java",
+   "status": "MATCH",
+   "classes": 3
+  },
+  {
+   "file": "com/github/relativobr/supreme/machine/tech/TechMutation.java",
+   "status": "MATCH",
+   "classes": 3
+  },
+  {
+   "file": "com/github/relativobr/supreme/machine/tech/TechRobotic.java",
+   "status": "MATCH",
+   "classes": 3
+  },
+  {
+   "file": "com/github/relativobr/supreme/resource/SupremeComponents.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/resource/core/SupremeCoreAlloy.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/resource/core/SupremeCoreBlock.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/resource/core/SupremeCoreColor.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/resource/core/SupremeCoreDeath.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/resource/core/SupremeCoreLife.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/resource/core/SupremeCoreNature.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/resource/magical/SupremeAttribute.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/resource/magical/SupremeCetrus.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/resource/magical/SupremeCore.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/resource/mobtech/AdvancedCard.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/resource/mobtech/BeeTech.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/resource/mobtech/IronGolemTech.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/resource/mobtech/MobTech.java",
+   "status": "MATCH",
+   "classes": 2,
+   "generated": [
+    "MobTech.getMobTechTier",
+    "MobTech.getMobTechType",
+    "MobTech.setMobTechTier",
+    "MobTech.setMobTechType"
+   ]
+  },
+  {
+   "file": "com/github/relativobr/supreme/resource/mobtech/SimpleCard.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/resource/mobtech/ZombieTech.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/setup/MainSetup.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/setup/SetupAdvancedCard.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/setup/SetupGenerators.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/setup/SetupMachines.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/setup/SetupMagicalComponents.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/setup/SetupMultiBlockMachine.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/setup/SetupResourceCore.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/setup/SetupSimpleCard.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/setup/SetupSupremeComponents.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/setup/SetupSupremeCore.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/setup/SetupSupremeQuarry.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/setup/SetupTechComponents.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/setup/SetupTechMachines.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/tools/AbstractTools.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/tools/MobCollectorTools.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/tools/ToolsBasic.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/tools/ToolsThornium.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/util/CompatUtils.java",
+   "status": "MATCH",
+   "classes": 1,
+   "unsupported": [
+    "ARRAY_TYPE",
+    "PRIMITIVE_TYPE"
+   ]
+  },
+  {
+   "file": "com/github/relativobr/supreme/util/CompatibilySupremeLegacy.java",
+   "status": "MATCH",
+   "classes": 2,
+   "generated": [
+    "CompatibilySupremeLegacy.builder",
+    "CompatibilySupremeLegacyBuilder.build",
+    "CompatibilySupremeLegacyBuilder.toString"
+   ]
+  },
+  {
+   "file": "com/github/relativobr/supreme/util/CompatibilySupremeLegacyItem.java",
+   "status": "MATCH",
+   "classes": 2,
+   "generated": [
+    "CompatibilySupremeLegacyItem.builder",
+    "CompatibilySupremeLegacyItem.getNewSupremeID",
+    "CompatibilySupremeLegacyItem.getOldSupremeID",
+    "CompatibilySupremeLegacyItem.setNewSupremeID",
+    "CompatibilySupremeLegacyItem.setOldSupremeID",
+    "CompatibilySupremeLegacyItemBuilder.build",
+    "CompatibilySupremeLegacyItemBuilder.newSupremeID",
+    "CompatibilySupremeLegacyItemBuilder.oldSupremeID",
+    "CompatibilySupremeLegacyItemBuilder.toString"
+   ]
+  },
+  {
+   "file": "com/github/relativobr/supreme/util/EnchantsAndEffectsUtil.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/util/ItemGroups.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/util/ItemTier.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/util/ItemUtil.java",
+   "status": "MATCH",
+   "classes": 2
+  },
+  {
+   "file": "com/github/relativobr/supreme/util/MaterialCompat.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/util/ModernBlockCompat.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/util/ParticleCompat.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/util/RegisterItem.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/util/SupremeItemStack.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/util/SupremeOptions.java",
+   "status": "MATCH",
+   "classes": 2,
+   "generated": [
+    "SupremeOptions.builder",
+    "SupremeOptions.getBaseTimeMobCollector",
+    "SupremeOptions.getBaseTimeTechGenerator",
+    "SupremeOptions.getBaseTimeVirtualAquarium",
+    "SupremeOptions.getBaseTimeVirtualGarden",
+    "SupremeOptions.getCustomTickerDelay",
+    "SupremeOptions.getDelayTimeValidGenerators",
+    "SupremeOptions.getLang",
+    "SupremeOptions.getMachineMaxAttemptConsumed",
+    "SupremeOptions.getMaxAmountTechGenerator",
+    "SupremeOptions.isAutoUpdate",
+    "SupremeOptions.isCustomBc",
+    "SupremeOptions.isEnableArmor",
+    "SupremeOptions.isEnableGenerators",
+    "SupremeOptions.isEnableQuarry",
+    "SupremeOptions.isEnableTech",
+    "SupremeOptions.isEnableTools",
+    "SupremeOptions.isEnableWeapons",
+    "SupremeOptions.isLimitProductionGenerators",
+    "SupremeOptions.isLimitProductionQuarry",
+    "SupremeOptions.isMobTechEnableBee",
+    "SupremeOptions.isMobTechEnableIronGolem",
+    "SupremeOptions.isMobTechEnableZombie",
+    "SupremeOptions.isUseLegacySupremeexpansionItemId",
+    "SupremeOptions.setAutoUpdate",
+    "SupremeOptions.setBaseTimeMobCollector",
+    "SupremeOptions.setBaseTimeTechGenerator",
+    "SupremeOptions.setBaseTimeVirtualAquarium",
+    "SupremeOptions.setBaseTimeVirtualGarden",
+    "SupremeOptions.setCustomBc",
+    "SupremeOptions.setCustomTickerDelay",
+    "SupremeOptions.setDelayTimeValidGenerators",
+    "SupremeOptions.setEnableArmor",
+    "SupremeOptions.setEnableGenerators",
+    "SupremeOptions.setEnableQuarry",
+    "SupremeOptions.setEnableTech",
+    "SupremeOptions.setEnableTools",
+    "SupremeOptions.setEnableWeapons",
+    "SupremeOptions.setLang",
+    "SupremeOptions.setLimitProductionGenerators",
+    "SupremeOptions.setLimitProductionQuarry",
+    "SupremeOptions.setMachineMaxAttemptConsumed",
+    "SupremeOptions.setMaxAmountTechGenerator",
+    "SupremeOptions.setMobTechEnableBee",
+    "SupremeOptions.setMobTechEnableIronGolem",
+    "SupremeOptions.setMobTechEnableZombie",
+    "SupremeOptions.setUseLegacySupremeexpansionItemId",
+    "SupremeOptionsBuilder.autoUpdate",
+    "SupremeOptionsBuilder.baseTimeMobCollector",
+    "SupremeOptionsBuilder.baseTimeTechGenerator",
+    "SupremeOptionsBuilder.baseTimeVirtualAquarium",
+    "SupremeOptionsBuilder.baseTimeVirtualGarden",
+    "SupremeOptionsBuilder.build",
+    "SupremeOptionsBuilder.customBc",
+    "SupremeOptionsBuilder.customTickerDelay",
+    "SupremeOptionsBuilder.delayTimeValidGenerators",
+    "SupremeOptionsBuilder.enableArmor",
+    "SupremeOptionsBuilder.enableGenerators",
+    "SupremeOptionsBuilder.enableQuarry",
+    "SupremeOptionsBuilder.enableTech",
+    "SupremeOptionsBuilder.enableTools",
+    "SupremeOptionsBuilder.enableWeapons",
+    "SupremeOptionsBuilder.lang",
+    "SupremeOptionsBuilder.limitProductionGenerators",
+    "SupremeOptionsBuilder.limitProductionQuarry",
+    "SupremeOptionsBuilder.machineMaxAttemptConsumed",
+    "SupremeOptionsBuilder.maxAmountTechGenerator",
+    "SupremeOptionsBuilder.mobTechEnableBee",
+    "SupremeOptionsBuilder.mobTechEnableIronGolem",
+    "SupremeOptionsBuilder.mobTechEnableZombie",
+    "SupremeOptionsBuilder.toString",
+    "SupremeOptionsBuilder.useLegacySupremeexpansionItemId"
+   ]
+  },
+  {
+   "file": "com/github/relativobr/supreme/util/SupremePowerSection.java",
+   "status": "MATCH",
+   "classes": 2,
+   "generated": [
+    "SupremePowerSection.builder",
+    "SupremePowerSection.getCapacitorAdamantiumCapacity",
+    "SupremePowerSection.getCapacitorAurumCapacity",
+    "SupremePowerSection.getCapacitorSupremeCapacity",
+    "SupremePowerSection.getCapacitorThorniumCapacity",
+    "SupremePowerSection.getCapacitorTitaniumCapacity",
+    "SupremePowerSection.getGeneratorAquaBuffer",
+    "SupremePowerSection.getGeneratorAquaEnergy",
+    "SupremePowerSection.getGeneratorBasicAquaBuffer",
+    "SupremePowerSection.getGeneratorBasicAquaEnergy",
+    "SupremePowerSection.getGeneratorBasicIgnisBuffer",
+    "SupremePowerSection.getGeneratorBasicIgnisEnergy",
+    "SupremePowerSection.getGeneratorBasicLumiumBuffer",
+    "SupremePowerSection.getGeneratorBasicLumiumEnergy",
+    "SupremePowerSection.getGeneratorBasicLuxBuffer",
+    "SupremePowerSection.getGeneratorBasicLuxEnergy",
+    "SupremePowerSection.getGeneratorBasicVentusBuffer",
+    "SupremePowerSection.getGeneratorBasicVentusEnergy",
+    "SupremePowerSection.getGeneratorIgnisBuffer",
+    "SupremePowerSection.getGeneratorIgnisEnergy",
+    "SupremePowerSection.getGeneratorLumiumBuffer",
+    "SupremePowerSection.getGeneratorLumiumEnergy",
+    "SupremePowerSection.getGeneratorLuxBuffer",
+    "SupremePowerSection.getGeneratorLuxEnergy",
+    "SupremePowerSection.getGeneratorSupremeBuffer",
+    "SupremePowerSection.getGeneratorSupremeEnergy",
+    "SupremePowerSection.getGeneratorThorniumBuffer",
+    "SupremePowerSection.getGeneratorThorniumEnergy",
+    "SupremePowerSection.getGeneratorVentusBuffer",
+    "SupremePowerSection.getGeneratorVentusEnergy",
+    "SupremePowerSection.setCapacitorAdamantiumCapacity",
+    "SupremePowerSection.setCapacitorAurumCapacity",
+    "SupremePowerSection.setCapacitorSupremeCapacity",
+    "SupremePowerSection.setCapacitorThorniumCapacity",
+    "SupremePowerSection.setCapacitorTitaniumCapacity",
+    "SupremePowerSection.setGeneratorAquaBuffer",
+    "SupremePowerSection.setGeneratorAquaEnergy",
+    "SupremePowerSection.setGeneratorBasicAquaBuffer",
+    "SupremePowerSection.setGeneratorBasicAquaEnergy",
+    "SupremePowerSection.setGeneratorBasicIgnisBuffer",
+    "SupremePowerSection.setGeneratorBasicIgnisEnergy",
+    "SupremePowerSection.setGeneratorBasicLumiumBuffer",
+    "SupremePowerSection.setGeneratorBasicLumiumEnergy",
+    "SupremePowerSection.setGeneratorBasicLuxBuffer",
+    "SupremePowerSection.setGeneratorBasicLuxEnergy",
+    "SupremePowerSection.setGeneratorBasicVentusBuffer",
+    "SupremePowerSection.setGeneratorBasicVentusEnergy",
+    "SupremePowerSection.setGeneratorIgnisBuffer",
+    "SupremePowerSection.setGeneratorIgnisEnergy",
+    "SupremePowerSection.setGeneratorLumiumBuffer",
+    "SupremePowerSection.setGeneratorLumiumEnergy",
+    "SupremePowerSection.setGeneratorLuxBuffer",
+    "SupremePowerSection.setGeneratorLuxEnergy",
+    "SupremePowerSection.setGeneratorSupremeBuffer",
+    "SupremePowerSection.setGeneratorSupremeEnergy",
+    "SupremePowerSection.setGeneratorThorniumBuffer",
+    "SupremePowerSection.setGeneratorThorniumEnergy",
+    "SupremePowerSection.setGeneratorVentusBuffer",
+    "SupremePowerSection.setGeneratorVentusEnergy",
+    "SupremePowerSectionBuilder.build",
+    "SupremePowerSectionBuilder.capacitorAdamantiumCapacity",
+    "SupremePowerSectionBuilder.capacitorAurumCapacity",
+    "SupremePowerSectionBuilder.capacitorSupremeCapacity",
+    "SupremePowerSectionBuilder.capacitorThorniumCapacity",
+    "SupremePowerSectionBuilder.capacitorTitaniumCapacity",
+    "SupremePowerSectionBuilder.generatorAquaBuffer",
+    "SupremePowerSectionBuilder.generatorAquaEnergy",
+    "SupremePowerSectionBuilder.generatorBasicAquaBuffer",
+    "SupremePowerSectionBuilder.generatorBasicAquaEnergy",
+    "SupremePowerSectionBuilder.generatorBasicIgnisBuffer",
+    "SupremePowerSectionBuilder.generatorBasicIgnisEnergy",
+    "SupremePowerSectionBuilder.generatorBasicLumiumBuffer",
+    "SupremePowerSectionBuilder.generatorBasicLumiumEnergy",
+    "SupremePowerSectionBuilder.generatorBasicLuxBuffer",
+    "SupremePowerSectionBuilder.generatorBasicLuxEnergy",
+    "SupremePowerSectionBuilder.generatorBasicVentusBuffer",
+    "SupremePowerSectionBuilder.generatorBasicVentusEnergy",
+    "SupremePowerSectionBuilder.generatorIgnisBuffer",
+    "SupremePowerSectionBuilder.generatorIgnisEnergy",
+    "SupremePowerSectionBuilder.generatorLumiumBuffer",
+    "SupremePowerSectionBuilder.generatorLumiumEnergy",
+    "SupremePowerSectionBuilder.generatorLuxBuffer",
+    "SupremePowerSectionBuilder.generatorLuxEnergy",
+    "SupremePowerSectionBuilder.generatorSupremeBuffer",
+    "SupremePowerSectionBuilder.generatorSupremeEnergy",
+    "SupremePowerSectionBuilder.generatorThorniumBuffer",
+    "SupremePowerSectionBuilder.generatorThorniumEnergy",
+    "SupremePowerSectionBuilder.generatorVentusBuffer",
+    "SupremePowerSectionBuilder.generatorVentusEnergy",
+    "SupremePowerSectionBuilder.toString"
+   ]
+  },
+  {
+   "file": "com/github/relativobr/supreme/util/SupremeQuarryOutput.java",
+   "status": "MATCH",
+   "classes": 2,
+   "generated": [
+    "SupremeQuarryOutput.builder",
+    "SupremeQuarryOutput.getOutputItems",
+    "SupremeQuarryOutput.setOutputItems",
+    "SupremeQuarryOutputBuilder.build",
+    "SupremeQuarryOutputBuilder.outputItems",
+    "SupremeQuarryOutputBuilder.toString"
+   ]
+  },
+  {
+   "file": "com/github/relativobr/supreme/util/UtilEnergy.java",
+   "status": "MATCH",
+   "classes": 1
+  },
+  {
+   "file": "com/github/relativobr/supreme/util/UtilMachine.java",
+   "status": "MATCH",
+   "classes": 1
+  }
+ ]
+}

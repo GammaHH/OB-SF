@@ -5,6 +5,13 @@ const snapshotEnvironment = Object.freeze({ schemaVersion: 1, sf5Commit: '3d284a
     paperBuild: '26.1.2-74-e4e17fc (MC: 26.1.2)',
     phase: 'after-startup-postsetup-recipe-refresh' });
 
+const testServerEvidence = Object.freeze({
+    bundle: 'bundle-2026-12-18T15-08-52.278111800Z-dee6e7eb-e639-48cf-8d15-1de02fee7441',
+    manifestSha256: '237a892fee7258ec566b7c0fbc2e4f69a9a472183118aaf1a119fabc0c2ef689',
+    exporterSha256: 'bf7808483a3458b49548bec90e3acb961eab8e702d9907e5b61599a23153ec2f',
+    environment: Object.freeze({ ...snapshotEnvironment, jarSha256: 'ba24c1eb2a5b148c4387457fa4dcfc710e48b0a9281cf5868715a3fa8807c4fc' })
+});
+
 const slimefunCore = Object.freeze({ repository: 'Slimefun5/Slimefun5', commit: '3d284a62778991708f69274e4830c464e4aa8589',
     sourcePrefix: 'core/src/main/java' });
 
@@ -12,8 +19,14 @@ const forwardProfiles = Object.freeze({
     infinityexpansion: Object.freeze({
         pluginName: 'InfinityExpansion',
         snapshotEnvironment,
-        jar: Object.freeze({ commit: 'e20f4d43c61e43e0eba57b8fcfc0cc4df6ff75f6', sha256: '52e426a6297aabcc019c23a1e05ae7477edd12cfb112da7c03d2688a9b3c121b', parityEvidenceSha256: '527aabc817727f8fc8376ee590148c4f3f7077fb68418ac497e6e2451872485c' }),
+        registryEvidence: testServerEvidence,
+        expectedSha256: 'f215b1f1b0e111f1f617e3bc2f97632984e4b5177fc512f66fbe896c40b20e73',
+        candidateSha256: 'd8ef55813dad2234f6dbdf936cdd90d8ff0f2cd3551c48a995c2e8295be12087',
+        strictBodies: true,
+        jar: Object.freeze({ commit: 'e20f4d43c61e43e0eba57b8fcfc0cc4df6ff75f6', sha256: '52e426a6297aabcc019c23a1e05ae7477edd12cfb112da7c03d2688a9b3c121b', parityEvidenceSha256: '527aabc817727f8fc8376ee590148c4f3f7077fb68418ac497e6e2451872485c', structuralParitySha256: 'd66323ddf1c63cf316218957e5f21e192c7a6d2e05558dff83c69709450d18df' }),
         providerId: 'infinityexpansion',
+        providedMachines: [{ machineIdentifier: 'ELECTRIC_SMELTERY', id: 'slimefun:ADVANCED_SMELTERY', speed: 24, energyPerTick: 240, inputSlots: 6,
+            source: { file: 'io/github/mooy1/infinityexpansion/items/SlimefunExtension.java', line: 229 } }],
         repository: 'Slimefun5/InfinityExpansion',
         ref: 'v1.1.3.10',
         commit: 'e20f4d43c61e43e0eba57b8fcfc0cc4df6ff75f6',
@@ -28,6 +41,7 @@ const forwardProfiles = Object.freeze({
         minecraftVersion: '26.1.2',
         materialTable: Object.freeze({ version: '26.1.2', file: '參考資料/Minecraft/zh_tw.json' }),
         configEvidence: Object.freeze({ file: 'plugins/InfinityExpansion/config.yml (D:/SF5-TestServer)' }),
+        configFiles: Object.freeze([Object.freeze({ file: 'InfinityExpansion/config.yml', sha256: 'ce05fcee4c3f6e359b4a4afded5233ab50ad7c9fca600c2cacbb786f54f8a2c9' })]),
         config: Object.freeze({
             'balance-options.singularity-cost-multiplier': 1,
             'balance-options.allow-sf-item-transform': false,
@@ -74,7 +88,11 @@ const forwardProfiles = Object.freeze({
     dynatech: Object.freeze({
         pluginName: 'DynaTech',
         snapshotEnvironment,
-        jar: Object.freeze({ commit: '834e896564b4338145aa50f3315c96302885e50a', sha256: '6345697813a811945c422156d85234e815683e2aa052d969b2304407843b5764', parityEvidenceSha256: '527aabc817727f8fc8376ee590148c4f3f7077fb68418ac497e6e2451872485c' }),
+        registryEvidence: testServerEvidence,
+        expectedSha256: '3ee0ba0f6ba16dada7e3e401664d9eb1948779e234ce9bff84bc1314da11f72e',
+        candidateSha256: 'fdd092ecf9b0b45d362d44dbc82be4939b8f9ce5cf59edc324c589b321866341',
+        strictBodies: true,
+        jar: Object.freeze({ commit: '834e896564b4338145aa50f3315c96302885e50a', sha256: '6345697813a811945c422156d85234e815683e2aa052d969b2304407843b5764', parityEvidenceSha256: '527aabc817727f8fc8376ee590148c4f3f7077fb68418ac497e6e2451872485c', structuralParitySha256: '026d8786d913b1cc0a1bbbf043cac0c250afb1a6359a35f06ee3613139b80c8c' }),
         providerId: 'dynatech',
         repository: 'Slimefun5/DynaTech',
         ref: 'v1.0.3.9',
@@ -116,6 +134,10 @@ const forwardProfiles = Object.freeze({
         crossMachines: Object.freeze({ MobDataCard: Object.freeze({ provider: 'infinityexpansion',
             infuser: 'slimefun:DATA_INFUSER', chamber: 'slimefun:MOB_SIMULATION_CHAMBER', energy: 150, interval: 20, requiredCharge: 20000,
             providerJar: Object.freeze({ plugin: 'InfinityExpansion', sha256: '52e426a6297aabcc019c23a1e05ae7477edd12cfb112da7c03d2688a9b3c121b' }) }) }),
+        structureEffects: Object.freeze({ 'slimefun:DYNATECH_WITHER_SKELETON_GOLEM': Object.freeze({ role: 'WORLD_PLACEMENT', method: 'WitherGolem.onInteract', sha: '78e67e9413726102',
+            consumption: 'STRUCTURE_CONSUMED_PER_USE', effect: Object.freeze({ spawnsEntity: 'WITHER_SKELETON', removesCells: Object.freeze([1, 4, 7]) }),
+            limits: Object.freeze(['每次互動移除整組方塊並生成一隻凋零骷髏，不是設備，也不是物品配方']) }) }),
+        customStructures: Object.freeze({ 'slimefun:DYNATECH_COAL_COKE_OVEN': 'CokeOvenController 以自己的 3×3×3 條件判斷結構，尚未轉成建造資訊' }),
         registryExecutors: Object.freeze({ holder: 'Recipes', types: Object.freeze({
             'dynatech:ovening': Object.freeze({ machine: 'slimefun:DYNATECH_COAL_COKE_OVEN', mechanism: 'MULTIBLOCK_PROCESS',
                 timing: Object.freeze({ ticks: 160 }), matching: 'CONTAINER_CONTAINS_FIRST_MATCH',
@@ -134,6 +156,7 @@ const forwardProfiles = Object.freeze({
         minecraftVersion: '26.1.2',
         materialTable: Object.freeze({ version: '26.1.2', file: '參考資料/Minecraft/zh_tw.json' }),
         configEvidence: Object.freeze({ file: 'plugins/DynaTech/config.yml (D:/SF5-TestServer)' }),
+        configFiles: Object.freeze([Object.freeze({ file: 'InfinityExpansion/config.yml', sha256: 'ce05fcee4c3f6e359b4a4afded5233ab50ad7c9fca600c2cacbb786f54f8a2c9' }), Object.freeze({ file: 'DynaTech/config.yml', sha256: '012be6a57628f7b859e6ab6473ccb62cf1ebb6d4d2315289b3b866575020bff9' })]),
         config: Object.freeze({ 'options.disable-dimensionalhome-world': false, 'options.auto-update': false, 'mob-simulation-options.xp-multiplier': 1 }),
         calls: Object.freeze({
             'DynaTech.isExoticGardenInstalled': true,
@@ -143,4 +166,4 @@ const forwardProfiles = Object.freeze({
     })
 });
 
-module.exports = { forwardProfiles, slimefunCore };
+module.exports = { forwardProfiles, slimefunCore, testServerEvidence };
