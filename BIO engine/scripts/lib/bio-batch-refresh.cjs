@@ -4,6 +4,8 @@ const { randomUUID, createHash } = require('node:crypto');
 const { publicationPath, insidePreview, previewSemanticHash, bindVanillaRecipes, selectPublicationManifest, identity } = require('./bio-publication.cjs');
 const { parseFrontmatter } = require('../../BIO 相關模組/MC解析器模塊/bio/bio_scanner');
 
+const { LOCK_VERSION } = require('./vanilla-recipe-lock.cjs');
+
 const slash = value => value.replaceAll('\\', '/');
 
 function openBatchRefresh(root, manifestOption, requested) {
@@ -56,7 +58,7 @@ function finishBatchRefresh(context, updates, additions, write = false) {
     const { root, relative, batch, manifestPath, manifestText, manifest, filenames, occupiedTargets, byIdentity } = context;
     const changes = [];
     for (const { entry } of updates) {
-        if (entry.recipeLock?.schemaVersion !== 1 || !Array.isArray(entry.recipeLock.routes))
+        if (entry.recipeLock?.schemaVersion !== LOCK_VERSION || !Array.isArray(entry.recipeLock.routes))
             throw new Error('缺少配方綁定，請重新產生 Preview：' + entry.identity);
         if (entry.sourcePath) {
             const file = publicationPath(root, entry.sourcePath, 'MC-物品資料庫');

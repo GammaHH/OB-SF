@@ -698,7 +698,8 @@ function preparePublication(root, manifestRelative, options = {}) {
     let vanillaSource;
     const priorRecipeRefs = manifest.normalizedRecipeRefs ? publishedRecipeRefs(root) : new Map();
     for (const entry of prepared) {
-        let text = applyTypeFields(formalizePreview(entry.text, bindings), types);
+        const boundPreview = formalizePreview(entry.text, bindings);
+        let text = applyTypeFields(boundPreview, types);
         if (entry.draftSource === 'plugin' && manifest.normalizedSourceSHA256) {
             entry.sourceRecipeRefs = Object.hasOwn(manifest.normalizedRecipeRefs || {}, entry.targetPath)
                 ? manifest.normalizedRecipeRefs[entry.targetPath] : undefined;
@@ -707,7 +708,7 @@ function preparePublication(root, manifestRelative, options = {}) {
         if (entry.draftSource) text = text.replace(/^(\uFEFF?---\r?\n)([\s\S]*?)(^---(?:\r?\n|$))/m,
             (_, start, body, end) => start + body.replace(/^(?:preview_[a-z0-9_]+|publish_target):[^\r\n]*(?:\r?\n|$)/gm, '') + end);
         const deriveBase = options.central && !entry.draftSource && entry.kind === 'item';
-        const lockIssue = deriveBase && vanillaLockIssue(entry, text, linkIdentity ??= nameResolver(root, names),
+        const lockIssue = deriveBase && vanillaLockIssue(entry, boundPreview, linkIdentity ??= nameResolver(root, names),
             vanillaSource ??= vanillaSourceFingerprint(root));
         if (lockIssue && !entry.sourcePath) recordPreservationIssue({
             path: slash(path.relative(root, entry.previewPath)), affectedPaths: [entry.targetPath], ...lockIssue
