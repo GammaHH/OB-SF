@@ -1297,3 +1297,41 @@ test('Vanilla gate N03 refresh requires current source binding', t => {
     const updates = context.selected.map(file => ({...file, modelText:f.text, refreshed:file.text + '\n'}));
     assert.throws(() => finishBatchRefresh(context, updates, [], true), /缺少配方綁定/);
 });
+
+test('Vanilla gate N01 incremental attributes do not duplicate an existing route', t => {
+    const original = vanillaRoute(plank) + '- [note:: 人工說明]\n';
+    const generated = vanillaRoute(plank) + '- [note:: 材料角色：["input","material"]]\n' +
+        '- [note:: 繼承輸入物品 Components：true]\n';
+    const merged = refreshVanillaRecipeBlocks(original, generated);
+    assert.equal(vanillaReader.parseBIO(merged).recipes.length, 1);
+    assert.match(merged, /人工說明/);
+    const f = semanticBatch(t, generated);
+    f.reject(generated.replace('true','false'));
+    f.publish(generated);
+});
+
+test('Vanilla gate N02 slot multiplicity and order', t => {
+    const text = choiceSlots(2);
+    const slot = text.slice(text.indexOf('<!-- obsf:choices'), text.indexOf('- [output::'));
+    const one = slot.slice(0, slot.indexOf('<!-- obsf:choices', 1));
+    const two = one.replace('qty:: 1', 'qty:: 2');
+    const f = semanticBatch(t, vanillaRoute(one + one + two));
+    f.reject(vanillaRoute(one + two));
+    f.reject(vanillaRoute(one + one + one + two));
+    assert.deepEqual(f.publish(vanillaRoute(two + one + one)).ingredients.map(i => i.qty), [2,1,1]);
+});
+
+test('Vanilla gate N02 derived choice type follows linked batch classification', t => {
+    const f = fixture(t);
+    centralMapping(f);
+    const oak = f.add('oak_planks','橡木材', item('oak_planks','### 外部取得\n<!-- preferred -->\n- 採集：測試。\n'));
+    f.add('birch_planks','樺木材', item('birch_planks','### 外部取得\n<!-- preferred -->\n- 採集：測試。\n'));
+    const text = choiceSlots(1).replace('[item:: 橡木材]', '[item:: [[橡木材]]]').replaceAll('橡木材', batch + '/橡木材.preview').replaceAll('樺木材', batch + '/樺木材.preview');
+    const stick = f.add('stick','木棒',text);
+    f.save();
+    fs.writeFileSync(path.join(f.root,batch,oak.previewFilename), oak.modelText.replace('mc-item','mc-drop'));
+    scanForWrite(f);
+    assert.equal(publishBIOBatch(f.root,f.manifestPath,{central:true,write:true}).changed, 3);
+    const route = vanillaReader.parseBIO(fs.readFileSync(path.join(f.root,stick.targetPath),'utf8')).recipes[0];
+    assert.deepEqual(route.ingredients[0].choices.map(c => c.type), ['drop','item']);
+});

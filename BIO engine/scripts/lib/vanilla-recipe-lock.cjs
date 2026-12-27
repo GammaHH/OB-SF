@@ -5,7 +5,7 @@ const reader = require('../../BIO 相關模組/搜尋介面模塊/bio_reader_v4.
 const { parseFrontmatter } = require('../../BIO 相關模組/MC解析器模塊/bio/bio_scanner');
 const { collectionTexts } = require('./bio-workspace.cjs');
 
-const { outputVariant } = require('../../BIO 相關模組/MC解析器模塊/bio/bio_update');
+const { publicationOutputVariant } = require('../../BIO 相關模組/MC解析器模塊/bio/bio_update');
 const LOCK_VERSION = 2;
 
 const clean = name => String(name || '').replace(/\\/g, '/').replace(/\.md$/i, '');
@@ -53,7 +53,7 @@ function canonicalRoutes(text, resolveId, unresolved) {
                 provider: route.provider, section: route.section,
                 source: [route.sourceRecipeIds ?? route.sourceRecipeId, route.sourceMachineId],
                 machine: reader.isManualMachine(route.machine) ? 'manual:' + route.machine : id(route.machine),
-                output: route.output, variant: outputVariant(route), ...reader.routeOutputSemantics(route, id),
+                output: route.output, variant: publicationOutputVariant(route), ...reader.routeOutputSemantics(route, id),
                 fixed: [...fixed].sort(([a], [b]) => a < b ? -1 : 1), independent: independent.sort()
             });
         }).sort();

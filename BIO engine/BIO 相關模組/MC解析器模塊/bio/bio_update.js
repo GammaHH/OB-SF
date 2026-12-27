@@ -16,11 +16,13 @@ function stable(value) {
 
 function outputVariant(route) {
     const labels = reader.recipeVariantLabels(route);
+    return stable({ components: route.components, ...(labels.length ? { variantNotes: labels } : {}) });
+}
+
+function publicationOutputVariant(route) {
     const attributes = (route.notes || []).filter(note =>
         /^(?:(?:效果補充資訊|材料角色|繼承輸入物品 Components)[:：]|可以存入物品$)/.test(note));
-    return stable({ components: route.components,
-        ...(labels.length ? { variantNotes: labels } : {}),
-        ...(attributes.length ? { attributes } : {}) });
+    return { ...outputVariant(route), attributes };
 }
 
 function routeKeys(route, resolveName) {
@@ -615,5 +617,5 @@ function refreshVanillaRecipeBlocks(original, generated, options) {
     return planVanillaIncrementalUpdate(original, generated, options).candidate;
 }
 
-module.exports = { planBIOUpdate, planVanillaIncrementalUpdate, metadataIsAdditive, BIO_UPDATE_MERGE_VERSION, outputVariant, routeKeys,
+module.exports = { planBIOUpdate, planVanillaIncrementalUpdate, metadataIsAdditive, BIO_UPDATE_MERGE_VERSION, publicationOutputVariant, routeKeys,
     routeIsLegalSpecialization, extractLegacyRecipeReviews, refreshVanillaRecipeBlocks };
