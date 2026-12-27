@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const { randomUUID } = require('node:crypto');
-const { publicationPath, insidePreview, previewSemanticHash, selectPublicationManifest, identity } = require('./bio-publication.cjs');
+const { randomUUID, createHash } = require('node:crypto');
+const { publicationPath, insidePreview, previewSemanticHash, bindVanillaRecipes, selectPublicationManifest, identity } = require('./bio-publication.cjs');
 const { parseFrontmatter } = require('../../BIO 相關模組/MC解析器模塊/bio/bio_scanner');
 
 const slash = value => value.replaceAll('\\', '/');
@@ -55,6 +55,15 @@ function openBatchRefresh(root, manifestOption, requested) {
 function finishBatchRefresh(context, updates, additions, write = false) {
     const { root, relative, batch, manifestPath, manifestText, manifest, filenames, occupiedTargets, byIdentity } = context;
     const changes = [];
+    for (const { entry } of updates) {
+        if (entry.recipeLock?.schemaVersion !== 1 || !Array.isArray(entry.recipeLock.routes))
+            throw new Error('缺少配方綁定，請重新產生 Preview：' + entry.identity);
+        if (entry.sourcePath) {
+            const file = publicationPath(root, entry.sourcePath, 'MC-物品資料庫');
+            const actual = createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+            if (actual !== entry.sourceSHA256) throw new Error('正式 BIO 已變更，請重新產生 Preview：' + entry.identity);
+        }
+    }
     for (const { filename, entry, text, refreshed } of updates) {
         if (text === refreshed) continue;
         changes.push({ relative: batch + '/' + filename, original: text, content: refreshed });
@@ -78,6 +87,11 @@ function finishBatchRefresh(context, updates, additions, write = false) {
         manifest.entries.push(record);
         changes.push({ relative, original: null, content });
     }
+    const refreshed = new Map(updates.filter(value => value.entry.previewFilename === value.filename &&
+        typeof value.modelText === 'string').map(value => [value.entry, value.modelText]));
+    const prior = new Map(updates.filter(value => value.entry.previewFilename === value.filename)
+        .map(value => [value.entry, value.text]));
+    if (refreshed.size) bindVanillaRecipes(root, path.dirname(manifestPath), manifest.entries, refreshed, prior);
     const result = { batch: relative, dryRun: !write, selected: updates.length, updated,
         added: additions.map(value => value.record.previewFilename) };
     return writeBatchChanges(context, changes, result, write);

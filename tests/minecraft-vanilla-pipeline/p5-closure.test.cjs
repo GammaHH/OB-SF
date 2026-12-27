@@ -989,7 +989,7 @@ test('Vanilla previews share the stale decision gate without being expired by un
     const initial = { 'minecraft:stick': target(), 'minecraft:piston': choice('recipe-1') };
     f.write(folder + '/木棒.preview.md', stick);
     save(initial);
-    f.write(manifest, JSON.stringify(publicationManifest(f.root, path.join(f.root, folder), [{ identity: 'minecraft:stick', kind: 'item',
+    f.write(manifest, JSON.stringify(publicationManifest(f.root, path.join(f.root, folder), [{ identity: 'minecraft:stick', kind: 'item', modelText: stick,
         targetPath: 'MC-物品資料庫/木棒.md', previewFilename: '木棒.preview.md', linkFilenames: ['木棒.preview.md'], status: 'NEW', baselineSemantic: previewSemanticHash(stick) }])));
     const scan = () => scanPublication(f.root, manifest);
     assert.equal(scan().status, 'READY');

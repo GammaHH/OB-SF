@@ -18,6 +18,7 @@ const { previewRoot, previewRoots, rootForPreview } = require('./bio-preview-pat
 const { workspaceName, collectionTexts } = require('./bio-workspace.cjs');
 const { formalBIOIndex } = require('./formal-bio-index.cjs');
 const { readDecisionRegistry, bindVanillaDecisions, createDecisionGate } = require('./decision-binding.cjs');
+const { vanillaSourceFingerprint, lockVanillaRecipes, vanillaLockIssue } = require('./vanilla-recipe-lock.cjs');
 const hash = value => createHash('sha256').update(value).digest('hex');
 const slash = value => value.replaceAll('\\', '/');
 const withoutMD = value => value.replace(/\.md$/i, '');
@@ -131,6 +132,67 @@ function inputFingerprint(root) {
     return hash(JSON.stringify(names.sort().map(name => [name, fs.existsSync(path.join(root, name)) ? hash(fs.readFileSync(path.join(root, name))) : null])));
 }
 
+function linkNames(root, formal, records, entries) {
+    const names = new Map();
+    const registerName = (name, id) => {
+        if (!name || !id) return;
+        const ids = names.get(withoutMD(slash(name))) || new Set(); ids.add(id); names.set(withoutMD(slash(name)), ids);
+    };
+    for (const value of formal) for (const name of [value.name, value.path, ...(value.aliases || [])]) registerName(name, identity(value));
+    for (const value of records) for (const name of [value.targetPath, path.basename(value.targetPath)]) registerName(name, value.identity);
+    const languagePath = path.join(root, '參考資料', 'Minecraft', 'zh_tw.json');
+    const language = fs.existsSync(languagePath) ? JSON.parse(fs.readFileSync(languagePath, 'utf8')) : {};
+    for (const value of entries.filter(value => value.kind !== 'item')) for (const id of value.values || []) {
+        registerName(id, id); registerName(resolveTranslatedName(id, language), id);
+    }
+    return names;
+}
+
+function nameResolver(root, names) {
+    const file = path.join(root, '參考資料', 'Minecraft', 'zh_tw.json');
+    const language = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+    const translated = new Map();
+    for (const [key, label] of Object.entries(language)) {
+        const match = key.match(/^(?:item|block)\.minecraft\.([a-z0-9_]+)$/);
+        if (!match || typeof label !== 'string') continue;
+        const ids = translated.get(label) || new Set();
+        ids.add('minecraft:' + match[1]);
+        translated.set(label, ids);
+    }
+    return name => {
+        const key = withoutMD(slash(name));
+        const ids = names.get(key);
+        if (ids) return ids.size === 1 ? [...ids][0] : 'ambiguous:' + key;
+        const candidates = translated.get(key);
+        return candidates?.size === 1 ? [...candidates][0] : null;
+    };
+}
+
+function formalLinkEntries(root) {
+    const mappingPath = path.join(root, RECIPE_MAPPING_FILE);
+    const mapping = fs.existsSync(mappingPath) ? fs.readFileSync(mappingPath, 'utf8') : '';
+    return [...scanMinecraftBIOs(path.join(root, 'MC-物品資料庫'), { vaultRoot: root }).entries,
+        ...formalBIOIndex(root, mapping).documents.filter(value => value.frontmatter?.type?.startsWith('sf-')).map(value => ({
+            ...value.frontmatter, path: value.path, name: path.posix.basename(value.path, '.md'), aliases: [].concat(value.frontmatter.aliases || []) }))];
+}
+
+function bindVanillaRecipes(root, batchDirectory, entries, texts, prior = null) {
+    const bindings = new Map(), directory = slash(path.relative(root, batchDirectory));
+    for (const entry of entries) for (const name of entry.linkFilenames || [])
+        bindings.set(withoutMD(path.posix.normalize(directory + '/' + slash(name))), withoutMD(entry.targetPath));
+    const resolve = nameResolver(root, linkNames(root, formalLinkEntries(root), entries, entries)), source = vanillaSourceFingerprint(root);
+    for (const entry of entries) {
+        if (entry.kind !== 'item' || !texts.has(entry)) continue;
+        if (prior) {
+            const original = formalizePreview(prior.get(entry), bindings);
+            const issue = vanillaLockIssue(entry, original, resolve, source);
+            if (issue) continue;
+        }
+        const generated = formalizePreview(texts.get(entry), bindings);
+        entry.recipeLock = lockVanillaRecipes(generated, resolve, source);
+    }
+}
+
 function publicationManifest(root, batchDirectory, records, decisionRegistry = readDecisionRegistry(root)) {
     const targets = new Set(), identities = new Set();
     for (const record of records) {
@@ -144,6 +206,14 @@ function publicationManifest(root, batchDirectory, records, decisionRegistry = r
             record.sourceSHA256 = hash(fs.readFileSync(inside(root, record.sourcePath, 'MC-物品資料庫')));
         } else if (fs.existsSync(source)) throw new Error('新 BIO 檔名已被其他資料占用：' + record.targetPath);
     }
+    const texts = new Map();
+    for (const record of records) {
+        if (record.kind !== 'item') continue;
+        if (typeof record.modelText !== 'string') throw new Error('缺少 Vanilla 來源模型：' + record.identity);
+        texts.set(record, record.modelText);
+        delete record.modelText;
+    }
+    if (texts.size) bindVanillaRecipes(root, batchDirectory, records, texts);
     return { schemaVersion: 1, kind: 'obsf-bio-publication', batchDirectory: slash(path.relative(root, batchDirectory)),
         inputFingerprint: inputFingerprint(root),
         vanillaDecisions: bindVanillaDecisions(decisionRegistry, records.filter(value => value.kind === 'item').map(value => value.identity)), entries: records };
@@ -538,6 +608,8 @@ function preparePublication(root, manifestRelative, options = {}) {
         status: draft.source === 'plugin' && formalIndex.documents.some(value => value.path === draft.metadata.publish_target) ? 'REVIEW' : 'NEW', draftSource: draft.source,
         draftPath: draft.relative, draftMetadata: draft.metadata, baselineSemantic: previewSemanticHash(draft.text), linkFilenames: []
     })) : [];
+    if (manifest.entries.some(entry => entry.draftSource || entry.draftPath))
+        throw new Error('批次清單不得冒用獨立 Preview 來源');
     const records = [...manifest.entries, ...standalone];
     if (!records.length) throw new Error('找不到待審核的 Preview');
     for (const entry of records) {
@@ -621,18 +693,9 @@ function preparePublication(root, manifestRelative, options = {}) {
         if (entry.kind === 'item') types.set(withoutMD(entry.targetPath), metadata.type);
         prepared.push({ ...entry, path: target, text, source, sourceSHA256, previewPath: preview, previewSHA256: hash(text), levelIssue });
     }
-    const names = new Map();
-    const registerName = (name, id) => {
-        if (!name || !id) return;
-        const ids = names.get(withoutMD(slash(name))) || new Set(); ids.add(id); names.set(withoutMD(slash(name)), ids);
-    };
-    for (const value of registry.entries) for (const name of [value.name, value.path, ...(value.aliases || [])]) registerName(name, identity(value));
-    for (const value of records) for (const name of [value.targetPath, path.basename(value.targetPath)]) registerName(name, value.identity);
-    const languagePath = path.join(root, '參考資料', 'Minecraft', 'zh_tw.json');
-    const language = fs.existsSync(languagePath) ? JSON.parse(fs.readFileSync(languagePath, 'utf8')) : {};
-    for (const value of manifest.entries.filter(value => value.kind !== 'item')) for (const id of value.values || []) {
-        registerName(id, id); registerName(resolveTranslatedName(id, language), id);
-    }
+    const names = linkNames(root, registry.entries, records, manifest.entries);
+    let linkIdentity;
+    let vanillaSource;
     const priorRecipeRefs = manifest.normalizedRecipeRefs ? publishedRecipeRefs(root) : new Map();
     for (const entry of prepared) {
         let text = applyTypeFields(formalizePreview(entry.text, bindings), types);
@@ -644,6 +707,11 @@ function preparePublication(root, manifestRelative, options = {}) {
         if (entry.draftSource) text = text.replace(/^(\uFEFF?---\r?\n)([\s\S]*?)(^---(?:\r?\n|$))/m,
             (_, start, body, end) => start + body.replace(/^(?:preview_[a-z0-9_]+|publish_target):[^\r\n]*(?:\r?\n|$)/gm, '') + end);
         const deriveBase = options.central && !entry.draftSource && entry.kind === 'item';
+        const lockIssue = deriveBase && vanillaLockIssue(entry, text, linkIdentity ??= nameResolver(root, names),
+            vanillaSource ??= vanillaSourceFingerprint(root));
+        if (lockIssue && !entry.sourcePath) recordPreservationIssue({
+            path: slash(path.relative(root, entry.previewPath)), affectedPaths: [entry.targetPath], ...lockIssue
+        }, entry);
         if (deriveBase) text = vanillaBase(text);
         let metadata = parseFrontmatter(text);
         if ('output' in metadata) throw new Error('預覽仍含 YAML output：' + entry.identity);
@@ -664,7 +732,7 @@ function preparePublication(root, manifestRelative, options = {}) {
                 throw new Error('正式集合成員不完整或身份不明：' + entry.identity);
         }
         for (const recipe of parsed.recipes) for (const ingredient of recipe.ingredients) {
-            if (ingredient.excludeSelf) {
+            if (ingredient.excludeSelf && !ingredient.choices?.length) {
                 const groupId = 'group:obsf:color_family/' + colorFamily(entry.identity);
                 if (skipped.some(value => value.identity === groupId)) throw new Error('except self 所需集合尚未驗收：' + groupId);
             }
@@ -687,6 +755,7 @@ function preparePublication(root, manifestRelative, options = {}) {
             const start = preservationIssues.length, previewPath = slash(path.relative(root, entry.previewPath));
             const onDifference = issue => recordPreservationIssue({ path: previewPath, sourcePath: entry.sourcePath,
                 affectedPaths: [entry.targetPath], ...issue }, entry);
+            if (lockIssue) onDifference(lockIssue);
             if (entry.levelIssue) onDifference(entry.levelIssue);
             for (const row of routeReviews) {
                 if (row.status === 'EXISTING_ROUTE_CHANGED') {
@@ -740,7 +809,7 @@ function readPreviewApprovals(markdown) {
 }
 
 const editableIssues = new Set(['PREVIEW_CONTENT_MISSING', 'YAML_DIFF', 'REVIEW_REQUIRED', 'PREFERRED_CHANGE_REVIEW',
-    'EXISTING_ROUTE_NOT_IN_SOURCE', 'EXISTING_ROUTE_RETIRED', 'EXISTING_ROUTE_PROVIDER_UNCONFIRMED', 'EXISTING_ROUTE_CHANGED', 'PREFERRED_ROUTE_CHANGED']);
+    'EXISTING_ROUTE_NOT_IN_SOURCE', 'EXISTING_ROUTE_RETIRED', 'EXISTING_ROUTE_PROVIDER_UNCONFIRMED', 'EXISTING_ROUTE_CHANGED', 'PREFERRED_ROUTE_CHANGED', 'VANILLA_ROUTE_REVIEW']);
 const identityFields = new Set(['id', 'minecraft_id', 'minecraft_tag', 'tag_identity', 'derived_group']);
 
 function setIssueApprovalKey(issue, entry, currentInput) {
@@ -776,8 +845,12 @@ function reviewSnapshot(plan, checked, onIssue) {
         if (issue.approvalKey && checked.has(issue.approvalKey)) approvedIssues.push(issue);
         else issues.push(issue);
     }
-    const requiresReview = issue => ['REVIEW_REQUIRED', 'RAW_ID_REVIEW', 'PREFERRED_CHANGE_REVIEW',
-        'EXISTING_ROUTE_NOT_IN_SOURCE', 'EXISTING_ROUTE_RETIRED', 'EXISTING_ROUTE_PROVIDER_UNCONFIRMED', 'EXISTING_ROUTE_CHANGED', 'PREFERRED_ROUTE_CHANGED'].includes(issue.code);
+    const changedVanilla = new Set(plan.preservationIssues
+        .filter(issue => issue.code === 'VANILLA_ROUTE_REVIEW' && issue.comparison[0].before.length === 1)
+        .map(issue => issue.sourcePath));
+    const requiresReview = issue => (issue.code === 'PREVIEW_CONTENT_MISSING' && issue.approvalKey &&
+        changedVanilla.has(issue.sourcePath)) || ['REVIEW_REQUIRED', 'RAW_ID_REVIEW', 'PREFERRED_CHANGE_REVIEW',
+        'EXISTING_ROUTE_NOT_IN_SOURCE', 'EXISTING_ROUTE_RETIRED', 'EXISTING_ROUTE_PROVIDER_UNCONFIRMED', 'EXISTING_ROUTE_CHANGED', 'PREFERRED_ROUTE_CHANGED', 'VANILLA_ROUTE_REVIEW'].includes(issue.code);
     const blockedPaths = new Set(issues.filter(issue => !requiresReview(issue)).flatMap(issue => issue.affectedPaths || [issue.path]));
     const awaitingPaths = new Set(issues.filter(requiresReview).flatMap(issue => issue.affectedPaths || [issue.path]));
     const counts = { READY: 0, REVIEW: 0, BLOCKED: 0 };
@@ -1113,6 +1186,11 @@ function checkpointPublication(root, entries) {
 }
 
 function publishBIOBatch(root, manifestRelative, options = {}) {
+    if (options.write && !options.central) {
+        const report = insidePreview(root, manifestRelative) + '.review.json';
+        if (!fs.existsSync(report)) preparePublication(root, manifestRelative, options);
+        options = { ...options, central: true };
+    }
     const plan = preparePublication(root, manifestRelative, options), changed = plan.entries.filter(entry => entry.changed);
     if (options.central) assertReview(plan);
     if (!options.write) return { dryRun: true, changed: changed.length, unchanged: plan.entries.length - changed.length, skipped: plan.skipped.map(value => value.identity) };
@@ -1179,4 +1257,4 @@ function publishBIOBatch(root, manifestRelative, options = {}) {
     } finally { fs.closeSync(lock); fs.unlinkSync(lockPath); }
 }
 
-module.exports = { publicationManifest, preparePublication, publishBIOBatch, scanPublication, selectPublicationManifest, standaloneManifest, isStandaloneManifest, formalizePreview, inputFingerprint, identity, retainsContent, previewSemanticHash, allowPreferredEdits, allowLevelEdits, parseBIOLevel, publicationPath: inside, insidePreview };
+module.exports = { publicationManifest, bindVanillaRecipes, preparePublication, publishBIOBatch, scanPublication, selectPublicationManifest, standaloneManifest, isStandaloneManifest, formalizePreview, inputFingerprint, identity, retainsContent, previewSemanticHash, allowPreferredEdits, allowLevelEdits, parseBIOLevel, publicationPath: inside, insidePreview };

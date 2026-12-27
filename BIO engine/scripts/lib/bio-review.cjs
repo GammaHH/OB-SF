@@ -184,6 +184,9 @@ function reviewCandidates(plan, mapping, onIssue) {
     const requiredMachines = new Set(), parsedNodes = new Map();
     function materialChoices(ingredient, file, metadata) {
         if (!ingredient.excludeSelf) return ingredient.choices?.length ? ingredient.choices : [ingredient];
+        const candidate = nodes.get(file)?.candidate;
+        if (candidate?.recipeLock && !candidate.draftSource && ingredient.choices?.length)
+            return ingredient.choices.filter(choice => resolve(choice.name) !== file);
         const group = reader.inferExceptSelfGroupId(metadata);
         const collectionNode = nodes.get(group && resolve(group));
         const members = collectionNode && explicitRoutes(collectionNode.text, collectionNode.metadata).recipes
