@@ -645,12 +645,16 @@ function chooseRecipe(pagePath, recipes, routeChoices, ingredientChoices,
         ...(stageFallback ? { stageFallback: { from: staged.key, to: recipe.key } } : {}) };
 }
 
+function recipeVariantLabels(recipe) {
+    return (recipe.notes ?? []).filter(note => /^(?:效果[:：]|成品資訊[（(:：])/.test(note));
+}
+
 function recipeLabel(recipe, options = {}) {
     if (recipe.external) return recipe.sourceText;
     if (recipe.tagRepresentative) return "Tag 代表材料";
     const effects = recipe.components?.["minecraft:suspicious_stew_effects"];
     const noteLabels = !recipe.components
-        ? (recipe.notes ?? []).filter(note => /^(?:效果[:：]|成品資訊[（(:：])/.test(note)) : [];
+        ? recipeVariantLabels(recipe) : [];
     const effectLabel = Array.isArray(effects)
         ? " ｜ " + effects.map(effect => effect.id + " " + effect.duration + " ticks").join(", ")
         : noteLabels.length ? " ｜ " + noteLabels.join("；") : "";
@@ -723,7 +727,7 @@ function isManualMachine(value) {
     return !value || ["無/手動", "手動/無", "無/從背包合成", "外部取得"].includes(String(value).trim());
 }
 
-module.exports = { parseBIO, parseChance, routeOutputSemantics, sourceRouteKey, isTagBIO, isManualMachine, inferExceptSelfGroupId, resolveRecipeExclusions, allowedRecipes, providerAllowed, chooseRecipe, preferredRecipe, isPendingAcquisition, dependencyWouldCycle, ingredientKey, recipeLabel, recipeRouteGroups, recipeMenuOptions, formatRecipeNote, recipeNoteKey, readLink };
+module.exports = { parseBIO, parseChance, routeOutputSemantics, sourceRouteKey, isTagBIO, isManualMachine, inferExceptSelfGroupId, resolveRecipeExclusions, allowedRecipes, providerAllowed, chooseRecipe, preferredRecipe, isPendingAcquisition, dependencyWouldCycle, ingredientKey, recipeVariantLabels, recipeLabel, recipeRouteGroups, recipeMenuOptions, formatRecipeNote, recipeNoteKey, readLink };
 
 function selectionId(route) {
     const ids = route.sourceRecipeIds || (route.sourceRecipeId ? [route.sourceRecipeId] : []);

@@ -7,7 +7,7 @@ module.exports = async function apply_bio_update(tp) {
     if (typeof Notice !== "function") throw new Error("Templater 未提供 tp.obsidian.Notice，請透過 Templater 執行模板");
     const availablePublications = app.vault.getFiles().filter(file => file.name === 'BIO Publication.json' &&
         (file.path.startsWith('@自動化BIO Preview/') || file.path.startsWith('MC-自動化BIO/preview/')));
-    const mode = availablePublications.length ? await tp.system.suggester(['OB-CLI 集中掃描／發布（Minecraft、Slimefun 與其他 Parser）', '相容舊版：單筆 BIO Update Review 套用'],
+    const mode = availablePublications.length ? await tp.system.suggester(['OB-CLI 集中掃描／發布（Minecraft、Slimefun 與其他 Parser）', '檢視舊版更新候選（只讀，不寫入）'],
         ['publication', 'legacy'], false, '選擇 BIO 套用流程') : 'legacy';
     if (!mode) return '';
     if (mode === 'publication') {
@@ -37,7 +37,7 @@ module.exports = async function apply_bio_update(tp) {
         path.join(root, "BIO engine", "BIO 相關模組", "MC解析器模塊", "bio", "bio_scanner.js"),
         path.join(root, "BIO engine", "BIO 相關模組", "搜尋介面模塊", "bio_reader_v4.js")
     ]) delete nodeRequire.cache[nodeRequire.resolve(dependency)];
-    const { applyReviewedBIO, BIO_UPDATE_MERGE_VERSION } = nodeRequire(modulePath);
+    const { BIO_UPDATE_MERGE_VERSION } = nodeRequire(modulePath);
     const manifests = app.vault.getFiles().filter(file => file.name === "BIO Update Review.json")
         .sort((a, b) => b.path.localeCompare(a.path));
     if (!manifests.length) throw new Error("找不到更新審核資料；請先執行 preview <target> --update-existing");
@@ -66,8 +66,8 @@ module.exports = async function apply_bio_update(tp) {
     const labels = [], actions = [];
     if (plan.previewFilename) { labels.push("開啟測試更新預覽（同批 Preview 連結）"); actions.push("preview"); }
     if (plan.candidateFilename) {
-        labels.push("開啟正式候選（實際寫回內容）", "已檢查正式候選，進入套用確認");
-        actions.push("inspect", "apply");
+        labels.push("開啟更新候選（只讀）");
+        actions.push("inspect");
     }
     const action = await tp.system.suggester(labels, actions, false,
         plan.itemId + "：" + (plan.diagnostics || []).map(entry => entry.code).join("、"));
@@ -76,24 +76,6 @@ module.exports = async function apply_bio_update(tp) {
         if (!candidateFile) throw new Error("找不到預覽／候選稿");
         await app.workspace.getLeaf(false).openFile(candidateFile);
         return "";
-    }
-    if (action !== "apply" || !plan.candidateFilename) return "";
-    const confirmed = await tp.system.suggester(["取消", "確認：先建立 Git 還原點，再套用正式候選（不是測試預覽）"], [false, true], false,
-        plan.sourcePath + " ｜ 原配方與人工內容保留；#更新需人工解析");
-    if (confirmed !== true) return "";
-    const result = await applyReviewedBIO({ vaultRoot: root, manifestPath: manifestFile.path, itemId: plan.itemId,
-        confirmReview: true, write: async (sourcePath, transform) => {
-            const file = app.vault.getAbstractFileByPath(sourcePath);
-            if (!file || file.extension !== "md") throw new Error("原 BIO 已不存在或不是 Markdown");
-            await app.vault.process(file, transform);
-        } });
-    new Notice("已套用 " + result.sourcePath + "；Git 還原點：" + result.ref, 20000);
-    try {
-        if (!app.vault.getAbstractFileByPath("BIO-相關介面/BIO-輸出報告")) await app.vault.createFolder("BIO-相關介面/BIO-輸出報告");
-        const stamp = new Date().toISOString().replace(/[:.]/g, "-");
-        await app.vault.create("BIO-相關介面/BIO-輸出報告/BIO Apply-" + stamp + ".json", JSON.stringify(result, null, 2));
-    } catch (error) {
-        new Notice("BIO 已套用且 Git 還原點已建立，但套用報告未寫入：" + error.message, 20000);
     }
     return "";
 };

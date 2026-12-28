@@ -562,13 +562,13 @@ function fixture(t, batchDirectory = batch) {
         fs.writeFileSync(path.join(root, batchDirectory, previewFilename), text);
         if (original !== null) fs.writeFileSync(path.join(root, targetPath), original);
         const record = { identity: 'minecraft:' + id, kind: 'item', targetPath, sourcePath: original !== null ? targetPath : null,
-            previewFilename, linkFilenames: [previewFilename], baselineSemantic: previewSemanticHash(text),
+            modelText: text, previewFilename, linkFilenames: [previewFilename], baselineSemantic: previewSemanticHash(text),
             baselineWithoutPreferred: previewSemanticHash(text, { ignorePreferred: true }),
             status: original !== null ? 'ADDITIVE_UPDATE' : 'NEW', approved: false, ...extra };
         records.push(record); return record;
     };
     const manifestPath = batchDirectory + '/BIO Publication.json';
-    const save = () => fs.writeFileSync(path.join(root, manifestPath), JSON.stringify(publicationManifest(root, path.join(root, batchDirectory), records)));
+    const save = () => fs.writeFileSync(path.join(root, manifestPath), JSON.stringify(publicationManifest(root, path.join(root, batchDirectory), structuredClone(records))));
     return { root, records, add, save, manifestPath };
 }
 
@@ -604,6 +604,7 @@ test('batch dry-run permits editable drop type and formatting without writing an
 
 test('publication creates linked item, drop and Tag, with a verified checkpoint and unchanged real index', t => {
     const f = fixture(t);
+    centralMapping(f);
     const stick = f.add('stick', '木棒', item('stick', '### 外部取得\n<!-- preferred -->\n- 採集：拾取。\n'));
     const tagText = `---\ntype: mc-tag\nid: ANY_STICK\nminecraft_tag: minecraft:test_sticks\ntag_identity: minecraft:item_tag\n---\n\n### Tag 代表材料\n<!-- preferred -->\n- [item:: [[${batch}/木棒.preview|木棒]]]\n`;
     f.add('test_sticks', '任意木棒', tagText, null, { identity: 'tag:minecraft:test_sticks', kind: 'tag', values: ['minecraft:stick'] });
@@ -615,6 +616,7 @@ test('publication creates linked item, drop and Tag, with a verified checkpoint 
     const gitRoot = git(f.root, 'rev-parse', '--show-toplevel');
     const vaultRoot = process.platform === 'win32' ? f.root.replace(/^[a-z](?=:)/i,
         drive => gitRoot[0] === drive.toUpperCase() ? drive.toLowerCase() : drive.toUpperCase()) : f.root;
+    scanForWrite(f);
     const result = publishBIOBatch(vaultRoot, f.manifestPath, { write: true });
     assert.equal(result.changed, 3); assert.equal(result.dryRun, false);
     assert.equal(git(f.root, 'write-tree'), staged); assert.equal(git(f.root, 'rev-parse', 'HEAD'), head);
@@ -674,9 +676,11 @@ test('archive compresses the verified batch and published drafts from the Chines
 
 test('updating an existing uncommitted BIO preserves pictures and notes in both target and checkpoint', t => {
     const f = fixture(t);
+    centralMapping(f);
     const original = item('iron_ingot', '### 外部取得\n<!-- preferred -->\n- 採集：測試。\n\n![[image.png]]\n人工筆記\n')
         .replace('id: IRON_INGOT\n', 'id: IRON_INGOT\ncreated: "2026-08-08 11:22:33"\nupdated: 2026-08-08 12:00:00\n');
     f.add('iron_ingot', '鐵錠', original + '\n附加說明\n', original); f.save();
+    scanForWrite(f);
     const result = publishBIOBatch(f.root, f.manifestPath, { write: true });
     assert.equal(git(f.root, 'show', result.checkpoint + ':MC-物品資料庫/鐵錠.md'), original.trim());
     const actual = fs.readFileSync(path.join(f.root, 'MC-物品資料庫/鐵錠.md'), 'utf8');
@@ -711,7 +715,10 @@ test('REVIEW is explicit, and skip-review cannot leave a published route pointin
 });
 
 test('new-file collisions, source-data changes and main-branch writes are blocked', t => {
-    const f = fixture(t), record = f.add('stick', '木棒', item('stick')); f.save();
+    const f = fixture(t);
+    centralMapping(f);
+    const record = f.add('stick', '木棒', item('stick', '### 外部取得\n<!-- preferred -->\n- 採集：拾取。\n'));
+    f.save();
     fs.writeFileSync(path.join(f.root, record.targetPath), 'someone else');
     assert.throws(() => preparePublication(f.root, f.manifestPath), /新 BIO 已存在/);
     fs.unlinkSync(path.join(f.root, record.targetPath));
@@ -719,6 +726,7 @@ test('new-file collisions, source-data changes and main-branch writes are blocke
     assert.throws(() => preparePublication(f.root, f.manifestPath), /來源／決策／Mapping 已變更/);
     fs.unlinkSync(path.join(f.root, 'Minecraft Review Decisions.json'));
     git(f.root, 'branch', '-m', 'main');
+    scanForWrite(f);
     assert.throws(() => publishBIOBatch(f.root, f.manifestPath, { write: true }), /禁止在 main/);
     assert.equal(fs.existsSync(path.join(f.root, record.targetPath)), false);
 });
@@ -742,10 +750,12 @@ test('a corrupt last preview and deleted manual image prevent every earlier elig
 
 test('a write failure records the partial batch and leaves the old file and checkpoint recoverable', t => {
     const f = fixture(t);
-    f.add('stick', '木棒', item('stick'));
-    const original = item('iron_ingot', '### 外部取得\n- 採集：測試。\n');
+    centralMapping(f);
+    f.add('stick', '木棒', item('stick', '### 外部取得\n<!-- preferred -->\n- 採集：拾取。\n'));
+    const original = item('iron_ingot', '### 外部取得\n<!-- preferred -->\n- 採集：測試。\n');
     f.add('iron_ingot', '鐵錠', original + '\n人工追加\n', original); f.save();
     const target = path.join(f.root, 'MC-物品資料庫/鐵錠.md'), rename = fs.renameSync;
+    scanForWrite(f);
     fs.renameSync = (from, to) => { if (to === target) throw new Error('simulated locked file'); return rename(from, to); };
     try { assert.throws(() => publishBIOBatch(f.root, f.manifestPath, { write: true }), /simulated locked file.*還原點/); }
     finally { fs.renameSync = rename; }
@@ -909,12 +919,19 @@ test('legacy level upgrade proves blank, zero and missing old values without rep
 
 test('source LEVEL is a bounded legacy proof candidate and the checkpoint retains its original value', t => {
     const f = fixture(t);
+    centralMapping(f);
     const original = item('iron_ingot', '### 外部取得\n<!-- preferred -->\n- 採集：測試。\n![[原圖.png]]\n人工備註\n')
         .replace('id: IRON_INGOT\n', 'id: IRON_INGOT\nlevel: 5\n');
     const record = f.add('iron_ingot', '鐵錠', original, original); f.save();
     const filename = path.join(f.root, batch, record.previewFilename);
     fs.writeFileSync(filename, original.replace('level: 5', 'level: 007').replace('<!-- preferred -->\n', ''));
     assert.equal(allowLevelEdits(f.root, f.manifestPath).upgraded, 1);
+    const initial = scanPublication(f.root, f.manifestPath);
+    assert.equal(initial.status, 'REVIEW');
+    assert.ok(initial.diagnostics.some(issue => issue.code === 'PREFERRED_CHANGE_REVIEW'));
+    const report = path.join(f.root, initial.materialReport);
+    fs.writeFileSync(report, fs.readFileSync(report, 'utf8').replace('- [ ] [PREFERRED_CHANGE_REVIEW]', '- [x] [PREFERRED_CHANGE_REVIEW]'));
+    scanForWrite(f);
     const result = publishBIOBatch(f.root, f.manifestPath, { write: true });
     assert.match(fs.readFileSync(path.join(f.root, record.targetPath), 'utf8'), /^level: 007$/m);
     assert.match(git(f.root, 'show', result.checkpoint + ':' + record.targetPath), /^level: 5$/m);
@@ -957,4 +974,364 @@ test('publication semantic hash compares reduced probability and byproduct quant
     assert.equal(hash(chance + byproduct), hash('- [chance:: 2/18]\n' + byproduct));
     assert.notEqual(hash(chance + byproduct), hash('- [chance:: 1/8]\n' + byproduct));
     assert.notEqual(hash(chance + byproduct), hash(chance + byproduct.replace('qty:: 1', 'qty:: 2')));
+});
+
+function scanForWrite(f) {
+    const scan = scanPublication(f.root, f.manifestPath);
+    assert.equal(scan.status, 'READY', JSON.stringify(scan.diagnostics));
+}
+
+function gateBatch(t, { update = false, missing = false, count = 1 } = {}) {
+    const f = fixture(t);
+    centralMapping(f);
+    const page = (name, id) => fs.writeFileSync(path.join(f.root, 'MC-物品資料庫', name + '.md'), item(id,
+        '### 外部取得\n<!-- preferred -->\n- 採集：測試。\n'));
+    page('橡木材', 'oak_planks');
+    if (!missing) page('樺木材', 'birch_planks');
+    else {
+        const dir = path.join(f.root, '參考資料/Minecraft');
+        fs.mkdirSync(dir, {recursive:true});
+        fs.writeFileSync(path.join(dir, 'zh_tw.json'), JSON.stringify({'block.minecraft.birch_planks':'樺木材'}));
+    }
+    const options = [{ name: '橡木材', qty: 1 }, { name: '樺木材', qty: 1 }];
+    const route = n => '- (Machine:: 工作台)\n' +
+        '<!-- obsf:choices ' + JSON.stringify({defaultName:'橡木材',choices:options}) + ' -->\n' +
+        '- [item:: 橡木材] (qty:: 2)\n- [output:: ' + n + ']\n';
+    const text = item('stick', '### 合成配方\n##### Minecraft 原版\n<!-- preferred -->\n' + Array.from({length:count}, (_, i) => route(4 + i)).join(''));
+    const entry = f.add('stick', '木棒', text, update ? text : null);
+    f.save();
+    const file = path.join(f.root, batch, entry.previewFilename);
+    const scan = () => scanPublication(f.root, f.manifestPath);
+    const edit = value => fs.writeFileSync(file, value);
+    const issue = code => {
+        const result = scan();
+        assert.ok(result.diagnostics.some(d => d.code === code), JSON.stringify(result.diagnostics));
+        return result;
+    };
+    return { ...f, page, route, text, scan, edit, issue, options, file };
+}
+
+for (const [name, mutate] of Object.entries({
+    machine: f => f.page('工作台', 'furnace'),
+    hidden: f => f.page('樺木材', 'glass'),
+    input: f => f.edit(f.text.replace('qty:: 2', 'qty:: 3')),
+    output: f => f.edit(f.text.replace('output:: 4', 'output:: 9')),
+    option: f => f.edit(f.text.replace(',"qty":1', ',"qty":2')),
+    remove: f => f.edit(f.text.replace(',{"name":"樺木材","qty":1}', '')),
+    material: f => f.edit(f.text.replaceAll('橡木材', '工作台')),
+    extra: f => f.edit(f.text + f.route(5))
+})) test('Vanilla gate rejects ' + name, t => {
+    const f = gateBatch(t);
+    assert.equal(f.scan().status, 'READY');
+    mutate(f);
+    const result = f.issue('VANILLA_RECIPE_MISMATCH');
+    assert.equal(result.status, 'BLOCKED');
+    assert.ok(!result.diagnostics.find(d => d.code === 'VANILLA_RECIPE_MISMATCH').approvalKey);
+    assert.throws(() => publishBIOBatch(f.root, f.manifestPath, {central:true,write:true}), /掃描|scan-publication|阻斷/);
+});
+
+test('Vanilla gate rejects changed JSON', t => {
+    const f = gateBatch(t);
+    const dir = path.join(f.root, '參考資料/Minecraft');
+    fs.mkdirSync(dir, {recursive:true});
+    fs.writeFileSync(path.join(dir, 'changed.json'), '{}');
+    assert.equal(f.issue('VANILLA_SOURCE_CHANGED').status, 'BLOCKED');
+});
+
+test('Vanilla gate rejects a missing lock', t => {
+    const f = gateBatch(t);
+    const file = path.join(f.root, f.manifestPath);
+    const manifest = JSON.parse(fs.readFileSync(file));
+    delete manifest.entries[0].recipeLock;
+    fs.writeFileSync(file, JSON.stringify(manifest));
+    assert.equal(f.issue('REVIEW_BINDING_MISSING').status, 'BLOCKED');
+});
+
+test('Vanilla gate requires SCAN even without central', t => {
+    const f = gateBatch(t);
+    assert.throws(() => publishBIOBatch(f.root, f.manifestPath, {write:true}), /scan-publication/);
+});
+
+test('Vanilla gate permits reordered options and notes', t => {
+    const f = gateBatch(t);
+    f.edit(f.text.replace(JSON.stringify(f.options), JSON.stringify([...f.options].reverse())) + '- [note:: 測試]\n');
+    assert.equal(f.scan().status, 'READY');
+});
+
+test('Vanilla gate only reviews one pure addition on update', t => {
+    const f = gateBatch(t, {update:true});
+    f.edit(f.text + f.route(5));
+    const result = f.issue('VANILLA_ROUTE_REVIEW');
+    assert.equal(result.status, 'REVIEW');
+    const report = path.join(f.root, result.materialReport);
+    fs.writeFileSync(report, fs.readFileSync(report, 'utf8').replace('- [ ] [VANILLA_ROUTE_REVIEW]', '- [x] [VANILLA_ROUTE_REVIEW]'));
+    assert.equal(f.scan().status, 'READY');
+    assert.equal(publishBIOBatch(f.root, f.manifestPath, {central:true}).dryRun, true);
+    f.edit(f.text + f.route(5) + f.route(6));
+    assert.throws(() => publishBIOBatch(f.root, f.manifestPath, {central:true,write:true}), /scan-publication/);
+    assert.equal(f.issue('VANILLA_RECIPE_MISMATCH').status, 'BLOCKED');
+});
+
+
+test('Vanilla gate checks identities after unresolved materials are created', t => {
+    const f = gateBatch(t, {missing:true});
+    f.page('樺木材', 'birch_planks');
+    assert.equal(f.scan().status, 'READY');
+    f.page('樺木材', 'stone');
+    assert.equal(f.issue('VANILLA_RECIPE_MISMATCH').status, 'BLOCKED');
+});
+
+test('Vanilla gate refresh uses the source model and cannot promote an edited recipe', t => {
+    const f = gateBatch(t);
+    function refresh() {
+        const context = openBatchRefresh(f.root, f.manifestPath, ['木棒.preview']);
+        const updates = context.selected.map(file => ({...file, modelText:f.text, refreshed:file.text + '\n'}));
+        finishBatchRefresh(context, updates, [], true);
+    }
+    refresh();
+    assert.equal(f.scan().status, 'READY');
+    f.page('工作台', 'furnace');
+    refresh();
+    assert.equal(f.issue('VANILLA_RECIPE_MISMATCH').status, 'BLOCKED');
+    f.page('工作台', 'crafting_table');
+    f.edit(f.text.replace('qty:: 2','qty:: 7'));
+    refresh();
+    assert.equal(f.issue('VANILLA_RECIPE_MISMATCH').status, 'BLOCKED');
+    assert.throws(() => publishBIOBatch(f.root, f.manifestPath, {central:true,write:true}), /掃描|scan-publication/);
+    assert.ok(!fs.existsSync(path.join(f.root, 'MC-物品資料庫/木棒.md')));
+});
+
+test('Vanilla gate rejects multiple removals but allows confirmation of a single removal', t => {
+    const f = gateBatch(t, {update:true, count:3});
+    f.edit(f.text.replace(f.route(5),'').replace(f.route(6),''));
+    assert.equal(f.issue('VANILLA_RECIPE_MISMATCH').status, 'BLOCKED');
+    f.edit(f.text.replace(f.route(5),''));
+    const result = f.issue('VANILLA_ROUTE_REVIEW');
+    assert.equal(result.status, 'REVIEW');
+    const report = path.join(f.root, result.materialReport);
+    fs.writeFileSync(report, fs.readFileSync(report, 'utf8').replaceAll('- [ ] ', '- [x] '));
+    assert.equal(f.scan().status, 'READY');
+    const reviewed = preparePublication(f.root, f.manifestPath, {central:true});
+    const receipt = publishBIOBatch(f.root, f.manifestPath, {write:true});
+    assert.equal(receipt.changed, 1);
+    const written = JSON.parse(fs.readFileSync(path.join(f.root, receipt.receipt))).files[0];
+    assert.equal(written.reviewedCandidateSHA256, reviewed.entries[0].candidateSHA256);
+    assert.equal(written.previewSHA256, reviewed.entries[0].previewSHA256);
+});
+
+test('Vanilla gate blocks attempts to confirm an altered route and accepts equivalent IDs', t => {
+    const f = gateBatch(t, {update:true});
+    const file = path.join(f.root, 'MC-物品資料庫/工作台.md');
+    fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('id: CRAFTING_TABLE','id: minecraft:crafting_table'));
+    assert.equal(f.scan().status, 'READY');
+    f.edit(f.text.replace('qty:: 2','qty:: 9'));
+    const result = f.issue('VANILLA_RECIPE_MISMATCH');
+    const report = path.join(f.root, result.materialReport);
+    fs.writeFileSync(report, fs.readFileSync(report, 'utf8').replaceAll('- [ ] ', '- [x] '));
+    assert.equal(f.issue('VANILLA_RECIPE_MISMATCH').status, 'BLOCKED');
+});
+
+
+test('Vanilla gate accepts a Preferred move without changing source routes', t => {
+    const f = gateBatch(t, {update:true, count:2});
+    f.edit(f.text.replace('<!-- preferred -->\n','').replace(f.route(5),'<!-- preferred -->\n' + f.route(5)));
+    const scan = f.scan();
+    assert.equal(scan.status, 'REVIEW', JSON.stringify(scan.diagnostics));
+    assert.ok(scan.diagnostics.some(d => d.code === 'PREFERRED_CHANGE_REVIEW'));
+    assert.ok(scan.diagnostics.every(d => !d.code.startsWith('VANILLA_')));
+});
+
+test('Vanilla gate excludes unrelated decisions from recipe locks', t => {
+    const f = gateBatch(t);
+    fs.writeFileSync(path.join(f.root, 'Minecraft Review Decisions.json'), JSON.stringify({
+        schemaVersion:1, targets:{}, revocations:[], normalizedTargets:{'slimefun:OTHER':{reviewed:true}}
+    }));
+    assert.equal(f.scan().status, 'READY');
+});
+
+test('Vanilla gate binds explicit except-self choices, including quantities and hidden members', t => {
+    const f = fixture(t);
+    centralMapping(f);
+    const put = (name, text) => fs.writeFileSync(path.join(f.root, 'MC-物品資料庫', name + '.md'), text);
+    for (const [name, id] of [['白羊毛','white_wool'],['黑羊毛','black_wool']])
+        put(name, item(id, '### 外部取得\n<!-- preferred -->\n- 採集：測試。\n'));
+    put('任意羊毛','---\ntype: mc-tag\nid: ANY_WOOL\ntag_identity: obsf:derived_ingredient_group\nderived_group: obsf:color_family/wool\n---\n' +
+        '### Tag 代表材料\n<!-- preferred -->\n- [item:: [[白羊毛]]]\n- [item:: [[黑羊毛]]]\n');
+    const choices = [{name:'白羊毛',qty:1},{name:'黑羊毛',qty:2}];
+    const make = options => item('red_wool', '### 合成配方\n##### Minecraft 原版\n<!-- preferred -->\n- (Machine:: 工作台)\n' +
+        '<!-- obsf:choices ' + JSON.stringify({defaultName:'白羊毛',choices:options}) + ' -->\n' +
+        '<!-- except self -->\n- [item:: 白羊毛] (qty:: 1)\n- [output:: 1]\n');
+    const record = f.add('red_wool','紅羊毛', make(choices));
+    f.save();
+    scanForWrite(f);
+    for (const options of [[choices[0],{name:'黑羊毛',qty:3}], [choices[0]]]) {
+        fs.writeFileSync(path.join(f.root, batch, record.previewFilename), make(options));
+        const scan = scanPublication(f.root, f.manifestPath);
+        assert.equal(scan.status, 'BLOCKED', JSON.stringify(scan.diagnostics));
+        assert.ok(scan.diagnostics.some(d => d.code === 'VANILLA_RECIPE_MISMATCH'));
+    }
+});
+
+const vanillaReader = require('../../BIO engine/BIO 相關模組/搜尋介面模塊/bio_reader_v4');
+
+function semanticBatch(t, text, id = 'stick', title = '木棒', pages = ['oak_planks', 'birch_planks']) {
+    const f = fixture(t);
+    centralMapping(f);
+    for (const key of pages) {
+        const name = ({oak_planks:'橡木材', birch_planks:'樺木材'})[key] || key.replaceAll('_', ' ');
+        fs.writeFileSync(path.join(f.root, 'MC-物品資料庫', name + '.md'),
+            item(key, '### 外部取得\n<!-- preferred -->\n- 採集：測試。\n'));
+    }
+    const record = f.add(id, title, text);
+    f.save();
+    const preview = path.join(f.root, batch, record.previewFilename);
+    const target = path.join(f.root, record.targetPath);
+    function reject(value) {
+        fs.writeFileSync(preview, value);
+        const scan = scanPublication(f.root, f.manifestPath);
+        assert.equal(scan.status, 'BLOCKED', JSON.stringify(scan.diagnostics));
+        const mismatch = scan.diagnostics.find(d => d.code === 'VANILLA_RECIPE_MISMATCH');
+        assert.ok(mismatch && !mismatch.approvalKey, JSON.stringify(scan.diagnostics));
+        assert.throws(() => publishBIOBatch(f.root, f.manifestPath, {central:true, write:true}), /掃描|scan-publication|阻斷/);
+        assert.equal(fs.existsSync(target), false);
+    }
+    function publish(value) {
+        fs.writeFileSync(preview, value);
+        scanForWrite(f);
+        assert.equal(publishBIOBatch(f.root, f.manifestPath, {central:true, write:true}).changed, 1);
+        return vanillaReader.parseBIO(fs.readFileSync(target, 'utf8')).recipes[0];
+    }
+    scanForWrite(f);
+    return { reject, publish };
+}
+
+test('Vanilla gate N01 generated poppy effect', t => {
+    const vanilla = require('../../BIO engine/BIO 相關模組/MC解析器模塊');
+    const sourceFile = '參考資料/Minecraft/recipe/suspicious_stew_from_poppy.json';
+    const json = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../..', sourceFile), 'utf8'));
+    const { itemRegistry } = vanilla.createVanillaPipeline({recipeEntries:[{sourceFile, json}]});
+    const model = vanilla.bio.createBIOGenerationModel(json.result.id, {itemRegistry, bioRegistry:new Map()});
+    const preview = vanilla.bio.renderBIOPreview(model, {translations:{'effect.minecraft.night_vision':'夜視'}});
+    const text = item('suspicious_stew', preview.slice(preview.indexOf('### 合成配方'), preview.indexOf('# 用途')));
+    assert.match(text, /效果：夜視；持續時間 100 ticks/);
+    const f = semanticBatch(t, text, 'suspicious_stew', '可疑的燉湯', json.ingredients.map(id => id.slice(10)));
+    f.reject(text.replace('夜視；持續時間 100', '劇毒；持續時間 999'));
+    f.reject(text.replace('100 ticks', '999 ticks'));
+    const route = f.publish(text.replace('type:', 'updated: 2026-12-27\ntype:') + '- [note:: 人工備忘]\n');
+    assert.match(vanillaReader.recipeLabel(route), /夜視；持續時間 100 ticks/);
+});
+
+const vanillaRoute = body => item('stick', '### 合成配方\n##### Minecraft 原版\n<!-- preferred -->\n' +
+    '- (Machine:: 工作台)\n' + body + '- [output:: 4]\n');
+const plank = '- [item:: 橡木材] (qty:: 1)\n';
+
+test('Vanilla gate N01 component attributes', t => {
+    const text = vanillaRoute(plank) + '~~~json\n{"minecraft:suspicious_stew_effects":[{"id":"minecraft:night_vision","duration":100,"meta":{"a":1}}]}\n~~~\n';
+    const f = semanticBatch(t, text);
+    for (const [from,to] of [['night_vision','poison'],['100','999'],['"a":1','"a":2']]) f.reject(text.replace(from,to));
+    const route = f.publish(text.replace('"id":"minecraft:night_vision","duration":100', '"duration": 100, "id":"minecraft:night_vision"'));
+    assert.match(vanillaReader.recipeLabel(route), /night_vision 100 ticks/);
+});
+
+test('Vanilla gate N01 rendered variant attributes', t => {
+    const text = vanillaRoute(plank);
+    const f = semanticBatch(t, text);
+    for (const note of ['效果:劇毒','成品資訊（color）：red','成品資訊(color):red','效果補充資訊：{"level":2}',
+        '繼承輸入物品 Components：true','材料角色：["input","material"]','可以存入物品'])
+        f.reject(text + '- [note:: ' + note + ']\n');
+    f.publish(text + '\n- [note:: 自訂註記]\n');
+});
+
+function choiceSlots(count, reverse = false) {
+    const choices = [{name:'橡木材',qty:1},{name:'樺木材',qty:2}];
+    if (reverse) choices.reverse();
+    const slot = '<!-- obsf:choices ' + JSON.stringify({defaultName:choices[0].name, choices}) + ' -->\n' +
+        '- [item:: ' + choices[0].name + '] (qty:: ' + (2 / count) + ')\n';
+    return vanillaRoute(slot.repeat(count));
+}
+
+for (const count of [2,1]) test('Vanilla gate N02 independent slots ' + count, t => {
+    const f = semanticBatch(t, choiceSlots(count));
+    f.reject(choiceSlots(3 - count));
+    f.reject(choiceSlots(count).replace('"qty":2','"type":"drop","qty":2'));
+    const route = f.publish(choiceSlots(count, true));
+    const saved = new Map(['橡木材','樺木材'].map((name,i) => [vanillaReader.ingredientKey('p',route.key,i),name]));
+    const selected = vanillaReader.chooseRecipe('p',[route],new Map(),saved);
+    assert.deepEqual(selected.ingredients.map(i => [i.name,i.qty]),
+        count === 2 ? [['橡木材',1],['樺木材',2]] : [['橡木材',2]]);
+});
+
+test('Vanilla gate N02 fixed material equivalence', t => {
+    const f = semanticBatch(t, vanillaRoute(plank.repeat(2)));
+    f.reject(vanillaRoute(plank.replace('item::','drop::') + plank));
+    assert.equal(f.publish(vanillaRoute(plank.replace('qty:: 1','qty:: 2'))).ingredients[0].qty, 2);
+});
+
+for (const [field,from,to] of [['provider','Minecraft 原版','海曼科技院'],['section','合成配方','私人配方']])
+    test('Vanilla gate N03 ' + field, t => {
+        const text = vanillaRoute(plank);
+        const f = semanticBatch(t, text);
+        const edited = text.replace(from,to);
+        const eligible = recipes => vanillaReader.allowedRecipes({recipes}, new Set(['合成配方']),
+            route => vanillaReader.providerAllowed(route.provider, new Set(['MC-物品資料庫'])));
+        assert.equal(eligible(vanillaReader.parseBIO(edited).recipes).length, 0);
+        f.reject(edited);
+        const route = f.publish(text.replace(from, '  ' + from + '  '));
+        assert.equal(eligible([route]).length, 1);
+    });
+
+test('Vanilla gate N03 source identities', t => {
+    const text = vanillaRoute(plank);
+    const f = semanticBatch(t, text);
+    for (const field of ['recipe','machine']) f.reject(text + '<!-- obsf:source-' + field + ' OTHER -->\n');
+});
+
+test('Vanilla gate N03 refresh requires current source binding', t => {
+    const f = gateBatch(t);
+    const manifestFile = path.join(f.root, f.manifestPath);
+    const manifest = JSON.parse(fs.readFileSync(manifestFile));
+    manifest.entries[0].recipeLock.schemaVersion = 1;
+    fs.writeFileSync(manifestFile, JSON.stringify(manifest));
+    assert.equal(f.issue('REVIEW_BINDING_MISSING').status, 'BLOCKED');
+    const context = openBatchRefresh(f.root, f.manifestPath, ['木棒.preview']);
+    const updates = context.selected.map(file => ({...file, modelText:f.text, refreshed:file.text + '\n'}));
+    assert.throws(() => finishBatchRefresh(context, updates, [], true), /缺少配方綁定/);
+});
+
+test('Vanilla gate N01 incremental attributes do not duplicate an existing route', t => {
+    const original = vanillaRoute(plank) + '- [note:: 人工說明]\n';
+    const generated = vanillaRoute(plank) + '- [note:: 材料角色：["input","material"]]\n' +
+        '- [note:: 繼承輸入物品 Components：true]\n';
+    const merged = refreshVanillaRecipeBlocks(original, generated);
+    assert.equal(vanillaReader.parseBIO(merged).recipes.length, 1);
+    assert.match(merged, /人工說明/);
+    const f = semanticBatch(t, generated);
+    f.reject(generated.replace('true','false'));
+    f.publish(generated);
+});
+
+test('Vanilla gate N02 slot multiplicity and order', t => {
+    const text = choiceSlots(2);
+    const slot = text.slice(text.indexOf('<!-- obsf:choices'), text.indexOf('- [output::'));
+    const one = slot.slice(0, slot.indexOf('<!-- obsf:choices', 1));
+    const two = one.replace('qty:: 1', 'qty:: 2');
+    const f = semanticBatch(t, vanillaRoute(one + one + two));
+    f.reject(vanillaRoute(one + two));
+    f.reject(vanillaRoute(one + one + one + two));
+    assert.deepEqual(f.publish(vanillaRoute(two + one + one)).ingredients.map(i => i.qty), [2,1,1]);
+});
+
+test('Vanilla gate N02 derived choice type follows linked batch classification', t => {
+    const f = fixture(t);
+    centralMapping(f);
+    const oak = f.add('oak_planks','橡木材', item('oak_planks','### 外部取得\n<!-- preferred -->\n- 採集：測試。\n'));
+    f.add('birch_planks','樺木材', item('birch_planks','### 外部取得\n<!-- preferred -->\n- 採集：測試。\n'));
+    const text = choiceSlots(1).replace('[item:: 橡木材]', '[item:: [[橡木材]]]').replaceAll('橡木材', batch + '/橡木材.preview').replaceAll('樺木材', batch + '/樺木材.preview');
+    const stick = f.add('stick','木棒',text);
+    f.save();
+    fs.writeFileSync(path.join(f.root,batch,oak.previewFilename), oak.modelText.replace('mc-item','mc-drop'));
+    scanForWrite(f);
+    assert.equal(publishBIOBatch(f.root,f.manifestPath,{central:true,write:true}).changed, 3);
+    const route = vanillaReader.parseBIO(fs.readFileSync(path.join(f.root,stick.targetPath),'utf8')).recipes[0];
+    assert.deepEqual(route.ingredients[0].choices.map(c => c.type), ['drop','item']);
 });
