@@ -1,0 +1,5 @@
+Exception in thread "main" java.lang.IllegalStateException: faulted
+	at Bridge.openOffline(Bridge.java:68)
+	at Gate.activateOffline(Gate.java:60)
+	at FixTests.reject(FixTests.java:9)
+	at Suite.main(Suite.java:187)

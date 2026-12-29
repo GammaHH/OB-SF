@@ -1,0 +1,5 @@
+Exception in thread "main" java.lang.AssertionError: missed duplicate position
+	at FixTests.reject(FixTests.java:9)
+	at FixTests.removal(FixTests.java:103)
+	at FixTests.run(FixTests.java:121)
+	at Suite.main(Suite.java:186)

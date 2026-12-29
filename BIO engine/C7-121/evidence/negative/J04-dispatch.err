@@ -1,0 +1,5 @@
+Exception in thread "main" java.lang.AssertionError: unverified dispatch [UNVERIFIED REGISTRATION STARTUP, READ 20, EARLY, READ 20, CHECK COMMIT 1, END, READ 18, EARLY, READ 18, CHECK COMMIT 2, END]
+	at Suite.ok(Suite.java:12)
+	at Controls.reason(Controls.java:5)
+	at FixTests.run(FixTests.java:123)
+	at Suite.main(Suite.java:186)

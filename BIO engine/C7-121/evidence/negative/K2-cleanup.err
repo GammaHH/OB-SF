@@ -1,0 +1,5 @@
+Exception in thread "main" java.lang.StackOverflowError
+	at PairTests$1.remove(PairTests.java:111)
+	at Bridge.disable(Bridge.java:139)
+	at Bridge.broken(Bridge.java:145)
+	at PairTests.main(PairTests.java:114)

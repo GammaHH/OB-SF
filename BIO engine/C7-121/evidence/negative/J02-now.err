@@ -1,0 +1,6 @@
+Exception in thread "main" java.lang.AssertionError: REMOVED [UNVERIFIED REGISTRATION STARTUP]
+	at Suite.ok(Suite.java:12)
+	at Controls.reason(Controls.java:5)
+	at FixTests.removal(FixTests.java:105)
+	at FixTests.run(FixTests.java:121)
+	at Suite.main(Suite.java:186)

@@ -1,0 +1,5 @@
+Exception in thread "main" java.lang.AssertionError: disabled return
+	at Suite.ok(Suite.java:12)
+	at FixTests.ok(FixTests.java:7)
+	at FixTests.run(FixTests.java:128)
+	at Suite.main(Suite.java:186)

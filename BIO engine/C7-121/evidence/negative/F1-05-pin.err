@@ -1,0 +1,7 @@
+Exception in thread "main" java.lang.AssertionError: java.lang.IllegalArgumentException: missing site
+	at Suite.ok(Suite.java:12)
+	at FixTests.ok(FixTests.java:7)
+	at FixTests.reject(FixTests.java:10)
+	at FixTests.sites(FixTests.java:53)
+	at Suite.group(Suite.java:49)
+	at Suite.main(Suite.java:182)

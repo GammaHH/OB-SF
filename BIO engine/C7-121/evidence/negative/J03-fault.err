@@ -1,0 +1,3 @@
+Exception in thread "main" java.lang.AssertionError: global fault
+	at Suite.ok(Suite.java:12)
+	at PairTests.main(PairTests.java:118)

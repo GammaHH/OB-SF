@@ -1,0 +1,4 @@
+Exception in thread "main" java.lang.AssertionError: EARLY source
+	at Suite.ok(Suite.java:12)
+	at Suite.branches(Suite.java:96)
+	at Suite.main(Suite.java:186)

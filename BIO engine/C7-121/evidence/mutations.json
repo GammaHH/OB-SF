@@ -1,0 +1,434 @@
+[
+  [
+    "J01-bulk",
+    "KILLED",
+    "Suite",
+    "bulk bypass",
+    "Exception in thread \"main\" java.lang.AssertionError: bulk bypass",
+    "at FixTests.ok(FixTests.java:7)"
+  ],
+  [
+    "J01-legit",
+    "KILLED",
+    "Suite",
+    "EARLY",
+    "Exception in thread \"main\" java.lang.AssertionError: EARLY",
+    "at Suite.branches(Suite.java:95)"
+  ],
+  [
+    "J01-id-change",
+    "KILLED",
+    "Suite",
+    "id DUST_EXTRACTOR",
+    "Exception in thread \"main\" java.lang.AssertionError: id DUST_EXTRACTOR",
+    "at FixTests.ok(FixTests.java:7)"
+  ],
+  [
+    "J01-id-remove",
+    "KILLED",
+    "Suite",
+    "id null",
+    "Exception in thread \"main\" java.lang.AssertionError: id null",
+    "at FixTests.ok(FixTests.java:7)"
+  ],
+  [
+    "J01-move",
+    "KILLED",
+    "Suite",
+    "move",
+    "Exception in thread \"main\" java.lang.AssertionError: move",
+    "at FixTests.ok(FixTests.java:7)"
+  ],
+  [
+    "J01-delete",
+    "KILLED",
+    "Suite",
+    "actual deletion",
+    "Exception in thread \"main\" java.lang.AssertionError: actual deletion",
+    "at FixTests.ok(FixTests.java:7)"
+  ],
+  [
+    "J02-now",
+    "KILLED",
+    "Suite",
+    "REMOVED",
+    "Exception in thread \"main\" java.lang.AssertionError: REMOVED [UNVERIFIED REGISTRATION STARTUP]",
+    "at Controls.reason(Controls.java:5)"
+  ],
+  [
+    "J02-late",
+    "KILLED",
+    "Suite",
+    "old step",
+    "Exception in thread \"main\" java.lang.AssertionError: old step",
+    "at FixTests.ok(FixTests.java:7)"
+  ],
+  [
+    "J02-cancel",
+    "KILLED",
+    "Suite",
+    "cancel",
+    "Exception in thread \"main\" java.lang.AssertionError: cancel",
+    "at Suite.identity(Suite.java:80)"
+  ],
+  [
+    "J03-parent",
+    "KILLED",
+    "lost",
+    "FAULT lost",
+    "Exception in thread \"main\" java.lang.AssertionError: FAULT lost",
+    "at PairTests.main(PairTests.java:125)"
+  ],
+  [
+    "J03-root",
+    "KILLED",
+    "root",
+    "FAULT root",
+    "Exception in thread \"main\" java.lang.AssertionError: FAULT root",
+    "at PairTests.main(PairTests.java:125)"
+  ],
+  [
+    "J03-mark",
+    "KILLED",
+    "mark",
+    "FAULT mark",
+    "Exception in thread \"main\" java.lang.AssertionError: FAULT mark",
+    "at PairTests.main(PairTests.java:125)"
+  ],
+  [
+    "J03-power",
+    "KILLED",
+    "power",
+    "FAULT power",
+    "Exception in thread \"main\" java.lang.AssertionError: FAULT power",
+    "at PairTests.main(PairTests.java:125)"
+  ],
+  [
+    "J03-clock",
+    "KILLED",
+    "clock",
+    "FAULT clock",
+    "Exception in thread \"main\" java.lang.AssertionError: FAULT clock",
+    "at PairTests.main(PairTests.java:125)"
+  ],
+  [
+    "J03-wrong",
+    "KILLED",
+    "wrong",
+    "FAULT wrong",
+    "Exception in thread \"main\" java.lang.AssertionError: FAULT wrong",
+    "at PairTests.main(PairTests.java:125)"
+  ],
+  [
+    "J03-old",
+    "KILLED",
+    "stale",
+    "stale",
+    "Exception in thread \"main\" java.lang.AssertionError: stale",
+    "at PairTests.main(PairTests.java:86)"
+  ],
+  [
+    "K2-return",
+    "KILLED",
+    "return",
+    "NoSuchMethodError",
+    "Exception in thread \"main\" java.lang.NoSuchMethodError: 'void Bridge.absentForTest()'",
+    "at PairTests.main(PairTests.java:94)"
+  ],
+  [
+    "J03-fault",
+    "KILLED",
+    "fault",
+    "global fault",
+    "Exception in thread \"main\" java.lang.AssertionError: global fault",
+    "at PairTests.main(PairTests.java:118)"
+  ],
+  [
+    "J04-machine",
+    "KILLED",
+    "Suite",
+    "missed machine",
+    "Exception in thread \"main\" java.lang.AssertionError: missed machine",
+    "at FixTests.reject(FixTests.java:9)"
+  ],
+  [
+    "J04-infinity",
+    "KILLED",
+    "Suite",
+    "missed machine",
+    "Exception in thread \"main\" java.lang.AssertionError: missed machine",
+    "at FixTests.reject(FixTests.java:9)"
+  ],
+  [
+    "J04-byte",
+    "KILLED",
+    "Suite",
+    "missed modified",
+    "Exception in thread \"main\" java.lang.AssertionError: missed modified",
+    "at FixTests.reject(FixTests.java:9)"
+  ],
+  [
+    "J04-missing",
+    "KILLED",
+    "Suite",
+    "TickerTask.probe()V@4",
+    "Exception in thread \"main\" java.lang.AssertionError: java.lang.IllegalArgumentException: TickerTask.probe()V@4",
+    "at FixTests.ok(FixTests.java:7)"
+  ],
+  [
+    "J04-unreachable",
+    "KILLED",
+    "Suite",
+    "missed unreachable site",
+    "Exception in thread \"main\" java.lang.AssertionError: missed unreachable site",
+    "at FixTests.reject(FixTests.java:9)"
+  ],
+  [
+    "J04-held",
+    "KILLED",
+    "Suite",
+    "held",
+    "Exception in thread \"main\" java.lang.AssertionError: held",
+    "at FixTests.ok(FixTests.java:7)"
+  ],
+  [
+    "J04-check",
+    "KILLED",
+    "Suite",
+    "EARLY source",
+    "Exception in thread \"main\" java.lang.AssertionError: EARLY source",
+    "at Suite.branches(Suite.java:96)"
+  ],
+  [
+    "J04-output",
+    "KILLED",
+    "Suite",
+    "MADE source",
+    "Exception in thread \"main\" java.lang.AssertionError: MADE source",
+    "at Suite.branches(Suite.java:97)"
+  ],
+  [
+    "J04-dispatch",
+    "KILLED",
+    "Suite",
+    "unverified dispatch",
+    "Exception in thread \"main\" java.lang.AssertionError: unverified dispatch [UNVERIFIED REGISTRATION STARTUP, READ 20, EARLY, READ 20, CHECK COMMIT 1, END, READ 18, EARLY, READ 18, CHECK COMMIT 2, END]",
+    "at Controls.reason(Controls.java:5)"
+  ],
+  [
+    "J04-duplicate",
+    "KILLED",
+    "Suite",
+    "missed duplicate position",
+    "Exception in thread \"main\" java.lang.AssertionError: missed duplicate position",
+    "at FixTests.reject(FixTests.java:9)"
+  ],
+  [
+    "J04-removed",
+    "KILLED",
+    "Suite",
+    "actual deletion",
+    "Exception in thread \"main\" java.lang.AssertionError: actual deletion",
+    "at FixTests.ok(FixTests.java:7)"
+  ],
+  [
+    "J04-stale",
+    "KILLED",
+    "Suite",
+    "stale delete",
+    "Exception in thread \"main\" java.lang.AssertionError: stale delete",
+    "at FixTests.ok(FixTests.java:7)"
+  ],
+  [
+    "J04-zero",
+    "KILLED",
+    "Suite",
+    "clock",
+    "Exception in thread \"main\" java.lang.AssertionError: clock [UNVERIFIED REGISTRATION STARTUP, READ 20, MADE, READ 20, OUTPUT COMMIT 1, END]",
+    "at Controls.reason(Controls.java:5)"
+  ],
+  [
+    "J04-reopen",
+    "KILLED",
+    "fault",
+    "fault reopen",
+    "Exception in thread \"main\" java.lang.AssertionError: fault reopen",
+    "at PairTests.main(PairTests.java:119)"
+  ],
+  [
+    "K4-off",
+    "KILLED",
+    "Suite",
+    "disabled return",
+    "Exception in thread \"main\" java.lang.AssertionError: disabled return",
+    "at FixTests.ok(FixTests.java:7)"
+  ],
+  [
+    "J05-caught",
+    "KILLED",
+    "Suite",
+    "CAUGHT",
+    "Exception in thread \"main\" java.lang.AssertionError: CAUGHT [UNVERIFIED REGISTRATION STARTUP, SITE 259, READ 20, ignored, REGULATOR COMMIT 1]",
+    "at FixTests.ok(FixTests.java:7)"
+  ],
+  [
+    "K2-throw",
+    "KILLED",
+    "throw",
+    "NoSuchMethodError",
+    "Exception in thread \"main\" java.lang.NoSuchMethodError: 'void Bridge.absentForTest()'",
+    "at PairTests.main(PairTests.java:94)"
+  ],
+  [
+    "K2-cleanup",
+    "KILLED",
+    "cleanup",
+    "StackOverflowError",
+    "Exception in thread \"main\" java.lang.StackOverflowError",
+    "at PairTests$1.remove(PairTests.java:111)"
+  ],
+  [
+    "J04-Gate",
+    "KILLED",
+    "Suite",
+    "IllegalStateException: faulted",
+    "Exception in thread \"main\" java.lang.IllegalStateException: faulted",
+    "at Bridge.openOffline(Bridge.java:68)"
+  ],
+  [
+    "F1-02",
+    "KILLED",
+    "Suite",
+    "bulk retired",
+    "Exception in thread \"main\" java.lang.AssertionError: bulk retired",
+    "at FixTests.ok(FixTests.java:7)"
+  ],
+  [
+    "F1-03-entry",
+    "KILLED",
+    "Suite",
+    "TickerTask.probe",
+    "Exception in thread \"main\" java.lang.AssertionError: java.lang.IllegalArgumentException: TickerTask.probe()V@4",
+    "at FixTests.ok(FixTests.java:7)"
+  ],
+  [
+    "F1-03-plan",
+    "KILLED",
+    "Suite",
+    "missed plan",
+    "Exception in thread \"main\" java.lang.AssertionError: missed plan",
+    "at FixTests.reject(FixTests.java:9)"
+  ],
+  [
+    "F1-03-cover",
+    "KILLED",
+    "Suite",
+    "missed coverage",
+    "Exception in thread \"main\" java.lang.AssertionError: missed coverage",
+    "at FixTests.reject(FixTests.java:9)"
+  ],
+  [
+    "F1-03-remaining",
+    "KILLED",
+    "Suite",
+    "missed missing offset",
+    "Exception in thread \"main\" java.lang.AssertionError: missed missing offset",
+    "at FixTests.reject(FixTests.java:9)"
+  ],
+  [
+    "F1-04-pos",
+    "KILLED",
+    "Suite",
+    "delegation 1",
+    "Exception in thread \"main\" java.lang.AssertionError: delegation 1",
+    "at FixTests.ok(FixTests.java:7)"
+  ],
+  [
+    "F1-04-permit",
+    "KILLED",
+    "Suite",
+    "delegation 0",
+    "Exception in thread \"main\" java.lang.AssertionError: delegation 0",
+    "at FixTests.ok(FixTests.java:7)"
+  ],
+  [
+    "F1-04-once",
+    "KILLED",
+    "Suite",
+    "delegation 2",
+    "Exception in thread \"main\" java.lang.AssertionError: delegation 2",
+    "at FixTests.ok(FixTests.java:7)"
+  ],
+  [
+    "F1-05-pin",
+    "KILLED",
+    "Suite",
+    "missing site",
+    "Exception in thread \"main\" java.lang.AssertionError: java.lang.IllegalArgumentException: missing site",
+    "at FixTests.ok(FixTests.java:7)"
+  ],
+  [
+    "F1-05-root",
+    "KILLED",
+    "rootReg",
+    "FAULT rootReg",
+    "Exception in thread \"main\" java.lang.AssertionError: FAULT rootReg",
+    "at PairTests.main(PairTests.java:125)"
+  ],
+  [
+    "F1-06-nextSet",
+    "KILLED",
+    "nextSet",
+    "FAULT nextSet",
+    "Exception in thread \"main\" java.lang.AssertionError: FAULT nextSet",
+    "at PairTests.main(PairTests.java:125)"
+  ],
+  [
+    "F1-06-nextGet",
+    "KILLED",
+    "nextGet",
+    "FAULT nextGet",
+    "Exception in thread \"main\" java.lang.AssertionError: FAULT nextGet",
+    "at PairTests.main(PairTests.java:125)"
+  ],
+  [
+    "F1-06-nextStorage",
+    "KILLED",
+    "nextStorage",
+    "FAULT nextStorage",
+    "Exception in thread \"main\" java.lang.AssertionError: FAULT nextStorage",
+    "at PairTests.main(PairTests.java:125)"
+  ],
+  [
+    "F1-01-setCharge",
+    "KILLED",
+    "setCharge",
+    "protected setCharge",
+    "Exception in thread \"main\" java.lang.AssertionError: protected setCharge",
+    "at PairTests.main(PairTests.java:51)"
+  ],
+  [
+    "F1-01-addCharge",
+    "KILLED",
+    "addCharge",
+    "protected addCharge",
+    "Exception in thread \"main\" java.lang.AssertionError: protected addCharge",
+    "at PairTests.main(PairTests.java:51)"
+  ],
+  [
+    "F1-01-removeCharge",
+    "KILLED",
+    "removeCharge",
+    "protected removeCharge",
+    "Exception in thread \"main\" java.lang.AssertionError: protected removeCharge",
+    "at PairTests.main(PairTests.java:51)"
+  ],
+  [
+    "C2-missing-parent",
+    "KILLED",
+    "missingParent",
+    "FAULT missingParent",
+    "Exception in thread \"main\" java.lang.AssertionError: FAULT missingParent",
+    "at PairTests.main(PairTests.java:125)"
+  ]
+]

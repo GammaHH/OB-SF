@@ -1,0 +1,6 @@
+Exception in thread "main" java.lang.AssertionError: stale delete
+	at Suite.ok(Suite.java:12)
+	at FixTests.ok(FixTests.java:7)
+	at FixTests.removal(FixTests.java:109)
+	at FixTests.run(FixTests.java:121)
+	at Suite.main(Suite.java:186)
