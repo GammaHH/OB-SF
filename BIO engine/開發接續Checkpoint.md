@@ -1,5 +1,13 @@
 # P4 v2 自主週期 Checkpoint — 2026-12-04
 
+## P6-R 離線整合正式結案（2026-12-29）
+
+- [#45](https://github.com/GammaHH/OB-SF/pull/45) MERGED。合併提交 e856fe63a2b8c00c246d80288a0b869ca19ca360，第一親為含 #46、#47 的 main 30ced4df0338720f61306057680f458fc131ccf0，第二親為核准 HEAD 74dac6a8c169be28cba6250d04e0d5f776665112。合併與核准 Tree 均為 609613201de1789d0c2a1ae8b0b7cbce73ae3a75。
+- 依 HH 於 PR45-FINAL-CLOSEOUT 轉交的 dot APPROVE，MI-1～4、UNI Fix1 沿用獨立裁定，僅限離線整合。dot 原件與最終 Closure Matrix 待補存。原 PR45-CLOSEOUT-HH.zip SHA-256 為 548712F32D7C53B3210714C9813F86B78B419CB77E3054E9B357A9BAD404BD7C。原包記錄合併前狀態，最終裁定以本節為準。
+- 原 git diff --check 仍為 FAIL（exit 2），見原包 check.out、diagnostic.out。HH 僅接受上述固定 Tree 在 CR 行尾診斷後的 24 處例外（18 處尾空白、6 處 EOF 空行），不得延伸至其他變更。[候選 CI](https://github.com/GammaHH/OB-SF/actions/runs/52476966504) 三項通過，合併 SHA 無另跑 CI（pull_request 觸發）。
+- P-8 NOT RUN，禁止 Stack Walk。J-06 僅文件關閉，事實清單仍無上限。F-04 時間 PARTIAL，K3 OPEN，V-01 OPEN、V-02 PARTIAL、V-03 OPEN、V-05 OPEN、V-08 僅離線關閉。D4/D5、主時鐘、佇列與記憶體上限未驗。C7 四個釘選 JAR 未實測，I8 僅沿用作者私有重播，未重跑。正式 Runtime HOLD、Release HOLD，禁止據此部署。
+- [後續清單](../V6～V7%20開發規劃.md) 登記 P6-R-MATRIX-01。CLEANUP_PENDING，原 sim 與 LF 副本因自動審核拒絕保留，待 HH 另行處置，不影響離線驗收。
+
 ## P5 NORM-BYP1 與 GPA3 結案依據（2026-12-29）
 
 - HH 裁定 GPA3／TEST-GAP3 為同一事項，隨 #47 合併共同結案。此裁定不表示已找回早期 TEST-GAP3 派工原文。
