@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { formalBIOIndex } = require('./formal-bio-index.cjs');
-const { inputFingerprint } = require('./bio-publication.cjs');
+const { inputFingerprint, metricSnapshot } = require('./bio-publication.cjs');
 const { providerRecords, parseMachineDictionary, parseMachineRecipeMappings, classifyMachineRecipe } = require('../../BIO 相關模組/MC解析器模塊/bio/machine_recipe_mapping');
 const { parseFrontmatter } = require('../../BIO 相關模組/MC解析器模塊/bio/bio_scanner');
 const reader = require('../../BIO 相關模組/搜尋介面模塊/bio_reader_v4');
@@ -21,7 +21,8 @@ const stageNames = { early: '前期', mid: '中期', late: '後期' };
 function routeHold(message, details) {
     return Object.assign(new Error(message), { routeHold: details });
 }
-function generateNormalizedBatch(root, input, decisions, { write = false, targets = null, fromFormal = false, candidate = null, stamp = new Date().toISOString().replace(/[:.]/g,'-') } = {}) {
+function generateNormalizedBatch(root, input, decisions, { write = false, targets = null, fromFormal = false, candidate = null, met, priorMet, stamp = new Date().toISOString().replace(/[:.]/g,'-') } = {}) {
+    if (met && write) throw Error('MET isolated preview only');
     if (!/^[a-zA-Z0-9_-]+$/.test(stamp)) throw new Error('批次時間戳無效');
     if (fromFormal && !targets?.length) throw new Error('--from-formal 須明確指定 --target');
     const registry = normalizedSource(structuredClone(input));
@@ -348,7 +349,7 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
         const metadata = { preview_source:'plugin', preview_mode:'plugin', preview_evidence:evidence,
             ...(decision.preferredUpdate ? { preview_formal_sha256: decision.preferredUpdate.sha256 } : {}),
             preview_recipe_provider: providerFolder || providers[0][0],
-            preview_registry_sha256:sha(evidenceText), preview_manifest:manifestPath, publish_target:target };
+            ...(met ? {preview_met:'5.5'} : {}), preview_registry_sha256:sha(evidenceText), preview_manifest:manifestPath, publish_target:target };
         let text;
         if (original) {
             
@@ -366,16 +367,64 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
                 ...(sf?{}:{minecraft_id:item.id}), provider_id:registry.provider_id, generated_by:'obsf-normalized-generator', ...metadata };
             text = '---\n'+Object.entries(fields).map(([key,value])=>key+': '+scalar(value)).join('\n')+'\n---\n\n#未人工檢查\n#需攻略補充\n\n# 合成/取得\n\n'+lines.join('\n')+'\n# 用途\n\n- \n\n# 產物\n\n- \n';
         }
-        const metadataForParse = { ...parseFrontmatter(text), sourceRecipeRefs: reboundRefs(existingRoutes, publishedRefs.get(target), rebound, superseded) };
+        const metEvidence = [];
+        const metadataForParse = { metEvidence, ...parseFrontmatter(text), sourceRecipeRefs: reboundRefs(existingRoutes, publishedRefs.get(target), rebound, superseded) };
         if (switchPreferred) text = replacePreferred(text, metadataForParse, selectedPreferred);
         text = updateStagePreferred(text, metadataForParse, stageEdits);
+        if (met) {
+            const contract = require('../../SF5-MET/contract.cjs');
+            const positions = new Map();
+            const prior = reader.parseBIO(text, metadataForParse, {onRecipe: (route, line) => positions.set(route,line)});
+            if (prior.diagnostics.length) throw Error('MET 原配方解析失敗');
+            const front = text.match(/^\uFEFF?---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/)?.[0] ?? '';
+            const body = text.slice(front.length).split('\n');
+            for (const route of [...prior.recipes].reverse()) {
+                if (route.external || !route.machine) continue;
+                const ids = route.sourceRecipeIds || [route.sourceRecipeId];
+                const recipes = ids.map(id => item.recipes.find(r => r.recipeId === id));
+                if (!ids[0] || !recipes.every(Boolean)) continue;
+                const rows = recipes.map(r => contract.normalize(item.id,r,met.machines,met,registry.provider_id));
+                const values = contract.bioMetrics(rows);
+                const at = positions.get(route);
+                let end = at + 1;
+                while (end < body.length && !/^\s*(?:#|-\s*.*\(Machine\s*::|-\s*\[output\s*::)/i.test(body[end])) end++;
+                const insert = /^\s*-\s*\[output\s*::/i.test(body[end] || '') ? end : at + 1;
+                const tags = ['tick','energy'].filter(key => !route[key]).map(key => reader.formatBioMetric(key,values[key]));
+                if (route.machineMetrics) throw Error('MET duplicate evidence');
+                tags.push('<!-- obsf:met @' + (metEvidence.push(rows) - 1) + ':' + reader.metricChecksum(rows) + ' -->');
+                body.splice(insert,0,...tags);
+            }
+            const capacity = contract.bioCapacity(met.machines[item.id]);
+            if (capacity && !prior.capacity) body.unshift(reader.formatBioMetric('capacity',capacity),'');
+            text = front + body.join('\n');
+        }
         const parsed = reader.parseBIO(text, metadataForParse);
         for (const { row, route } of locatedRoutes) row.source = routeSource(existingRoutes, parsed.recipes, route);
         if (parsed.diagnostics.length) throw new Error('產生的 BIO 未通過配方解析');
         const refs = recipeRefs(parsed.recipes);
         text = stripRecipeSource(text);
+        if (met) {
+            require('../../SF5-MET/contract.cjs').checkBioMetrics(parsed,met,item.id);
+            const { describe } = require('../../SF5-MET/contract.cjs');
+            const display = parsed.recipes.flatMap(route => route.machineMetrics || []).map(row => {
+                const machine = met.machines[row.machineId];
+                const batch = row.metrics?.batchJ;
+                const [output] = row.outputs;
+                const nonElectric = row.metrics?.energy === 'NOT_APPLICABLE';
+                const unit = nonElectric ? '單位耗電不適用' : row.outputs.length === 1 && !output.chance && output.qty > 0 && Number.isFinite(batch)
+                    ? Number((batch / output.qty).toFixed(2)) + ' J/件' : '單位耗電 UNKNOWN';
+                const previous = priorMet?.normalized?.find(x => x.provider === row.provider &&
+                    x.itemId === item.id && x.row.recipeId === row.recipeId)?.row;
+                const before = previous ? '前次 ' + describe(previous, priorMet) : '前次資料 UNKNOWN';
+                return '- ' + [row.recipeId, row.machineId ?? '設備 UNKNOWN', ...(original || priorMet ? [before] : []),
+                    '本次 ' + describe(row, met),
+                    '速度 ' + (nonElectric ? '不適用' : machine?.speed ?? 'UNKNOWN'), '批產量 ' + output.qty, unit].join(' ｜ ');
+            });
+            if (display.length) text += '\n\n## 加工估算（隔離預覽，禁止發布）\n\n' + display.join('\n') + '\n';
+        }
         if (reader.parseBIO(text, { ...metadataForParse, sourceRecipeRefs: refs }).diagnostics.length) throw new Error('產生的 BIO 來源配方索引無效');
         artifacts.push({ path: preview, text, target, refs, itemId: item.id,
+            ...(met ? {metEvidence,publication:{metEvidenceSHA256:sha(JSON.stringify(metEvidence)),decision:decision.recipeId,itemId:item.id,config:met.config}} : {}),
             stageChanges: stageEdits.map(({ stage, action, recipeId }) => ({ stage, action, recipeId })),
             decision: queued ? { itemId: item.id, sha256: decisionHistory.state(item.id, storedDecisions[item.id] && decision) }
                 : { itemId: item.id, mode: 'formal-update' } });
@@ -392,7 +441,11 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
         }
     }
     if (held.length === eligible.length) throw firstHold;
-    const manifest = { schemaVersion:1, kind:'obsf-bio-publication', batchDirectory:batch, inputFingerprint:inputFingerprint(root),
+    const snapshots = artifacts.map(value => [value.target,metricSnapshot(value.text)]).filter(([,value]) => value);
+    const manifest = { schemaVersion:1,
+        ...(snapshots.length ? {metricSnapshots:Object.fromEntries(snapshots)} : {}),
+        ...(met ? {metEvidence:artifacts.map(value => value.metEvidence)} : {}),
+        kind:'obsf-bio-publication', batchDirectory:batch, inputFingerprint:inputFingerprint(root),
         ...(eligible.some(item => decisions[item.id]?.synthetic) ? { reviewOrigin: 'synthetic' } : {}),
         normalizedSourceSHA256:sha(evidenceText), normalizedFingerprint:registry.fingerprint, entries:[],
         normalizedRecipeRefs: Object.fromEntries(artifacts.filter(value => value.refs).map(value => [value.target,value.refs])),
@@ -410,6 +463,7 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
     for (const output of outputs) if (fs.existsSync(path.join(root,output.path))) throw new Error('輸出已存在：'+output.path);
     if (write) for (const output of outputs) { fs.mkdirSync(path.dirname(path.join(root,output.path)),{recursive:true}); fs.writeFileSync(path.join(root,output.path),output.text,{flag:'wx'}); }
     return { dryRun:!write, manifest:artifacts.length ? manifestPath : null, fingerprint:registry.fingerprint, previews:artifacts.map(value=>value.path),
+        ...(met ? {metManifest:manifest,metPreviews:artifacts.map(({path,text,refs,publication,metEvidence})=>({path,body:text,sourceRecipeRefs:refs,publication,metEvidence}))} : {}),
         ...(candidate ? {candidatePreview:artifacts[0]?.text ?? null,
         reviewedRoutes:eligible.filter(item=>!fromFormal && decisions[item.id]?.recipeId)
             .map(item=>({canonicalId:item.id,recipeId:decisions[item.id].recipeId,

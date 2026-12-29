@@ -80,8 +80,38 @@ function sourceRouteKey(recipe) {
         ...(Object.keys(outputs).length ? [outputs] : [])]));
 }
 
+const bioFields = Object.freeze({
+    tick: Object.freeze({ label: '生產耗時', unit: 'MC tick', scope: 'recipe' }),
+    energy: Object.freeze({ label: '能量速率', unit: 'J/s', scope: 'recipe' }),
+    capacity: Object.freeze({ label: '儲能容量', unit: 'J', scope: 'device' })
+});
+
+function parseBioMetric(key, token) {
+    if (!Object.hasOwn(bioFields, key) || typeof token !== 'string') throw Error('INVALID_METRIC');
+    if (token === 'UNKNOWN' || token === 'NOT_APPLICABLE') return { state: token };
+    if (!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(token)) throw Error('INVALID_METRIC');
+    const qty = Number(token);
+    if (!Number.isFinite(qty) || (qty === 0 && /[1-9]/.test(token.split(/[eE]/)[0])) ||
+        (key !== 'energy' && qty < 0)) throw Error('INVALID_METRIC');
+    return { qty: qty === 0 ? 0 : qty };
+}
+
+function formatBioMetric(key, value) {
+    if (!value || Object.keys(value).length !== 1) throw Error('INVALID_METRIC');
+    const numeric = Object.hasOwn(value, 'qty');
+    if (numeric && !Number.isFinite(value.qty)) throw Error('INVALID_METRIC');
+    const parsed = parseBioMetric(key, numeric ? String(value.qty) : value.state);
+    if (numeric !== Object.hasOwn(parsed, 'qty')) throw Error('INVALID_METRIC');
+    const field = bioFields[key];
+    return (field.scope === 'recipe' ? '\t' : '') + '- [' + key + ':: ' + field.label + '] ' +
+        (numeric ? '(qty:: ' + parsed.qty + ')' : '[state:: ' + parsed.state + ']');
+}
+
+
+
 function parseBIO(text, metadata = {}, { onRecipe, onPreferred } = {}) {
     
+    const deviceFields = {};
     const defaultOutput = 1;
     const recipes = [];
     const diagnostics = [];
@@ -176,8 +206,45 @@ function parseBIO(text, metadata = {}, { onRecipe, onPreferred } = {}) {
             continue;
         }
         if (codeFence) { codeLines.push(line); continue; }
+        if (/^\s*-\s*\[(?:tick|energy|capacity|state)\s*:/i.test(line)) {
+            discardExclusion();
+            const match = line.match(/^([ \t]*)-\s*\[(tick|energy|capacity)\s*::\s*([^\]]+)\]\s+(?:\(qty\s*::\s*([^\s)]+)\s*\)|\[state\s*::\s*(UNKNOWN|NOT_APPLICABLE)\s*\])\s*$/);
+            try {
+                if (!match) throw Error();
+                const [, indent, key, label, number, state] = match;
+                const device = key === 'capacity';
+                const owner = device ? deviceFields : current;
+                if (label.trim() !== bioFields[key].label || !owner || Object.hasOwn(owner, key) ||
+                    (device ? indent || current : !indent || !current.machine || current.external)) throw Error();
+                const value = parseBioMetric(key, number ?? state);
+                if (number !== undefined && value.state) throw Error();
+                owner[key] = value;
+            } catch {
+                warning('INVALID_BIO_METRIC', 'V5.5 數值、狀態或層級無效，正文第 ' + (lineIndex + 1) + ' 行');
+            }
+            continue;
+        }
         if (line.trim() === "<!-- except self -->") {
             discardExclusion(); pendingExceptSelf = true; continue;
+        }
+        if (line.trim().startsWith('<!-- obsf:met ')) {
+            try {
+                const token = line.trim().match(/^<!-- obsf:met (\S+) -->$/)[1];
+                const ref = token.match(/^@(\d+):([a-f0-9]+)$/);
+                const rows = ref ? metadata.metEvidence?.[Number(ref[1])] :
+                    JSON.parse(decodeURIComponent(token));
+                if (ref && (!rows || hash(JSON.stringify(rows)) !== ref[2])) throw Error();
+                if (current.machineMetrics || !Array.isArray(rows) || !rows.length ||
+                    rows.some(row => !row.recipeId ||
+                        !['READY','HOLD'].includes(row.gate))) throw Error();
+                current.machineMetrics = rows;
+                if (ref) {
+                    current.rateMode = rows.every(r=>r.metrics?.energy === 'NOT_APPLICABLE') ? 'NOT_APPLICABLE' :
+                        rows.some(r=>r.metrics?.condition || r.metrics?.successfulInvocation) ? 'CONDITIONAL' :
+                        rows.every(r=>r.metrics?.debits != null) ? 'PER_DEBIT' : 'UNKNOWN';
+                }
+            } catch { warning('MET_INVALID', '加工資料無法對應配方'); }
+            continue;
         }
         const sourceRoute = line.match(/^\s*<!-- obsf:source-(recipe|machine) ([A-Za-z0-9_.,:/-]+) -->\s*$/);
         if (sourceRoute) {
@@ -469,10 +536,21 @@ function parseBIO(text, metadata = {}, { onRecipe, onPreferred } = {}) {
         recipe.key = selectionId(recipe) || recipe.legacyKey;
     }
     for(const recipe of valid) {
+        if (recipe.machineMetrics) {
+            const ids = recipe.sourceRecipeIds || [recipe.sourceRecipeId];
+            if (ids.length !== recipe.machineMetrics.length || recipe.machineMetrics.some((r,i) =>
+                r.recipeId !== ids[i] || r.machineId !== (recipe.sourceMachineId ?? null))) {
+                delete recipe.machineMetrics;
+                warning('MET_INVALID', '加工資料來源不一致');
+            }
+        }
         recipe.legacyUnique = duplicates.get(recipe.legacyKey.split("-")[0])===1;
         if(valid.filter(x=>x.key===recipe.key).length!==1 || diagnostics.some(d=>["INVALID_SOURCE_RECIPE_REFS","DUPLICATE_SOURCE_RECIPE"].includes(d.code))) recipe.identityError="AMBIGUOUS_SOURCE";
     }
-    return { defaultOutput, recipes: valid, diagnostics, preferredMarkers, explicitPreferred, stageMarkers, stagePreferred };
+    if (metadata.metEvidence?.length && valid.reduce((n,r)=>n+Number(!!r.machineMetrics),0) !== metadata.metEvidence.length)
+        warning('MET_INVALID','加工證據數量不符');
+    const version = deviceFields.capacity || valid.some(r=>r.tick || r.energy) ? {bioSchemaVersion:'5.5'} : {};
+    return { ...version, ...deviceFields, defaultOutput, recipes: valid, diagnostics, preferredMarkers, explicitPreferred, stageMarkers, stagePreferred };
 }
 
 function exclusionItemIdentity(page) {
@@ -727,7 +805,7 @@ function isManualMachine(value) {
     return !value || ["無/手動", "手動/無", "無/從背包合成", "外部取得"].includes(String(value).trim());
 }
 
-module.exports = { parseBIO, parseChance, routeOutputSemantics, sourceRouteKey, isTagBIO, isManualMachine, inferExceptSelfGroupId, resolveRecipeExclusions, allowedRecipes, providerAllowed, chooseRecipe, preferredRecipe, isPendingAcquisition, dependencyWouldCycle, ingredientKey, recipeVariantLabels, recipeLabel, recipeRouteGroups, recipeMenuOptions, formatRecipeNote, recipeNoteKey, readLink };
+module.exports = { metricChecksum: rows => hash(JSON.stringify(rows)), bioSchemaVersion: '5.5', bioFields, parseBioMetric, formatBioMetric, parseBIO, parseChance, routeOutputSemantics, sourceRouteKey, isTagBIO, isManualMachine, inferExceptSelfGroupId, resolveRecipeExclusions, allowedRecipes, providerAllowed, chooseRecipe, preferredRecipe, isPendingAcquisition, dependencyWouldCycle, ingredientKey, recipeVariantLabels, recipeLabel, recipeRouteGroups, recipeMenuOptions, formatRecipeNote, recipeNoteKey, readLink };
 
 function selectionId(route) {
     const ids = route.sourceRecipeIds || (route.sourceRecipeId ? [route.sourceRecipeId] : []);

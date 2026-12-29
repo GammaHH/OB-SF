@@ -176,6 +176,12 @@ function formalLinkEntries(root) {
             ...value.frontmatter, path: value.path, name: path.posix.basename(value.path, '.md'), aliases: [].concat(value.frontmatter.aliases || []) }))];
 }
 
+function metricSnapshot(text) {
+    const {capacity, recipes} = reader.parseBIO(text,parseFrontmatter(text));
+    const fields = recipes.flatMap((r,index) => r.tick || r.energy ? [{index,tick:r.tick,energy:r.energy}] : []);
+    return capacity || fields.length ? hash(JSON.stringify({capacity,fields})) : null;
+}
+
 function bindVanillaRecipes(root, batchDirectory, entries, texts, prior = null) {
     const bindings = new Map(), directory = slash(path.relative(root, batchDirectory));
     for (const entry of entries) for (const name of entry.linkFilenames || [])
@@ -190,6 +196,9 @@ function bindVanillaRecipes(root, batchDirectory, entries, texts, prior = null) 
         }
         const generated = formalizePreview(texts.get(entry), bindings);
         entry.recipeLock = lockVanillaRecipes(generated, resolve, source);
+        const snapshot = metricSnapshot(texts.get(entry));
+        if (snapshot) entry.metricSnapshot = snapshot;
+        else delete entry.metricSnapshot;
     }
 }
 
@@ -236,10 +245,11 @@ function previewSemanticPayload(text, { ignorePreferred = false, ignoreLevel = f
         defaultName: representative ? undefined : value.defaultName, choiceId: value.choiceId, choiceKind: value.choiceKind,
         choices: value.choices?.map(choice => ingredient(choice)) });
     const fields = Object.fromEntries(Object.entries(metadata || {}).filter(([key]) => key !== 'type' && (!ignoreLevel || key !== 'level') && (!ignoreBase || key !== 'base_material')).sort(([a], [b]) => a.localeCompare(b)));
-    return { metadata: fields, recipes: parsed.recipes.filter(route => !ignoreBase || !route.external).map(route => ({ section: route.section, provider: route.provider,
+    return { metadata: fields, ...(parsed.capacity ? {capacity:parsed.capacity} : {}), recipes: parsed.recipes.filter(route => !ignoreBase || !route.external).map(route => ({ section: route.section, provider: route.provider,
         machine: route.machine, preferred: ignorePreferred ? undefined : route.preferred, external: route.external, sourceText: route.sourceText,
         sourceRecipeId: route.sourceRecipeId, ...(route.sourceRecipeIds ? { sourceRecipeIds: route.sourceRecipeIds } : {}), sourceMachineId: route.sourceMachineId,
         preferredStages: ignorePreferred ? undefined : route.preferredStages,
+        ...(route.tick ? {tick:route.tick} : {}), ...(route.energy ? {energy:route.energy} : {}),
         tagRepresentative: route.tagRepresentative, output: route.output, notes: route.notes,
         ...reader.routeOutputSemantics(route),
         ingredients: route.ingredients.map(value => ingredient(value, ignorePreferred && route.tagRepresentative)) })) };
@@ -571,6 +581,7 @@ function preparePublication(root, manifestRelative, options = {}) {
     const manifestPath = insidePreview(root, manifestRelative);
     const manifestBytes = fs.readFileSync(manifestPath);
     const manifest = JSON.parse(manifestBytes.toString('utf8'));
+    if (Object.hasOwn(manifest, 'metEvidence') || manifest.entries?.some?.(entry => entry && Object.hasOwn(entry,'metEvidence'))) throw Error('MET HOLD (V-02) manifest');
     if (manifest.conditionalSidecar || manifest.signatures ||
         manifest.entries?.some?.(entry=>entry?.conditionalRef || entry?.ref?.startsWith('conditional:')) ||
         JSON.stringify(manifest.normalizedRecipeRefs || {}).includes('"conditional:'))
@@ -646,6 +657,11 @@ function preparePublication(root, manifestRelative, options = {}) {
         const preview = entry.draftSource ? insidePreview(root, entry.draftPath, entry.draftSource)
             : inside(root, slash(path.relative(root, path.resolve(batchDirectory, entry.previewFilename))), manifest.batchDirectory);
         const text = fs.readFileSync(preview, 'utf8'), metadata = parseFrontmatter(text);
+        if (Object.hasOwn(metadata, 'preview_met') || /<!--\s*obsf:met(?=\s|-->|$|[%[{])|加工估算（隔離預覽，禁止發布）/i.test(text)) throw new Error('MET HOLD (V-02) ' + entry.identity + ' ｜ ' + slash(path.relative(root, preview)));
+        const expectedMetrics = entry.metricSnapshot ?? manifest.metricSnapshots?.[entry.targetPath];
+        if ((!entry.draftSource || manifest.normalizedSourceSHA256) &&
+            metricSnapshot(text) !== (expectedMetrics ?? null))
+            throw Error('V5.5 metric drift ' + entry.identity);
         const previewId = identity(metadata);
         const allowedTypes = entry.kind === 'item'
             ? ['mc-item', 'mc-drop', ...(entry.draftSource ? ['sf-item', 'sf-drop', 'sf-GEO'] : [])]
@@ -1261,4 +1277,4 @@ function publishBIOBatch(root, manifestRelative, options = {}) {
     } finally { fs.closeSync(lock); fs.unlinkSync(lockPath); }
 }
 
-module.exports = { publicationManifest, bindVanillaRecipes, preparePublication, publishBIOBatch, scanPublication, selectPublicationManifest, standaloneManifest, isStandaloneManifest, formalizePreview, inputFingerprint, identity, retainsContent, previewSemanticHash, allowPreferredEdits, allowLevelEdits, parseBIOLevel, publicationPath: inside, insidePreview };
+module.exports = { metricSnapshot, publicationManifest, bindVanillaRecipes, preparePublication, publishBIOBatch, scanPublication, selectPublicationManifest, standaloneManifest, isStandaloneManifest, formalizePreview, inputFingerprint, identity, retainsContent, previewSemanticHash, allowPreferredEdits, allowLevelEdits, parseBIOLevel, publicationPath: inside, insidePreview };

@@ -1,0 +1,248 @@
+[
+  {
+    "name": "container-debits",
+    "file": "BIO engine/SF5-MET/contract.cjs",
+    "from": "debits:n+1",
+    "to": "debits:n"
+  },
+  {
+    "name": "coverage-unknown-static",
+    "file": "BIO engine/SF5-MET/coverage.cjs",
+    "from": "known?'STATIC':'UNKNOWN'",
+    "to": "'STATIC'"
+  },
+  {
+    "name": "coverage-denominator-hides-unknown",
+    "file": "BIO engine/SF5-MET/coverage.cjs",
+    "from": "const n=values.length-result['N/A'];",
+    "to": "const n=values.length-result['N/A']-result.UNKNOWN;"
+  },
+  {
+    "name": "layers-unknown-as-static",
+    "file": "BIO engine/SF5-MET/layers.cjs",
+    "from": "if(!values.length||values.some(v=>v==='UNKNOWN'))return 'UNKNOWN';",
+    "to": ""
+  },
+  {
+    "name": "xpClass-no-evidence",
+    "file": "BIO engine/SF5-MET/execution.cjs",
+    "from": "if(!x?.evidence)return 'UNKNOWN';",
+    "to": "if(!x?.evidence)return 'PROVEN_ZERO';"
+  },
+  {
+    "name": "delegation-conflict-ignored",
+    "file": "BIO engine/SF5-MET/execution.cjs",
+    "from": "d.conflict||",
+    "to": ""
+  },
+  {
+    "name": "network-threshold",
+    "file": "BIO engine/SF5-MET/execution.cjs",
+    "from": ":'>',cycleTicks",
+    "to": ":'>=',cycleTicks"
+  },
+  {
+    "name": "workbench-delay",
+    "file": "BIO engine/SF5-MET/r4-models.cjs",
+    "from": "'slimefun:MAGIC_WORKBENCH',60",
+    "to": "'slimefun:MAGIC_WORKBENCH',0"
+  },
+  {
+    "name": "strainer-probability",
+    "file": "BIO engine/SF5-MET/r4-models.cjs",
+    "from": "1/m.meanTicks",
+    "to": "m.meanTicks"
+  },
+  {
+    "name": "orechid-interval",
+    "file": "BIO engine/SF5-MET/r4-models.cjs",
+    "from": "interval:10",
+    "to": "interval:1"
+  },
+  {
+    "name": "quarry-counter",
+    "file": "BIO engine/SF5-MET/r4-models.cjs",
+    "from": "kind:'SHARED_COUNTER',interval:m.attemptInterval",
+    "to": "kind:'SHARED_COUNTER',interval:1"
+  },
+  {
+    "name": "xp-whitelist-bypassed",
+    "file": "BIO engine/SF5-MET/r4-models.cjs",
+    "from": "!families[provider]?.test(name)||",
+    "to": ""
+  },
+  {
+    "name": "xp-version-unpinned",
+    "file": "BIO engine/SF5-MET/r4-models.cjs",
+    "from": "||m.version!==pins[provider].commit)return null;",
+    "to": ")return null;"
+  },
+  {
+    "name": "possible-source-ready",
+    "file": "BIO engine/SF5-MET/r4-models.cjs",
+    "from": "relation:'POSSIBLE_SOURCE',recipeType:type,gate:'HOLD'",
+    "to": "relation:'POSSIBLE_SOURCE',recipeType:type,gate:'READY'"
+  },
+  {
+    "name": "geo-debits-routes",
+    "file": "BIO engine/SF5-MET/r4-models.cjs",
+    "from": "progressTicks:n,debits:n,cycleTicks:n+2",
+    "to": "progressTicks:n,debits:n+1,cycleTicks:n+2"
+  },
+  {
+    "name": "geo-debits-delegated",
+    "file": "BIO engine/SF5-MET/production.cjs",
+    "from": "cycleTicks:n+2,debits:n,",
+    "to": "cycleTicks:n+2,debits:n+1,"
+  },
+  {
+    "name": "enchant-multiplier",
+    "file": "BIO engine/SF5-MET/production.cjs",
+    "from": "enchant?75:90",
+    "to": "enchant?90:75"
+  },
+  {
+    "name": "storage-alias-ignored",
+    "file": "BIO engine/SF5-MET/research.cjs",
+    "from": "if(enabled&&g.storageAlias)",
+    "to": "if(false)"
+  },
+  {
+    "name": "reload-by-key",
+    "file": "BIO engine/SF5-MET/research.cjs",
+    "from": "stored.has(r.groups[id].numericId)",
+    "to": "stored.has(id)"
+  },
+  {
+    "name": "alias-reason-dropped",
+    "file": "BIO engine/SF5-MET/contract.cjs",
+    "from": "reasons.push('researchStorageAlias')",
+    "to": "0"
+  },
+  {
+    "name": "overflow-condition-dropped",
+    "file": "BIO engine/SF5-MET/contract.cjs",
+    "from": "metrics.overflowDelayMCTicks=0;",
+    "to": ""
+  },
+  {
+    "name": "supreme-output-debit",
+    "file": "BIO engine/SF5-MET/supreme.cjs",
+    "from": "mechanism?n:n+1",
+    "to": "n"
+  },
+  {
+    "name": "families-hive",
+    "file": "BIO engine/SF5-MET/families.cjs",
+    "from": "progressTicks:n,debits:n+1,cycleTicks:n+2,batchJ:(n+1)*m.consumption",
+    "to": "progressTicks:n,debits:n,cycleTicks:n+2,batchJ:n*m.consumption"
+  },
+  {
+    "name": "scan-baseline-drift",
+    "file": "BIO engine/SF5-MET/contract.cjs",
+    "from": "typeof baseline!=='string' || semantic(preview.body)!==semantic(baseline)",
+    "to": "false"
+  },
+  {
+    "name": "scan-gate-ignored",
+    "file": "BIO engine/SF5-MET/contract.cjs",
+    "from": "expected.some(r=>r.gate!=='READY')",
+    "to": "false"
+  },
+  {
+    "name": "scan-rows-ignored",
+    "file": "BIO engine/SF5-MET/contract.cjs",
+    "from": "!isDeepStrictEqual(ordered(rows),ordered(expected)) ||",
+    "to": ""
+  },
+  {
+    "name": "scan-preferred-ignored",
+    "file": "BIO engine/SF5-MET/contract.cjs",
+    "from": "r.machineMetrics.some(v=>v.recipeId===decision) && !r.preferred",
+    "to": "false"
+  },
+  {
+    "name": "scan-decision-mismatch",
+    "file": "BIO engine/SF5-MET/contract.cjs",
+    "from": "preview.publication?.decision!==decision",
+    "to": "false"
+  },
+  {
+    "name": "readBIO-receipt",
+    "file": "BIO engine/SF5-MET/contract.cjs",
+    "from": "if(receipt(bio.body,bio.sourceRecipeRefs)!==bio.receipt)throw Error('MET BIO drift');",
+    "to": ""
+  },
+  {
+    "name": "readBIO-machine-drift",
+    "file": "BIO engine/SF5-MET/contract.cjs",
+    "from": "digest(JSON.stringify(machine))!==row.machineHash",
+    "to": "false"
+  },
+  {
+    "name": "semantic-strips-level",
+    "file": "BIO engine/SF5-MET/contract.cjs",
+    "from": "(updated|created|last-modified)",
+    "to": "(updated|created|last-modified|level)"
+  },
+  {
+    "name": "generator-write-guard",
+    "file": "BIO engine/scripts/lib/normalized-bio-generator.cjs",
+    "from": "if (met && write) throw Error('MET isolated preview only');",
+    "to": ""
+  },
+  {
+    "name": "generator-drops-second-merged-row",
+    "file": "BIO engine/scripts/lib/normalized-bio-generator.cjs",
+    "from": "marker(ids.map(id =>",
+    "to": "marker(ids.slice(0,1).map(id =>"
+  },
+  {
+    "name": "reader-machine-mismatch",
+    "file": "BIO engine/BIO 相關模組/搜尋介面模塊/bio_reader_v4.js",
+    "from": "|| r.machineId !== recipe.sourceMachineId",
+    "to": ""
+  },
+  {
+    "name": "reader-id-mismatch",
+    "file": "BIO engine/BIO 相關模組/搜尋介面模塊/bio_reader_v4.js",
+    "from": "r.recipeId !== ids[i]",
+    "to": "false"
+  },
+  {
+    "name": "reader-duplicate-marker",
+    "file": "BIO engine/BIO 相關模組/搜尋介面模塊/bio_reader_v4.js",
+    "from": "current.machineMetrics || !Array.isArray(rows)",
+    "to": "!Array.isArray(rows)"
+  },
+  {
+    "name": "audit-joules",
+    "file": "BIO engine/SF5-MET/audit-core.cjs",
+    "from": "cfg.getEnergyConsumption*(n+1)",
+    "to": "cfg.getEnergyConsumption*n"
+  },
+  {
+    "name": "audit-delay-unchecked",
+    "file": "BIO engine/SF5-MET/audit-core.cjs",
+    "from": "assert.equal(m.delayMCTicks,ref.delay);",
+    "to": ""
+  },
+  {
+    "name": "live-debit",
+    "file": "BIO engine/SF5-MET/verify-live.cjs",
+    "from": "(expected+1)*t.cost",
+    "to": "expected*t.cost"
+  },
+  {
+    "name": "live-cycle-unchecked",
+    "file": "BIO engine/SF5-MET/verify-live.cjs",
+    "from": "if(i)assert.equal(rows.indexOf(start),rows.indexOf(ends[0])+1);",
+    "to": ""
+  },
+  {
+    "name": "reconcile-members-unchecked",
+    "file": "BIO engine/SF5-MET/reconcile.cjs",
+    "from": "assert.deepEqual([...g.items].sort(),[...a.items].sort());",
+    "to": ""
+  }
+]

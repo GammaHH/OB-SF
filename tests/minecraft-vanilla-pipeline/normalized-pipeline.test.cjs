@@ -40,6 +40,19 @@ function fixture(t){
 }
 function decision(registry){return {'slimefun:CAN':{fingerprint:registry.fingerprint,name:'罐頭',folder:'SF-Test',recipeId:'recipe-can',reviewed:true}};}
 
+test('MET dry preview preserves source ID, Preferred and missing-model hold',t=>{
+    const f=fixture(t),raw=input();
+    raw.items[0].recipes[0].machineId='slimefun:TEST';
+    const registry=normalizedSource(raw), decisions=decision(registry),met={machines:{}};
+    const result=generateNormalizedBatch(f.root,registry,decisions,{met,stamp:'met'});
+    assert.match(result.metPreviews[0].body,/加工估算.*[\s\S]*速度 UNKNOWN/);
+    const parsed=reader.parseBIO(result.metPreviews[0].body,result.metPreviews[0]);
+    assert.equal(parsed.recipes[0].sourceRecipeId,'recipe-can');
+    assert.equal(parsed.recipes[0].preferred,true);
+    assert.equal(parsed.recipes[0].machineMetrics[0].gate,'HOLD');
+    assert.throws(()=>generateNormalizedBatch(f.root,registry,decisions,{met,write:true}),/isolated/);
+});
+
 test('Preferred rewriting preserves fenced examples, CRLF and independent stage markers', () => {
     const example = '```text\n<!-- preferred -->\n```';
     const text = ('\uFEFF---\ntype: sf-item\nid: CAN\n---\n# 合成/取得\n### 常規\n##### Slimefun4\n' +
@@ -187,7 +200,7 @@ test('existing BIO form distinguishes its formal default from the source review 
                 const result = element(child, childOptions);
                 if (tag === 'label') controls.set(options.text.trim(), result);
                 if (child === 'button') buttons.set(childOptions.text, result);
-                if (child === 'p') messages.push(childOptions.text);
+                if (child === 'p' || child === 'option') messages.push(childOptions.text);
                 return result;
             },
             addEventListener(event, listener) { if (event === 'click') node.click = listener; }
@@ -213,6 +226,9 @@ test('existing BIO form distinguishes its formal default from the source review 
     assert.equal(readDraft(draft).preferredUpdate.mode, 'replace');
     assert.equal(readDraft(draft).route, 'recipe-can');
     assert.equal(fs.readFileSync(path.join(f.root, target), 'utf8'), original);
+    draft = renderNormalizedReview(registry,decision(registry),{met:{machines:{}}});
+    await renderReviewForm(app, { current: () => undefined, el: () => element('div') }, 'slimefun4', loadNode);
+    assert.ok(messages.some(value => value?.includes('生產耗時 UNKNOWN ｜ 能量速率 UNKNOWN')));
 });
 
 test('normalized START targets one item, preserves drafts and keeps saved decisions',async t=>{
@@ -1069,6 +1085,15 @@ test('Tag recipe convergence: merges verified groups, blocks invalid merges, tra
     });
 
     
+    let mergedMet;
+    assert.doesNotThrow(()=>{ mergedMet = generateNormalizedBatch(f.root, makeSource([
+        makeLeafRecipe('recipe-m1', 'slimefun:ELECTRIFIED_CRUCIBLE', 'minecraft:oak_leaves'),
+        makeLeafRecipe('recipe-m2', 'slimefun:ELECTRIFIED_CRUCIBLE', 'minecraft:spruce_leaves')
+    ]), {}, {met:{machines:{}}, fromFormal:true, targets:['minecraft:water_bucket'], stamp:'merged-met'}); });
+    const previewMet = mergedMet.metPreviews[0];
+    const parsedMet = reader.parseBIO(previewMet.body,previewMet);
+    assert.deepEqual(parsedMet.diagnostics,[]);
+    assert.deepEqual(parsedMet.recipes.find(r=>r.machineMetrics)?.machineMetrics.map(r=>r.recipeId),['recipe-m1','recipe-m2']);
     const incompleteSource = makeSource([
         makeLeafRecipe('recipe-m1', 'slimefun:ELECTRIFIED_CRUCIBLE', 'minecraft:oak_leaves', { count: 2 }),
     ]);
@@ -1328,4 +1353,100 @@ test('audit H5/H7: foreign outputs, addon --from-formal and synthetic reviews ar
     const batch = generateNormalizedBatch(f.root, registry, synthetic, { write: true, stamp: 'synthetic' });
     assert.equal(JSON.parse(fs.readFileSync(path.join(f.root, batch.manifest), 'utf8')).reviewOrigin, 'synthetic');
     assert.throws(() => publishBIOBatch(f.root, batch.manifest, { central: true, write: true }), /合成 Review/);
+});
+test('MET SF5 end-to-end: Normalized + Decision + generated Preview + SCAN + serialized BIO + V4',t=>{
+    const f=fixture(t),raw=input(),key='slimefun:shared',machineId='slimefun:ELECTRIC_FURNACE';
+    const commit='3d284a62778991708f69274e4830c464e4aa8589';
+    const config='f6300aed9b21a53644505b860c9f4a4c5bfdd5bc42842f96671397989159bfe6';
+    raw.provider_id='slimefun5';
+    raw.source={commit,repository:'Slimefun5/Slimefun5'};
+    raw.registryFingerprint=require('../../BIO engine/p5-identity.json').parent;
+    const r=raw.items[0].recipes[0];
+    Object.assign(r,{machineId,machine:'電動熔爐',machineEvidence:{seconds:4}});
+    r.source.commit=commit;
+    const db={config,machines:{[machineId]:{id:machineId,enabled:true,version:commit,config,status:'STATIC_PROVEN',
+        model:'AContainer@'+commit,domain:'SF_TICK',speed:1,consumption:2,intervalMC:6,intervalEvidence:'fixture'}},
+        links:[{machineId,recipeId:r.recipeId,ticks:8,scope:'REGISTRATION_ONLY'}],
+        research:{commit,groups:{[key]:{id:key,items:['slimefun:CAN',machineId],
+            registered:{value:7,unit:'XP_LEVEL'},effective:{value:4,unit:'XP_LEVEL',evidence:'fixture'},observed:null}},
+            byItem:{'slimefun:CAN':[key],[machineId]:[key]}}};
+    f.write('Recipe Mapping Draft.md',mapping.replaceAll('slimefun4','slimefun5').replaceAll('Slimefun4','Slimefun5')
+        .replaceAll('無/手動','電動熔爐').replaceAll('| TEST |','| ELECTRIC_FURNACE |'));
+    require('../fixtures/p5-catalog.cjs')(f.write,{'slimefun:CAN':'罐頭','minecraft:iron_ingot':'鐵錠',[machineId]:'電動熔爐'},['ELECTRIC_FURNACE']);
+    const registry=normalizedSource(raw), decisions=decision(registry);
+    const review=renderNormalizedReview(registry,decisions,{met:db});
+    assert.match(review,/7 XP_LEVEL.*4 XP_LEVEL/);
+    assert.match(review,/18 J/);
+    const preview=generateNormalizedBatch(f.root,raw,decisions,{met:db,stamp:'met-test'}).metPreviews[0];
+    const api=require('../../BIO engine/SF5-MET/contract.cjs');
+    const scan=value=>api.scan(value,registry.items[0],db.machines,r.recipeId,reader,preview.body,db);
+    assert.equal(reader.parseBIO(preview.body,preview).recipes[0].rateMode,'PER_DEBIT');
+    assert.throws(()=>scan({...preview,metEvidence:[]}),/evidence drift/);
+    const ticket=scan(preview);
+    const bio=JSON.parse(JSON.stringify(api.candidateBIO(ticket)));
+    assert.equal(bio.publication,undefined);
+    const result=api.readBIO(bio,reader);
+    assert.equal(result.rows[0].metrics.batchJ,18);
+    assert.equal(result.rows[0].metrics.cycleMCTicks,60);
+    assert.equal(result.groups[key].effective.value,4);
+    assert.equal(result.machines[machineId].consumption,2);
+    assert.throws(()=>scan({...preview,sourceRecipeRefs:[]}));
+    assert.throws(()=>scan({...preview,body:preview.body.replace(/<!-- obsf:met .* -->/,'')}));
+    db.research.groups[key].effective.value=9;
+    assert.throws(()=>scan(preview));
+    assert.equal(api.readBIO(api.candidateBIO(ticket),reader).groups[key].effective.value,4);
+});
+
+test('MET shows unknowns even without a machine ID and binds prior estimates by source', t => {
+    const f=fixture(t), registry=normalizedSource(input()), met={machines:{}};
+    const options={met,stamp:'missing'};
+    const gen=()=>generateNormalizedBatch(f.root,registry,decision(registry),options).metPreviews[0];
+    const first=gen();
+    assert.match(first.body,/<!-- obsf:met /);
+    assert.match(first.body,/recipe-can ｜ 設備 UNKNOWN .*時間未知.*速度 UNKNOWN.*單位耗電 UNKNOWN/);
+    const row=reader.parseBIO(first.body,first).recipes[0].machineMetrics[0];
+    assert.equal(row.gate,'HOLD');
+    options.priorMet={machines:{},normalized:[{itemId:'slimefun:CAN',provider:row.provider,row}]};
+    assert.match(gen().body,/前次 HOLD .*本次 HOLD/);
+});
+
+test('MET manual preview and prior comparison distinguish non-applicable speed from unknown', t => {
+    const f=fixture(t), raw=input(), id='slimefun:GRIND_STONE';
+    raw.items[0].recipes[0].machineId=id;
+    const registry=normalizedSource(raw), met={machines:{[id]:{
+        version:'3d284a62778991708f69274e4830c464e4aa8589',
+        config:'f6300aed9b21a53644505b860c9f4a4c5bfdd5bc42842f96671397989159bfe6',
+        model:'INTERACTION',enabled:true,energy:'NOT_APPLICABLE',delay:0,evidence:'fixture'
+    }}};
+    const [preview]=generateNormalizedBatch(f.root,registry,decision(registry),{met}).metPreviews;
+    assert.match(preview.body,/電力不適用.*速度 不適用.*單位耗電不適用/);
+    assert.match(renderNormalizedReview(registry,{},{met,priorMet:{normalized:[]}}),/加工與解鎖差異 .*電力不適用.*速度 不適用/);
+});
+
+test('V5.5 generated Preview, device capacity, form and detached evidence stay bound', t=>{
+    const f=fixture(t),raw=input(),id='slimefun:CAN';
+    const registry=normalizedSource(raw), decisions=decision(registry);
+    const met={machines:{[id]:{provider:'Slimefun',enabled:true,status:'STATIC_PROVEN',
+        version:'3d284a62778991708f69274e4830c464e4aa8589',
+        config:'f6300aed9b21a53644505b860c9f4a4c5bfdd5bc42842f96671397989159bfe6',
+        capacity:16000000,effective:{getCapacity:16000000}}}};
+    const draft=readDraft(renderNormalizedReview(registry,decisions,{met}));
+    assert.match(draft.recipes[0].bioMetrics,/生產耗時 UNKNOWN.*能量速率 UNKNOWN.*16000000 J/);
+    const result=generateNormalizedBatch(f.root,raw,decisions,{met});
+    const [preview]=result.metPreviews;
+    assert.ok(result.metManifest.metEvidence.length);
+    assert.match(preview.body,/<!-- obsf:met @0:[a-f0-9]+ -->/);
+    assert.doesNotMatch(preview.body,/obsf:met %/);
+    const parse=(p)=>reader.parseBIO(p.body,p);
+    const parsed=parse(preview);
+    assert.deepEqual(parsed.diagnostics,[]);
+    assert.equal(parsed.capacity.qty,16000000);
+    assert.deepEqual(parsed.recipes[0].tick,{state:'UNKNOWN'});
+    assert.deepEqual(parsed.recipes[0].energy,{state:'UNKNOWN'});
+    assert.equal(parsed.recipes[0].rateMode,'UNKNOWN');
+    const api=require('../../BIO engine/SF5-MET/contract.cjs');
+    const changed=parse({...preview,body:preview.body.replace('[state:: UNKNOWN]','(qty:: 0)')});
+    assert.throws(()=>api.checkBioMetrics(changed,met,id),/drift/);
+    for(const metEvidence of [undefined,[],[[{...preview.metEvidence[0][0],gate:'READY'}]]])
+        assert.ok(parse({...preview,metEvidence}).diagnostics.some(d=>d.code==='MET_INVALID'));
 });

@@ -1335,3 +1335,74 @@ test('Vanilla gate N02 derived choice type follows linked batch classification',
     const route = vanillaReader.parseBIO(fs.readFileSync(path.join(f.root,stick.targetPath),'utf8')).recipes[0];
     assert.deepEqual(route.ingredients[0].choices.map(c => c.type), ['drop','item']);
 });
+
+test('V-02 locks a marked mini preview even with a prior READY report and manual approval', t => {
+    const f = fixture(t);
+    centralMapping(f);
+    f.add('stick', '木棒', item('stick', '### 外部取得\n<!-- preferred -->\n- 採集：拾取。\n'));
+    f.save();
+    const mini = draft(f, 'HM_TEST', 'minecraft:stick');
+    assert.equal(scanPublication(f.root, f.manifestPath).status, 'READY');
+    fs.appendFileSync(mini, '\n- [x] approved\n<!-- obsf:met %5B%7B%22gate%22%3A%22READY%22%7D%5D -->\n');
+    for (const central of [true,false])
+        assert.throws(() => publishBIOBatch(f.root, f.manifestPath, { central, write:true }), /MET HOLD/);
+    assert.notEqual(scanPublication(f.root, f.manifestPath).status, 'READY');
+    assert.equal(fs.existsSync(path.join(f.root,'SF-海曼科技院/HM_TEST.md')),false);
+});
+
+test('V-02 rejects the generated estimate section after stripping HTML comments', t => {
+    const f=fixture(t);
+    centralMapping(f);
+    f.add('stick','木棒',item('stick')); f.save();
+    const mini=draft(f,'HM_TEST','minecraft:stick');
+    fs.appendFileSync(mini,'\n## 加工估算（隔離預覽，禁止發布）\n\n- 8 J\n');
+    assert.throws(()=>publishBIOBatch(f.root,f.manifestPath,{central:true,write:true}),/MET HOLD/);
+});
+
+for (const update of [false,true]) {
+    test('V-02 Vanilla batch blocks mixed-case marker on ' + (update ? 'update' : 'new BIO'), t => {
+        const f=fixture(t);
+        centralMapping(f);
+        const ext='### 外部取得\n<!-- preferred -->\n- 採集：拾取。\n';
+        const original=update ? item('stick',ext) : null;
+        const text=item('stick',ext+'- 交易：新增方式。\n<!-- ObSf:MeT %5B%5D -->\n');
+        const record=f.add('stick','木棒',text,original);
+        f.save();
+        const target=path.join(f.root,record.targetPath);
+        assert.equal(scanPublication(f.root,f.manifestPath).status,'BLOCKED');
+        assert.throws(()=>publishBIOBatch(f.root,f.manifestPath,{central:true,write:true}),/MET HOLD/);
+        assert.equal(fs.existsSync(target)?fs.readFileSync(target,'utf8'):null,original);
+    });
+}
+
+test('V-02 Vanilla batch permits prose and a different comment name', t => {
+    const f=fixture(t);
+    centralMapping(f);
+    const text=item('stick','### 外部取得\n<!-- preferred -->\n- 採集：說明 obsf:met。\n<!-- obsf:metal-note -->\n');
+    const record=f.add('stick','木棒',text);
+    f.save();
+    assert.equal(scanPublication(f.root,f.manifestPath).status,'READY');
+    publishBIOBatch(f.root,f.manifestPath,{central:true,write:true});
+    assert.match(fs.readFileSync(path.join(f.root,record.targetPath),'utf8'),/obsf:metal-note/);
+});
+
+test('V5.5 SCAN accepts equivalent capacity, rejects drift and blocks MET provenance independently',t=>{
+    const f=fixture(t);
+    centralMapping(f);
+    const body=item('stick','### 外部取得\n<!-- preferred -->\n- 採集：拾取。\n')
+        .replace('# 合成/取得','- [capacity:: 儲能容量] (qty:: 1.6E7)\n# 合成/取得');
+    const rec=f.add('stick','木棒',body);f.save();
+    assert.match(body,/capacity::/);
+    const file=path.join(f.root,batch,rec.previewFilename);
+    fs.writeFileSync(file,body.replace('1.6E7','16000000'));
+    assert.equal(scanPublication(f.root,f.manifestPath).status,'READY');
+    for(const bad of ['1.7e7','NaN','-3']){
+        fs.writeFileSync(file,body.replace('1.6E7',bad));
+        assert.equal(scanPublication(f.root,f.manifestPath).status,'BLOCKED');
+    }
+    fs.writeFileSync(file,body);
+    const manifest=path.join(f.root,f.manifestPath);
+    fs.writeFileSync(manifest,JSON.stringify({...JSON.parse(fs.readFileSync(manifest)),metEvidence:[]}));
+    assert.equal(scanPublication(f.root,f.manifestPath).status,'BLOCKED');
+    assert.throws(()=>publishBIOBatch(f.root,f.manifestPath,{central:true,write:true}),/MET HOLD/);
+});

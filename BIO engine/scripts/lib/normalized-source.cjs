@@ -84,7 +84,22 @@ function replaceDraftDecisionState(text, state) {
     return text.replace(draftStateLine, () => 'sourceDecision: ' + state).replace(new RegExp('^' + rebasedNotice + '\\r?\\n(?:\\r?\\n)?', 'm'), '');
 }
 
-function renderNormalizedReview(registry, existing = {}, { sourcePath, formalIndex, decisionState } = {}) {
+function describeMetChange(row, met, priorMet) {
+    const { before, after, changed } = JSON.parse(require('../../SF5-MET/contract.cjs').delta(row, met, priorMet));
+    if (!changed.length) return '無變動';
+    const describe = value => {
+        if (!value) return '無前次資料';
+        const p = value.metrics;
+        const energy = p?.energy === 'NOT_APPLICABLE' ? '電力不適用' : (p?.batchJ ?? 'UNKNOWN') + ' J/批';
+        const time = p?.delayMCTicks != null ? p.delayMCTicks + ' MC ticks' :
+            '週期 ' + (p?.cycleTicks ?? 'UNKNOWN') + ' ' + (p?.domain ?? value.machine?.domain ?? '');
+        return [energy, time, '速度 ' + (p?.energy === 'NOT_APPLICABLE' ? '不適用' : value.machine?.speed ?? 'UNKNOWN')].join('、');
+    };
+    return '前次 ' + describe(before) + ' → 本次 ' + describe(after) + ' ｜ ' + changed.join('、') +
+        (changed.includes('research') ? ' ｜ 解鎖資料需複核' : '');
+}
+
+function renderNormalizedReview(registry, existing = {}, { sourcePath, formalIndex, decisionState, met, priorMet, legacyR6 = false } = {}) {
     const lines = ['---','type: bio-recipe-review','source_adapter: normalized', 'sourceFingerprint: ' + registry.fingerprint,'---','',
         '# BIO Recipe Review','', '逐項填入名稱與正式資料夾，並選一條路線。勾選配方表示已閱讀來源、layout 與 warnings；不會把未知配方自動當作 Base。', '',
         '重新計算後，到 [[BIO Base Material Review]] 查看材料、設備與循環診斷。', ''];
@@ -95,12 +110,19 @@ function renderNormalizedReview(registry, existing = {}, { sourcePath, formalInd
     if (registry.items.length === 1) lines.push(...reviewFormBlock(registry.provider_id), '');
     for (const item of registry.items) {
         const prior = existing[item.id]?.fingerprint === registry.fingerprint ? existing[item.id] : {};
+        const researchKeys=met?.research?.commit===registry.source?.commit
+            ? met?.research?.byItem?.[item.id] : null;
         const formal = formalIndex ? formalPreferred(formalIndex, item.id) : null;
         const rebased = Boolean(prior.preferredUpdate && formal &&
             (prior.preferredUpdate.path !== formal.path || prior.preferredUpdate.sha256 !== formal.sha256));
         if (rebased) lines.push(rebasedNotice, '');
         const preferredUpdate = !rebased && prior.preferredUpdate || (formal ? { mode: 'preserve', path: formal.path, sha256: formal.sha256 } : undefined);
         lines.push('<!-- obsf:normalized-item ' + token(item.id) + ' -->', '## ' + item.id,
+            ...(researchKeys||[]).map(key=>{
+                const g=met.research.groups[key];
+                const label=x=>x ? x.value+' '+x.unit : 'UNKNOWN';
+                return '一次性研究 '+key+'（註冊 '+label(g.registered)+'，有效 '+label(g.effective)+'，觀測 '+label(g.observed)+'）';
+            }),
             '- 中文名稱：' + (prior.name || item.localizedName || ''), '- 正式資料夾：' + (prior.folder || ''),
             '- 外部取得說明：' + (prior.obtainment || ''),
             ...preferredUpdateLines(preferredUpdate),
@@ -115,6 +137,13 @@ function renderNormalizedReview(registry, existing = {}, { sourcePath, formalInd
                 ' → ' + recipe.output + ' <!-- obsf:normalized-recipe ' + recipe.recipeId + ' -->',
                 '  - 狀態：' + (recipe.status || 'OK') + '；layout：' + (recipe.layout || '來源未提供'),
                 ...(recipe.machineName ? ['  - 設備：' + recipe.machineName + '（' + recipe.machineId + '）'] : []),
+                ...(met && !legacyR6 ? ['  - V5.5 ' + require('../../SF5-MET/contract.cjs').bioSummary(
+                    require('../../SF5-MET/contract.cjs').normalize(item.id,recipe,met.machines,met,registry.provider_id),
+                    met.machines[item.id])] : []),
+                ...(met ? ['  - 加工：' + require('../../SF5-MET/contract.cjs').describe(
+                    require('../../SF5-MET/contract.cjs').normalize(item.id, recipe, met.machines,met,registry.provider_id),met)] : []),
+                ...(met && priorMet ? ['  - 加工與解鎖差異 ' + describeMetChange(
+                    require('../../SF5-MET/contract.cjs').normalize(item.id, recipe, met.machines,met,registry.provider_id),met,priorMet)] : []),
                 ...[scopeLine(recipe), compatibilityLine(recipe)].filter(Boolean).map(line => '  - ' + line),
                 '  - 材料：' + recipe.ingredients.map(value =>
                     (value.name ? value.name + '（' + value.id + '）' : value.id) + ' ×' + value.qty).join('、'),

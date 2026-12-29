@@ -1,0 +1,29 @@
+    private boolean sampling;
+    private Map<String,Object> metWindow;
+
+    private boolean sample(CommandSender sender,String[] args) {
+        if (!(sender instanceof ConsoleCommandSender) || args.length != 3 || !args[0].equals("sample")
+            || !Boolean.getBoolean("obsf.met.furnace") || !Boolean.getBoolean("obsf.probe.active")
+            || !"127.0.0.1".equals(Bukkit.getIp()) || Bukkit.getWorld("met-fixture")==null
+            || !Path.of("plan.json").toFile().isFile() || !startupComplete || sampling) return false;
+        String scenario=args[1];
+        if (!List.of("BASELINE","NO_POWER","RESTORE","NO_INPUT","OUTPUT_BLOCKED","UNBLOCK","SHARED_UNLOCK").contains(scenario)
+            || !args[2].matches("[1-9][0-9]{0,3}")) return false;
+        int duration=Integer.parseInt(args[2]);
+        if(duration>6000)return false;
+        int start=Bukkit.getCurrentTick();
+        sampling=true;
+        Bukkit.getScheduler().runTaskLater(this,()->{
+            try {
+                metWindow=Map.of("scenario",scenario,"afterMC",start,"throughMC",Bukkit.getCurrentTick()-1);
+                writeCapture(sender);
+            } catch(Exception failure) {
+                getLogger().log(Level.SEVERE,"MET capture failed",failure);
+            } finally {
+                metWindow=null;
+                sampling=false;
+            }
+        },duration);
+        sender.sendMessage("MET armed "+scenario+" at "+start);
+        return true;
+    }
