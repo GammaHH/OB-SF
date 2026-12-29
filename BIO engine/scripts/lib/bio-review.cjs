@@ -171,6 +171,12 @@ function reviewCandidates(plan, mapping, onIssue) {
         const products = route.byproducts || [];
         if (!products.length && !recipe?.byproducts?.length) return;
         const found = [];
+        function recordIdentity(product, id) {
+            const prior = candidate.priorByproductLinks?.get(key(product.name));
+            if (!recipe && prior && prior !== id)
+                issue(file, 'NORMALIZED_BYPRODUCT_LINK_MISMATCH', '保留路線副產物身分已變更：' + product.name);
+            if (id) (candidate.byproductLinks ??= new Map()).set(key(product.name), id);
+        }
         for (const product of products) {
             const target = resolve(product.name);
             if (product.rawId) {
@@ -179,6 +185,7 @@ function reviewCandidates(plan, mapping, onIssue) {
                 if (paths?.size > 1) requireUnique(file, paths.values().next().value);
                 if (!target && claims(product.name)?.size > 1)
                     issue(file, 'AMBIGUOUS_BYPRODUCT', '副產物 ID 對應多份 BIO：' + product.name);
+                if (!qualified(product.name)) recordIdentity(product, target ? id : null);
                 found.push({ kind: 'item', id, qty: product.qty });
                 continue;
             }
@@ -188,10 +195,7 @@ function reviewCandidates(plan, mapping, onIssue) {
             }
             requireUnique(file, target);
             const id = identityOf(product.name);
-            const prior = candidate.priorByproductLinks?.get(key(product.name));
-            if (!recipe && prior && prior !== id)
-                issue(file, 'NORMALIZED_BYPRODUCT_LINK_MISMATCH', '保留路線副產物身分已變更：' + product.name);
-            (candidate.byproductLinks ??= new Map()).set(key(product.name), id);
+            recordIdentity(product, id);
             found.push({ kind: 'item', id, qty: product.qty });
         }
         if (recipe && ingredientTotals(found) !== ingredientTotals(recipe.byproducts || []))
