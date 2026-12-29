@@ -696,7 +696,8 @@ function preparePublication(root, manifestRelative, options = {}) {
     const names = linkNames(root, registry.entries, records, manifest.entries);
     let linkIdentity;
     let vanillaSource;
-    const priorRecipeRefs = manifest.normalizedRecipeRefs ? publishedRecipeRefs(root) : new Map();
+    const priorByproducts = new Map();
+    const priorRecipeRefs = manifest.normalizedRecipeRefs ? publishedRecipeRefs(root, priorByproducts) : new Map();
     for (const entry of prepared) {
         const boundPreview = formalizePreview(entry.text, bindings);
         let text = applyTypeFields(boundPreview, types);
@@ -704,6 +705,7 @@ function preparePublication(root, manifestRelative, options = {}) {
             entry.sourceRecipeRefs = Object.hasOwn(manifest.normalizedRecipeRefs || {}, entry.targetPath)
                 ? manifest.normalizedRecipeRefs[entry.targetPath] : undefined;
             entry.priorSourceRecipeRefs = priorRecipeRefs.get(entry.targetPath);
+            entry.priorByproductLinks = priorByproducts.get(entry.targetPath);
         }
         if (entry.draftSource) text = text.replace(/^(\uFEFF?---\r?\n)([\s\S]*?)(^---(?:\r?\n|$))/m,
             (_, start, body, end) => start + body.replace(/^(?:preview_[a-z0-9_]+|publish_target):[^\r\n]*(?:\r?\n|$)/gm, '') + end);
@@ -1214,6 +1216,7 @@ function publishBIOBatch(root, manifestRelative, options = {}) {
             skipped: plan.skipped.map(value => value.identity), files: writes.map(({ entry, sha256 }) => ({ path: entry.targetPath, created: !entry.sourcePath,
                 sourceSHA256: entry.sourceSHA256 || null, reviewedCandidateSHA256: entry.candidateSHA256, candidateSHA256: sha256, written: false,
                 draftPath: entry.draftPath, previewSHA256: entry.previewSHA256, sourceRecipeRefs: entry.sourceRecipeRefs,
+                ...(entry.byproductLinks ? { byproductLinks: [...entry.byproductLinks] } : {}),
                 ...(entry.retiredRoutes.length ? { retiredRoutes: entry.retiredRoutes.map(row => ({ recipeId: row.recipeId, route: row.route,
                     preferred: row.preferred, preferredStages: row.preferredStages })) } : {}) })),
             unchanged: plan.entries.filter(entry => !entry.changed).map(entry => ({ path: entry.targetPath, draftPath: entry.draftPath,
