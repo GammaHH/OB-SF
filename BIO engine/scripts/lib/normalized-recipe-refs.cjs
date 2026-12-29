@@ -50,7 +50,7 @@ function stripRecipeSource(text) {
     return text.replace(/^[ \t]*<!-- obsf:source(?:-(?:recipe|machine))? [^\r\n]* -->[ \t]*(?:\r?\n|$)/gm, '');
 }
 
-function publishedRecipeRefs(root) {
+function publishedRecipeRefs(root, byproductLinks) {
     const refs = new Map();
     const directory = path.join(root, '開發資料/review/bio-publications');
     if (!fs.existsSync(directory)) return refs;
@@ -58,6 +58,8 @@ function publishedRecipeRefs(root) {
         const receipt = JSON.parse(fs.readFileSync(path.join(directory, name), 'utf8'));
         if (receipt.status !== 'COMPLETE') continue;
         for (const file of receipt.files || []) {
+            if (file.byproductLinks) byproductLinks?.set(file.path, new Map(file.byproductLinks));
+            else byproductLinks?.delete(file.path);
             if (file.sourceRecipeRefs) refs.set(file.path, file.sourceRecipeRefs);
             else if (file.retiredRoutes?.length) refs.delete(file.path);
         }

@@ -294,7 +294,7 @@ if (!results.length) {
 
 - [[OB-CLI]]：SCAN → PUBLISH 預演 → PUBLISH 正式寫入 → 驗收收據與 V4 → ARCHIVE 預演 → 正式封存。
 - `--write` 才會正式寫入／封存；Parser 與 Generator 不寫正式 BIO。來源、Preview 或正式依賴變更後須重掃。
-- [[BIO盤點]] 同時輸出正式身分盤點與 Preferred 稽核。OB-CLI 的 `audit-preferred` 可額外掃描 Preview，僅產出報告。[[BIO套用更新]] 從既有候選批次複製 SCAN／發布指令，另有舊版單筆套用入口。
+- [[BIO盤點]] 同時輸出正式身分盤點與 Preferred 稽核。OB-CLI 的 `audit-preferred` 可額外掃描 Preview，僅產出報告。[[BIO套用更新]] 從既有候選批次複製 SCAN／發布指令，舊版單筆候選僅可檢視。缺少配方鎖的批次須重新產生。
 - RELOAD 與完整循環路徑診斷已由使用者回報驗收；本輪 Slimefun／通用化變更仍待測試與實測。
 
 - Preferred 稽核指令，或是執行模板 BIO盤點

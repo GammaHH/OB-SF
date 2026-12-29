@@ -161,11 +161,45 @@ function reviewCandidates(plan, mapping, onIssue) {
         const id = nodes.get(target).identity, paths = ids.get(key(id));
         if (paths.size < 2 || repeated.has(file + '\0' + key(id))) return;
         repeated.add(file + '\0' + key(id));
-        issue(file, 'DUPLICATE_ID', '材料或設備 ID 對應多份 BIO：' + id, [file, ...paths]);
+        issue(file, 'DUPLICATE_ID', '材料、設備或副產物 ID 對應多份 BIO：' + id, [file, ...paths]);
     }
     function identityOf(name) {
         const metadata = nodes.get(resolve(name))?.metadata;
         return !metadata || reader.identityConflict(metadata) ? null : canonicalIdentity(metadata);
+    }
+    function reviewByproducts(file, candidate, route, recipe) {
+        const products = route.byproducts || [];
+        if (!products.length && !recipe?.byproducts?.length) return;
+        const found = [];
+        function recordIdentity(product, id) {
+            const prior = candidate.priorByproductLinks?.get(key(product.name));
+            if (!recipe && prior && prior !== id)
+                issue(file, 'NORMALIZED_BYPRODUCT_LINK_MISMATCH', '保留路線副產物身分已變更：' + product.name);
+            if (id) (candidate.byproductLinks ??= new Map()).set(key(product.name), id);
+        }
+        for (const product of products) {
+            const target = resolve(product.name);
+            if (product.rawId) {
+                const id = target ? identityOf(product.name) : product.name;
+                const paths = ids.get(key(id));
+                if (paths?.size > 1) requireUnique(file, paths.values().next().value);
+                if (!target && claims(product.name)?.size > 1)
+                    issue(file, 'AMBIGUOUS_BYPRODUCT', '副產物 ID 對應多份 BIO：' + product.name);
+                if (!qualified(product.name)) recordIdentity(product, target ? id : null);
+                found.push({ kind: 'item', id, qty: product.qty });
+                continue;
+            }
+            if (!target || (product.name.includes('/') && key(target) !== key(product.name))) {
+                issue(file, 'UNRESOLVED_BYPRODUCT', '副產物連結未對應唯一 BIO：' + product.name);
+                return;
+            }
+            requireUnique(file, target);
+            const id = identityOf(product.name);
+            recordIdentity(product, id);
+            found.push({ kind: 'item', id, qty: product.qty });
+        }
+        if (recipe && ingredientTotals(found) !== ingredientTotals(recipe.byproducts || []))
+            issue(file, 'NORMALIZED_BYPRODUCT_LINK_MISMATCH', '副產物連結的 BIO 身分或數量與來源配方不符：' + recipe.recipeId);
     }
     function matchesSource(route, ingredients) {
         const linked = route.ingredients.map(ingredient => ingredient.choices?.length ? ingredient.choices : [ingredient]);
@@ -184,6 +218,9 @@ function reviewCandidates(plan, mapping, onIssue) {
     const requiredMachines = new Set(), parsedNodes = new Map();
     function materialChoices(ingredient, file, metadata) {
         if (!ingredient.excludeSelf) return ingredient.choices?.length ? ingredient.choices : [ingredient];
+        const candidate = nodes.get(file)?.candidate;
+        if (candidate?.recipeLock && !candidate.draftSource && ingredient.choices?.length)
+            return ingredient.choices.filter(choice => resolve(choice.name) !== file);
         const group = reader.inferExceptSelfGroupId(metadata);
         const collectionNode = nodes.get(group && resolve(group));
         const members = collectionNode && explicitRoutes(collectionNode.text, collectionNode.metadata).recipes
@@ -299,6 +336,10 @@ function reviewCandidates(plan, mapping, onIssue) {
                             matchesSource(route, group[0].ingredients.map((ingredient, index) => index !== proof.index ? ingredient
                                 : { kind: 'alternatives', qty: proof.qty, alternatives: proof.members.map(id => ({ kind: 'item', id, qty: 1 })) }));
                         if (!correct) issue(file, 'NORMALIZED_TAG_GROUP_MISMATCH', 'Tag 成員、投入數量或來源配方不符：' + route.sourceRecipeIds[0]);
+                    }
+                    for (const route of parsed.recipes) {
+                        const sourceRecipe = route.provider === provider.heading ? activeRecipes.get(route.sourceRecipeId) : undefined;
+                        reviewByproducts(file, candidate, route, sourceRecipe);
                     }
                     const manualExternal = !byId.size && routes.some(route =>
                         route.external && route.sourceText?.startsWith('外部取得：') && !priorRoutes.has(route.key));

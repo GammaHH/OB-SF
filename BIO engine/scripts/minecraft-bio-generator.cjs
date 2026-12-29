@@ -514,7 +514,11 @@ function refreshBatch(rawTargets) {
     };
     const updates = batch.selected.map(file => {
         const plan = planVanillaIncrementalUpdate(file.text, rendered.get(file.entry.identity), { resolveName, migrateOutput: true });
-        return { ...file, refreshed: plan.candidate, diagnostics: plan.diagnostics };
+        const original = file.entry.sourcePath ? fs.readFileSync(safeVaultPath(file.entry.sourcePath), "utf8") : null;
+        const generated = rendered.get(file.entry.identity);
+        const modelText = original === null ? generated :
+            planVanillaIncrementalUpdate(original, generated, { resolveName, migrateOutput: true }).candidate;
+        return { ...file, modelText, refreshed: plan.candidate, diagnostics: plan.diagnostics };
     });
     const additions = newCollections.map(({ kind, key, model, filename }) => {
         const content = vanilla.bio.renderTagBIOPreview(model, renderOptions);
@@ -773,6 +777,7 @@ function preview(rawTargets) {
             records.push({ identity: model.itemId, kind: "item", sourcePath,
                 targetPath: sourcePath || "MC-物品資料庫/" + entry.filename.replace(/\.preview(?=--|\.md$)/i, ""),
                 previewFilename: update?.previewFilename || entry.filename,
+                modelText: update?.previewMarkdown || renderedPreviews[index],
                 baselineSemantic: previewSemanticHash(update?.previewMarkdown || renderedPreviews[index]),
                 baselineWithoutPreferred: previewSemanticHash(update?.previewMarkdown || renderedPreviews[index], { ignorePreferred: true }),
                 linkFilenames: [entry.filename, ...(update?.previewFilename ? [update.previewFilename] : [])],

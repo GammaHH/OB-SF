@@ -989,7 +989,7 @@ test('Vanilla previews share the stale decision gate without being expired by un
     const initial = { 'minecraft:stick': target(), 'minecraft:piston': choice('recipe-1') };
     f.write(folder + '/木棒.preview.md', stick);
     save(initial);
-    f.write(manifest, JSON.stringify(publicationManifest(f.root, path.join(f.root, folder), [{ identity: 'minecraft:stick', kind: 'item',
+    f.write(manifest, JSON.stringify(publicationManifest(f.root, path.join(f.root, folder), [{ identity: 'minecraft:stick', kind: 'item', modelText: stick,
         targetPath: 'MC-物品資料庫/木棒.md', previewFilename: '木棒.preview.md', linkFilenames: ['木棒.preview.md'], status: 'NEW', baselineSemantic: previewSemanticHash(stick) }])));
     const scan = () => scanPublication(f.root, manifest);
     assert.equal(scan().status, 'READY');
@@ -1207,4 +1207,391 @@ test('keeping an old version, publishing and reopening does not get stuck or cha
     const again = generate('again');
     assert.deepEqual(shape(f.read(again.previews[0])), shape(formal));
     assert.equal(f.read(TARGET), formal);
+});
+
+const byproduct = (id, qty) => ({ kind: 'item', id, qty });
+const ironBonus = byproduct('minecraft:iron_ingot', 2);
+const goldBonus = byproduct('minecraft:gold_ingot', 5);
+const plateBonus = byproduct('slimefun:PLATE', 1);
+const bonusRecipe = (byproducts, id = 'recipe-a') => ({
+    ...recipe(id, 4), ingredients: [byproduct('minecraft:copper_ingot', 4)], byproducts
+});
+
+function rejectBonus(f, batch, expected) {
+    const scan = f.accept(batch);
+    assert.equal(scan.status, 'BLOCKED', JSON.stringify(scan.diagnostics));
+    const problem = scan.diagnostics.find(d => d.code === expected);
+    assert.ok(problem, JSON.stringify(codes(scan)));
+    assert.ok(!problem.approvalKey);
+    assert.throws(() => publishBIOBatch(f.root, batch.manifest, { central: true, write: true }));
+    assert.equal(f.exists(TARGET), false);
+}
+
+const platePath = 'SF-Test/鐵板.md';
+const bonusMismatch = 'NORMALIZED_BYPRODUCT_LINK_MISMATCH';
+const bonusMissing = 'UNRESOLVED_BYPRODUCT';
+for (const [label, products, change, expected = bonusMismatch] of [
+    ['replace', [ironBonus], v => v.f.write(v.paths.iron, v.ingot('stone'))],
+    ['swap quantities', [ironBonus, goldBonus], v => {
+        v.f.write(v.paths.iron, v.ingot('gold'));
+        v.f.write(v.paths.gold, v.ingot('iron'));
+    }],
+    ['equal quantities', [ironBonus, {...goldBonus, qty:2}], v => v.f.write(v.paths.gold, v.ingot('stone'))],
+    ['deleted', [ironBonus], v => fs.unlinkSync(path.join(v.f.root, v.paths.iron)), bonusMissing],
+    ['replace SF', [plateBonus], v => v.f.write(platePath, v.page('sf-item', 'id: OTHER'))],
+    ['duplicate MC', [ironBonus], v => v.f.write('MC-物品資料庫/重複.md', v.ingot('iron')), 'PREFLIGHT_BLOCKED'],
+    ...['PLATE','slimefun:PLATE'].map(id => ['duplicate ' + id, [plateBonus],
+        v => v.f.write('SF-Test/重複.md', v.page('sf-item', 'id: ' + id)), 'DUPLICATE_ID'])
+]) test('NORM-BYP1 ' + label, t => {
+    const v = linkedFixture(t, [bonusRecipe(products)]);
+    const batch = v.batch();
+    change(v);
+    rejectBonus(v.f, batch, expected);
+});
+
+test('NORM-BYP1 non-preferred route', t => {
+    const v = linkedFixture(t, [bonusRecipe([]), bonusRecipe([ironBonus], 'recipe-b')]);
+    const batch = v.batch();
+    v.f.write(v.paths.iron, v.ingot('stone'));
+    rejectBonus(v.f, batch, bonusMismatch);
+});
+
+for (const [label, edit] of [
+    ['quantity', text => text.replace(/(\[byproduct::.*qty:: )2/, (_, prefix) => prefix + '9')],
+    ['remove', text => text.replace(/^.*\[byproduct::.*\n/m, '')],
+    ['output', text => text.replace('[output:: 8]', '[output:: 9]')]
+]) test('NORM-BYP1 preview ' + label, t => {
+    const v = linkedFixture(t, [bonusRecipe([ironBonus])]);
+    const batch = v.batch(), file = batch.previews[0], text = v.f.read(file);
+    assert.notEqual(edit(text), text);
+    v.f.write(file, edit(text));
+    rejectBonus(v.f, batch, 'PREFLIGHT_BLOCKED');
+});
+
+for (const [label, products] of [
+    ['unchanged', [ironBonus, goldBonus]],
+    ['same item twice', [ironBonus, {...ironBonus, qty:3}]],
+    ['short SF', [plateBonus]], ['full SF', [plateBonus]]
+]) test('NORM-BYP1 V4 ' + label, t => {
+    const v = linkedFixture(t, [bonusRecipe(products)]);
+    if (label === 'full SF') v.f.write(platePath, v.page('sf-item', 'id: slimefun:PLATE'));
+    const batch = v.batch();
+    const [preview] = routesIn(v.f.read(batch.previews[0]));
+    v.f.publish(batch);
+    const sourceRecipeRefs = receipts(v.f).at(-1).files.find(file => file.path === TARGET).sourceRecipeRefs;
+    const [route] = reader.parseBIO(v.f.read(TARGET), {sourceRecipeRefs}).recipes;
+    assert.equal(route.sourceRecipeId, 'recipe-a');
+    assert.deepEqual(route.byproducts, preview.byproducts);
+    assert.deepEqual(route.byproducts.map(p => p.qty), products.map(p => p.qty));
+});
+
+test('NORM-BYP1 reordered prior BIO keeps the existing route during approved update', t => {
+    const first = bonusRecipe([ironBonus, goldBonus]);
+    const {f, batch} = linkedFixture(t, [first]);
+    f.publish(batch());
+    const text = f.read(TARGET), rows = text.match(/^\t- \[byproduct[^\n]*\n/gm);
+    assert.equal(rows.length, 2);
+    f.write(TARGET, text.replace(rows.join(''), () => rows[1] + rows[0]));
+    loseReceipts(f);
+    const registry = normalizedSource(source(first, {...recipe('recipe-c', 1), ingredients: [byproduct('minecraft:copper_ingot', 1)]}));
+    f.decisions(decide(registry));
+    f.publish(f.generate(registry, 'reordered'));
+    const routes = routesIn(f.read(TARGET));
+    assert.equal(routes.length, 2);
+    assert.deepEqual(routes.find(r => r.preferred).byproducts.map(p => p.qty), [5,2]);
+});
+
+for (const replaced of [false,true]) test('NORM-BYP1 Tag group ' + (replaced ? 'replaced' : 'unchanged'), t => {
+    const f = leafFixture(t), page = id => '---\ntype: mc-item\nid: ' + id.toUpperCase() + '\nminecraft_id: minecraft:' + id +
+        '\n---\n# 合成/取得\n### 外部取得\n<!-- preferred -->\n- 採集：測試。\n';
+    f.write('MC-物品資料庫/金錠.md', page('gold_ingot'));
+    const raw = f.leaves('leaf-', 16);
+    const rows = raw.items[0].recipes.map(value => ({...value, byproducts:[goldBonus]}));
+    const registry = normalizedSource({...source(...rows), minecraftVersion:'1.21.11'});
+    f.decisions(decide(registry, {recipeId:'leaf-oak'}));
+    const batch = f.generate(registry, 'leaves', {recipeId:'leaf-oak'});
+    const [route] = routesIn(f.read(batch.previews[0]));
+    assert.ok(route.ingredients.some(value => value.choices?.length === 3));
+    assert.equal(route.byproducts[0].qty, 5);
+    if (replaced) {
+        f.write('MC-物品資料庫/金錠.md', page('stone'));
+        rejectBonus(f, batch, bonusMismatch);
+    } else {
+        f.publish(batch);
+        assert.equal(routesIn(f.read(TARGET))[0].byproducts[0].qty, 5);
+    }
+});
+
+test('NORM-BYP1 page replacement after READY is refused on write', t => {
+    const v = linkedFixture(t, [bonusRecipe([ironBonus])]), batch = v.batch();
+    assert.equal(v.f.accept(batch).status, 'READY');
+    v.f.write(v.paths.iron, v.ingot('stone'));
+    assert.throws(() => publishBIOBatch(v.f.root, batch.manifest, {central:true, write:true}));
+    assert.equal(v.f.exists(TARGET), false);
+    rejectBonus(v.f, batch, bonusMismatch);
+});
+
+test('NORM-BYP1 canonical raw ID survives without a page', t => {
+    const v = linkedFixture(t, [bonusRecipe([byproduct('minecraft:diamond', 1)])]);
+    const batch = v.batch();
+    v.f.publish(batch);
+    assert.equal(routesIn(v.f.read(TARGET))[0].byproducts[0].name, 'minecraft:diamond');
+});
+
+test('NORM-BYP1 deleted path cannot be replaced by a page claiming the old path as an alias', t => {
+    const v = linkedFixture(t, [bonusRecipe([ironBonus])]);
+    const batch = v.batch();
+    fs.unlinkSync(path.join(v.f.root, v.paths.iron));
+    v.f.write('MC-物品資料庫/改名.md', v.ingot('iron').replace('type: mc-item',
+        'type: mc-item\naliases:\n  - MC-物品資料庫/鐵錠'));
+    rejectBonus(v.f, batch, bonusMissing);
+});
+
+for (const [label, extra] of [
+    ['machine', {sourceType:'BENCH', machine:undefined, machineId:'slimefun:BENCH'}],
+    ['chance', {chance:{numerator:1, denominator:4}}]
+]) test('NORM-BYP1 ' + label + ' byproduct replacement', t => {
+    const v = linkedFixture(t, [{...bonusRecipe([ironBonus]), ...extra}]);
+    const batch = v.batch();
+    assert.equal(v.f.accept(batch).status, 'READY');
+    v.f.write(v.paths.iron, v.ingot('stone'));
+    rejectBonus(v.f, batch, bonusMismatch);
+});
+
+for (const [label, change, issue, early] of [
+    ['unchanged', () => {}],
+    ['replaced', v => v.f.write(v.paths.iron, v.ingot('stone')), bonusMismatch],
+    ['replaced before regeneration', v => v.f.write(v.paths.iron, v.ingot('stone')), bonusMismatch, true],
+    ['deleted', v => fs.unlinkSync(path.join(v.f.root, v.paths.iron)), bonusMissing],
+    ['deleted before regeneration', v => fs.unlinkSync(path.join(v.f.root, v.paths.iron)), bonusMissing, true],
+    ['duplicate', v => v.f.write('SF-Test/重複.md', v.page('sf-item','id: slimefun:PLATE')), 'DUPLICATE_ID']
+]) test('NORM-BYP1 retained route ' + label, t => {
+    const v = linkedFixture(t, [bonusRecipe([ironBonus, plateBonus])]);
+    const { f } = v;
+    f.publish(v.batch());
+    const original = f.read(TARGET);
+    const next = normalizedSource(source(bonusRecipe([goldBonus])));
+    f.decisions(decide(next));
+    if (early) change(v);
+    const batch = f.generate(next, 'updated');
+    if (!early) change(v);
+    if (!issue) {
+        f.publish(batch);
+        const routes = routesIn(f.read(TARGET));
+        assert.equal(routes.length, 2);
+        assert.deepEqual(routes.find(r => r.preferred).byproducts.map(b => b.qty), [2,1]);
+        return;
+    }
+    const result = f.accept(batch);
+    assert.equal(result.status, 'BLOCKED', JSON.stringify(result.diagnostics));
+    assert.ok(codes(result).includes(issue), JSON.stringify(codes(result)));
+    assert.throws(() => publishBIOBatch(f.root,batch.manifest,{central:true,write:true}));
+    assert.equal(f.read(TARGET),original);
+});
+
+test('NORM-BYP1 retained retired recipe still requires its byproduct', t => {
+    const v = linkedFixture(t, [bonusRecipe([]), bonusRecipe([goldBonus], 'recipe-b')]);
+    const { f } = v;
+    f.publish(v.batch());
+    const next = normalizedSource(source(bonusRecipe([]), {...bonusRecipe([], 'recipe-c'), output:3}));
+    f.decisions(decide(next));
+    const batch = f.generate(next, 'retired');
+    fs.unlinkSync(path.join(f.root,v.paths.gold));
+    rejectExistingBonus(f, batch, bonusMissing);
+});
+
+test('NORM-BYP1 canonical raw ID rejects duplicate claims', t => {
+    const v = linkedFixture(t, [bonusRecipe([byproduct('minecraft:diamond', 1)])]);
+    const batch = v.batch();
+    for (const name of ['鑽石','寶石'])
+        v.f.write('SF-Test/' + name + '.md', v.page('mc-item', 'id: DIAMOND\nminecraft_id: minecraft:diamond'));
+    rejectBonus(v.f, batch, 'DUPLICATE_ID');
+});
+
+for (const replaced of [false, true]) test('NORM-BYP1 short ID update ' + (replaced ? 'replaced' : 'unchanged'), t => {
+    const first = bonusRecipe([goldBonus]);
+    const v = linkedFixture(t, [first]);
+    const { f } = v;
+    f.publish(v.batch());
+    const original = f.read(TARGET).replace('[[MC-物品資料庫/金錠|金錠]]', 'GOLD_INGOT');
+    assert.match(original, /\[byproduct:: GOLD_INGOT\]/);
+    f.write(TARGET, original);
+    loseReceipts(f);
+    const next = normalizedSource(source(first, {...bonusRecipe([], 'recipe-b'), output:2}));
+    f.decisions(decide(next));
+    const batch = f.generate(next, 'short');
+    if (!replaced) {
+        f.publish(batch);
+        const routes = routesIn(f.read(TARGET));
+        assert.equal(routes.length, 2);
+        assert.equal(routes.find(route => route.preferred).byproducts[0].name, 'GOLD_INGOT');
+        return;
+    }
+    v.f.write(v.paths.gold, v.ingot('stone'));
+    const result = f.accept(batch);
+    assert.equal(result.status, 'BLOCKED');
+    assert.ok(codes(result).includes(bonusMismatch));
+    assert.throws(() => publishBIOBatch(f.root,batch.manifest,{central:true,write:true}));
+    assert.equal(f.read(TARGET),original);
+});
+
+test('NORM-BYP1 retained byproduct survives an intervening update', t => {
+    const first = bonusRecipe([]);
+    const v = linkedFixture(t, [first, bonusRecipe([goldBonus], 'recipe-b')]);
+    const { f } = v;
+    f.publish(v.batch());
+    const extra = {...bonusRecipe([], 'recipe-c'), output:3};
+    const mid = normalizedSource(source(first, extra));
+    f.decisions(decide(mid));
+    f.publish(f.generate(mid, 'mid'));
+    const original = f.read(TARGET);
+    const next = normalizedSource(source(first, extra, {...bonusRecipe([], 'recipe-d'), output:6}));
+    f.decisions(decide(next));
+    const batch = f.generate(next, 'last');
+    f.write(v.paths.gold, v.ingot('stone'));
+    const result = f.accept(batch);
+    assert.equal(result.status, 'BLOCKED');
+    assert.ok(codes(result).includes(bonusMismatch));
+    assert.throws(() => publishBIOBatch(f.root,batch.manifest,{central:true,write:true}));
+    assert.equal(f.read(TARGET),original);
+});
+
+test('NORM-BYP1 only completed receipts carry forward current link evidence', t => {
+    const f = fixture(t);
+    const {publishedRecipeRefs} = require('../../BIO engine/scripts/lib/normalized-recipe-refs.cjs');
+    const record = (name, status, byproductLinks) => f.write('開發資料/review/bio-publications/' + name + '.json',
+        JSON.stringify({status,files:[{path:TARGET, byproductLinks}]}));
+    const links = new Map();
+    record('a', 'COMPLETE', [['plate','slimefun:PLATE']]);
+    record('b', 'WRITING', [['plate','slimefun:OTHER']]);
+    publishedRecipeRefs(f.root,links);
+    assert.equal(links.get(TARGET).get('plate'), 'slimefun:PLATE');
+    record('c', 'COMPLETE');
+    publishedRecipeRefs(f.root,links);
+    assert.equal(links.has(TARGET), false);
+});
+
+function publishedRoutes(f) {
+    const { sourceRecipeRefs } = receipts(f).at(-1).files.find(file => file.path === TARGET);
+    const parsed = reader.parseBIO(f.read(TARGET), { sourceRecipeRefs });
+    assert.deepEqual(parsed.diagnostics, []);
+    return parsed.recipes;
+}
+
+function rejectExistingBonus(f, batch, expected) {
+    const original = f.read(TARGET);
+    const snapshot = () => f.exists('開發資料/review/bio-publications') ? receipts(f) : [];
+    const before = snapshot();
+    const scan = f.accept(batch);
+    assert.equal(scan.status, 'BLOCKED', JSON.stringify(scan.diagnostics));
+    const problem = scan.diagnostics.find(d => d.code === expected);
+    assert.ok(problem && !problem.approvalKey, JSON.stringify(scan.diagnostics));
+    assert.throws(() => publishBIOBatch(f.root, batch.manifest, { central: true, write: true }));
+    assert.equal(f.read(TARGET), original);
+    assert.deepEqual(snapshot(), before);
+}
+
+for (const quantities of [[2, 3], [4, 1, 2]]) test('GPA3 repeated raw outputs preserve quantities ' + quantities, t => {
+    const products = quantities.map(qty => byproduct('minecraft:diamond', qty));
+    products.splice(1, 0, byproduct('minecraft:emerald', 6));
+    const { f, batch } = linkedFixture(t, [bonusRecipe(products)]);
+    const draft = batch();
+    const check = route => assert.deepEqual(route.byproducts.map(p => [p.rawId, p.name, p.qty]),
+        products.map(p => [true, p.id, p.qty]));
+    check(routesIn(f.read(draft.previews[0]))[0]);
+    f.publish(draft);
+    check(publishedRoutes(f)[0]);
+});
+
+test('GPA3 repeated raw outputs reject conflicting identity claims', t => {
+    const id = 'minecraft:diamond';
+    const { f, batch, page } = linkedFixture(t, [bonusRecipe([2, 3].map(qty => byproduct(id, qty)))]);
+    const draft = batch();
+    for (const file of ['甲', '乙'])
+        f.write('SF-Test/' + file + '.md', page('mc-item', 'id: DIAMOND\nminecraft_id: ' + id));
+    rejectBonus(f, draft, 'DUPLICATE_ID');
+});
+
+test('GPA3 raw output redistribution cannot override the approved Preview', t => {
+    const products = [2, 3].map(qty => byproduct('minecraft:diamond', qty));
+    const { f, batch } = linkedFixture(t, [bonusRecipe(products)]);
+    const draft = batch(), file = draft.previews[0];
+    const altered = f.read(file).replace(/(\[byproduct::.*qty:: )(\d+)/g,
+        (_, prefix, qty) => prefix + (Number(qty) + (Number(qty) === products[0].qty ? -1 : 1)));
+    assert.deepEqual(routesIn(altered)[0].byproducts.map(p => p.qty), [1, 4]);
+    f.write(file, altered);
+    rejectBonus(f, draft, 'PREFLIGHT_BLOCKED');
+});
+
+for (const ambiguous of [false, true]) test('GPA3 retained short output ' + (ambiguous ? 'ambiguous' : 'unique'), t => {
+    const first = bonusRecipe([]);
+    const retired = { ...bonusRecipe([goldBonus], 'previous'), output: 2 };
+    const { f, batch, page, paths, ingot } = linkedFixture(t, [first, retired]);
+    f.publish(batch());
+    const short = goldBonus.id.split(':')[1].toUpperCase();
+    const text = f.read(TARGET).replace('[[MC-物品資料庫/金錠|金錠]]', short);
+    assert.notEqual(text, f.read(TARGET));
+    f.write(TARGET, text);
+    loseReceipts(f);
+    const next = normalizedSource(source(first, { ...bonusRecipe([], 'additional'), output: 5 }));
+    f.decisions(decide(next));
+    const draft = f.generate(next, 'retain');
+    const check = routes => {
+        assert.equal(routes.length, 3);
+        const route = routes.find(r => r.output === retired.output);
+        assert.deepEqual(route.byproducts.map(p => [p.name, p.qty]), [[short, goldBonus.qty]]);
+    };
+    check(routesIn(f.read(draft.previews[0])));
+    if (ambiguous) {
+        f.write('SF-Test/同名.md', page('sf-item', 'id: ' + short));
+        rejectExistingBonus(f, draft, 'AMBIGUOUS_BYPRODUCT');
+    } else {
+        f.publish(draft);
+        check(publishedRoutes(f));
+        const latest = normalizedSource(source(...next.items[0].recipes, { ...bonusRecipe([], 'later'), output: 7 }));
+        f.decisions(decide(latest));
+        const update = f.generate(latest, 'recheck');
+        assert.equal(f.accept(update).status, 'READY');
+        f.write(paths.gold, ingot('stone'));
+        f.write('SF-Test/同名.md', page('sf-item', 'id: ' + short));
+        rejectExistingBonus(f, update, bonusMismatch);
+    }
+});
+
+for (const replace of [false, true]) test('GPA3 provider-local recipe identity ' + (replace ? 'changed' : 'unchanged'), t => {
+    const first = bonusRecipe([goldBonus]);
+    const { f, batch, paths, ingot } = linkedFixture(t, [first]);
+    const provider = { id: 'secondary', heading: 'Secondary' };
+    f.write('Recipe Mapping Draft.md', mapping
+        .replace('<!-- obsf:formal-bio-roots:end -->', '| SF-Second | true | true |\n$&')
+        .replace('<!-- obsf:provider-headings:end -->', '| SF-Second | ' + provider.id + ' | ' + provider.heading + ' | true |\n$&')
+        + '| ' + provider.heading + ' | 無/手動 | 常規 | true |\n');
+    f.publish(batch());
+    const [previous] = publishedRoutes(f);
+    const second = { ...bonusRecipe([ironBonus], first.recipeId), output: 3 };
+    const next = normalizedSource({ ...source(second), provider_id: provider.id });
+    const choice = { provider_id: provider.id, recipeId: second.recipeId };
+    f.decisions(decide(next, choice));
+    const draft = f.generate(next, 'another', choice);
+    const check = routes => {
+        assert.equal(routes.length, 2);
+        assert.notEqual(previous.provider, provider.heading);
+        for (const [heading, recipe] of [[previous.provider, first], [provider.heading, second]]) {
+            const route = routes.find(r => r.provider === heading);
+            assert.equal(route.sourceRecipeId, recipe.recipeId);
+            assert.equal(route.output, recipe.output);
+            const expectedPath = heading === previous.provider ? paths.gold : paths.iron;
+            assert.deepEqual(route.byproducts.map(p => [p.name, p.qty]),
+                recipe.byproducts.map(p => [expectedPath.slice(0, -3), p.qty]));
+        }
+    };
+    const refs = JSON.parse(f.read(draft.manifest)).normalizedRecipeRefs[TARGET];
+    check(reader.parseBIO(f.read(draft.previews[0]), { sourceRecipeRefs: refs }).recipes);
+    if (replace) {
+        f.write(paths.gold, ingot('stone'));
+        rejectExistingBonus(f, draft, bonusMismatch);
+    } else {
+        f.publish(draft);
+        check(publishedRoutes(f));
+    }
 });

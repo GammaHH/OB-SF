@@ -569,7 +569,7 @@ Normalized Registry 保留 Minecraft ID，不在 parser 階段套用中文。Gen
 
 ### Templater 正式套用既有 BIO 更新
 
-以 `preview <target> --update-existing` 產生更新預覽。審查完成後，在更新 Preview 移除阻擋標籤，再走集中 SCAN → PUBLISH。舊版 Templater 的 `MC-BIO套用更新` 只接受雜湊一致且已清除阻擋標籤的正式候選。可用 Templater 開啟原有候選檢視。
+以 `preview <target> --update-existing` 產生更新預覽。審查完成後，在更新 Preview 移除阻擋標籤，再走集中 SCAN → PUBLISH。舊版 Templater 僅可檢視。沒有 recipeLock 的舊批次或原版來源、集合設定已變更時，須重新產生 Preview。
 
 更新模式有兩個獨立輸出接口：`updates/*.update-preview.md` 保留原圖片／人工內容並連到同批 Preview，供測試 V4 與新排版；`formal-candidates/*.formal-candidate.md` 使用正式連結，是唯一可套用的內容。即使正式候選沒有變動，也可產生測試更新預覽。Manifest 的 previewFilename／previewSHA256 與 candidateFilename／candidateSHA256 分開記錄，預覽不能冒充正式候選。
 
@@ -581,7 +581,7 @@ Normalized Registry 保留 Minecraft ID，不在 parser 階段套用中文。Gen
 
 Git 還原點建立成功後，再透過 `app.vault.process` 二次驗證原文並寫入；寫後驗證內容雜湊。成功時顯示 ref，並在 `BIO-相關介面/BIO-輸出報告/BIO Apply-<timestamp>.json` 記錄來源、原檔 hash、候選 hash 與 checkpoint。原檔被其他插件修改時不自動重試或回滾。需要復原時，以報告中的 ref 和 sourcePath 執行 `git restore --source <ref> --worktree -- <sourcePath>`，只復原該份 BIO。
 
-舊版 Templater 入口僅支援既有 Minecraft Item BIO。Templater Script folder 維持 `BIO engine`。套用後可重新執行 MC-BIO盤點。
+更新既有 BIO 時，單獨增減一條路線要人工確認。多條增減、替換、身分或數量不符會阻擋發布。新增 BIO 不允許手改路線。
 
 ### 盤點使用方式
 

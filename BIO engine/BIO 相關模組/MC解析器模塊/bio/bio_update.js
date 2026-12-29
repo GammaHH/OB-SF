@@ -14,6 +14,17 @@ function stable(value) {
     return value;
 }
 
+function outputVariant(route) {
+    const labels = reader.recipeVariantLabels(route);
+    return stable({ components: route.components, ...(labels.length ? { variantNotes: labels } : {}) });
+}
+
+function publicationOutputVariant(route) {
+    const attributes = (route.notes || []).filter(note =>
+        /^(?:(?:效果補充資訊|材料角色|繼承輸入物品 Components)[:：]|可以存入物品$)/.test(note));
+    return { ...outputVariant(route), attributes };
+}
+
 function routeKeys(route, resolveName) {
     const name = value => resolveName?.(value) || value;
     const materials = route.ingredients.map(ingredient => ({
@@ -23,11 +34,10 @@ function routeKeys(route, resolveName) {
             .sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)))
     })).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
     const base = { machine: name(route.machine), materials: materials.map(({ qty, ...rest }) => rest) };
-    const variants = (route.notes || []).filter(note => /^(?:效果：|成品資訊（)/.test(note));
     return {
         base: JSON.stringify(stable(base)),
         exact: JSON.stringify(stable({ machine: base.machine, materials, output: route.output,
-            components: route.components, ...reader.routeOutputSemantics(route, resolveName), ...(variants.length ? { variantNotes: variants } : {}) })),
+            ...outputVariant(route), ...reader.routeOutputSemantics(route, resolveName) })),
         notes: JSON.stringify(stable(route.notes || []))
     };
 }
@@ -39,8 +49,7 @@ function routeIsLegalSpecialization(existing, incoming, options = {}) {
     const name = value => options.resolveName?.(value) || value;
     if (name(existing.machine) !== name(incoming.machine) || Number(existing.output) !== Number(incoming.output) ||
         existing.ingredients.length !== incoming.ingredients.length) return false;
-    const variants = route => JSON.stringify(stable({ components: route.components, ...reader.routeOutputSemantics(route, options.resolveName),
-        notes: (route.notes || []).filter(note => /^(?:效果：|成品資訊（)/.test(note)) }));
+    const variants = route => JSON.stringify({ ...outputVariant(route), ...reader.routeOutputSemantics(route, options.resolveName) });
     if (variants(existing) !== variants(incoming)) return false;
     const members = ingredient => {
         if (ingredient.excludeSelf) return null; 
@@ -608,5 +617,5 @@ function refreshVanillaRecipeBlocks(original, generated, options) {
     return planVanillaIncrementalUpdate(original, generated, options).candidate;
 }
 
-module.exports = { planBIOUpdate, planVanillaIncrementalUpdate, metadataIsAdditive, BIO_UPDATE_MERGE_VERSION, routeKeys,
+module.exports = { planBIOUpdate, planVanillaIncrementalUpdate, metadataIsAdditive, BIO_UPDATE_MERGE_VERSION, publicationOutputVariant, routeKeys,
     routeIsLegalSpecialization, extractLegacyRecipeReviews, refreshVanillaRecipeBlocks };
