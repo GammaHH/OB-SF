@@ -68,3 +68,47 @@ test('V5.5 no fixed conversion for callbacks, conditional delays, uncertain capa
     assert.deepEqual(bioMetrics([{metrics:{progressTicks:4,batchJ:9,cycleMCTicks:60}}]),{tick:unknown,energy:unknown});
     assert.deepEqual(bioCapacity({capacity:123,effective:null,settingsOrigin:'ISOLATED_FIRST_START'}),unknown);
 });
+
+test('HH enhanced autocrafter applies full load to selected and selection-exception routes only',()=>{
+    const api=require('../../BIO engine/SF5-MET/contract.cjs');
+    const {db,cases}=require('./autocraft-fixture.json');
+    const expected={tick:{qty:10},energy:{qty:-32}};
+    const unknown={tick:{state:'UNKNOWN'},energy:{state:'UNKNOWN'}};
+    assert.deepEqual(cases.map(c=>c.id),['minecraft:enchanted_golden_apple','slimefun:CLOTH','slimefun:ELECTRIC_FURNACE']);
+    assert.equal(Object.keys(require('../../BIO engine/SF5-MET/autocraft/approved.json')).length,210);
+    for(const {id,recipe} of cases){
+        const row=api.normalize(id,recipe,db.machines,db);
+        assert.deepEqual(bioMetrics([row],db),expected);
+        assert.equal(row.gate,'HOLD');
+        assert.equal(row.metrics.batchJ,16);
+        assert.equal(row.metrics.successfulInvocation,true);
+        assert.equal(row.outputs[0].qty,recipe.output);
+        assert.match(api.bioSummary(row,db.machines[row.machineId],db),/滿載連續生產/);
+        for(const mutate of [
+            r=>r.recipeId='recipe-unreviewed',
+            r=>r.source.commit='other',
+            r=>r.outputs[0].qty++,
+            r=>r.metrics.batchJ=32,
+            r=>r.metrics.cycleTicks=2,
+            r=>r.metrics.condition='custom',
+            r=>r.metrics.delayMCTicks=20,
+            r=>r.metrics.successfulInvocation=false,
+            r=>r.model='DIRECT_CORE',
+            r=>r.gate='READY',
+            (r,d)=>d.config='other',
+            (r,d)=>d.machines[r.machineId].intervalMC=20,
+            (r,d)=>d.machines[r.machineId].enabled=false,
+            (r,d)=>{const m=d.machines[r.machineId];m.consumption=32;r.machineHash=api.digest(JSON.stringify(m));}
+        ]){
+            const copy=structuredClone(row), data=structuredClone(db);
+            mutate(copy,data);
+            assert.deepEqual(bioMetrics([copy],data),unknown);
+        }
+        for(const machineId of ['slimefun:VANILLA_AUTO_CRAFTER','slimefun:ARMOR_AUTO_CRAFTER'])
+            assert.deepEqual(bioMetrics([{...row,machineId}],db),unknown);
+        const changed=structuredClone(recipe);
+        changed.ingredients[0].qty++;
+        assert.deepEqual(bioMetrics([api.normalize(id,changed,db.machines,db)],db),unknown);
+        assert.deepEqual(bioMetrics([row]),unknown);
+    }
+});

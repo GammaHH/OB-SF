@@ -1562,3 +1562,37 @@ test('V-02 independent evidence digest mismatch',t=>{
     assert.deepEqual(review.diagnostics.map(i=>i.code),['MET_HOLD','MET_INVALID']);
     assert.ok(review.diagnostics.every(i=>!i.approvalKey));
 });
+
+test('HH enhanced autocrafter Decision and Preview preserve conditional evidence through SCAN and V-02',t=>{
+    const f=fixture(t);
+    const {db,cases}=require('./autocraft-fixture.json');
+    const {id,recipe}=cases.find(c=>c.id==='slimefun:ELECTRIC_FURNACE');
+    const machine=recipe.machineId;
+    f.write('Recipe Mapping Draft.md',mapping.replaceAll('slimefun4','slimefun5').replaceAll('Slimefun4','Slimefun5')
+        .replaceAll('無/手動',recipe.machineName).replaceAll('| TEST |','| ENHANCED_AUTO_CRAFTER |'));
+    require('../fixtures/p5-catalog.cjs')(f.write,{[id]:'電動熔爐',[machine]:recipe.machineName,
+        ...Object.fromEntries(recipe.ingredients.map(i=>[i.id,i.name||'熔爐']))},['ENHANCED_AUTO_CRAFTER']);
+    const raw={...input(),provider_id:'slimefun5',source:{commit:recipe.source.commit,repository:recipe.source.repository},
+        registryFingerprint:require('../../BIO engine/p5-identity.json').parent,
+        items:[{id,name:'電動熔爐',recipes:[structuredClone(recipe)]}]};
+    const registry=normalizedSource(raw);
+    const decisions={[id]:{fingerprint:registry.fingerprint,name:'電動熔爐',folder:'SF-Test',recipeId:recipe.recipeId,reviewed:true}};
+    const form=renderNormalizedReview(registry,decisions,{met:db});
+    assert.match(readDraft(form).recipes[0].bioMetrics,/耗時 10 MC tick.*能量 -32 J\/s.*滿載連續生產/);
+    const result=generateNormalizedBatch(f.root,registry,decisions,{met:db,stamp:'auto-210'});
+    const [preview]=result.metPreviews;
+    assert.doesNotMatch(preview.body,/待確認清單|obsf:met|UNKNOWN/);
+    const route=reader.parseBIO(preview.body,preview).recipes[0];
+    assert.deepEqual([route.tick.qty,route.energy.qty,route.rateMode,route.machineMetrics[0].metrics.batchJ],[10,-32,'CONDITIONAL',16]);
+    f.write(result.manifest,JSON.stringify(result.metManifest));
+    f.write(preview.path,preview.body);
+    const scan=()=>scanPublication(f.root,result.manifest);
+    assert.deepEqual(scan().diagnostics.map(d=>d.code),['MET_HOLD']);
+    f.write(preview.path,preview.body.replace('qty:: -32','qty:: -16'));
+    const changed=scan();
+    assert.deepEqual(changed.diagnostics.map(d=>d.code),['MET_HOLD','METRIC_EDIT_REVIEW']);
+    const report=fs.readFileSync(path.join(f.root,changed.materialReport),'utf8');
+    f.write(changed.materialReport,report.replace('[ ] [METRIC_EDIT_REVIEW]','[x] [METRIC_EDIT_REVIEW]'));
+    assert.deepEqual(scan().diagnostics.map(d=>d.code),['MET_HOLD']);
+    assert.throws(()=>publishBIOBatch(f.root,result.manifest,{central:true,write:true}),/MET HOLD/);
+});

@@ -150,7 +150,22 @@ for(const row of powered) {
 }
 assert.equal((currentReview.match(/SF5 官方預設，含輸出扣電/g)||[]).length,568);
 assert.deepEqual(bioMetrics([byId.get('recipe-43e94f105c796110d95185e5')],db),{tick:{qty:410},energy:{qty:-20}});
-assert.equal(db.normalized.filter(({row})=>bioMetrics([row],db).energy.qty!=null).length,568);
+const auto=[...byId.values()].filter(row=>row.machineId==='slimefun:ENHANCED_AUTO_CRAFTER');
+assert.equal(auto.length,210);
+assert.deepEqual(auto.map(r=>r.recipeId).sort(),Object.keys(require('./autocraft/approved.json')).sort());
+assert.equal((currentReview.match(/SF5 官方預設，滿載連續生產/g)||[]).length,210);
+for(const row of auto){
+    assert.deepEqual(bioMetrics([row],db),{tick:{qty:10},energy:{qty:-32}},row.recipeId);
+    assert.equal(row.metrics.batchJ,16);
+    assert.equal(row.metrics.successfulInvocation,true);
+    assert.equal(row.gate,'HOLD');
+}
+const expectedPower=new Set([...auto,...powered]);
+for(const {row} of db.normalized) {
+    const actual=bioMetrics([row],db);
+    assert.equal(actual.energy.qty!=null,expectedPower.has(row),row.recipeId);
+}
+assert.equal(expectedPower.size,568+210);
 assert(db.normalized.every(({row})=>row.gate==='HOLD'));
 const review=renderNormalizedReview(doc,{},{met:db,legacyR6:true});
 assert.match(review,/slimefun:electric_furnaces（註冊 15 XP_LEVEL/);

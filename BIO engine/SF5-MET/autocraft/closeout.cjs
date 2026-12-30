@@ -111,9 +111,9 @@ const records=base.map(r=>{
     A.deepEqual([flow.item,flow.scope,flow.machine,flow.qty,flow.batchJ,flow.unitJ,flow.cycle,flow.gate],
         [r.item,'BASE_ID',machine,r.output,16,16/r.output,1,'HOLD']);
     const bio=C.bioMetrics([row],db);
-    A.deepEqual(bio,{tick:{state:'UNKNOWN'},energy:{state:'UNKNOWN'}});
+    A.deepEqual(bio,{tick:{qty:10},energy:{qty:-32}});
     C.checkBioMetrics({capacity:C.bioCapacity(db.machines[r.item])?.qty?C.bioCapacity(db.machines[r.item]):undefined,
-        recipes:[{machineMetrics:[row]}]},db,r.item);
+        recipes:[{machineMetrics:[row],...bio}]},db,r.item);
     const selectable=runtime.item.slimefunId===key;
     const multiPotion=runtime.recipeOutput.material==='minecraft:potion' && r.output>1;
     const direct=capture.rows.filter(l=>l.recipe===key);
@@ -132,15 +132,15 @@ const records=base.map(r=>{
         multiPotion,classification:!selectable?'EXCEPTION':direct.length?'DIRECT_PROBE_VERIFIED':'STATIC_EQUIVALENCE_VERIFIED',
         probe:direct.map(l=>({mode:l.mode,phase:l.phase,batches:l.events.length})),
         rule:proof.mode,guards:proof.guards,returns,metrics:row.metrics,gate:row.gate,reasons:row.reasons,bio,
-        fullLoad:!selectable?null:{intervalMC,batchesPerSecond,itemsPerSecond:r.output*batchesPerSecond,
+        fullLoad:{intervalMC,batchesPerSecond,itemsPerSecond:r.output*batchesPerSecond,
             signedMeanJs:averageJs,nominalJPerMainOutput:flow.unitJ,basis:'CONFIG_DERIVED'}};
 });
 const counts=Object.fromEntries(['DIRECT_PROBE_VERIFIED','STATIC_EQUIVALENCE_VERIFIED','EXCEPTION','UNRESOLVED']
     .map(k=>[k,records.filter(r=>r.classification===k).length]));
 A.equal(counts.DIRECT_PROBE_VERIFIED,3);
 A.equal(counts.STATIC_EQUIVALENCE_VERIFIED,206);
-A.deepEqual(records.filter(r=>r.exception).map(r=>[r.id,r.item,r.heldId,r.outputId,r.fullLoad]),
-    [['recipe-870b4bd1afa5cc8859db610b','minecraft:enchanted_golden_apple',null,null,null]]);
+A.deepEqual(records.filter(r=>r.exception).map(r=>[r.id,r.item,r.heldId,r.outputId,r.bio.tick.qty,r.bio.energy.qty]),
+    [['recipe-870b4bd1afa5cc8859db610b','minecraft:enchanted_golden_apple',null,null,10,-32]]);
 A.deepEqual(records.filter(r=>r.multiPotion).map(r=>[r.item,r.qty]).sort(),[
     ['slimefun:CHRISTMAS_APPLE_CIDER',2],['slimefun:CHRISTMAS_CHOCOLATE_MILK',2],
     ['slimefun:CHRISTMAS_EGG_NOG',2],['slimefun:CHRISTMAS_MILK',4]]);
@@ -148,4 +148,4 @@ A.equal(records.flatMap(r=>r.probe).length,21);
 A.equal(records.filter(r=>r.returns.length).length,7);
 A.equal(records.filter(r=>r.qty>1).length,37);
 console.log(JSON.stringify({sha,hashes,registryJar:registry.jarSha256,chain,clock:clk,counts,
-    scope:'Enabled and selectable, authorized, all inputs, charge and room for complete output and leftovers. Multi-potion batches may need multiple slots. Partial insertion can lose inputs without debit. No BIO write.',records},null,2));
+    scope:'HH full-load parameters for all 210 routes. Selection is separate. Assume authorization, complete inputs, charge and space for output and leftovers. Multi-potion batches may need multiple slots. Partial insertion can lose inputs without debit. No BIO write.',records},null,2));

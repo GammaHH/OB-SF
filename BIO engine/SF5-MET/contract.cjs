@@ -96,6 +96,22 @@ function processMatch(itemId,r,provider,processes=[]) {
         (p.slots ? same(r.slots,p.slots) : same(r.ingredients,p.inputs)));
     return hits.length===1?hits[0]:null;
 }
+const enhancedAuto='slimefun:ENHANCED_AUTO_CRAFTER';
+let reviewedAutocraft;
+function reviewedRoute(recipeId) {
+    if (!reviewedAutocraft) {
+        const records=require('./autocraft/approved.json');
+        if (digest(JSON.stringify(records))!=='59562fc4dd318062c721de9cb0f4d51684a3e14b4375efc855a0c91f008ba214')
+            throw Error('MET autocraft manifest drift');
+        reviewedAutocraft=new Map(Object.entries(records).map(([id,pair])=>[id,Object.freeze(pair)]));
+    }
+    return reviewedAutocraft.get(recipeId);
+}
+function matchesAutocraftInputs(recipe) {
+    const inputs=values=>Array.isArray(values) ? values.map(i=>[i?.kind,i?.id,i?.qty]) : null;
+    const signature=[recipe.sourceType,recipe.recipeKind,inputs(recipe.ingredients),inputs(recipe.slots)];
+    return reviewedRoute(recipe.recipeId)?.[1]===digest(JSON.stringify(signature));
+}
 function normalize(itemId, recipe, machines, db, provider='slimefun5') {
     const {recipeId,output,source,machineEvidence:e={}} = recipe;
     const process=processMatch(itemId,recipe,provider,db?.processes);
@@ -114,6 +130,7 @@ function normalize(itemId, recipe, machines, db, provider='slimefun5') {
     if(db&&bindings.some(b=>b.ids.some(id=>db.research.groups[id].storageAlias)))reasons.push('researchStorageAlias');
     const outputs = [{id:itemId,qty:output,chance:recipe.chance},...(recipe.byproducts||[])];
     if (!text(recipeId)) reasons.push('recipeId');
+    if (machineId===enhancedAuto && !matchesAutocraftInputs(recipe)) reasons.push('autocraftInputs');
     if (!machineId) reasons.push('applicability');
     if (!m?.enabled || !m.version || m.version==='UNKNOWN' || !m.config) reasons.push('machine/config');
     const modeled=scoop&&m?.enabled&&m.implementation.endsWith('.Scoop')&&m.version===source.commit?
@@ -182,10 +199,22 @@ function standardContainer(row, db) {
     return {tick:{qty:p.debits*sf5Defaults.intervalMC},energy:{qty:-m.consumption*sf5Defaults.tps/sf5Defaults.intervalMC}};
 }
 
+function fullLoadAutocraft(row,db) {
+    const m=db?.machines?.[enhancedAuto];
+    if (!m || db.config!==snapshot || row.config!==snapshot || row.source?.commit!==commit ||
+        m.id!==enhancedAuto || m.intervalMC!==null || m.model!=='SUCCESS_ONLY' ||
+        row.machineHash!==digest(JSON.stringify(m)) || row.gate!=='HOLD' ||
+        reviewedRoute(row.recipeId)?.[0]!==digest(JSON.stringify(row))) return;
+    const {cycleTicks,batchJ}=row.metrics;
+    const interval=cycleTicks*sf5Defaults.intervalMC;
+    return {tick:{qty:interval},energy:{qty:-batchJ*sf5Defaults.tps/interval}};
+}
+
 function bioMetrics(rows,db) {
     const unknown = {state:'UNKNOWN'};
     const common = values => values.length && values.every(v=>isDeepStrictEqual(v,values[0])) ? values[0] : unknown;
     const values = rows.map(row=>{
+        if (row.machineId===enhancedAuto) return fullLoadAutocraft(row,db) ?? {tick:unknown,energy:unknown};
         const derived = standardContainer(row,db);
         if (derived) return derived;
         const p = row.metrics;
@@ -221,7 +250,8 @@ function bioSummary(row,machine,db) {
     const {tick,energy}=bioMetrics([row],db), capacity=bioCapacity(machine);
     return ['耗時 '+metricLabel(tick,'MC tick'),'能量 '+metricLabel(energy,'J/s'),
         ...(capacity ? ['儲能 '+metricLabel(capacity,'J')] : []),
-        ...(energy.qty!=null ? ['SF5 官方預設，含輸出扣電'] : [])].join(' ｜ ');
+        ...(energy.qty!=null ? [row.machineId===enhancedAuto ?
+            'SF5 官方預設，滿載連續生產，每批成功扣 16 J' : 'SF5 官方預設，含輸出扣電'] : [])].join(' ｜ ');
 }
 
 
