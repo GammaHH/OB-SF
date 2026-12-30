@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { formalBIOIndex } = require('./formal-bio-index.cjs');
-const { inputFingerprint, metricSnapshot } = require('./bio-publication.cjs');
+const { inputFingerprint, metricValues, metricSnapshot } = require('./bio-publication.cjs');
 const { providerRecords, parseMachineDictionary, parseMachineRecipeMappings, classifyMachineRecipe } = require('../../BIO 相關模組/MC解析器模塊/bio/machine_recipe_mapping');
 const { parseFrontmatter } = require('../../BIO 相關模組/MC解析器模塊/bio/bio_scanner');
 const reader = require('../../BIO 相關模組/搜尋介面模塊/bio_reader_v4');
@@ -46,7 +46,7 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
     if (machineDictionary.diagnostics.length || machineRules.diagnostics.some(value=>value.severity==='ERROR')) throw new Error('Machine Mapping 無效');
     const batch = '@自動化BIO Preview/batch/normalized-' + stamp;
     const manifestPath = batch + '/BIO Publication.json';
-    const evidence = '參考資料/OB-SF Normalized/' + stamp + '.json';
+    const evidence = '參考資料/OB-SF Normalized/' + stamp + (met ? '-隔離審查' : '') + '.json';
     const evidenceText = JSON.stringify(registry,null,2) + '\n';
     const artifacts = [], destinationPaths = new Set(), currentDocs = new Map(documents.map(value=>[value.path,value]));
     const unchanged = [], routeDifferences = [], held = [];
@@ -345,11 +345,11 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
         const switchPreferred = switchesPreferred();
         if (!sections.size && !switchPreferred && !stageEdits.length && !locatedRoutes.length) { unchanged.push(item.id); return; }
         const lines = [...sections].flatMap(([section, block]) => [...headings(section), ...block, '']);
-        const preview = '@自動化BIO Preview/plugin/' + decision.name + '--' + stamp + '-' + sha(item.id).slice(0, 12) + '.preview.md';
+        const preview = '@自動化BIO Preview/plugin/' + decision.name + '--' + stamp + '-' + sha(item.id).slice(0, 12) + (met ? '-隔離審查' : '') + '.preview.md';
         const metadata = { preview_source:'plugin', preview_mode:'plugin', preview_evidence:evidence,
             ...(decision.preferredUpdate ? { preview_formal_sha256: decision.preferredUpdate.sha256 } : {}),
             preview_recipe_provider: providerFolder || providers[0][0],
-            ...(met ? {preview_met:'5.5'} : {}), preview_registry_sha256:sha(evidenceText), preview_manifest:manifestPath, publish_target:target };
+            preview_registry_sha256:sha(evidenceText), preview_manifest:manifestPath, publish_target:target };
         let text;
         if (original) {
             
@@ -367,7 +367,8 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
                 ...(sf?{}:{minecraft_id:item.id}), provider_id:registry.provider_id, generated_by:'obsf-normalized-generator', ...metadata };
             text = '---\n'+Object.entries(fields).map(([key,value])=>key+': '+scalar(value)).join('\n')+'\n---\n\n#未人工檢查\n#需攻略補充\n\n# 合成/取得\n\n'+lines.join('\n')+'\n# 用途\n\n- \n\n# 產物\n\n- \n';
         }
-        const metEvidence = [];
+        text = reader.cleanBioText(text,parseFrontmatter(text));
+        const metEvidence = [], metBindings = [];
         const metadataForParse = { metEvidence, ...parseFrontmatter(text), sourceRecipeRefs: reboundRefs(existingRoutes, publishedRefs.get(target), rebound, superseded) };
         if (switchPreferred) text = replacePreferred(text, metadataForParse, selectedPreferred);
         text = updateStagePreferred(text, metadataForParse, stageEdits);
@@ -389,13 +390,15 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
                 let end = at + 1;
                 while (end < body.length && !/^\s*(?:#|-\s*.*\(Machine\s*::|-\s*\[output\s*::)/i.test(body[end])) end++;
                 const insert = /^\s*-\s*\[output\s*::/i.test(body[end] || '') ? end : at + 1;
-                const tags = ['tick','energy'].filter(key => !route[key]).map(key => reader.formatBioMetric(key,values[key]));
+                const tags = ['tick','energy'].filter(key => !route[key] && reader.cleanMetric(values[key])).map(key => reader.formatBioMetric(key,values[key]));
                 if (route.machineMetrics) throw Error('MET duplicate evidence');
-                tags.push('<!-- obsf:met @' + (metEvidence.push(rows) - 1) + ':' + reader.metricChecksum(rows) + ' -->');
+                metEvidence.push(rows);
+                metBindings.push({ids,checksum:reader.metricChecksum(rows)});
                 body.splice(insert,0,...tags);
             }
             const capacity = contract.bioCapacity(met.machines[item.id]);
-            if (capacity && !prior.capacity) body.unshift(reader.formatBioMetric('capacity',capacity),'');
+            metadataForParse.metBindings = metBindings;
+            if (reader.cleanMetric(capacity) && !prior.capacity) body.unshift(reader.formatBioMetric('capacity',capacity),'');
             text = front + body.join('\n');
         }
         const parsed = reader.parseBIO(text, metadataForParse);
@@ -405,26 +408,40 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
         text = stripRecipeSource(text);
         if (met) {
             require('../../SF5-MET/contract.cjs').checkBioMetrics(parsed,met,item.id);
-            const { describe } = require('../../SF5-MET/contract.cjs');
-            const display = parsed.recipes.flatMap(route => route.machineMetrics || []).map(row => {
-                const machine = met.machines[row.machineId];
-                const batch = row.metrics?.batchJ;
-                const [output] = row.outputs;
-                const nonElectric = row.metrics?.energy === 'NOT_APPLICABLE';
-                const unit = nonElectric ? '單位耗電不適用' : row.outputs.length === 1 && !output.chance && output.qty > 0 && Number.isFinite(batch)
-                    ? Number((batch / output.qty).toFixed(2)) + ' J/件' : '單位耗電 UNKNOWN';
-                const previous = priorMet?.normalized?.find(x => x.provider === row.provider &&
-                    x.itemId === item.id && x.row.recipeId === row.recipeId)?.row;
-                const before = previous ? '前次 ' + describe(previous, priorMet) : '前次資料 UNKNOWN';
-                return '- ' + [row.recipeId, row.machineId ?? '設備 UNKNOWN', ...(original || priorMet ? [before] : []),
-                    '本次 ' + describe(row, met),
-                    '速度 ' + (nonElectric ? '不適用' : machine?.speed ?? 'UNKNOWN'), '批產量 ' + output.qty, unit].join(' ｜ ');
-            });
-            if (display.length) text += '\n\n## 加工估算（隔離預覽，禁止發布）\n\n' + display.join('\n') + '\n';
+            const contract = require('../../SF5-MET/contract.cjs');
+            const display = [];
+            const name = value => String(value || '未登錄設備').split('/').pop().replace(/\.md$/,'');
+            const device = met.machines[item.id];
+            if (!parsed.capacity && contract.bioCapacity(device)?.state === 'UNKNOWN')
+                display.push('- ' + decision.name + ' ｜ 儲能 ｜ 原始設定 ' +
+                    (device.capacity ?? device.effective?.getCapacity ?? device.firstStartConfiguration?.getCapacity) +
+                    ' J，尚缺正式設定及設備版本核對');
+            for (const route of parsed.recipes) {
+                if (!route.machineMetrics) continue;
+                const values = contract.bioMetrics(route.machineMetrics);
+                const title = decision.name + ' × ' + route.output + ' ｜ ' + name(route.machine) +
+                    ' ｜ ' + route.ingredients.map(i=>name(i.name)+' × '+i.qty).join('、');
+                for (const row of route.machineMetrics) {
+                    const p = row.metrics, machine = met.machines[row.machineId];
+                    const missing = [];
+                    if (!route.tick && values.tick.state === 'UNKNOWN') missing.push('耗時：' +
+                        (p?.overflowDelayMCTicks != null ? '一般 ' + p.delayMCTicks + '、滿槽 ' + p.overflowDelayMCTicks + ' MC tick，依條件不同' :
+                        p?.progressTicks != null ? p.progressTicks + ' SF tick，尚缺有效速度與時間域換算' :
+                        row.raw?.value != null ? row.raw.value + ' ' + row.raw.unit + '，尚缺 MC tick 換算' : '尚缺可核對的固定製作時間'));
+                    if (!route.energy && values.energy.state === 'UNKNOWN' && p?.energy !== 'NOT_APPLICABLE')
+                        missing.push('能量：' + (p?.batchJ != null ? '每批 ' + p.batchJ + ' J' :
+                            machine?.consumption != null ? '設備設定 ' + machine.consumption + ' J' : '未取得扣電資料') +
+                            '，須核對扣電頻率及固定速率');
+                    if (missing.length) display.push('- ' + title + ' ｜ ' + missing.join(' ｜ '));
+                }
+            }
+            if (display.length) text += '\n\n## 待確認清單（僅供審查）\n\n' + display.join('\n') + '\n';
         }
         if (reader.parseBIO(text, { ...metadataForParse, sourceRecipeRefs: refs }).diagnostics.length) throw new Error('產生的 BIO 來源配方索引無效');
         artifacts.push({ path: preview, text, target, refs, itemId: item.id,
-            ...(met ? {metEvidence,publication:{metEvidenceSHA256:sha(JSON.stringify(metEvidence)),decision:decision.recipeId,itemId:item.id,config:met.config}} : {}),
+            ...(met ? {metEvidence,metBindings,device:met.machines[item.id],
+                priorEvidence:priorMet?.normalized?.filter(x=>x.itemId===item.id && metEvidence.flat().some(row=>row.provider===x.provider && row.recipeId===x.row.recipeId)),
+                publication:{metEvidenceSHA256:sha(JSON.stringify(metEvidence)),decision:decision.recipeId,itemId:item.id,config:met.config}} : {}),
             stageChanges: stageEdits.map(({ stage, action, recipeId }) => ({ stage, action, recipeId })),
             decision: queued ? { itemId: item.id, sha256: decisionHistory.state(item.id, storedDecisions[item.id] && decision) }
                 : { itemId: item.id, mode: 'formal-update' } });
@@ -443,8 +460,11 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
     if (held.length === eligible.length) throw firstHold;
     const snapshots = artifacts.map(value => [value.target,metricSnapshot(value.text)]).filter(([,value]) => value);
     const manifest = { schemaVersion:1,
-        ...(snapshots.length ? {metricSnapshots:Object.fromEntries(snapshots)} : {}),
-        ...(met ? {metEvidence:artifacts.map(value => value.metEvidence)} : {}),
+        ...(snapshots.length ? {metricSnapshots:Object.fromEntries(snapshots),
+            metricValues:Object.fromEntries(artifacts.map(a=>[a.target,metricValues(a.text)]).filter(([,values])=>values))} : {}),
+        ...(met ? {metEvidence:artifacts.map(value => value.metEvidence),
+            metReview:artifacts.map(({path,target,refs,metBindings,publication,priorEvidence,device}) =>
+                ({path,target,sourceRecipeRefs:refs,metBindings,publication,priorEvidence,device}))} : {}),
         kind:'obsf-bio-publication', batchDirectory:batch, inputFingerprint:inputFingerprint(root),
         ...(eligible.some(item => decisions[item.id]?.synthetic) ? { reviewOrigin: 'synthetic' } : {}),
         normalizedSourceSHA256:sha(evidenceText), normalizedFingerprint:registry.fingerprint, entries:[],
@@ -463,7 +483,7 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
     for (const output of outputs) if (fs.existsSync(path.join(root,output.path))) throw new Error('輸出已存在：'+output.path);
     if (write) for (const output of outputs) { fs.mkdirSync(path.dirname(path.join(root,output.path)),{recursive:true}); fs.writeFileSync(path.join(root,output.path),output.text,{flag:'wx'}); }
     return { dryRun:!write, manifest:artifacts.length ? manifestPath : null, fingerprint:registry.fingerprint, previews:artifacts.map(value=>value.path),
-        ...(met ? {metManifest:manifest,metPreviews:artifacts.map(({path,text,refs,publication,metEvidence})=>({path,body:text,sourceRecipeRefs:refs,publication,metEvidence}))} : {}),
+        ...(met ? {metManifest:manifest,metPreviews:artifacts.map(({path,text,refs,publication,metEvidence,metBindings,priorEvidence})=>({path,body:text,sourceRecipeRefs:refs,publication,metEvidence,metBindings,priorEvidence}))} : {}),
         ...(candidate ? {candidatePreview:artifacts[0]?.text ?? null,
         reviewedRoutes:eligible.filter(item=>!fromFormal && decisions[item.id]?.recipeId)
             .map(item=>({canonicalId:item.id,recipeId:decisions[item.id].recipeId,

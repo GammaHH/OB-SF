@@ -81,9 +81,9 @@ function sourceRouteKey(recipe) {
 }
 
 const bioFields = Object.freeze({
-    tick: Object.freeze({ label: '生產耗時', unit: 'MC tick', scope: 'recipe' }),
-    energy: Object.freeze({ label: '能量速率', unit: 'J/s', scope: 'recipe' }),
-    capacity: Object.freeze({ label: '儲能容量', unit: 'J', scope: 'device' })
+    tick: Object.freeze({ label: '耗時', legacy: '生產耗時', unit: 'MC tick', scope: 'recipe' }),
+    energy: Object.freeze({ label: '能量', legacy: '能量速率', unit: 'J/s', scope: 'recipe' }),
+    capacity: Object.freeze({ label: '儲能', legacy: '儲能容量', unit: 'J', scope: 'device' })
 });
 
 function parseBioMetric(key, token) {
@@ -107,9 +107,29 @@ function formatBioMetric(key, value) {
         (numeric ? '(qty:: ' + parsed.qty + ')' : '[state:: ' + parsed.state + ']');
 }
 
+function cleanMetric(value) {
+    return Number.isFinite(value?.qty) && value.qty !== 0 ? value : undefined;
+}
 
+function cleanBioText(text, metadata, omit = false) {
+    const changes = new Map();
+    let header = '';
+    parseBIO(text, metadata || {}, {onMetric(front, index, key, value) {
+        header = front;
+        changes.set(index, !omit && cleanMetric(value) ? formatBioMetric(key,value) : '');
+    }});
+    if (!changes.size) return text;
+    return header + text.slice(header.length).split('\n').flatMap((line,i) =>
+        !changes.has(i) ? [line] : changes.get(i) ? [changes.get(i) + (line.endsWith('\r') ? '\r' : '')] : []).join('\n');
+}
 
-function parseBIO(text, metadata = {}, { onRecipe, onPreferred } = {}) {
+function metRateMode(rows) {
+    return rows.every(r=>r.metrics?.energy === 'NOT_APPLICABLE') ? 'NOT_APPLICABLE' :
+        rows.some(r=>r.metrics?.condition || r.metrics?.successfulInvocation) ? 'CONDITIONAL' :
+        rows.every(r=>r.metrics?.debits != null) ? 'PER_DEBIT' : 'UNKNOWN';
+}
+
+function parseBIO(text, metadata = {}, { onRecipe, onPreferred, onMetric } = {}) {
     
     const deviceFields = {};
     const defaultOutput = 1;
@@ -214,11 +234,12 @@ function parseBIO(text, metadata = {}, { onRecipe, onPreferred } = {}) {
                 const [, indent, key, label, number, state] = match;
                 const device = key === 'capacity';
                 const owner = device ? deviceFields : current;
-                if (label.trim() !== bioFields[key].label || !owner || Object.hasOwn(owner, key) ||
+                if (![bioFields[key].label,bioFields[key].legacy].includes(label.trim()) || !owner || Object.hasOwn(owner, key) ||
                     (device ? indent || current : !indent || !current.machine || current.external)) throw Error();
                 const value = parseBioMetric(key, number ?? state);
                 if (number !== undefined && value.state) throw Error();
                 owner[key] = value;
+                onMetric?.(front?.[0] || '', lineIndex, key, value);
             } catch {
                 warning('INVALID_BIO_METRIC', 'V5.5 數值、狀態或層級無效，正文第 ' + (lineIndex + 1) + ' 行');
             }
@@ -239,9 +260,7 @@ function parseBIO(text, metadata = {}, { onRecipe, onPreferred } = {}) {
                         !['READY','HOLD'].includes(row.gate))) throw Error();
                 current.machineMetrics = rows;
                 if (ref) {
-                    current.rateMode = rows.every(r=>r.metrics?.energy === 'NOT_APPLICABLE') ? 'NOT_APPLICABLE' :
-                        rows.some(r=>r.metrics?.condition || r.metrics?.successfulInvocation) ? 'CONDITIONAL' :
-                        rows.every(r=>r.metrics?.debits != null) ? 'PER_DEBIT' : 'UNKNOWN';
+                    current.rateMode = metRateMode(rows);
                 }
             } catch { warning('MET_INVALID', '加工資料無法對應配方'); }
             continue;
@@ -535,7 +554,26 @@ function parseBIO(text, metadata = {}, { onRecipe, onPreferred } = {}) {
         recipe.legacyKey = identity + "-" + ordinal;
         recipe.key = selectionId(recipe) || recipe.legacyKey;
     }
+    const bindings = metadata.metBindings;
+    if (bindings !== undefined && (!Array.isArray(bindings) || !Array.isArray(metadata.metEvidence) ||
+        bindings.length !== metadata.metEvidence.length)) warning('MET_INVALID','加工證據缺失或筆數不符');
+    const consumed = new Set();
     for(const recipe of valid) {
+        if (Array.isArray(bindings)) {
+            const ids = recipe.sourceRecipeIds || [recipe.sourceRecipeId];
+            const index = bindings.findIndex(b=>JSON.stringify(b?.ids) === JSON.stringify(ids));
+            if (index >= 0) {
+                const rows = metadata.metEvidence?.[index];
+                if (!Array.isArray(rows) || !rows.length || rows.some(row=>!row?.recipeId || !['HOLD','READY'].includes(row.gate)) ||
+                    consumed.has(index) || recipe.machineMetrics || hash(JSON.stringify(rows)) !== bindings[index].checksum) {
+                    warning('MET_INVALID','加工證據無法驗證');
+                } else {
+                    consumed.add(index);
+                    recipe.machineMetrics = rows;
+                    recipe.rateMode = metRateMode(rows);
+                }
+            }
+        }
         if (recipe.machineMetrics) {
             const ids = recipe.sourceRecipeIds || [recipe.sourceRecipeId];
             if (ids.length !== recipe.machineMetrics.length || recipe.machineMetrics.some((r,i) =>
@@ -547,6 +585,7 @@ function parseBIO(text, metadata = {}, { onRecipe, onPreferred } = {}) {
         recipe.legacyUnique = duplicates.get(recipe.legacyKey.split("-")[0])===1;
         if(valid.filter(x=>x.key===recipe.key).length!==1 || diagnostics.some(d=>["INVALID_SOURCE_RECIPE_REFS","DUPLICATE_SOURCE_RECIPE"].includes(d.code))) recipe.identityError="AMBIGUOUS_SOURCE";
     }
+    if (Array.isArray(bindings) && consumed.size !== bindings.length) warning('MET_INVALID','加工路線未完整對應');
     if (metadata.metEvidence?.length && valid.reduce((n,r)=>n+Number(!!r.machineMetrics),0) !== metadata.metEvidence.length)
         warning('MET_INVALID','加工證據數量不符');
     const version = deviceFields.capacity || valid.some(r=>r.tick || r.energy) ? {bioSchemaVersion:'5.5'} : {};
@@ -805,7 +844,7 @@ function isManualMachine(value) {
     return !value || ["無/手動", "手動/無", "無/從背包合成", "外部取得"].includes(String(value).trim());
 }
 
-module.exports = { metricChecksum: rows => hash(JSON.stringify(rows)), bioSchemaVersion: '5.5', bioFields, parseBioMetric, formatBioMetric, parseBIO, parseChance, routeOutputSemantics, sourceRouteKey, isTagBIO, isManualMachine, inferExceptSelfGroupId, resolveRecipeExclusions, allowedRecipes, providerAllowed, chooseRecipe, preferredRecipe, isPendingAcquisition, dependencyWouldCycle, ingredientKey, recipeVariantLabels, recipeLabel, recipeRouteGroups, recipeMenuOptions, formatRecipeNote, recipeNoteKey, readLink };
+module.exports = { cleanBioText, cleanMetric, metricChecksum: rows => hash(JSON.stringify(rows)), bioSchemaVersion: '5.5', bioFields, parseBioMetric, formatBioMetric, parseBIO, parseChance, routeOutputSemantics, sourceRouteKey, isTagBIO, isManualMachine, inferExceptSelfGroupId, resolveRecipeExclusions, allowedRecipes, providerAllowed, chooseRecipe, preferredRecipe, isPendingAcquisition, dependencyWouldCycle, ingredientKey, recipeVariantLabels, recipeLabel, recipeRouteGroups, recipeMenuOptions, formatRecipeNote, recipeNoteKey, readLink };
 
 function selectionId(route) {
     const ids = route.sourceRecipeIds || (route.sourceRecipeId ? [route.sourceRecipeId] : []);

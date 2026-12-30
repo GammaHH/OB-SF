@@ -59,6 +59,7 @@ test('V5.5 energy sign, device isolation, external acquisition',()=>{
     assert.equal(external.capacity.qty,16000000);
 });
 test('V5.5 no fixed conversion for callbacks, conditional delays, uncertain capacity or disagreeing routes',()=>{
+    assert.deepEqual(bioMetrics([{metrics:{progressTicks:20,evidence:'x'}}]).tick,{state:'UNKNOWN'});
     const manual=n=>({metrics:{delayMCTicks:n,energy:'NOT_APPLICABLE',evidence:'fixture'}});
     const unknown={state:'UNKNOWN'};
     assert.deepEqual(bioMetrics([manual(0)]),{tick:{qty:0},energy:{state:'NOT_APPLICABLE'}});

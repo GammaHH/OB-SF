@@ -45,7 +45,7 @@ test('MET dry preview preserves source ID, Preferred and missing-model hold',t=>
     raw.items[0].recipes[0].machineId='slimefun:TEST';
     const registry=normalizedSource(raw), decisions=decision(registry),met={machines:{}};
     const result=generateNormalizedBatch(f.root,registry,decisions,{met,stamp:'met'});
-    assert.match(result.metPreviews[0].body,/加工估算.*[\s\S]*速度 UNKNOWN/);
+    assert.match(result.metPreviews[0].body,/待確認清單.*[\s\S]*耗時：.*能量：/);
     const parsed=reader.parseBIO(result.metPreviews[0].body,result.metPreviews[0]);
     assert.equal(parsed.recipes[0].sourceRecipeId,'recipe-can');
     assert.equal(parsed.recipes[0].preferred,true);
@@ -228,7 +228,7 @@ test('existing BIO form distinguishes its formal default from the source review 
     assert.equal(fs.readFileSync(path.join(f.root, target), 'utf8'), original);
     draft = renderNormalizedReview(registry,decision(registry),{met:{machines:{}}});
     await renderReviewForm(app, { current: () => undefined, el: () => element('div') }, 'slimefun4', loadNode);
-    assert.ok(messages.some(value => value?.includes('生產耗時 UNKNOWN ｜ 能量速率 UNKNOWN')));
+    assert.ok(messages.some(value => value?.includes('耗時 UNKNOWN ｜ 能量 UNKNOWN')));
 });
 
 test('normalized START targets one item, preserves drafts and keeps saved decisions',async t=>{
@@ -1391,7 +1391,7 @@ test('MET SF5 end-to-end: Normalized + Decision + generated Preview + SCAN + ser
     assert.equal(result.groups[key].effective.value,4);
     assert.equal(result.machines[machineId].consumption,2);
     assert.throws(()=>scan({...preview,sourceRecipeRefs:[]}));
-    assert.throws(()=>scan({...preview,body:preview.body.replace(/<!-- obsf:met .* -->/,'')}));
+    assert.throws(()=>scan({...preview,metBindings:[]}));
     db.research.groups[key].effective.value=9;
     assert.throws(()=>scan(preview));
     assert.equal(api.readBIO(api.candidateBIO(ticket),reader).groups[key].effective.value,4);
@@ -1402,12 +1402,12 @@ test('MET shows unknowns even without a machine ID and binds prior estimates by 
     const options={met,stamp:'missing'};
     const gen=()=>generateNormalizedBatch(f.root,registry,decision(registry),options).metPreviews[0];
     const first=gen();
-    assert.match(first.body,/<!-- obsf:met /);
-    assert.match(first.body,/recipe-can ｜ 設備 UNKNOWN .*時間未知.*速度 UNKNOWN.*單位耗電 UNKNOWN/);
+    assert.doesNotMatch(first.body,/obsf:met|recipe-can|preview_met/);
+    assert.match(first.body,/手動.*耗時：.*能量：/);
     const row=reader.parseBIO(first.body,first).recipes[0].machineMetrics[0];
     assert.equal(row.gate,'HOLD');
     options.priorMet={machines:{},normalized:[{itemId:'slimefun:CAN',provider:row.provider,row}]};
-    assert.match(gen().body,/前次 HOLD .*本次 HOLD/);
+    assert.deepEqual(gen().priorEvidence[0].row,row);
 });
 
 test('MET manual preview and prior comparison distinguish non-applicable speed from unknown', t => {
@@ -1419,7 +1419,9 @@ test('MET manual preview and prior comparison distinguish non-applicable speed f
         model:'INTERACTION',enabled:true,energy:'NOT_APPLICABLE',delay:0,evidence:'fixture'
     }}};
     const [preview]=generateNormalizedBatch(f.root,registry,decision(registry),{met}).metPreviews;
-    assert.match(preview.body,/電力不適用.*速度 不適用.*單位耗電不適用/);
+    assert.doesNotMatch(preview.body,/待確認清單|tick::|energy::|state::|obsf:met/);
+    assert.equal(preview.metEvidence[0][0].metrics.delayMCTicks,0);
+    assert.equal(preview.metEvidence[0][0].metrics.energy,'NOT_APPLICABLE');
     assert.match(renderNormalizedReview(registry,{},{met,priorMet:{normalized:[]}}),/加工與解鎖差異 .*電力不適用.*速度 不適用/);
 });
 
@@ -1431,22 +1433,78 @@ test('V5.5 generated Preview, device capacity, form and detached evidence stay b
         config:'f6300aed9b21a53644505b860c9f4a4c5bfdd5bc42842f96671397989159bfe6',
         capacity:16000000,effective:{getCapacity:16000000}}}};
     const draft=readDraft(renderNormalizedReview(registry,decisions,{met}));
-    assert.match(draft.recipes[0].bioMetrics,/生產耗時 UNKNOWN.*能量速率 UNKNOWN.*16000000 J/);
+    assert.match(draft.recipes[0].bioMetrics,/耗時 UNKNOWN.*能量 UNKNOWN.*16000000 J/);
     const result=generateNormalizedBatch(f.root,raw,decisions,{met});
     const [preview]=result.metPreviews;
     assert.ok(result.metManifest.metEvidence.length);
-    assert.match(preview.body,/<!-- obsf:met @0:[a-f0-9]+ -->/);
+    assert.doesNotMatch(preview.body,/obsf:met|state::|UNKNOWN/);
     assert.doesNotMatch(preview.body,/obsf:met %/);
     const parse=(p)=>reader.parseBIO(p.body,p);
     const parsed=parse(preview);
     assert.deepEqual(parsed.diagnostics,[]);
     assert.equal(parsed.capacity.qty,16000000);
-    assert.deepEqual(parsed.recipes[0].tick,{state:'UNKNOWN'});
-    assert.deepEqual(parsed.recipes[0].energy,{state:'UNKNOWN'});
+    assert.equal(parsed.recipes[0].tick,undefined);
+    assert.equal(parsed.recipes[0].energy,undefined);
     assert.equal(parsed.recipes[0].rateMode,'UNKNOWN');
     const api=require('../../BIO engine/SF5-MET/contract.cjs');
-    const changed=parse({...preview,body:preview.body.replace('[state:: UNKNOWN]','(qty:: 0)')});
+    const changed=parse({...preview,body:preview.body.replace('16000000','0')});
     assert.throws(()=>api.checkBioMetrics(changed,met,id),/drift/);
     for(const metEvidence of [undefined,[],[[{...preview.metEvidence[0][0],gate:'READY'}]]])
         assert.ok(parse({...preview,metEvidence}).diagnostics.some(d=>d.code==='MET_INVALID'));
+});
+
+test('Clean MET manual fields use the SCAN checklist while evidence stays isolated', t=>{
+    const f=fixture(t), registry=normalizedSource(input());
+    const result=generateNormalizedBatch(f.root,registry,decision(registry),{met:{machines:{}},stamp:'clean'});
+    const [preview]=result.metPreviews;
+    const scan=()=>scanPublication(f.root,result.manifest);
+    f.write(result.manifest,JSON.stringify(result.metManifest));
+    f.write(preview.path,preview.body);
+    assert.deepEqual(scan().diagnostics.map(d=>d.code),['MET_HOLD']);
+    const change=preview.body.split('## 待確認清單')[0].replace('# 合成/取得','- [capacity:: 儲能] (qty:: 1.6E7)\n# 合成/取得')
+        .replace(/^\s*- \[output::/m,'\n\t- [tick:: 耗時] (qty:: 60)\n\t- [energy:: 能量] (qty:: -100)\n\t- [output::');
+    f.write(preview.path,change);
+    const first=scan();
+    assert.deepEqual(first.diagnostics.map(d=>d.code),['MET_HOLD','METRIC_EDIT_REVIEW']);
+    assert.equal(first.diagnostics[1].changes.length,3);
+    const report=fs.readFileSync(path.join(f.root,first.materialReport),'utf8');
+    f.write(first.materialReport,report.replace('[ ] [METRIC_EDIT_REVIEW]','[x] [METRIC_EDIT_REVIEW]'));
+    const approved=scan();
+    assert.equal(approved.approvedIssues[0].origin,'HH_MANUAL');
+    assert.equal(approved.status,'BLOCKED');
+    assert.equal(approved.diagnostics[0].approvalKey,undefined);
+    f.write(result.manifest+'.review.json',JSON.stringify({...approved,status:'READY'}));
+    assert.throws(()=>publishBIOBatch(f.root,result.manifest,{central:true,write:true}),/MET HOLD/);
+    f.write(preview.path,change.replace('-100','+2e2'));
+    assert.equal(scan().approvedIssues.length,0);
+    f.write(preview.path,change.replace('-100','1e999'));
+    assert.ok(scan().diagnostics.some(d=>d.code==='MET_INVALID'));
+    f.write(preview.path,change);
+    result.metManifest.metEvidence[0][0][0].gate='READY';
+    f.write(result.manifest,JSON.stringify(result.metManifest));
+    assert.ok(scan().diagnostics.some(d=>d.code==='MET_INVALID'));
+});
+
+test('plain manifest cannot clear MET origin, plain edits remain reviewable and clean', t=>{
+    const f=fixture(t), registry=normalizedSource(input()), decisions=decision(registry);
+    const isolated=generateNormalizedBatch(f.root,registry,decisions,{met:{machines:{}},stamp:'paired'});
+    const result=generateNormalizedBatch(f.root,registry,decisions,{write:true,stamp:'paired'});
+    const file=result.previews[0], scan=()=>scanPublication(f.root,result.manifest);
+    const plain=fs.readFileSync(path.join(f.root,file),'utf8').replace(/^#未人工檢查\r?\n/m,'');
+    const body=isolated.metPreviews[0].body.replace(/^#未人工檢查\r?\n/m,'').split('## 待確認清單')[0];
+    f.write(file,body);
+    assert.match(scan().diagnostics[0].message,/MET HOLD/);
+    assert.throws(()=>publishBIOBatch(f.root,result.manifest,{central:true,write:true}),/MET HOLD/);
+    f.write(file,plain.replace(/^\s*- \[output::/m,'\n\t- [tick:: 耗時] (qty:: 0)\n\t- [energy:: 能量] (qty:: -1e2)\n\t- [output::')
+        .replace('# 合成/取得','- [capacity:: 儲能] [state:: UNKNOWN]\n# 合成/取得'));
+    const review=scan();
+    assert.equal(review.status,'REVIEW',JSON.stringify(review.diagnostics));
+    f.write(review.materialReport,fs.readFileSync(path.join(f.root,review.materialReport),'utf8')
+        .replace('[ ] [METRIC_EDIT_REVIEW]','[x] [METRIC_EDIT_REVIEW]'));
+    assert.equal(scan().status,'READY');
+    const published=publishBIOBatch(f.root,result.manifest,{central:true,write:true});
+    assert.equal(JSON.parse(fs.readFileSync(path.join(f.root,published.receipt))).files[0].metricEdit.origin,'HH_MANUAL');
+    const formal=fs.readFileSync(path.join(f.root,'SF-Test/罐頭.md'),'utf8');
+    assert.match(formal,/energy:: 能量\] \(qty:: -100\)/);
+    assert.doesNotMatch(formal,/tick::|capacity::|UNKNOWN|待確認清單/);
 });

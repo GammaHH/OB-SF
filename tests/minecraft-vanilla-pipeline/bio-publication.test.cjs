@@ -1386,7 +1386,7 @@ test('V-02 Vanilla batch permits prose and a different comment name', t => {
     assert.match(fs.readFileSync(path.join(f.root,record.targetPath),'utf8'),/obsf:metal-note/);
 });
 
-test('V5.5 SCAN accepts equivalent capacity, rejects drift and blocks MET provenance independently',t=>{
+test('V5.5 SCAN accepts equivalent capacity, reviews manual edits and blocks MET provenance independently',t=>{
     const f=fixture(t);
     centralMapping(f);
     const body=item('stick','### 外部取得\n<!-- preferred -->\n- 採集：拾取。\n')
@@ -1396,7 +1396,20 @@ test('V5.5 SCAN accepts equivalent capacity, rejects drift and blocks MET proven
     const file=path.join(f.root,batch,rec.previewFilename);
     fs.writeFileSync(file,body.replace('1.6E7','16000000'));
     assert.equal(scanPublication(f.root,f.manifestPath).status,'READY');
-    for(const bad of ['1.7e7','NaN','-3']){
+    fs.writeFileSync(file,body.replace('1.6E7','1.7e7'));
+    const review=scanPublication(f.root,f.manifestPath);
+    assert.equal(review.status,'REVIEW');
+    const checklist=path.join(f.root,review.materialReport);
+    assert.match(fs.readFileSync(checklist,'utf8'),/METRIC_EDIT_REVIEW.*obsf:accept-preview/);
+    fs.writeFileSync(checklist,fs.readFileSync(checklist,'utf8').replace('[ ] [METRIC_EDIT_REVIEW]','[x] [METRIC_EDIT_REVIEW]'));
+    assert.equal(scanPublication(f.root,f.manifestPath).status,'READY');
+    fs.writeFileSync(file,body.replace(/- \[capacity::.*\n/,''));
+    assert.throws(()=>publishBIOBatch(f.root,f.manifestPath,{central:true,write:true}),/scan-publication/);
+    assert.equal(scanPublication(f.root,f.manifestPath).status,'REVIEW');
+    fs.writeFileSync(file,body.replace('---\n','---\npreview_met: 5.5\n'));
+    assert.match(scanPublication(f.root,f.manifestPath).diagnostics[0].message,/MET HOLD/);
+    assert.throws(()=>publishBIOBatch(f.root,f.manifestPath,{central:true,write:true}),/MET HOLD/);
+    for(const bad of ['NaN','-3']){
         fs.writeFileSync(file,body.replace('1.6E7',bad));
         assert.equal(scanPublication(f.root,f.manifestPath).status,'BLOCKED');
     }
@@ -1405,4 +1418,23 @@ test('V5.5 SCAN accepts equivalent capacity, rejects drift and blocks MET proven
     fs.writeFileSync(manifest,JSON.stringify({...JSON.parse(fs.readFileSync(manifest)),metEvidence:[]}));
     assert.equal(scanPublication(f.root,f.manifestPath).status,'BLOCKED');
     assert.throws(()=>publishBIOBatch(f.root,f.manifestPath,{central:true,write:true}),/MET HOLD/);
+});
+
+test('existing BIO metric deletion uses existing review and preserves notes', t=>{
+    const f=fixture(t);
+    centralMapping(f);
+    const original=item('iron_ingot','### 外部取得\n<!-- preferred -->\n- 採集：測試。\n\n人工筆記\n')
+        .replace('# 合成/取得','- [capacity:: 儲能容量] (qty:: 64)\n# 合成/取得');
+    const rec=f.add('iron_ingot','鐵錠',original,original);f.save();
+    const file=path.join(f.root,batch,rec.previewFilename);
+    fs.writeFileSync(file,original.replace(/- \[capacity::.*\n/,''));
+    const review=scanPublication(f.root,f.manifestPath);
+    assert.deepEqual(review.diagnostics.map(i=>i.code),['METRIC_EDIT_REVIEW']);
+    const checklist=path.join(f.root,review.materialReport);
+    fs.writeFileSync(checklist,fs.readFileSync(checklist,'utf8').replace('[ ] [METRIC_EDIT_REVIEW]','[x] [METRIC_EDIT_REVIEW]'));
+    assert.equal(scanPublication(f.root,f.manifestPath).status,'READY');
+    publishBIOBatch(f.root,f.manifestPath,{central:true,write:true});
+    const formal=fs.readFileSync(path.join(f.root,rec.targetPath),'utf8');
+    assert.doesNotMatch(formal,/capacity::|待確認清單/);
+    assert.match(formal,/人工筆記/);
 });

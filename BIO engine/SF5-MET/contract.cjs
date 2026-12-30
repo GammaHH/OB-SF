@@ -177,12 +177,13 @@ function bioCapacity(machine) {
         machine.effective?.getCapacity != null ? {state:'UNKNOWN'} : undefined;
 }
 function checkBioMetrics(parsed, db, itemId) {
-    const expectedCapacity = bioCapacity(db?.machines?.[itemId]);
+    const visible = metric => metric?.qty ? metric : undefined;
+    const expectedCapacity = visible(bioCapacity(db?.machines?.[itemId]));
     if (!isDeepStrictEqual(parsed.capacity, expectedCapacity)) throw Error('MET capacity drift');
     for (const route of parsed.recipes) {
         if (!route.machineMetrics) continue;
         const expected = bioMetrics(route.machineMetrics);
-        if (!isDeepStrictEqual(route.tick, expected.tick) || !isDeepStrictEqual(route.energy, expected.energy))
+        if (!isDeepStrictEqual(route.tick, visible(expected.tick)) || !isDeepStrictEqual(route.energy, visible(expected.energy)))
             throw Error('MET tick/energy drift');
     }
 }
@@ -191,8 +192,8 @@ function metricLabel(value,unit) {
 }
 function bioSummary(row,machine) {
     const {tick,energy}=bioMetrics([row]), capacity=bioCapacity(machine);
-    return ['生產耗時 '+metricLabel(tick,'MC tick'),'能量速率 '+metricLabel(energy,'J/s'),
-        ...(capacity ? ['設備儲能容量 '+metricLabel(capacity,'J')] : [])].join(' ｜ ');
+    return ['耗時 '+metricLabel(tick,'MC tick'),'能量 '+metricLabel(energy,'J/s'),
+        ...(capacity ? ['儲能 '+metricLabel(capacity,'J')] : [])].join(' ｜ ');
 }
 
 
@@ -267,7 +268,7 @@ function scan(preview,item,machines,decision,reader,baseline,db,provider='slimef
         for(const binding of r.bindings) for(const id of binding.ids) references.groups[id]=db.research.groups[id];
     }
     const rowHash=digest(JSON.stringify(rows));
-    approved.set(ticket,structuredClone({body:preview.body,...(preview.metEvidence ? {metEvidence:preview.metEvidence} : {}),sourceRecipeRefs:preview.sourceRecipeRefs,references,rowHash,receipt:receipt(preview.body,preview.sourceRecipeRefs)}));
+    approved.set(ticket,structuredClone({body:preview.body,...(preview.metEvidence ? {metEvidence:preview.metEvidence,metBindings:preview.metBindings} : {}),sourceRecipeRefs:preview.sourceRecipeRefs,references,rowHash,receipt:receipt(preview.body,preview.sourceRecipeRefs)}));
     return ticket;
 }
 function publishCandidate(ticket) {

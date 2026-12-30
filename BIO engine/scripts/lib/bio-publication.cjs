@@ -176,10 +176,31 @@ function formalLinkEntries(root) {
             ...value.frontmatter, path: value.path, name: path.posix.basename(value.path, '.md'), aliases: [].concat(value.frontmatter.aliases || []) }))];
 }
 
-function metricSnapshot(text) {
+function metricValues(text) {
     const {capacity, recipes} = reader.parseBIO(text,parseFrontmatter(text));
     const fields = recipes.flatMap((r,index) => r.tick || r.energy ? [{index,tick:r.tick,energy:r.energy}] : []);
-    return capacity || fields.length ? hash(JSON.stringify({capacity,fields})) : null;
+    return capacity || fields.length ? {capacity,fields} : null;
+}
+
+function metricSnapshot(text) {
+    const values = metricValues(text);
+    return values ? hash(JSON.stringify(values)) : null;
+}
+
+function metricReview(root, entry, values, previous) {
+    const changes = [];
+    const add = (key, scope, before, after) => {
+        const show = value => value?.qty ?? value?.state ?? '省略';
+        if (show(before) !== show(after)) changes.push({stage:scope + reader.bioFields[key].label, before:show(before), after:show(after)});
+    };
+    add('capacity','設備 ',previous?.capacity,values?.capacity);
+    const rows = data => new Map(data?.fields.map(row=>[row.index,row]));
+    const old = rows(previous), current = rows(values);
+    for (const i of new Set([...old.keys(), ...current.keys()])) for (const key of ['tick','energy'])
+        add(key,'配方 ' + (i+1) + ' ',old.get(i)?.[key],current.get(i)?.[key]);
+    return {code:'METRIC_EDIT_REVIEW', path:slash(path.relative(root,entry.previewPath)), sourcePath:entry.sourcePath,
+        affectedPaths:[entry.targetPath], origin:'HH_MANUAL', changes,
+        message:'確認人工修改後的耗時、能量及儲能。零值及狀態行將省略，確認不會解除 MET HOLD。'};
 }
 
 function bindVanillaRecipes(root, batchDirectory, entries, texts, prior = null) {
@@ -197,8 +218,8 @@ function bindVanillaRecipes(root, batchDirectory, entries, texts, prior = null) 
         const generated = formalizePreview(texts.get(entry), bindings);
         entry.recipeLock = lockVanillaRecipes(generated, resolve, source);
         const snapshot = metricSnapshot(texts.get(entry));
-        if (snapshot) entry.metricSnapshot = snapshot;
-        else delete entry.metricSnapshot;
+        if (snapshot) { entry.metricSnapshot = snapshot; entry.metricValues = metricValues(texts.get(entry)); }
+        else { delete entry.metricSnapshot; delete entry.metricValues; }
     }
 }
 
@@ -544,7 +565,7 @@ function retainsContent(original, candidate, rules, resolveName = () => null, op
         }).replace(/(?<!!)\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g, (whole, name) => {
             const id = resolveName(name); return id ? '[[' + id + ']]' : whole;
         }));
-    const compact = value => recipeLayout(canonicalLinks(value)).split(/\r?\n/).map(line => line.trim().replace(/[ \t]+/g, ' ')
+    const compact = value => recipeLayout(canonicalLinks(reader.cleanBioText(value,parseFrontmatter(value),true))).split(/\r?\n/).map(line => line.trim().replace(/[ \t]+/g, ' ')
         .replace(/\[(?:item|drop)::/gi, '[item::')).filter(Boolean).join('\n');
     
     const comparableBody = text => {
@@ -581,7 +602,7 @@ function preparePublication(root, manifestRelative, options = {}) {
     const manifestPath = insidePreview(root, manifestRelative);
     const manifestBytes = fs.readFileSync(manifestPath);
     const manifest = JSON.parse(manifestBytes.toString('utf8'));
-    if (Object.hasOwn(manifest, 'metEvidence') || manifest.entries?.some?.(entry => entry && Object.hasOwn(entry,'metEvidence'))) throw Error('MET HOLD (V-02) manifest');
+    if (Object.hasOwn(manifest,'metReview') || Object.hasOwn(manifest, 'metEvidence') || manifest.entries?.some?.(entry => entry && Object.hasOwn(entry,'metEvidence'))) throw Error('MET HOLD (V-02) manifest');
     if (manifest.conditionalSidecar || manifest.signatures ||
         manifest.entries?.some?.(entry=>entry?.conditionalRef || entry?.ref?.startsWith('conditional:')) ||
         JSON.stringify(manifest.normalizedRecipeRefs || {}).includes('"conditional:'))
@@ -657,11 +678,12 @@ function preparePublication(root, manifestRelative, options = {}) {
         const preview = entry.draftSource ? insidePreview(root, entry.draftPath, entry.draftSource)
             : inside(root, slash(path.relative(root, path.resolve(batchDirectory, entry.previewFilename))), manifest.batchDirectory);
         const text = fs.readFileSync(preview, 'utf8'), metadata = parseFrontmatter(text);
-        if (Object.hasOwn(metadata, 'preview_met') || /<!--\s*obsf:met(?=\s|-->|$|[%[{])|加工估算（隔離預覽，禁止發布）/i.test(text)) throw new Error('MET HOLD (V-02) ' + entry.identity + ' ｜ ' + slash(path.relative(root, preview)));
+        if (String(metadata?.preview_evidence).endsWith('-隔離審查.json') || preview.endsWith('-隔離審查.preview.md') || text.includes('待確認清單（僅供審查）') || Object.hasOwn(metadata, 'preview_met') || /<!--\s*obsf:met(?=\s|-->|$|[%[{])|加工估算（隔離預覽，禁止發布）/i.test(text)) throw new Error('MET HOLD (V-02) ' + entry.identity + ' ｜ ' + slash(path.relative(root, preview)));
         const expectedMetrics = entry.metricSnapshot ?? manifest.metricSnapshots?.[entry.targetPath];
-        if ((!entry.draftSource || manifest.normalizedSourceSHA256) &&
-            metricSnapshot(text) !== (expectedMetrics ?? null))
-            throw Error('V5.5 metric drift ' + entry.identity);
+        const priorMetrics = entry.metricValues ?? manifest.metricValues?.[entry.targetPath] ??
+            (source ? metricValues(source.toString('utf8')) : null);
+        const editedMetrics = metricSnapshot(text) !== (expectedMetrics ?? (priorMetrics ? hash(JSON.stringify(priorMetrics)) : null));
+        if (editedMetrics && !options.central) throw Error('V5.5 修改須經 SCAN 人工確認 ' + entry.identity);
         const previewId = identity(metadata);
         const allowedTypes = entry.kind === 'item'
             ? ['mc-item', 'mc-drop', ...(entry.draftSource ? ['sf-item', 'sf-drop', 'sf-GEO'] : [])]
@@ -707,7 +729,7 @@ function preparePublication(root, manifestRelative, options = {}) {
             throw new Error('預覽配方語意已變更（允許 type／排版' + (ignorePreferred ? '／preferred' : '；舊批次改 preferred 前請執行 allow-preferred') + (ignoreLevel ? '／LEVEL' : '；改 LEVEL 前請執行 allow-level') + '）：' + entry.identity);
         }
         if (entry.kind === 'item') types.set(withoutMD(entry.targetPath), metadata.type);
-        prepared.push({ ...entry, path: target, text, source, sourceSHA256, previewPath: preview, previewSHA256: hash(text), levelIssue });
+        prepared.push({ ...entry, path: target, text, source, sourceSHA256, previewPath: preview, previewSHA256: hash(text), editedMetrics, priorMetrics, levelIssue });
     }
     const names = linkNames(root, registry.entries, records, manifest.entries);
     let linkIdentity;
@@ -764,6 +786,7 @@ function preparePublication(root, manifestRelative, options = {}) {
                     (withoutMD(value.targetPath) === withoutMD(name) || value.identity === resolved))) throw new Error('引用了被略過且未確認的 BIO／集合：' + name);
             }
         }
+        text = reader.cleanBioText(text, metadata);
         if (entry.sourceRecipeRefs) text = stripRecipeSource(text);
         if (entry.sourcePath) {
             const original = entry.source.toString('utf8');
@@ -808,6 +831,11 @@ function preparePublication(root, manifestRelative, options = {}) {
                     onDifference({ code: 'PREVIEW_RETENTION_CONFLICT', message });
             }
         }
+        if (entry.editedMetrics) {
+            entry.metricEdit = metricReview(root, entry, metricValues(entry.text), entry.priorMetrics);
+            entry.candidateSHA256 ??= hash(text);
+            recordPreservationIssue(entry.metricEdit, entry);
+        }
         entry.text = text; entry.candidateSHA256 ??= hash(text);
         entry.changed = !entry.sourcePath || entry.sourceSHA256 !== entry.candidateSHA256;
     }
@@ -827,12 +855,12 @@ function readPreviewApprovals(markdown) {
     return new Set([...checkedRows, ...markdown.matchAll(hiddenPreservationApproval)].map(match => match[1]));
 }
 
-const editableIssues = new Set(['PREVIEW_CONTENT_MISSING', 'YAML_DIFF', 'REVIEW_REQUIRED', 'PREFERRED_CHANGE_REVIEW',
+const editableIssues = new Set(['METRIC_EDIT_REVIEW', 'PREVIEW_CONTENT_MISSING', 'YAML_DIFF', 'REVIEW_REQUIRED', 'PREFERRED_CHANGE_REVIEW',
     'EXISTING_ROUTE_NOT_IN_SOURCE', 'EXISTING_ROUTE_RETIRED', 'EXISTING_ROUTE_PROVIDER_UNCONFIRMED', 'EXISTING_ROUTE_CHANGED', 'PREFERRED_ROUTE_CHANGED', 'VANILLA_ROUTE_REVIEW']);
 const identityFields = new Set(['id', 'minecraft_id', 'minecraft_tag', 'tag_identity', 'derived_group']);
 
 function setIssueApprovalKey(issue, entry, currentInput) {
-    if (!issue.approvalKey && entry?.sourcePath && editableIssues.has(issue.code) && !identityFields.has(issue.field)) {
+    if (!issue.approvalKey && (entry?.sourcePath || entry && issue.code === 'METRIC_EDIT_REVIEW') && editableIssues.has(issue.code) && !identityFields.has(issue.field)) {
         issue.approvalKey = hash(JSON.stringify([currentInput, entry.targetPath, entry.sourceSHA256,
             entry.previewSHA256, entry.candidateSHA256, issue]));
     }
@@ -868,7 +896,7 @@ function reviewSnapshot(plan, checked, onIssue) {
         .filter(issue => issue.code === 'VANILLA_ROUTE_REVIEW' && issue.comparison[0].before.length === 1)
         .map(issue => issue.sourcePath));
     const requiresReview = issue => (issue.code === 'PREVIEW_CONTENT_MISSING' && issue.approvalKey &&
-        changedVanilla.has(issue.sourcePath)) || ['REVIEW_REQUIRED', 'RAW_ID_REVIEW', 'PREFERRED_CHANGE_REVIEW',
+        changedVanilla.has(issue.sourcePath)) || ['METRIC_EDIT_REVIEW', 'REVIEW_REQUIRED', 'RAW_ID_REVIEW', 'PREFERRED_CHANGE_REVIEW',
         'EXISTING_ROUTE_NOT_IN_SOURCE', 'EXISTING_ROUTE_RETIRED', 'EXISTING_ROUTE_PROVIDER_UNCONFIRMED', 'EXISTING_ROUTE_CHANGED', 'PREFERRED_ROUTE_CHANGED', 'VANILLA_ROUTE_REVIEW'].includes(issue.code);
     const blockedPaths = new Set(issues.filter(issue => !requiresReview(issue)).flatMap(issue => issue.affectedPaths || [issue.path]));
     const awaitingPaths = new Set(issues.filter(requiresReview).flatMap(issue => issue.affectedPaths || [issue.path]));
@@ -895,6 +923,34 @@ function scanPublicationCandidates(root, manifest, checked, issueLimit) {
     };
     let plan;
     try {
+        const bytes = fs.readFileSync(insidePreview(root,manifest));
+        const doc = JSON.parse(bytes);
+        if (doc.metReview) {
+            const count = doc.metReview.length, versions = [];
+            if (!Array.isArray(doc.metReview) || !count || doc.metEvidence?.length !== count) throw Error('MET HOLD (V-02) 證據缺失');
+            const input = hash(bytes);
+            for (const [index,record] of doc.metReview.entries()) {
+                const previewPath = insidePreview(root,record.path,'plugin');
+                const text = fs.readFileSync(previewPath,'utf8'), metadata = parseFrontmatter(text);
+                versions.push(hash(text));
+                const metEvidence = doc.metEvidence[index];
+                const parsed = reader.parseBIO(text,{...metadata,...record,metEvidence});
+                onIssue({code:'MET_HOLD',path:record.path,affectedPaths:[record.target],message:'MET HOLD (V-02) 隔離審查，禁止發布'});
+                if (!Array.isArray(record.metBindings) || hash(JSON.stringify(metEvidence)) !== record.publication?.metEvidenceSHA256 ||
+                    record.target !== metadata.publish_target || metadata.preview_manifest !== manifest ||
+                    JSON.stringify(record.sourceRecipeRefs) !== JSON.stringify(doc.normalizedRecipeRefs[record.target]) ||
+                    parsed.diagnostics.length) {
+                    onIssue({code:'MET_INVALID',path:record.path,message:'請核對證據、配方及欄位 ' + JSON.stringify(parsed.diagnostics)});
+                    continue;
+                }
+                if (metricSnapshot(text) !== (doc.metricSnapshots?.[record.target] ?? null)) {
+                    const entry = {previewPath,targetPath:record.target,previewSHA256:hash(text),candidateSHA256:hash(reader.cleanBioText(text,metadata))};
+                    onIssue(metricReview(root,entry,metricValues(text),doc.metricValues?.[record.target]),entry,input);
+                }
+            }
+            return {result:{schemaVersion:1,status:'BLOCKED',diagnostics,approvedIssues,candidateCount:count,
+                counts:{READY:0,REVIEW:0,BLOCKED:count},fingerprint:hash(JSON.stringify([input,versions,diagnostics,approvedIssues]))}};
+        }
         plan = preparePublication(root, manifest, { central: true, onIssue });
         return { plan, result: reviewSnapshot(plan, checked, onIssue) };
     } catch (error) {
@@ -1049,7 +1105,7 @@ function scanPublication(root, manifestRelative, { lookupVanilla, issueLimit = P
         ({ plan, result } = scanPublicationCandidates(root, manifestRelative, previewApprovals, issueLimit));
         materialRows = materialReviewRows(root, result.diagnostics, lookupVanilla);
         if (plan) basePreviews = createSelectedMaterialBases(root, materialRows, decisions, plan);
-        if (!result.issueLimitReached) completedPreviews = completeStandalonePreviews(plan);
+        if (plan && !result.issueLimitReached) completedPreviews = completeStandalonePreviews(plan);
         if (!result.issueLimitReached && (basePreviews.length || completedPreviews.length)) {
             ({ result } = scanPublicationCandidates(root, manifestRelative, previewApprovals, issueLimit));
             materialRows = materialReviewRows(root, result.diagnostics, lookupVanilla);
@@ -1121,7 +1177,7 @@ function scanPublication(root, manifestRelative, { lookupVanilla, issueLimit = P
                 const source = issue.sourcePath ? '（正式檔 ' + noteLink(issue.sourcePath, issue.sourceLine) + '）' : '';
                 lines.push('- ' + checkbox + '[' + issue.code + '] ' + noteLink(issue.previewPath || issue.path || '', issue.line) +
                     ' · ' + display(issue.message) + source + marker);
-                if (issue.code === 'PREFERRED_CHANGE_REVIEW') {
+                if (issue.code === 'PREFERRED_CHANGE_REVIEW' || issue.code === 'METRIC_EDIT_REVIEW') {
                     for (const change of issue.changes)
                         lines.push('  - ' + display(change.stage) + ' · 舊 ' + display(change.before) + ' → 新 ' + display(change.after));
                 }
@@ -1232,6 +1288,7 @@ function publishBIOBatch(root, manifestRelative, options = {}) {
             skipped: plan.skipped.map(value => value.identity), files: writes.map(({ entry, sha256 }) => ({ path: entry.targetPath, created: !entry.sourcePath,
                 sourceSHA256: entry.sourceSHA256 || null, reviewedCandidateSHA256: entry.candidateSHA256, candidateSHA256: sha256, written: false,
                 draftPath: entry.draftPath, previewSHA256: entry.previewSHA256, sourceRecipeRefs: entry.sourceRecipeRefs,
+                ...(entry.metricEdit ? {metricEdit:entry.metricEdit} : {}),
                 ...(entry.byproductLinks ? { byproductLinks: [...entry.byproductLinks] } : {}),
                 ...(entry.retiredRoutes.length ? { retiredRoutes: entry.retiredRoutes.map(row => ({ recipeId: row.recipeId, route: row.route,
                     preferred: row.preferred, preferredStages: row.preferredStages })) } : {}) })),
@@ -1277,4 +1334,4 @@ function publishBIOBatch(root, manifestRelative, options = {}) {
     } finally { fs.closeSync(lock); fs.unlinkSync(lockPath); }
 }
 
-module.exports = { metricSnapshot, publicationManifest, bindVanillaRecipes, preparePublication, publishBIOBatch, scanPublication, selectPublicationManifest, standaloneManifest, isStandaloneManifest, formalizePreview, inputFingerprint, identity, retainsContent, previewSemanticHash, allowPreferredEdits, allowLevelEdits, parseBIOLevel, publicationPath: inside, insidePreview };
+module.exports = { metricValues, metricSnapshot, publicationManifest, bindVanillaRecipes, preparePublication, publishBIOBatch, scanPublication, selectPublicationManifest, standaloneManifest, isStandaloneManifest, formalizePreview, inputFingerprint, identity, retainsContent, previewSemanticHash, allowPreferredEdits, allowLevelEdits, parseBIOLevel, publicationPath: inside, insidePreview };
