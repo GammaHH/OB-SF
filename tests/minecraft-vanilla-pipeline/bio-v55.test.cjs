@@ -112,3 +112,23 @@ test('HH enhanced autocrafter applies full load to selected and selection-except
         assert.deepEqual(bioMetrics([row]),unknown);
     }
 });
+
+test('HH enhanced autocrafter rejects a same-size substitution in the approved manifest',()=>{
+    const contract=require.resolve('../../BIO engine/SF5-MET/contract.cjs');
+    const manifest=require.resolve('../../BIO engine/SF5-MET/autocraft/approved.json');
+    const {db,cases}=require('./autocraft-fixture.json');
+    const {id,recipe}=cases[0];
+    const original=require(manifest);
+    const tampered=structuredClone(original);
+    tampered[recipe.recipeId][0]='0'.repeat(64);
+    const cached=require.cache[contract];
+    try {
+        delete require.cache[contract];
+        require.cache[manifest].exports=tampered;
+        const fresh=require(contract);
+        assert.throws(()=>fresh.normalize(id,recipe,db.machines,db),/MET autocraft manifest drift/);
+    } finally {
+        require.cache[manifest].exports=original;
+        require.cache[contract]=cached;
+    }
+});
