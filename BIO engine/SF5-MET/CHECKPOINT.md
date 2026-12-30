@@ -68,3 +68,17 @@ HH 已確認候選 10cf7f9792eda9616e5233c7407c2570d9f3dde7 的操作指南全�
 本次後續文件提交更新 [BIO產生流程](../../BIO-相關介面/BIO產生流程.md) 的指令速查與人工操作說明。程式、資料與發布資格不變。既有 Node 1,146 通過、3 項環境缺件跳過，Python 29/29，離線重播 14/14。MET-I1-15 仍為 Low，正式服間隔匯入前須先補 D6 回歸。
 
 真人驗收限上述 15 項。正式發布仍 HOLD，等待 CTO 裁定。未授權推送或合併。
+
+## 2026-12-30 ｜ MET-I1-AUTOCRAFT-TIMING-01 ｜ PARTIAL
+
+[實驗設計、版本、重現及證據](autocraft/EVIDENCE.md)。專屬工作樹 D:\OB-SF-AutoTiming，codex/met-i1-autocraft-timing-01，HEAD 0c3f15830da9fb47c067500dc72cd01d7b57a1ca。Codex 本機未提交。編譯及合成回歸 11/11 PASS。舊 R4 布料兩批各 16 J，間隔 10 MC tick。現版 0/210，實機 BLOCKED，開發資料/MET-I1-AUTOCRAFT-TIMING-01/lab-20261230210919712-guard.json 記錄 5592 MiB，未達 8192 MiB。資源足夠後執行 Run.ps1，核對電動熔爐、布料、電動馬達及三組負控的原始紀錄，再裁定適用範圍。V-02 HOLD，UAT1 既有 15/15 不變。
+
+## 2026-12-30 ｜ MET-I1-AUTOCRAFT-TIMING-01 ｜ PASS（限三樣本）
+
+前次資源阻塞已解除。lab-20261230212249345 可用 9270 MiB，隔離服正常退出。[實測與重播](autocraft/EVIDENCE.md) 覆蓋 3/210。電動熔爐暖機投料至首批 1–10 MC tick，布料與電動馬達交叉驗證，147 個穩態間隔全為 10 MC tick，168 批各 16 J。缺料、15 J、滿箱皆無耗損，解除後 5 MC tick 恢復。原始 fixture.json SHA-256 966D92EC03598001414F2C9BDB1C1103120C59AE5C439A5974E7B62E0DA36BF6，固定重播 PASS。保留原始樣本，未推定其餘 207 條，待 HH 裁定是否另呈現穩態節拍。V-02 HOLD 與既有 UAT 不變，未提交或發布。
+
+## 2026-12-30 ｜ MET-I1-FINAL-CLOSEOUT-01 ｜ 提交 CTO 審查
+
+AutoTiming 分支 codex/met-i1-autocraft-timing-01，工具提交 b54ce2e0456903ad5f37385a59b2df293184b119，繼承 Guide 0c3f15830da9fb47c067500dc72cd01d7b57a1ca。HH 10cf7f97 原驗收 15/15 保留。[問題矩陣與決策](autocraft/FINDING-CLOSURE-MATRIX.md)。首輪 Claude 指出 MET-I1-16、17，修正選方檢查與多瓶空間條件。3 直接、206 靜態、1 例外（附魔金蘋果）、0 未解。278/278 定向回歸、11/11 分析測試、168 批重播通過。每批 16 J、穩態間隔 10 MC tick、滿載平均 −32 J/s 只進候選證據，BIO 仍 UNKNOWN。MET-I1-15 持續追蹤，V-02 HOLD。無正式發布。
+
+交接根目錄 D:\MET-I1-0101-evidence\Final-20261230。最新複審、還原與清理紀錄見交付包。待 CTO 裁定欄位映射與 P5 選方例外，重大驗收另案。未推送、未合併。
