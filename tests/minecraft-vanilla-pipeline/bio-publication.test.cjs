@@ -1438,3 +1438,19 @@ test('existing BIO metric deletion uses existing review and preserves notes', t=
     assert.doesNotMatch(formal,/capacity::|待確認清單/);
     assert.match(formal,/人工筆記/);
 });
+
+for (const layer of ['filename','diagnostics','metReview']) test('V-02 independent '+layer+' guard',t=>{
+    const f=fixture(t);
+    centralMapping(f);
+    const body=item('stick','### 外部取得\n<!-- preferred -->\n- 採集：拾取。\n');
+    const rec=f.add('stick',layer==='filename'?'木棒-隔離審查':'木棒',body);
+    f.save();
+    if (layer==='diagnostics') fs.appendFileSync(path.join(f.root,batch,rec.previewFilename),'\n## 待確認清單（僅供審查）\n');
+    const file=path.join(f.root,f.manifestPath);
+    if (layer==='metReview') fs.writeFileSync(file,JSON.stringify({...JSON.parse(fs.readFileSync(file)),metReview:[]}));
+    const review=scanPublication(f.root,f.manifestPath);
+    assert.equal(review.status,'BLOCKED');
+    assert.match(review.diagnostics[0].message,/MET HOLD/);
+    fs.writeFileSync(file+'.review.json',JSON.stringify({...review,status:'READY'}));
+    assert.throws(()=>publishBIOBatch(f.root,f.manifestPath,{central:true,write:true}),/MET HOLD/);
+});

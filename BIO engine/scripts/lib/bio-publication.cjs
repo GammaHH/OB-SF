@@ -187,7 +187,7 @@ function metricSnapshot(text) {
     return values ? hash(JSON.stringify(values)) : null;
 }
 
-function metricReview(root, entry, values, previous) {
+function metricReview(root, entry, values, previous, recipes, isolated = false) {
     const changes = [];
     const add = (key, scope, before, after) => {
         const show = value => value?.qty ?? value?.state ?? '省略';
@@ -196,11 +196,17 @@ function metricReview(root, entry, values, previous) {
     add('capacity','設備 ',previous?.capacity,values?.capacity);
     const rows = data => new Map(data?.fields.map(row=>[row.index,row]));
     const old = rows(previous), current = rows(values);
-    for (const i of new Set([...old.keys(), ...current.keys()])) for (const key of ['tick','energy'])
-        add(key,'配方 ' + (i+1) + ' ',old.get(i)?.[key],current.get(i)?.[key]);
+    const name = value => String(value || '').split('/').pop();
+    for (const i of new Set([...old.keys(), ...current.keys()])) {
+        const route = recipes[i];
+        const scope = ['配方 ' + (i+1), name(route?.machine),
+            route?.ingredients.map(item=>name(item.name)+' × '+item.qty).join('、')].filter(Boolean).join(' ｜ ');
+        for (const key of ['tick','energy']) add(key,scope + ' ｜ ',old.get(i)?.[key],current.get(i)?.[key]);
+    }
     return {code:'METRIC_EDIT_REVIEW', path:slash(path.relative(root,entry.previewPath)), sourcePath:entry.sourcePath,
         affectedPaths:[entry.targetPath], origin:'HH_MANUAL', changes,
-        message:'確認人工修改後的耗時、能量及儲能。零值及狀態行將省略，確認不會解除 MET HOLD。'};
+        message:'確認人工修改後的耗時、能量及儲能。零值及狀態行將省略。' +
+            (isolated ? '確認不會解除 MET HOLD。' : '')};
 }
 
 function bindVanillaRecipes(root, batchDirectory, entries, texts, prior = null) {
@@ -832,7 +838,7 @@ function preparePublication(root, manifestRelative, options = {}) {
             }
         }
         if (entry.editedMetrics) {
-            entry.metricEdit = metricReview(root, entry, metricValues(entry.text), entry.priorMetrics);
+            entry.metricEdit = metricReview(root, entry, metricValues(entry.text), entry.priorMetrics, parsed.recipes);
             entry.candidateSHA256 ??= hash(text);
             recordPreservationIssue(entry.metricEdit, entry);
         }
@@ -945,7 +951,7 @@ function scanPublicationCandidates(root, manifest, checked, issueLimit) {
                 }
                 if (metricSnapshot(text) !== (doc.metricSnapshots?.[record.target] ?? null)) {
                     const entry = {previewPath,targetPath:record.target,previewSHA256:hash(text),candidateSHA256:hash(reader.cleanBioText(text,metadata))};
-                    onIssue(metricReview(root,entry,metricValues(text),doc.metricValues?.[record.target]),entry,input);
+                    onIssue(metricReview(root,entry,metricValues(text),doc.metricValues?.[record.target],parsed.recipes,true),entry,input);
                 }
             }
             return {result:{schemaVersion:1,status:'BLOCKED',diagnostics,approvedIssues,candidateCount:count,

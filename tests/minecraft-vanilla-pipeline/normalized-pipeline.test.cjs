@@ -1378,6 +1378,12 @@ test('MET SF5 end-to-end: Normalized + Decision + generated Preview + SCAN + ser
     assert.match(review,/7 XP_LEVEL.*4 XP_LEVEL/);
     assert.match(review,/18 J/);
     const preview=generateNormalizedBatch(f.root,raw,decisions,{met:db,stamp:'met-test'}).metPreviews[0];
+    assert.doesNotMatch(preview.body,/尚缺有效速度|尚缺伺服器 SF tick 間隔/);
+    const noInterval=structuredClone(db);
+    delete noInterval.machines[machineId].intervalMC;
+    const pending=generateNormalizedBatch(f.root,raw,decisions,{met:noInterval,stamp:'interval'}).metPreviews[0];
+    assert.match(pending.body,/8 SF tick，尚缺伺服器 SF tick 間隔，無法換算 MC tick/);
+    assert.doesNotMatch(pending.body,/尚缺有效速度/);
     const api=require('../../BIO engine/SF5-MET/contract.cjs');
     const scan=value=>api.scan(value,registry.items[0],db.machines,r.recipeId,reader,preview.body,db);
     assert.equal(reader.parseBIO(preview.body,preview).recipes[0].rateMode,'PER_DEBIT');
@@ -1467,6 +1473,8 @@ test('Clean MET manual fields use the SCAN checklist while evidence stays isolat
     const first=scan();
     assert.deepEqual(first.diagnostics.map(d=>d.code),['MET_HOLD','METRIC_EDIT_REVIEW']);
     assert.equal(first.diagnostics[1].changes.length,3);
+    assert.match(first.diagnostics[1].changes[1].stage,/配方 1.*手動.*鐵錠.*耗時/);
+    assert.match(first.diagnostics[1].message,/MET HOLD/);
     const report=fs.readFileSync(path.join(f.root,first.materialReport),'utf8');
     f.write(first.materialReport,report.replace('[ ] [METRIC_EDIT_REVIEW]','[x] [METRIC_EDIT_REVIEW]'));
     const approved=scan();
@@ -1499,6 +1507,7 @@ test('plain manifest cannot clear MET origin, plain edits remain reviewable and 
         .replace('# 合成/取得','- [capacity:: 儲能] [state:: UNKNOWN]\n# 合成/取得'));
     const review=scan();
     assert.equal(review.status,'REVIEW',JSON.stringify(review.diagnostics));
+    assert.doesNotMatch(review.diagnostics[0].message,/MET HOLD/);
     f.write(review.materialReport,fs.readFileSync(path.join(f.root,review.materialReport),'utf8')
         .replace('[ ] [METRIC_EDIT_REVIEW]','[x] [METRIC_EDIT_REVIEW]'));
     assert.equal(scan().status,'READY');
@@ -1507,4 +1516,16 @@ test('plain manifest cannot clear MET origin, plain edits remain reviewable and 
     const formal=fs.readFileSync(path.join(f.root,'SF-Test/罐頭.md'),'utf8');
     assert.match(formal,/energy:: 能量\] \(qty:: -100\)/);
     assert.doesNotMatch(formal,/tick::|capacity::|UNKNOWN|待確認清單/);
+});
+
+test('V-02 independent evidence digest mismatch',t=>{
+    const f=fixture(t), registry=normalizedSource(input());
+    const batch=generateNormalizedBatch(f.root,registry,decision(registry),{met:{machines:{}},stamp:'digest'});
+    const [preview]=batch.metPreviews;
+    f.write(preview.path,preview.body);
+    batch.metManifest.metReview[0].publication.metEvidenceSHA256='0'.repeat(64);
+    f.write(batch.manifest,JSON.stringify(batch.metManifest));
+    const review=scanPublication(f.root,batch.manifest);
+    assert.deepEqual(review.diagnostics.map(i=>i.code),['MET_HOLD','MET_INVALID']);
+    assert.ok(review.diagnostics.every(i=>!i.approvalKey));
 });

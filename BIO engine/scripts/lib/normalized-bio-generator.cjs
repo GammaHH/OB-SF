@@ -426,7 +426,11 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
                     const missing = [];
                     if (!route.tick && values.tick.state === 'UNKNOWN') missing.push('耗時：' +
                         (p?.overflowDelayMCTicks != null ? '一般 ' + p.delayMCTicks + '、滿槽 ' + p.overflowDelayMCTicks + ' MC tick，依條件不同' :
-                        p?.progressTicks != null ? p.progressTicks + ' SF tick，尚缺有效速度與時間域換算' :
+                        p?.progressTicks != null ? p.progressTicks + ' SF tick，' +
+                            (machine?.status === 'STATIC_PROVEN' && Number.isInteger(machine.speed) && machine.speed > 0
+                                ? '' : '尚缺有效速度，') +
+                            (row.reasons.includes('ticker') ? '尚缺伺服器 SF tick 間隔，無法換算 MC tick' :
+                                '須確認單批完成時間，不能直接採用連續週期') :
                         row.raw?.value != null ? row.raw.value + ' ' + row.raw.unit + '，尚缺 MC tick 換算' : '尚缺可核對的固定製作時間'));
                     if (!route.energy && values.energy.state === 'UNKNOWN' && p?.energy !== 'NOT_APPLICABLE')
                         missing.push('能量：' + (p?.batchJ != null ? '每批 ' + p.batchJ + ' J' :
