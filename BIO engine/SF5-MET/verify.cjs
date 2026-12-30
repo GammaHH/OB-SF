@@ -137,6 +137,21 @@ const invalid=require('./production.cjs').derive({infinityexpansion:wrong},db.ma
 assert(invalid.every(a=>a.variants.some(v=>!v.metrics)));
 const currentReview=renderNormalizedReview(doc,{},{met:db});
 assert.equal((currentReview.match(/^  - V5\.5 /gm)||[]).length,1237);
+const powered = [...byId.values()].filter(row=>row.metrics?.progressTicks!=null);
+assert.equal(powered.length,568);
+const {bioMetrics}=require('./contract.cjs');
+for(const row of powered) {
+    const m=db.machines[row.machineId], n=row.registration.ticks;
+    assert.deepEqual(bioMetrics([row],db),{tick:{qty:(n+1)*10},energy:{qty:-2*m.effective.getEnergyConsumption}},row.recipeId);
+    assert.equal(row.metrics.batchJ,(n+1)*m.effective.getEnergyConsumption);
+    if (n===0) assert.equal(bioMetrics([row],db).tick.qty,10);
+    assert.equal(row.metrics.cycleTicks,n+2);
+    assert.equal(row.gate,'HOLD');
+}
+assert.equal((currentReview.match(/SF5 官方預設，含輸出扣電/g)||[]).length,568);
+assert.deepEqual(bioMetrics([byId.get('recipe-43e94f105c796110d95185e5')],db),{tick:{qty:410},energy:{qty:-20}});
+assert.equal(db.normalized.filter(({row})=>bioMetrics([row],db).energy.qty!=null).length,568);
+assert(db.normalized.every(({row})=>row.gate==='HOLD'));
 const review=renderNormalizedReview(doc,{},{met:db,legacyR6:true});
 assert.match(review,/slimefun:electric_furnaces（註冊 15 XP_LEVEL/);
 assert.match(review,/slimefun:butcher_androids（註冊 32 XP_LEVEL/);

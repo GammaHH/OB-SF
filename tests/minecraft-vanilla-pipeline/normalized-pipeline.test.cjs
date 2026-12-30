@@ -1363,7 +1363,7 @@ test('MET SF5 end-to-end: Normalized + Decision + generated Preview + SCAN + ser
     raw.registryFingerprint=require('../../BIO engine/p5-identity.json').parent;
     const r=raw.items[0].recipes[0];
     Object.assign(r,{machineId,machine:'電動熔爐',machineEvidence:{seconds:4}});
-    r.source.commit=commit;
+    Object.assign(r.source,raw.source);
     const db={config,machines:{[machineId]:{id:machineId,enabled:true,version:commit,config,status:'STATIC_PROVEN',
         model:'AContainer@'+commit,domain:'SF_TICK',speed:1,consumption:2,intervalMC:6,intervalEvidence:'fixture'}},
         links:[{machineId,recipeId:r.recipeId,ticks:8,scope:'REGISTRATION_ONLY'}],
@@ -1382,9 +1382,42 @@ test('MET SF5 end-to-end: Normalized + Decision + generated Preview + SCAN + ser
     const noInterval=structuredClone(db);
     delete noInterval.machines[machineId].intervalMC;
     const pending=generateNormalizedBatch(f.root,raw,decisions,{met:noInterval,stamp:'interval'}).metPreviews[0];
-    assert.match(pending.body,/8 SF tick，尚缺伺服器 SF tick 間隔，無法換算 MC tick/);
+    assert.match(pending.body,/8 SF tick，設備或配方證據不足/);
     assert.doesNotMatch(pending.body,/尚缺有效速度/);
     const api=require('../../BIO engine/SF5-MET/contract.cjs');
+    const standard=structuredClone(noInterval);
+    Object.assign(standard.machines[machineId],{provider:'Slimefun',effective:{getSpeed:1,getEnergyConsumption:2}});
+    const form=renderNormalizedReview(registry,decisions,{met:standard});
+    assert.match(readDraft(form).recipes[0].bioMetrics,/耗時 90 MC tick.*能量 -4 J\/s.*SF5 官方預設/);
+    const [derived]=generateNormalizedBatch(f.root,raw,decisions,{met:standard,stamp:'standard'}).metPreviews;
+    assert.doesNotMatch(derived.body,/待確認清單|obsf:met|UNKNOWN/);
+    assert.throws(()=>api.scan(derived,registry.items[0],standard.machines,r.recipeId,reader,derived.body,standard),/MET HOLD/);
+    const route=reader.parseBIO(derived.body,derived).recipes[0];
+    const [row]=route.machineMetrics;
+    assert.equal(row.metrics.batchJ,18);
+    assert.equal(row.metrics.cycleTicks,10);
+    assert.equal(row.gate,'HOLD');
+    for (const mutate of [
+        (v)=>delete v.source.repository,
+        (v)=>v.provider='other',
+        (v)=>v.metrics.debits--,
+        (v)=>v.metrics.condition='conditional',
+        (v)=>v.registration.ticks++,
+        (v)=>v.domain='MC_TICK',
+        (v)=>v.machineHash='changed',
+        (_,data)=>data.links=[],
+        (_,data)=>data.machines[machineId].speed=2,
+        (_,data)=>data.config='other'
+    ]) {
+        const v=structuredClone(row), data=structuredClone(standard);
+        mutate(v,data);
+        assert.deepEqual(api.bioMetrics([v],data),{tick:{state:'UNKNOWN'},energy:{state:'UNKNOWN'}});
+    }
+    assert.equal(route.tick.qty,90);
+    assert.equal(route.energy.qty,-4);
+    assert.equal(derived.publication.timingBasis.basis,'CONFIG_DERIVED');
+    assert.throws(()=>api.scan({...derived,body:derived.body.replace('qty:: 90','qty:: 80')},
+        registry.items[0],standard.machines,r.recipeId,reader,derived.body,standard),/drift/);
     const scan=value=>api.scan(value,registry.items[0],db.machines,r.recipeId,reader,preview.body,db);
     assert.equal(reader.parseBIO(preview.body,preview).recipes[0].rateMode,'PER_DEBIT');
     assert.throws(()=>scan({...preview,metEvidence:[]}),/evidence drift/);

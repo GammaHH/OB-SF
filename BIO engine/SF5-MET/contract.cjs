@@ -159,14 +159,41 @@ function normalize(itemId, recipe, machines, db, provider='slimefun5') {
         conditions:recipe.conditions || e?.guards,source,model:m?.model,domain:metrics?.domain||m?.domain,
         metrics,status:metrics?'STATIC_PROVEN':'UNKNOWN',gate:reasons.length?'HOLD':'READY',reasons}));
 }
-function bioMetrics(rows) {
+const sf5Defaults = Object.freeze({basis:'CONFIG_DERIVED',commit,intervalMC:10,tps:20,
+    source:'core/src/main/resources/config.yml#URID.custom-ticker-delay'});
+
+function standardContainer(row, db) {
+    const {machineId,metrics:p,registration:link,source,raw} = row;
+    const m = db?.machines?.[machineId];
+    if (row.provider!=='slimefun5' || db?.config!==snapshot || row.config!==snapshot ||
+        source?.repository!=='Slimefun5/Slimefun5' || source.commit!==commit || !text(source.file) || !integer(source.line) ||
+        row.status!=='STATIC_PROVEN' || row.domain!=='SF_TICK' || row.model!=='AContainer@'+commit ||
+        !m?.enabled || m.id!==machineId || m.provider!=='Slimefun' || m.version!==commit || m.config!==snapshot ||
+        m.settingsOrigin==='ISOLATED_FIRST_START' || row.process || row.reasons?.includes('conditional') ||
+        m.status!=='STATIC_PROVEN' || m.domain!==row.domain || m.model!==row.model || m.intervalMC!=null ||
+        !integer(m.speed) || !m.speed || m.effective?.getSpeed!==m.speed ||
+        !integer(m.consumption) || !m.consumption || m.effective?.getEnergyConsumption!==m.consumption ||
+        row.machineHash!==digest(JSON.stringify(m)) || !text(row.recipeId) || link?.recipeId!==row.recipeId ||
+        link.machineId!==machineId || !integer(link.ticks) || link.ticks!==p?.progressTicks ||
+        !db.links?.some(entry=>entry.recipeId===row.recipeId && isDeepStrictEqual(entry,link)) ||
+        (raw && (raw.unit!=='registerRecipeSeconds' || !integer(raw.value) || Math.floor(raw.value*2/m.speed)!==link.ticks)) ||
+        !integer(m.consumption*sf5Defaults.tps) || !integer((link.ticks+2)*sf5Defaults.intervalMC) || !integer((link.ticks+1)*m.consumption) ||
+        !isDeepStrictEqual(p,container(link.ticks,m.consumption))) return;
+    return {tick:{qty:p.debits*sf5Defaults.intervalMC},energy:{qty:-m.consumption*sf5Defaults.tps/sf5Defaults.intervalMC}};
+}
+
+function bioMetrics(rows,db) {
     const unknown = {state:'UNKNOWN'};
     const common = values => values.length && values.every(v=>isDeepStrictEqual(v,values[0])) ? values[0] : unknown;
-    const tick = common(rows.map(({metrics:p}) => p?.evidence && integer(p.delayMCTicks) &&
-        p.overflowDelayMCTicks == null && !p.condition ? {qty:p.delayMCTicks} : unknown));
-    const energy = common(rows.map(({metrics:p}) => p?.energy === 'NOT_APPLICABLE' && p.evidence
-        ? {state:'NOT_APPLICABLE'} : unknown));
-    return {tick,energy};
+    const values = rows.map(row=>{
+        const derived = standardContainer(row,db);
+        if (derived) return derived;
+        const p = row.metrics;
+        return {tick:p?.evidence && integer(p.delayMCTicks) &&
+            p.overflowDelayMCTicks == null && !p.condition ? {qty:p.delayMCTicks} : unknown,
+            energy:p?.energy === 'NOT_APPLICABLE' && p.evidence ? {state:'NOT_APPLICABLE'} : unknown};
+    });
+    return {tick:common(values.map(v=>v.tick)),energy:common(values.map(v=>v.energy))};
 }
 function bioCapacity(machine) {
     if (!machine) return undefined;
@@ -182,7 +209,7 @@ function checkBioMetrics(parsed, db, itemId) {
     if (!isDeepStrictEqual(parsed.capacity, expectedCapacity)) throw Error('MET capacity drift');
     for (const route of parsed.recipes) {
         if (!route.machineMetrics) continue;
-        const expected = bioMetrics(route.machineMetrics);
+        const expected = bioMetrics(route.machineMetrics,db);
         if (!isDeepStrictEqual(route.tick, visible(expected.tick)) || !isDeepStrictEqual(route.energy, visible(expected.energy)))
             throw Error('MET tick/energy drift');
     }
@@ -190,10 +217,11 @@ function checkBioMetrics(parsed, db, itemId) {
 function metricLabel(value,unit) {
     return value.state === 'NOT_APPLICABLE' ? '不適用' : value.state ?? (value.qty + ' ' + unit);
 }
-function bioSummary(row,machine) {
-    const {tick,energy}=bioMetrics([row]), capacity=bioCapacity(machine);
+function bioSummary(row,machine,db) {
+    const {tick,energy}=bioMetrics([row],db), capacity=bioCapacity(machine);
     return ['耗時 '+metricLabel(tick,'MC tick'),'能量 '+metricLabel(energy,'J/s'),
-        ...(capacity ? ['儲能 '+metricLabel(capacity,'J')] : [])].join(' ｜ ');
+        ...(capacity ? ['儲能 '+metricLabel(capacity,'J')] : []),
+        ...(energy.qty!=null ? ['SF5 官方預設，含輸出扣電'] : [])].join(' ｜ ');
 }
 
 
@@ -302,4 +330,4 @@ function publishIsolated(ticket){
     fs.writeFileSync(path.join(dir,'references.json'),JSON.stringify(meta),{flag:'wx'});
     return dir;
 }
-module.exports={bioMetrics,bioCapacity,checkBioMetrics,bioSummary,delta,publishIsolated,registry,container,normalize,describe,marker,scan,publishCandidate,candidateBIO,readBIO,digest,measure,processRecord};
+module.exports={sf5Defaults,bioMetrics,bioCapacity,checkBioMetrics,bioSummary,delta,publishIsolated,registry,container,normalize,describe,marker,scan,publishCandidate,candidateBIO,readBIO,digest,measure,processRecord};

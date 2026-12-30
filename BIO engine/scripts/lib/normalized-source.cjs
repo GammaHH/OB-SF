@@ -139,7 +139,7 @@ function renderNormalizedReview(registry, existing = {}, { sourcePath, formalInd
                 ...(recipe.machineName ? ['  - 設備：' + recipe.machineName + '（' + recipe.machineId + '）'] : []),
                 ...(met && !legacyR6 ? ['  - V5.5 ' + require('../../SF5-MET/contract.cjs').bioSummary(
                     require('../../SF5-MET/contract.cjs').normalize(item.id,recipe,met.machines,met,registry.provider_id),
-                    met.machines[item.id])] : []),
+                    met.machines[item.id],met)] : []),
                 ...(met ? ['  - 加工：' + require('../../SF5-MET/contract.cjs').describe(
                     require('../../SF5-MET/contract.cjs').normalize(item.id, recipe, met.machines,met,registry.provider_id),met)] : []),
                 ...(met && priorMet ? ['  - 加工與解鎖差異 ' + describeMetChange(

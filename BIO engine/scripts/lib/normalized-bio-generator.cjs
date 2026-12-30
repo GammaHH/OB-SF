@@ -385,7 +385,7 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
                 const recipes = ids.map(id => item.recipes.find(r => r.recipeId === id));
                 if (!ids[0] || !recipes.every(Boolean)) continue;
                 const rows = recipes.map(r => contract.normalize(item.id,r,met.machines,met,registry.provider_id));
-                const values = contract.bioMetrics(rows);
+                const values = contract.bioMetrics(rows,met);
                 const at = positions.get(route);
                 let end = at + 1;
                 while (end < body.length && !/^\s*(?:#|-\s*.*\(Machine\s*::|-\s*\[output\s*::)/i.test(body[end])) end++;
@@ -418,7 +418,7 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
                     ' J，尚缺正式設定及設備版本核對');
             for (const route of parsed.recipes) {
                 if (!route.machineMetrics) continue;
-                const values = contract.bioMetrics(route.machineMetrics);
+                const values = contract.bioMetrics(route.machineMetrics,met);
                 const title = decision.name + ' × ' + route.output + ' ｜ ' + name(route.machine) +
                     ' ｜ ' + route.ingredients.map(i=>name(i.name)+' × '+i.qty).join('、');
                 for (const row of route.machineMetrics) {
@@ -429,7 +429,7 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
                         p?.progressTicks != null ? p.progressTicks + ' SF tick，' +
                             (machine?.status === 'STATIC_PROVEN' && Number.isInteger(machine.speed) && machine.speed > 0
                                 ? '' : '尚缺有效速度，') +
-                            (row.reasons.includes('ticker') ? '尚缺伺服器 SF tick 間隔，無法換算 MC tick' :
+                            (row.reasons.includes('ticker') ? '設備或配方證據不足，無法套用 SF5 官方預設間隔' :
                                 '須確認單批完成時間，不能直接採用連續週期') :
                         row.raw?.value != null ? row.raw.value + ' ' + row.raw.unit + '，尚缺 MC tick 換算' : '尚缺可核對的固定製作時間'));
                     if (!route.energy && values.energy.state === 'UNKNOWN' && p?.energy !== 'NOT_APPLICABLE')
@@ -445,7 +445,7 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
         artifacts.push({ path: preview, text, target, refs, itemId: item.id,
             ...(met ? {metEvidence,metBindings,device:met.machines[item.id],
                 priorEvidence:priorMet?.normalized?.filter(x=>x.itemId===item.id && metEvidence.flat().some(row=>row.provider===x.provider && row.recipeId===x.row.recipeId)),
-                publication:{metEvidenceSHA256:sha(JSON.stringify(metEvidence)),decision:decision.recipeId,itemId:item.id,config:met.config}} : {}),
+                publication:{timingBasis:require('../../SF5-MET/contract.cjs').sf5Defaults,metEvidenceSHA256:sha(JSON.stringify(metEvidence)),decision:decision.recipeId,itemId:item.id,config:met.config}} : {}),
             stageChanges: stageEdits.map(({ stage, action, recipeId }) => ({ stage, action, recipeId })),
             decision: queued ? { itemId: item.id, sha256: decisionHistory.state(item.id, storedDecisions[item.id] && decision) }
                 : { itemId: item.id, mode: 'formal-update' } });
