@@ -1,12 +1,44 @@
 ---
-updated: 2026-11-21 23:55:42
+updated: 2026-12-30 18:24:12
 created: 2026-11-16 02:21:06
 ---
 SF5 翻譯工具的工作目錄由本機設定，操作見 [[SF5-翻譯計畫/SlimeFun 5 翻譯計畫]]。
 
+# BIO 指令速查
+
+在 Vault 根目錄開啟 PowerShell。把「參數」換成下方整段指令參數，路徑換成你這批的檔案。
+
+```powershell
+node 'BIO engine/scripts/ob-cli.cjs' <參數>
+```
+
+- `scan-publication --manifest="<批次的 BIO Publication.json 路徑>"`（**掃描已產生的 Preview**，檢查配方、材料、Preferred、人工修改與發布阻擋，更新材料審核表。改稿或勾選後用同一條指令重掃。）
+- `review scan --normalized="<來源 JSON 路徑>"`（建立或更新選方佇列，保留未完成的審核項目，或開啟下一個待審物品。）
+- `review recalculate --normalized="<來源 JSON 路徑>"`（重新檢查目前的選方草稿與相依項目，更新審核決策。）
+- `review next --normalized="<來源 JSON 路徑>"`（目前物品審核完成後，切到下一個待審物品。）
+- `preview --normalized="<來源 JSON 路徑>"`（預演一般 BIO 草稿。加 `--write` 才會產生 Preview 檔案與批次清單。）
+- `audit-preferred --scope=preview`（檢查 Preview 的預設路線並產生報告。）
+- `publish --manifest="<批次的 BIO Publication.json 路徑>"`（預演普通批次的正式寫入。僅限已授權的發布流程，BIO-UAT1 不執行。）
+- `archive-publication --manifest="<批次的 BIO Publication.json 路徑>"`（預演封存已完成發布的批次。BIO-UAT1 不執行。）
+
+**只輸入 `scan` 會顯示用法。** 已經有 Preview 要核對時，請選第一條。從 Preview 頁首的 `preview_manifest` 取得路徑，或從 [[BIO套用更新]] 複製本批指令。
+
+## BIO-UAT1 的 SCAN 範例
+
+在隔離測試 Vault 根目錄直接貼上這一行。其他批次請替換 `--manifest` 的值。
+
+```powershell
+node 'BIO engine/scripts/ob-cli.cjs' scan-publication "--manifest=@自動化BIO Preview/batch/normalized-bio-uat1/BIO Publication.json"
+```
+
+1. 儲存編輯中的 Preview，再執行上面的指令。
+2. 依輸出的「材料勾選表」開啟 `@自動化BIO Preview/batch/normalized-bio-uat1 - 材料審核.md`。
+3. `METRIC_EDIT_REVIEW` 會列出人工修改的舊值與新值。核對設備、材料和數值，勾選後存檔，再執行同一條 SCAN。再次變更內容就要重新確認。
+4. `MET_INVALID` 需先修正數值、欄位位置或證據關聯。`MET_HOLD` 無法勾選解除。這個隔離批次在確認完成後仍應顯示 **BLOCKED，只有 MET_HOLD**。若出現 READY，停止並回報。
+
 # 解析來源
 
-- 目前有兩種方式
+- 依來源選擇解析方式
 1. [[!模板-Mini Parser]]，單條手動輸入與解析
 2. [[OB-SF Slimefun Parser V1]]：鎖定 Slimefun4 Java 原始碼，產生標準化資料與 Manifest。
 3. Minecraft 沿用 [[OB-SF Vanilla Parser V1.3]]，或由既有 MC CLI 直接在記憶體內解析／正規化。
@@ -19,7 +51,7 @@ SF5 翻譯工具的工作目錄由本機設定，操作見 [[SF5-翻譯計畫/Sl
 - Slimefun V1 使用 `OB-SF Normalized Recipe V1`，材料沿用 `kind / id / qty`；保留來源 commit、檔案／行號、slots、output 與解析狀態。
 - 未解析的註冊與動態配方列於 Manifest，不能自動視為 Base；已解析目標的 Queue READY 不等於完整來源解析完成。
 
-# 決定偏好路徑 (走2)
+# 審核配方與選擇預設路線
 
 - 透過 OB-CLI
 	1. [[BIO Base Material Review]]
@@ -29,12 +61,16 @@ SF5 翻譯工具的工作目錄由本機設定，操作見 [[SF5-翻譯計畫/Sl
 	5. [[BIO Review Queue]]（狀態顯示）
 	6. [[Recipe Mapping Draft]]（Provider／Machine／分類／正式目錄）
 - 建立該 BATCH 的 METADATA 與 `<!-- preferred -->` 路徑
-- CD 導到正確資料夾路徑後
-	- SCAN 建立／更新 Queue；NEXT 啟用下一個目標。
-	- 人工編輯 Review → RECALCULATE → 未完成則繼續修正，READY 後 NEXT。
+- 在 Vault 根目錄執行 `review scan` 建立或更新佇列。編輯審核草稿並儲存，再執行 `review recalculate`。目前目標 READY 後可用 `review next`。
 - Minecraft 使用 source adapter；標準化 JSON 使用 normalized adapter，共用文件與決策庫，但不把 Vanilla 的自動 Base 判定套用到 Slimefun。
 
-## Slimefun 5 候選路線決策
+## Slimefun 5 選方
+
+- **直接選方**。在 [[BIO Recipe Review]] 上方選「本次來源審核配方」或「通用預設」，核對中文名稱與資料夾，儲存審核草稿。若選「保留既有預設」，仍須指定本次來源配方，原正式 Preferred 會保留。
+- **下方「HH 候選選方」可略過**。想先記下備選路線時才用。它只保存本機候選。`BIO PRESENT` 表示已找到正式頁，`BIO MISSING` 表示未找到。`未保存` 指本機候選尚未儲存。
+- 若要使用下方的「Preview · 讀取已存候選」，先儲存候選。要帶入上方表單時按「載入本頁已存候選」，核對後重新計算。只在上方選方時，下方仍可顯示「尚未保存候選」。
+
+### 重新審核既有決策
 
 1. [[BIO Review Decisions]] 僅供查詢、篩選、查閱來源與撤銷紀錄，以及逐階段核對相依影響。點「前往配方審核」只導覽，不改草稿或決策。遇 Minecraft 草稿時，確認視窗會在配方審核頁開啟。
 2. [[BIO Recipe Review]] 顯示準備退回的目標與版本。核對後才按「確認退回此項重新審核」。取消不寫入。決策或草稿已變更時返回總覽重新核對。
@@ -55,7 +91,9 @@ SF5 翻譯工具的工作目錄由本機設定，操作見 [[SF5-翻譯計畫/Sl
 # Preview 人工審核與集中掃描
 
 - 在 [[OB-CLI]] 選擇集中 SCAN。它會寫審核表，也可能依勾選建立材料 Base Preview／補完獨立 Preview，不是純唯讀。
-- 修正材料、產量、Machine、Preferred、外部取得說明與管理標籤後重掃，直到 READY。
+- 普通批次修正材料、產量、Machine、Preferred、外部取得說明與管理標籤後重掃，處理全部阻擋及待確認項目。隔離 MET 批次在完成核對後停於 MET_HOLD。
+- 耗時 `tick`（MC tick）和能量 `energy`（J/s，負耗正產）放在對應配方內，與材料同層。儲能 `capacity`（J）放在設備頁 YAML 之後、合成標題之前的頂層。可新增、修改或刪除，已有欄位請直接改值，勿重複新增。
+- 成品省略零值、未知及不適用欄位。缺欄不代表零。Preview 下方的「待確認清單」說明來源缺口，人工勾選則在材料審核表完成。
 - 設備與材料一起檢查；循環會列完整依賴路徑及相關 BIO，不能直接發布。
 
 - 可以在審核一定量 BIO 之後使用模板 [[BIO-異常批次篩選]]，或是使用以下量表快速定位異常 BIO
@@ -292,10 +330,12 @@ if (!results.length) {
 
 # 發布與封存
 
+以下僅供已授權的普通批次使用。BIO-UAT1 到 SCAN 為止，不執行發布或封存。
+
 - [[OB-CLI]]：SCAN → PUBLISH 預演 → PUBLISH 正式寫入 → 驗收收據與 V4 → ARCHIVE 預演 → 正式封存。
 - `--write` 才會正式寫入／封存；Parser 與 Generator 不寫正式 BIO。來源、Preview 或正式依賴變更後須重掃。
 - [[BIO盤點]] 同時輸出正式身分盤點與 Preferred 稽核。OB-CLI 的 `audit-preferred` 可額外掃描 Preview，僅產出報告。[[BIO套用更新]] 從既有候選批次複製 SCAN／發布指令，舊版單筆候選僅可檢視。缺少配方鎖的批次須重新產生。
-- RELOAD 與完整循環路徑診斷已由使用者回報驗收；本輪 Slimefun／通用化變更仍待測試與實測。
+- RELOAD 與完整循環路徑診斷已由使用者回報驗收。
 
 - Preferred 稽核指令，或是執行模板 BIO盤點
 	node 'BIO engine/scripts/ob-cli.cjs' audit-preferred --scope=all
