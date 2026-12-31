@@ -1,0 +1,451 @@
+{
+  "schema": "OB-SF P6-T Sources 1",
+  "inventory": {
+    "commit": "4021e5558cdabfed7ee9606cb43dbe3a91cd72dd",
+    "path": "BIO engine/Addon Forward/P6-2/P6-2-PLUGIN-INVENTORY.md"
+  },
+  "roots": {
+    "translationTool": {
+      "env": "OBSF_SF5_TRANSLATION",
+      "default": "D:/SF5-Translation"
+    },
+    "sources": {
+      "env": "OBSF_P6T_SOURCES",
+      "default": "D:/OB-SF-Archive/research/p6-2-20261224/sources"
+    }
+  },
+  "files": {
+    "registry": {
+      "path": "D:/OB-SF-Archive/P4/runtime/freezer-false/bundle-2026-12-18T15-08-52.278111800Z-dee6e7eb-e639-48cf-8d15-1de02fee7441/registry.json",
+      "sha256": "80f08a63402a15a3851f4ce805962a1e8c8d3de850b4c23576ab36e4da6a9867"
+    },
+    "registryManifest": {
+      "path": "D:/OB-SF-Archive/P4/runtime/freezer-false/bundle-2026-12-18T15-08-52.278111800Z-dee6e7eb-e639-48cf-8d15-1de02fee7441/manifest.json",
+      "sha256": "237a892fee7258ec566b7c0fbc2e4f69a9a472183118aaf1a119fabc0c2ef689"
+    },
+    "coreApproved": {
+      "path": "D:/SF5-Translation/runs/review-import-20261204-030121-084/approved-review.json",
+      "sha256": "3f65ecc749cb4c50a4e06d821c5878bf4465e039ffbae8ed5838186612670861"
+    }
+  },
+  "vanilla": {
+    "path": "參考資料/Minecraft/zh_tw.json",
+    "sha256": "248a6206af6889f0c14c399da170ee9f128a948c206c2d8513e5dc5dda953a35"
+  },
+  "dictionary": "@繁簡詞對照.md",
+  "legacy": [
+    {
+      "provider": "networks",
+      "path": "C:/Users/Owner/Desktop/遊戲相關/黏液內測服/plugins/Networks/lang/zh-CN.yml",
+      "origin": "SF4 NetworksExpansion Build 181",
+      "aliases": {
+        "NTW_BEST_PUSHER": "NTW_BESTPUSHER"
+      },
+      "sha256": "0d7adc9909c6f2dd0bd2f119ae4ea23a4f4c17e91beddea151109a8423020935"
+    },
+    {
+      "provider": "fastmachines",
+      "path": "C:/Users/Owner/Desktop/遊戲相關/黏液內測服/plugins/FastMachines/lang/zh-Hans.yml",
+      "origin": "SF4 FastMachines Build 55",
+      "idPrefix": "FM_",
+      "sha256": "b1904bf99583ba223c098a4f8083ffdb9e60bf29ef860a4b8155b775dc2a66c7"
+    }
+  ],
+  "missingLegacy": [
+    "SF4-ZH-TW-Fresh/plugins/SlimefunTranslation/translations/zh-TW（SF4 繁中附屬譯名；本機沒有這份目錄）"
+  ],
+  "addons": [
+    {
+      "provider": "chestterminal",
+      "plugin": "ChestTerminal",
+      "version": "1.1.2.8",
+      "repository": "Slimefun5/ChestTerminal",
+      "commit": "41c04d76bd4c5d2d74daa1965901c2b104021756",
+      "jarSha256": "395d77e5b78ea389e3ed8b0cb7ea6f6b2e88c61dc8c0786de2e73703f65e12ca",
+      "registered": 9,
+      "locales": {
+        "english": [
+          "languages/en/items.yml"
+        ],
+        "simplified": [
+          "languages/zh-CN/items.yml"
+        ]
+      }
+    },
+    {
+      "provider": "dynatech",
+      "plugin": "DynaTech",
+      "version": "1.0.3.9",
+      "repository": "Slimefun5/DynaTech",
+      "commit": "834e896564b4338145aa50f3315c96302885e50a",
+      "jarSha256": "6345697813a811945c422156d85234e815683e2aa052d969b2304407843b5764",
+      "registered": 123,
+      "locales": {
+        "english": [
+          "languages/en/items.yml"
+        ],
+        "simplified": [
+          "languages/zh-CN/items.yml"
+        ]
+      }
+    },
+    {
+      "provider": "exoticgarden",
+      "plugin": "ExoticGarden",
+      "version": "1.7.3.7",
+      "repository": "Slimefun5/ExoticGarden",
+      "commit": "ff8233cd7f02f56906387c985664fb558d54c5db",
+      "jarSha256": "f7df6cb957c547c22bac261d1ec4140adc7ec7f3f66e62f084b77f8345ef21b7",
+      "registered": 264,
+      "locales": {
+        "english": [
+          "languages/en/items.yml"
+        ],
+        "simplified": [
+          "languages/zh-CN/items.yml"
+        ]
+      }
+    },
+    {
+      "provider": "extragear",
+      "plugin": "ExtraGear",
+      "version": "1.0.2.9",
+      "repository": "Slimefun5/ExtraGear",
+      "commit": "7f413d77f289a3e2ef51d6b057bd57f426baa829",
+      "jarSha256": "26faa04b48bfd8d938fbe09611ff6c12f5ef74915eb27a69c827e2f6400a9cb2",
+      "registered": 59,
+      "locales": {
+        "english": [
+          "languages/en/items.yml"
+        ],
+        "simplified": [
+          "languages/zh-CN/items.yml"
+        ]
+      }
+    },
+    {
+      "provider": "fastmachines",
+      "plugin": "FastMachines",
+      "version": "1.0.4",
+      "repository": "Slimefun5/FastMachines",
+      "commit": "d4b0a9f1509d73cb16f3cbf77178e5f367493f39",
+      "jarSha256": "517ba59b4873b10e20c61afdbbbe9ec37172dd721485e67ef44da745570be7f5",
+      "registered": 21,
+      "locales": {
+        "english": [
+          "languages/en/items.yml"
+        ],
+        "simplified": [
+          "lang/zh-Hans.yml"
+        ],
+        "traditional": [
+          "lang/zh-Hant.yml"
+        ]
+      },
+      "idPrefix": "FM_"
+    },
+    {
+      "provider": "fluffymachines",
+      "plugin": "FluffyMachines",
+      "version": "1.22.2.9",
+      "repository": "Slimefun5/FluffyMachines",
+      "commit": "c5a3d171851116641c9d7312427555b70a972b9e",
+      "jarSha256": "2a1061d7a5f0c7c130a6461941c5dc993fbcd02785ee3d5f922cf7ff08d7fd18",
+      "registered": 51,
+      "locales": {
+        "english": [
+          "languages/en/items.yml"
+        ],
+        "simplified": [
+          "languages/zh-CN/items.yml"
+        ]
+      }
+    },
+    {
+      "provider": "foxymachines",
+      "plugin": "FoxyMachines",
+      "version": "1.0.7",
+      "repository": "Slimefun5/FoxyMachines",
+      "commit": "831b64e37ca279b6bf0b7e6458a37dd9f4497733",
+      "jarSha256": "7ddd329a008f817e9c20a49d7b3f386659caf57cfce305265fd852c018d65247",
+      "registered": 452,
+      "dynamic": [
+        {
+          "kind": "ghost-block",
+          "file": "src/main/java/me/gallowsdove/foxymachines/Setup.java",
+          "proof": "\"&fGhost Block: &6\" + StringUtils.capitalize("
+        }
+      ],
+      "locales": {
+        "english": [
+          "languages/en/items.yml"
+        ],
+        "simplified": [
+          "languages/zh-CN/items.yml"
+        ]
+      }
+    },
+    {
+      "provider": "galactifun",
+      "plugin": "Galactifun",
+      "version": "2.0.2.10",
+      "repository": "Slimefun5/Galactifun",
+      "commit": "1abb460ec731fb7f551fb8fb1593931fccbb086e",
+      "jarSha256": "b70b0cc369d941a686f7d8248c08be443104e1f2cccc557a4d357418727fd84b",
+      "registered": 10,
+      "locales": {
+        "english": [
+          "languages/en/items.yml"
+        ],
+        "simplified": [
+          "languages/zh-CN/items.yml"
+        ]
+      }
+    },
+    {
+      "provider": "geneticchickengineering",
+      "plugin": "GeneticChickengineering",
+      "version": "1.0.5",
+      "repository": "Slimefun5/GeneticChickengineering",
+      "commit": "e942ecb2b8cebf6bb5c08fa738cded57611c17f3",
+      "jarSha256": "b7e01f4f13e12927607cdd411ad017a509d547106dc861ca96033f9c7623d272",
+      "registered": 73,
+      "locales": {
+        "english": [
+          "languages/en/items.yml"
+        ],
+        "simplified": [
+          "lang/zh-CN.yml"
+        ]
+      },
+      "dynamic": [
+        {
+          "kind": "chicken",
+          "file": "src/main/java/net/guizhanss/gcereborn/items/chicken/ChickenTypes.java"
+        }
+      ]
+    },
+    {
+      "provider": "infinityexpansion",
+      "plugin": "InfinityExpansion",
+      "version": "1.1.3.10",
+      "repository": "Slimefun5/InfinityExpansion",
+      "commit": "e20f4d43c61e43e0eba57b8fcfc0cc4df6ff75f6",
+      "jarSha256": "52e426a6297aabcc019c23a1e05ae7477edd12cfb112da7c03d2688a9b3c121b",
+      "registered": 146,
+      "locales": {
+        "english": [
+          "languages/en/items.yml"
+        ],
+        "simplified": [
+          "languages/zh-CN/items.yml"
+        ]
+      }
+    },
+    {
+      "provider": "litexpansion",
+      "plugin": "LiteXpansion",
+      "version": "1.0.3.8",
+      "repository": "Slimefun5/LiteXpansion",
+      "commit": "8a1bcc7fffefbad589cbae7476fbce2edf3d9862",
+      "jarSha256": "df2177bf1ec45b42950660fd3e3a7e8d76fd48324e36487536fdbb733d5e0428",
+      "registered": 66,
+      "locales": {
+        "english": [
+          "languages/en/items.yml"
+        ],
+        "simplified": [
+          "languages/zh-CN/items.yml"
+        ]
+      }
+    },
+    {
+      "provider": "slimefunluckyblocks",
+      "plugin": "SlimefunLuckyBlocks",
+      "version": "1.0.2.8",
+      "repository": "Slimefun5/LuckyBlocks",
+      "commit": "43cc57c3059a83d9c964272f12b671c4df946fba",
+      "jarSha256": "34542b38a31f6d2c8cea4dc094f279d20a0adca0c02e950caab21533b85bbb4d",
+      "registered": 4,
+      "locales": {
+        "english": [
+          "languages/en/items.yml"
+        ],
+        "simplified": [
+          "languages/zh-CN/items.yml"
+        ]
+      }
+    },
+    {
+      "provider": "missilewarfare",
+      "plugin": "MissileWarfare",
+      "version": "2.0.2.8",
+      "repository": "Slimefun5/MissileWarfare",
+      "commit": "9f49975aabdcf98ce99ca3c723de34a2c99d8fb0",
+      "jarSha256": "7b67a1c5b1f5137f0d84cb2c302257f224432118322107815bc775604045dad0",
+      "registered": 51,
+      "locales": {
+        "english": [
+          "languages/en/items.yml"
+        ],
+        "simplified": [
+          "languages/zh-CN/items.yml"
+        ]
+      }
+    },
+    {
+      "provider": "networks",
+      "plugin": "Networks",
+      "version": "1.0.2.9",
+      "repository": "Slimefun5/Networks",
+      "commit": "79d93f9fb4bf9c7c903ecd6fe818affb53d92bcf",
+      "jarSha256": "c8aedbfc6df5b80a613532253bf0c4cc81dfa55bba901183b7a6748291cfd26e",
+      "registered": 64,
+      "dynamic": [
+        {
+          "kind": "themed-stack",
+          "file": "src/main/java/io/github/sefiraat/networks/slimefun/NetworksSlimefunItemStacks.java"
+        }
+      ],
+      "locales": {
+        "english": [
+          "languages/en/items.yml"
+        ],
+        "simplified": [
+          "languages/zh-CN/items.yml"
+        ]
+      }
+    },
+    {
+      "provider": "sensibletoolbox",
+      "plugin": "SensibleToolbox",
+      "version": "1.0.3.9",
+      "repository": "Slimefun5/SensibleToolbox",
+      "commit": "e17e45e18e5f296cc2ac2d3c696bf184808acf4e",
+      "jarSha256": "09d190509d87614312dc5432a66dfaf270194276cafc6f5db80de82e8749e9a9",
+      "registered": 88,
+      "locales": {
+        "english": [
+          "languages/en/items.yml"
+        ],
+        "simplified": [
+          "languages/zh-CN/items.yml"
+        ]
+      }
+    },
+    {
+      "provider": "simpleutils",
+      "plugin": "SimpleUtils",
+      "version": "1.0.5",
+      "repository": "Slimefun5/SimpleUtils",
+      "commit": "3eb94dbb9e4fb900ca213ec64bf4403e2bc0ba43",
+      "jarSha256": "310be45751ca4f429cb86113a0990364ea4c9fa0c166d34f822b99dd99e40791",
+      "registered": 4,
+      "locales": {
+        "english": [
+          "languages/en/items.yml"
+        ],
+        "simplified": [
+          "languages/zh-CN/items.yml"
+        ]
+      }
+    },
+    {
+      "provider": "sfadvancements",
+      "plugin": "SFAdvancements",
+      "version": "1.0.1.12",
+      "repository": "Slimefun5/SlimefunAdvancements",
+      "commit": "a3bc80689e545e104961aa000a3e61e22949f626",
+      "jarSha256": "9cfe9c5dc7af9d2d7d61c49164cfcc4c7d2d6f3902b7973cf276890c8aa29e01",
+      "registered": 0,
+      "locales": {}
+    },
+    {
+      "provider": "slimetinker",
+      "plugin": "SlimeTinker",
+      "version": "1.1.3.2.14",
+      "repository": "Slimefun5/SlimeTinker",
+      "commit": "018dd6077d33c1bcaff27ec9a4397e5281f05f28",
+      "jarSha256": "c3107bf8cfd448dfc168d71dbd71712839ff6f8bd2f8a7dbd1e1cd8fb4b730ea",
+      "registered": 1295,
+      "locales": {
+        "english": [
+          "languages/en/items.yml"
+        ],
+        "simplified": [
+          "languages/zh-CN/items.yml"
+        ]
+      }
+    },
+    {
+      "provider": "simplematerialgenerators",
+      "plugin": "SimpleMaterialGenerators",
+      "version": "1.0.3",
+      "repository": "Slimefun5/SMG",
+      "commit": "2976bbca02d1ed09590ba38243409e399d1a11d5",
+      "jarSha256": "a7654bced661622ade487c6b595d77bb1281044775bd1539ab0ecabe1b675787",
+      "registered": 13,
+      "locales": {
+        "english": [
+          "languages/en/items.yml"
+        ],
+        "simplified": [
+          "languages/zh-CN/items.yml"
+        ]
+      }
+    },
+    {
+      "provider": "souljars",
+      "plugin": "SoulJars",
+      "version": "1.1.8",
+      "repository": "Slimefun5/SoulJars",
+      "commit": "685c92f6fc9d596b6bd654a4598c6cb512cb9b3a",
+      "jarSha256": "431d317f6105de5293e5867993688a62e9dc2117e86afed86aea858703a2fbd9",
+      "registered": 130,
+      "locales": {
+        "english": [
+          "languages/en/items.yml"
+        ]
+      }
+    },
+    {
+      "provider": "supreme",
+      "plugin": "Supreme",
+      "version": "1.0.5",
+      "repository": "Slimefun5/Supreme",
+      "commit": "64e8819cc7f5c5e5b47f27d2acf63825427e33bd",
+      "jarSha256": "b7c4086f8e79e43b3b54e43e29c725aaa7715e22f2b35d28cc9cf771fc97be3c",
+      "registered": 510,
+      "locales": {
+        "english": [
+          "languages/en/items.yml",
+          "lang/en-US.yml"
+        ],
+        "simplified": [
+          "lang/zh-CN.yml"
+        ]
+      },
+      "lowercaseIds": true,
+      "aliases": {
+        "MOB_TECH_COLLECTOR_MACHINE": {
+          "english": "&bMobTech Collector I",
+          "reason": "語言檔沒有這個 ID；依同系列 II、III 的英文名推定為 I"
+        }
+      },
+      "dynamic": [
+        {
+          "kind": "mobtech",
+          "file": "src/main/java/com/github/relativobr/supreme/resource/mobtech/BeeTech.java"
+        },
+        {
+          "kind": "mobtech",
+          "file": "src/main/java/com/github/relativobr/supreme/resource/mobtech/IronGolemTech.java"
+        },
+        {
+          "kind": "mobtech",
+          "file": "src/main/java/com/github/relativobr/supreme/resource/mobtech/ZombieTech.java"
+        }
+      ]
+    }
+  ]
+}
