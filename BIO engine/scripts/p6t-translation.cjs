@@ -140,24 +140,38 @@ function assertListsBelongToRun(manifest, names, workspace) {
 function verifyChecklist(manifest, workspace, edits, approvals) {
     const decode = text => text.replace(/<br\s*\/?>/gi, '\n').replace(/\\\||&#124;/g, '|')
         .replace(/&#32;/g, ' ').replace(/&#9;/g, '\t').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+    const unbold = line => line.replace(/^\*\*(?!\*)(\S(?:.*?\S)?)(?<!\*)\*\*[ \t]*$/, '$1');
     const shown = new Map();
     for (const { name } of manifest.documents) {
-        const lines = fs.readFileSync(path.join(workspace, name), 'utf8').split(/\r?\n/);
-        for (const [i, line] of lines.entries()) {
-            const hit = /^- \[([ xX])\] \d+\. 粗譯文：(.*?) <!-- sf5:review ([0-9a-f]{20}) -->$/.exec(line);
-            if (!hit) continue;
-            const [, mark, rough, id] = hit;
-            if (shown.has(id)) throw new Error('清單編號重複，請核對 ' + name + ' ' + id);
-            const mine = [];
-            for (let j = i + 2; lines[j]?.startsWith('    '); j++) mine.push(lines[j].slice(4));
-            shown.set(id, { name, checked: mark !== ' ', rough: decode(rough), mine: decode(mine.join('\n')).replace(/^ +| +$/g, '') });
+        let current, collecting;
+        for (const line of fs.readFileSync(path.join(workspace, name), 'utf8').split(/\r?\n/)) {
+            const hit = /^ {0,3}- \[([ xX])\] \d+\. 粗譯文：(.*?)[ \t]*<!-- sf5:review ([0-9a-f]{20}) -->[ \t]*$/.exec(line);
+            if (hit) {
+                const [, mark, rough, id] = hit;
+                if (shown.has(id)) throw new Error('清單編號重複，請核對 ' + name + ' ' + id);
+                current = { name, checked: mark !== ' ', rough: decode(unbold(rough)), lines: [] };
+                shown.set(id, current);
+                collecting = false;
+                continue;
+            }
+            if (!current) continue;
+            const field = /^  - 我的譯文：[ \t]*(.*)$/.exec(line);
+            if (field) {
+                collecting = true;
+                if (field[1]) current.lines.push(field[1]);
+            } else if (collecting && (line.startsWith('    ') || !line.trim())) {
+                current.lines.push(line.slice(4));
+            } else collecting = false;
         }
     }
     const mismatch = manifest.rows.filter(row => {
         const item = shown.get(row.id), edit = edits.get(row.id);
         if (!item || item.name !== row.document || item.checked !== edit?.checked) return true;
         if (!item.checked) return false;
-        const mine = item.mine === core.colorPrefix(row.traditional) ? '' : item.mine;
+        const first = item.lines.findIndex(line => line.trim());
+        const last = item.lines.findLastIndex(line => line.trim());
+        const text = first < 0 ? '' : decode(item.lines.slice(first, last + 1).map(unbold).join('\n'));
+        const mine = text === core.colorPrefix(row.traditional) ? '' : text;
         return core.withoutColors(mine || item.rough) !== core.withoutColors(approvals.get(core.rowKey(row))?.value);
     });
     if (mismatch.length || shown.size !== manifest.rows.length || edits.size !== shown.size)
