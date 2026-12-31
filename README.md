@@ -7,8 +7,9 @@ updated: 2026-11-04 15:49
 ## 快速開始
 
 1. 將專案資料夾開成 Obsidian Vault，啟用 Templater 和 Dataview，並在 Dataview 設定中啟用 JavaScript 查詢。
-2. 開啟 [黏液科技DB 搜尋介面 V4](<黏液科技DB 搜尋介面V4.md>)，選擇資料夾與取得方式後，依檔名、物品 ID 或別名搜尋，再展開配方。
+2. 開啟 [黏液科技DB 搜尋介面 V5.5](<黏液科技DB 搜尋介面V5.5.md>)，選擇資料夾與取得方式後，依檔名、物品 ID 或別名搜尋，再展開配方。
 3. 編輯 Slimefun 條目可從 [Mini Parser](<模板放置處/!模板-Mini Parser.md>) 開始。生成或更新 Minecraft 原版 BIO 前，請先看 [BIO 產生流程](BIO-相關介面/BIO產生流程.md)，產生並檢查預覽後再發布。
+4. 修改 Preview 後，用 Templater 執行 [BIO 掃描與材料審核](<模板放置處/BIO 掃描與材料審核.md>)，完成後會開啟該批的材料審核表。
 
 一套以 **Obsidian** 為核心建立的 Slimefun 配方資料庫系統。
 
@@ -85,6 +86,44 @@ SlimefunItems.IRON_DUST.item()
 * 不同取得方式
 
 解析完成後，由模板自動產生對應 BIO。
+
+---
+
+## 審核與發布流程
+
+程式產生的內容先寫成 Preview，經人工審核後才會進入正式 BIO。
+
+```text
+解析來源 → 選方審核 → 產生 Preview → SCAN ⇄ 材料審核 → PUBLISH → ARCHIVE
+```
+
+| 步驟 | 作用 | 是否改動正式 BIO |
+| --- | --- | --- |
+| Preview | 寫入 `@自動化BIO Preview`，供比對與修改 | 否 |
+| SCAN | 檢查配方、材料、Preferred 與人工修改，更新該批的材料審核表 | 否 |
+| PUBLISH | 先預演，確認後才寫入正式 BIO | 正式寫入時會 |
+| ARCHIVE | 封存已發布的批次 | 否 |
+
+**SCAN 與材料審核**
+
+直接在 Obsidian 執行需要 Windows 桌面版、安裝在 `C:\Program Files\nodejs\node.exe` 的 Node.js，並將 Templater 的模板資料夾設為 `模板放置處`。
+
+1. 儲存開啟中的 Preview 與材料審核表。
+2. 在編輯頁按 Ctrl + P，選「Templater: Open insert template modal」，再選 [BIO 掃描與材料審核](<模板放置處/BIO 掃描與材料審核.md>)。
+3. 核對路徑並選擇批次。選定後立即開始，掃描期間請勿編輯 Preview 或審核表。
+4. 完成後會開啟材料審核表。核對後勾選可確認的項目並儲存，再用同一模板重掃。
+
+沒有勾選框的異常必須修正 Preview。`MET_INVALID`、「需人工處理」與待審查標籤的勾選框只記錄進度，不會解除阻擋。修正 Preview 後重掃，已解決的異常才會退出。已確認的內容再次修改後，須重新核對。
+
+SCAN 會更新審核表，也可能建立材料 Base Preview 或補齊預覽欄位，因此不是純唯讀操作。每次由模板執行的日誌保存在 `開發資料/SCAN/`。
+
+也可以在 Vault 根目錄用命令列執行：
+
+```powershell
+node 'BIO engine/scripts/ob-cli.cjs' scan-publication "--manifest=<批次的 BIO Publication.json 路徑>"
+```
+
+這個模板只執行 SCAN。結果為 READY 也不會自動發布，PUBLISH 與 ARCHIVE 仍從 [OB-CLI 模板](模板放置處/OB-CLI.md) 複製指令後另外執行。完整步驟見 [BIO 產生流程](BIO-相關介面/BIO產生流程.md)，指令說明見 [OB-CLI 操作手冊](OB-CLI%20操作手冊.md)。
 
 ---
 
@@ -165,9 +204,39 @@ Slimefun 的物品通常具有大量巢狀配方：
 
 ---
 
-## V4 多配方系統
+## V5.5 多配方系統
 
-V4 以選定路線的 `[output:: N]` 計算批數。路線未填時按每批 1 個計算，舊筆記的 YAML `output` 不參與計算。符合目前範圍且有合法候選的 Tag／替代材料可以擇一切換。
+V5.5 以選定路線的 `[output:: N]` 計算批數。路線未填時按每批 1 個計算，舊筆記的 YAML `output` 不參與計算。符合目前範圍且有合法候選的 Tag／替代材料可以擇一切換。
+
+**多重產物與退桶**
+
+每批主產物數量寫在 `[output:: N]`。其他產物每種各寫一行 `byproduct`，包含合成後退回的容器。以蛋糕為例，使用 3 桶鮮奶後，每批產出 1 個蛋糕並退回 3 個鐵桶。以下只列產出部分。
+
+```markdown
+    - [output:: 1]
+    - [byproduct:: [[MC-物品資料庫/鐵桶|鐵桶]]] (qty:: 3)
+```
+
+搜尋介面會在選定路線顯示附帶產出。退桶數量不計入蛋糕產量，也不會自動抵扣材料需求。未記錄返還物時，介面不會從材料名稱推算退桶數量。
+
+**耗時、能量與儲能（選填）**
+
+這三項是補充資訊，沒有資料就留白，不會補零，也不會產生待辦。
+
+| 欄位 | 位置 | 單位與規則 |
+| --- | --- | --- |
+| 耗時 `tick` | 指定配方內 | MC tick，正數 |
+| 能量 `energy` | 指定配方內 | J/s，耗能為負、產能為正 |
+| 儲能 `capacity` | 設備頁，「合成/取得」標題之前 | J，正數 |
+
+```markdown
+    - [tick:: 耗時] (qty:: 20)
+    - [energy:: 能量] (qty:: -32)
+```
+
+要在 Preview 補值，可使用 [補充 Preview MET](<模板放置處/補充 Preview MET.md>) 模板，再執行 SCAN 並確認修改。切換配方時，搜尋介面會跟著顯示該路線的耗時與能量。
+
+檔名帶有「隔離審查」的 MET 批次僅供核對，目前不能發布。
 
 部分物品可能存在多種取得方式，例如：
 
@@ -214,7 +283,7 @@ V4 以選定路線的 `[output:: N]` 計算批數。路線未填時按每批 1 �
 
 ## 純文字匯出
 
-V4 的「匯出其他格式」提供 Markdown、JSON、PDF 及 Excel CSV。CSV 分為「基礎材料.csv」與「生產設備.csv」，使用 UTF-8 BOM；基礎材料合計成品與設備建造所需的相同 BIO，保留狀態與診斷。CSV 沒有工作表，兩份檔案放在同一個全新時間戳資料夾內，不覆寫既有報告。
+V5.5 的「匯出其他格式」提供 Markdown、JSON、PDF 及 Excel CSV。CSV 分為「基礎材料.csv」與「生產設備.csv」，使用 UTF-8 BOM；基礎材料合計成品與設備建造所需的相同 BIO，保留狀態與診斷。CSV 沒有工作表，兩份檔案放在同一個全新時間戳資料夾內，不覆寫既有報告。
 
 主教程的備料與設備準備步驟連到 H5 清單，不重複羅列材料。設備製作另有教程，以 H6 區分 MC 與各 SF 資料夾所屬科技，數字表示底層先做的順序，括號表示上一層設備。科技交錯時可重複分類標題，以保留製作順序。複製 Markdown 時，設備教程僅顯示前 3 層；檔案匯出的 Markdown、PDF 與 JSON 保留所有已分析內容。完整匯出不會補回因分析時間、節點或深度上限而未計算的資料。
 
@@ -290,8 +359,7 @@ Obsidian
 ├─ YAML Frontmatter
 │  ├─ type
 │  ├─ id
-│  ├─ aliases
-│  └─ output
+│  └─ aliases
 │
 └─ Obsidian Wikilink
    └─ 建立物品依賴網路
@@ -328,7 +396,7 @@ Obsidian
 
 ## 專案現況
 
-Slimefun Java／Addon YAML 由 Templater 產生 Markdown BIO。Minecraft 原版 Recipe、Tag 與語言 JSON 先在記憶體中正規化，再解析依賴、產生審核與 BIO 預覽，最後依發布流程寫入正式筆記。Normalized JSON、Tag Registry 與 Manifest 可作為診斷產物。V4 從 Vault 的 Markdown BIO 讀取配方。實作與資料契約見 [Vanilla Parser README](<Vanilla Parser README.md>)。
+Slimefun Java／Addon YAML 由 Templater 產生 Markdown BIO。Minecraft 原版 Recipe、Tag 與語言 JSON 先在記憶體中正規化，再解析依賴、產生審核與 BIO 預覽，最後依發布流程寫入正式筆記。Normalized JSON、Tag Registry 與 Manifest 可作為診斷產物。V5.5 從 Vault 的 Markdown BIO 讀取配方。實作與資料契約見 [Vanilla Parser README](<Vanilla Parser README.md>)。
 
 目前仍在持續開發與擴充。
 
@@ -345,6 +413,9 @@ Slimefun Java／Addon YAML 由 Templater 產生 Markdown BIO。Minecraft 原版 
 * 多取得方式篩選
 * 多配方路線
 * Recipe-level Output
+* 附帶產出與退桶標示
+* 選填的耗時、能量與儲能
+* Preview、SCAN 與材料審核流程
 * 純文字結果輸出
 
 特殊配方解析與早期筆記的 BIO 格式遷移仍在進行。分析若遇到缺少 BIO、無可用配方或達到分析上限，請依診斷確認材料與設備需求是否完整。

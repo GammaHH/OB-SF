@@ -15,7 +15,7 @@ const { openBatchRefresh, finishBatchRefresh, renameBatchTemplates } = require("
 const { planVanillaIncrementalUpdate } = require("../BIO 相關模組/MC解析器模塊/bio/bio_update");
 const bioReader = require("../BIO 相關模組/搜尋介面模塊/bio_reader_v4");
 const { rewriteBIOForPreview } = require("../BIO 相關模組/MC解析器模塊/bio/bio_preview");
-const { publicationManifest, publishBIOBatch, scanPublication, selectPublicationManifest, standaloneManifest, previewSemanticHash, allowPreferredEdits, allowLevelEdits } = require("./lib/bio-publication.cjs");
+const { publicationManifest, publishBIOBatch, selectPublicationManifest, previewSemanticHash, allowPreferredEdits, allowLevelEdits } = require("./lib/bio-publication.cjs");
 const { archivePublication } = require("./lib/bio-publication-archive.cjs");
 const { previewRoot } = require("./lib/bio-preview-paths.cjs");
 
@@ -967,20 +967,7 @@ try {
         refreshBatch(targets);
     } else if (command === "scan-publication") {
         if (targets.length || hasFlag("write") || hasFlag("skip-review")) throw new Error("scan-publication 參數衝突");
-        const manifestPath = selectPublicationManifest(vaultRoot, option("manifest"));
-        if (manifestPath === standaloneManifest && !fs.existsSync(safeVaultPath(manifestPath))) {
-            const file = safeVaultPath(manifestPath), directory = path.dirname(file);
-            const manifest = publicationManifest(vaultRoot, directory, []);
-            fs.mkdirSync(directory, { recursive: true });
-            fs.writeFileSync(file, JSON.stringify(manifest, null, 2), { flag: "wx" });
-        }
-        let runtime;
-        const report = scanPublication(vaultRoot, manifestPath, { lookupVanilla: id => {
-            runtime ??= createMinecraftVanillaRuntime(vaultRoot);
-            const verified = runtime.counts.recipeFiles > 0 && !runtime.loadErrors.length &&
-                !runtime.pipeline.diagnostics.some(entry => ["ERROR", "UNSUPPORTED", "REVIEW"].includes(entry.status));
-            return { verified, hasRecipes: Boolean(runtime.pipeline.itemRegistry.get(id)?.recipes.length) };
-        } });
+        const {manifestPath,report} = require("./scan-publication.cjs").runPublicationScan(vaultRoot,option("manifest"));
         const { status, counts, diagnostics, previousValidation } = report;
         const previousLabel = { NONE: "首次驗證", UNCHANGED: "與上次驗證一致", CHANGED: "內容或依賴已變更，已重新驗證" };
         process.stdout.write([

@@ -121,6 +121,19 @@ test('Mini Parser creates only a Preview with explicit provider, chosen section 
     assert.doesNotMatch(content, /^output:/m);
 });
 
+test('UAT-R1 manual Mini Parser output accepts a MET edit without changing its original route or notes',async()=>{
+    const {run}=require('../fixtures/preview-met-editor.cjs');
+    const result=await runMini({mode:'manual',note:'人工配方',output:'3'});
+    assert.equal(result.writes.length,1);
+    const {path:file,content:text}=result.writes[0];
+    const edited=await run({file,text,answers:['tick',0,'20',true]});
+    assert.equal(edited.writes,1,edited.notices.join());
+    assert.deepEqual(edited.parsed.diagnostics,[]);
+    assert.equal(edited.parsed.recipes[0].tick.qty,20);
+    assert.equal(edited.parsed.recipes[0].output,3);
+    assert.equal(edited.text.replace(/\t- \[tick:: 耗時\] \(qty:: 20\)\r?\n/,''),text);
+});
+
 test('Mini Parser custom Tag defaults to its first member without a preferred-member prompt', async () => {
     const value = await runMini({ mode: 'tag' });
     assert.equal(value.writes.length, 1, value.notices.join('\n'));

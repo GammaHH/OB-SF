@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-30 18:24:12
+updated: 2026-12-31 12:36:00
 created: 2026-11-16 02:21:06
 ---
 SF5 翻譯工具的工作目錄由本機設定，操作見 [[SF5-翻譯計畫/SlimeFun 5 翻譯計畫]]。
@@ -25,6 +25,10 @@ node 'BIO engine/scripts/ob-cli.cjs' <參數>
 
 ## BIO-UAT1 的 SCAN 範例
 
+直接操作時，儲存 Preview → Templater 插入 [[BIO 掃描與材料審核]] → 選擇批次 → 等待材料審核表開啟 → 核對、勾選、儲存 → 同一模板重掃。若選單標出「目前批次」，仍要核對路徑。V-02 隔離樣本始終維持 HOLD。日誌在 `開發資料/SCAN/`，詳見 [[OB-CLI 操作手冊#9. Publication SCAN]]。
+
+也可以沿用以下 CLI。
+
 在隔離測試 Vault 根目錄直接貼上這一行。其他批次請替換 `--manifest` 的值。
 
 ```powershell
@@ -34,7 +38,22 @@ node 'BIO engine/scripts/ob-cli.cjs' scan-publication "--manifest=@自動化BIO 
 1. 儲存編輯中的 Preview，再執行上面的指令。
 2. 依輸出的「材料勾選表」開啟 `@自動化BIO Preview/batch/normalized-bio-uat1 - 材料審核.md`。
 3. `METRIC_EDIT_REVIEW` 會列出人工修改的舊值與新值。核對設備、材料和數值，勾選後存檔，再執行同一條 SCAN。再次變更內容就要重新確認。
-4. `MET_INVALID` 需先修正數值、欄位位置或證據關聯。`MET_HOLD` 無法勾選解除。這個隔離批次在確認完成後仍應顯示 **BLOCKED，只有 MET_HOLD**。若出現 READY，停止並回報。
+4. `MET_INVALID` 可勾選記錄進度，重掃仍會阻擋，非法數值不生效。修正數值、語法、欄位位置或證據關聯後重掃，已解決項目才會退出。`MET_HOLD` 無法勾選解除。這個隔離批次在確認完成後仍應顯示 **BLOCKED，只有 MET_HOLD**。若出現 READY，停止並回報。
+
+### V5.5 隔離批次的欄位核對
+
+**HH 裁定 MET 選填。** 沒有數值就可留白。來源涵蓋率由 Parser 追蹤，材料審核不列缺欄待辦。已有內容才核對數值、位置及人工修改。隔離批次的 V-02 一律 HOLD。
+
+|核對對象|可補充欄位|判定方式|
+|---|---|---|
+|指定製作配方|耗時 `tick`、能量 `energy`|耗時為正數，單位 MC tick。能量為非零的 J/s，負耗正產。合併材料的路線保留整組來源配方 ID。|
+|物品本身為設備|儲能 `capacity`|在 YAML 後、合成/取得前填正數 J。製作所用機器的儲能不能算在成品上。|
+
+- 手動新增配方仍使用 [[!模板-Mini Parser]] 的「手動建立配方」。另在已存檔的 Preview 編輯頁取消文字選取，執行 Templater 的 Insert template，選 [[補充 Preview MET]]。選欄位、指定配方、只填數字，核對新增或修改及原值再確認。儲能不選配方。取消或內容已變動時不寫入。正式頁禁止使用。
+- 支援現行與舊 Preview 根目錄下的 mini、plugin、material-base、batch 物品預覽（`.preview.md`）。只更新目前編輯器的正文。儲存後用既有 SCAN，確認 `METRIC_EDIT_REVIEW`，再重掃。有效人工新增或修改標為 `HH_MANUAL`。若原本有值，移除該行也需核對，確認後不再有有效數值。單純留白不需要勾選。
+- 正文能量可寫 `- [energy:: 能量] (qty:: -32)`，縮排在對應 Machine 下。合法狀態寫法將整個數量片段換成 `[state:: UNKNOWN]` 或 `[state:: NOT_APPLICABLE]`。這兩種明寫狀態及零值會顯示 `MET_UNRESOLVED`，請補有效值或移除該行。`(qty:: UNKNOWN)`、數值溢位、重複或層級錯誤會顯示 `MET_INVALID`，需先修正。兩者均不能勾選解除。
+- 例如將能量從 −32 改為 −30，儲存後 SCAN，核對差異並勾選，再 SCAN 才會顯示「−30 J/s（人工確認）」。再改值要重新確認。還原來源值後重掃，恢復顯示「來源」。原始證據和正式 BIO 都會保留。
+- 在同批的 `BIO Publication.json.review.json` 查 `metFieldReview`。每欄分列 `source`、`submitted`、`effective`、`origin` 與 `reason`。舊隔離清單沒有欄位來源快照時會顯示 `NO_SOURCE_SNAPSHOT`，需用原始資料重新產生隔離批次才能判定。一般 BIO 沿用原流程，缺欄不補零。
 
 # 解析來源
 
@@ -43,7 +62,7 @@ node 'BIO engine/scripts/ob-cli.cjs' scan-publication "--manifest=@自動化BIO 
 2. [[OB-SF Slimefun Parser V1]]：鎖定 Slimefun4 Java 原始碼，產生標準化資料與 Manifest。
 3. Minecraft 沿用 [[OB-SF Vanilla Parser V1.3]]，或由既有 MC CLI 直接在記憶體內解析／正規化。
 
-操作入口統一使用 [[OB-CLI]] 模板；只複製完整 PowerShell 前景指令，保留每次獨立的 stdout／stderr 日誌。完整說明見 [[OB-CLI 操作手冊]]，Slimefun 規格見 [[OB-SF Slimefun4 Java Parser MASTER NOTE]]。
+[[BIO 掃描與材料審核]] 可直接執行 Publication SCAN。其餘 CLI 操作沿用 [[OB-CLI]] 模板，複製完整 PowerShell 前景指令，保留每次獨立的 stdout／stderr 日誌。發布、封存和正式寫入授權不變。完整說明見 [[OB-CLI 操作手冊]]，Slimefun 規格見 [[OB-SF Slimefun4 Java Parser MASTER NOTE]]。
 
 # 標準化
 
@@ -93,7 +112,7 @@ node 'BIO engine/scripts/ob-cli.cjs' scan-publication "--manifest=@自動化BIO 
 - 在 [[OB-CLI]] 選擇集中 SCAN。它會寫審核表，也可能依勾選建立材料 Base Preview／補完獨立 Preview，不是純唯讀。
 - 普通批次修正材料、產量、Machine、Preferred、外部取得說明與管理標籤後重掃，處理全部阻擋及待確認項目。隔離 MET 批次在完成核對後停於 MET_HOLD。
 - 耗時 `tick`（MC tick）和能量 `energy`（J/s，負耗正產）放在對應配方內，與材料同層。儲能 `capacity`（J）放在設備頁 YAML 之後、合成標題之前的頂層。可新增、修改或刪除，已有欄位請直接改值，勿重複新增。
-- 成品省略零值、未知及不適用欄位。缺欄不代表零。Preview 下方的「待確認清單」說明來源缺口，人工勾選則在材料審核表完成。
+- 來源未取得的 MET 欄位省略，不補零。每批沿用一份材料審核檔，已採用的核准移到已確認紀錄。掃描上限 2,000 筆診斷，達上限仍 BLOCKED，先處理目前項目再重掃。未重驗的舊勾選留待同一識別碼重新比對。
 - 設備與材料一起檢查；循環會列完整依賴路徑及相關 BIO，不能直接發布。
 
 - 可以在審核一定量 BIO 之後使用模板 [[BIO-異常批次篩選]]，或是使用以下量表快速定位異常 BIO

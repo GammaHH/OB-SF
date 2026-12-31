@@ -1,5 +1,9 @@
 # SF5-MET｜加工、能源與解鎖
 
+## V5.5 功能凍結 ｜ 2027-01-01
+
+HH 已完成 V-02 真人功能驗收，唯一例外為 `MET_INVALID` 進度勾選，依 HH 指示用定向回歸及 Claude 複審收尾。結果見 [CHECKPOINT](CHECKPOINT.md)。既有隔離與正式發布限制維持。下一階段準備 MASS DEC，本輪不啟動。
+
 ## 隔離契約 v1
 
 1. inventory.cjs 讀取既有 Registry、Core Normalized、同目錄 Java AST 與 P6 candidates。來源版本、檔案雜湊和 JSON pointer 一起解讀。Registry SHA 是快照身分，不能代替有效 ticker 設定。machines 以 canonical ID 索引，defaults 以來源、設備和設定雜湊去重。provenance.receiverSettings 屬於成品設備，machineEvidence 屬於加工路線。

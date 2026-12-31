@@ -1,5 +1,11 @@
 # SF5-MET 第二輪｜2026-12-26
 
+## 2027-01-01 ｜ V5.5 功能凍結與 V-02 真人驗收
+
+- HH 確認 V-02 真人功能驗收除 `MET_INVALID` 勾選框外均通過，不重跑完整 UAT。唯一整改沿用材料審核進度標記。勾選後仍阻擋，不寫核准或採用非法值。修正 Preview 並重掃後才移除已解決項目。
+- 基於 10a071d4 及 SCAN R3 全部未提交成果。定向回歸在啟動前遭工具政策拒絕，舊回歸不覆蓋本次差異。複審、測試與 Git 最新證據見 [本機結案紀錄](../../開發資料/V55-CLOSE-20270101-0010/CLOSEOUT.md)。
+- 正式寫入仍 HOLD。Dune 另案，重大獨立驗收及正式放行未完成。僅準備 MASS DEC，尚未啟動。
+
 GammaHH/OB-SF，D:\OB-SF-MET，codex/sf5-met，鎖定工作樹。基底 d23a9d0fd865c0d92a8f7dc67d934093391f34dd。寫入者 codex-OB-SF-Codex-2。HH 本輪授權本地 commit；不推送、不建 PR、不合併。候選 SHA 由證據包 HEAD.txt 記錄。原工作區 P6-T 和正式資料未改動。
 
 ## 已完成與證據
@@ -82,3 +88,53 @@ HH 已確認候選 10cf7f9792eda9616e5233c7407c2570d9f3dde7 的操作指南全�
 AutoTiming 分支 codex/met-i1-autocraft-timing-01，工具提交 b54ce2e0456903ad5f37385a59b2df293184b119，繼承 Guide 0c3f15830da9fb47c067500dc72cd01d7b57a1ca。HH 10cf7f97 原驗收 15/15 保留。[問題矩陣與決策](autocraft/FINDING-CLOSURE-MATRIX.md)。首輪 Claude 指出 MET-I1-16、17，修正選方檢查與多瓶空間條件。3 直接、206 靜態、1 例外（附魔金蘋果）、0 未解。278/278 定向回歸、11/11 分析測試、168 批重播通過。每批 16 J、穩態間隔 10 MC tick、滿載平均 −32 J/s 只進候選證據，BIO 仍 UNKNOWN。MET-I1-15 持續追蹤，V-02 HOLD。無正式發布。
 
 交接根目錄 D:\MET-I1-0101-evidence\Final-20261230。最新複審、還原與清理紀錄見交付包。待 CTO 裁定欄位映射與 P5 選方例外，重大驗收另案。未推送、未合併。
+
+## 2026-12-31 ｜ V5.5 MET 隔離欄位核對 ｜ V-02 HOLD
+
+- 接續 `D:\OB-SF-Archive\HH-V55-Recovery-10a071d4\candidate`，`codex/bio-search-v55`，HEAD `10a071d43247a132baa68e6145da31629e216234`，提交樹 `5b8f3091478047e3a89a07989efc022925990c92`。前一節之後的裁定見上層 `SESSION-HANDOFF.md`、`RESUME.md` 和 `handoff/CHECKPOINT.md`。補送 3/3、交接 15/15、搜尋介面覆蓋 7/7 雜湊相符，保留 V4 舊檔移除與 V5.5 新檔。原 R2 和 HH 8/8 限基底，搜尋介面 175/175、還原後 62/62 為過往定向紀錄。
+- 本輪 Codex 單一寫入，僅本機未暫存。沿用 210 條強化自動合成滿載參數，附魔金蘋果仍有選方例外。新隔離清單保留欄位原值及路線身分，用現有 Checklist 重掃核對人工值。適用範圍暫定為每條有證據的 MET 路線和有儲能證據的設備頁，詳見 [BIO 產生流程](../../BIO-相關介面/BIO產生流程.md)。只在審核表與 JSON 記錄結果，未改 Preview 顯示、正式寫入或解除條件。清單內的雜湊可核對異動，不能取代獨立可信來源。
+- 本機證據 `開發資料/MET-V55-20261231/`。程式與測試四檔清單 `review-20261231-123538-781.sha256`，清單 SHA-256 `2BAAE5AEC8E7BB3ED10B39F9C4A74817D65D7345A0E3FB6BC152E874A9299DDF`。Node 24.19.0 定向回歸 `met-bio-regression-20261231-123458-586`，37 檔 606/606，0 跳過。首輪 `focused-20261231-123240-071` 因暫存路徑過長，ZIP 建立失敗 1 項，改回預設暫存目錄後單項及上述回歸通過。
+- 舊六份 Preview 和清單從核對過的內包另複製。第一次重播誤將所有 formal-update 當作人工補值，保留 `legacy-scan-20261231-123751-196`。依原始六份審核報告逐批比對，`legacy-scan-20261231-123807-416` 全部 BLOCKED，4 更新中僅 3 需人工核對。缺少新快照時不判定有效值。這不是新一輪 HH 真人驗收。
+- **Dune 治理驗收受阻。** 專案檢查器基線與修改後均 CHECK COMPLETE。`dune-adapter-diagnostic-20261231-123843-344` 保存全域 Core 對 candidate 的 Stop 離線診斷。exit 0 但回覆 `Dune project adapter requires normal project trust review.`。未改信任或 Hook。待 HH 透過正常流程審查此確切根目錄，並驗證真正的生命週期。初始工作目錄 D:\OB-SF-Codex 的信任不適用於此副本。
+- 兩次驗證整改均已保留，未授權對外協作、提交或發布。新差異待獨立互審、完整回歸、真人及重大獨立驗收。V-02 解除仍需另案授權和 HH／CTO 裁定。未動正式 Vault，未部署。07、08、15、19 和遊戲內退桶拆疊繼續追蹤。
+
+## 2026-12-31 ｜ V55-Cycle-1817 ｜ R1 送審
+
+- HH 續授權本機開發、離線驗證、Claude 日常互審與整改。沿用上節根目錄、分支與 HEAD，Codex 單一寫入，全數未暫存。證據根目錄 `開發資料/V55-Cycle-20261231-1817/`，`resume` 保留動工前差異，原輪 76 筆證據核對相符。以本目錄 ROADMAP、上層交接與 V5.5 欄位契約為準。
+- 搜尋樹切換配方和 RELOAD 連動耗時、能量，本頁設備另列儲能。隔離頁標示 HOLD 與審核入口，數字取自頁面，不作放行判定。附帶產出逐批標示，不推算庫存。SCAN 拒絕重複歸屬、批次與頁首衝突及缺檔。補上 MET-I1-15 的 D4–D6 與 G01 保留路線刪除、額外產出變更負控。未改正式欄位政策、Preview 省略規則或發布路徑。
+- `node-all-20261231-182347-622` 跑完 82 檔，1158 通過、0 失敗、3 跳過（外部 Addon 來源、P6R 封存重播與離線 JAR）。`search-guards` 7/7、`met-guards` 35/35。`legacy-20261231-182725-670` 六份都 BLOCKED，四更新、三需核對、有效人工值 0。保留原本的無快照處理。
+- `project-dune-20261231-182331-137` 專案檢查完成。`python-all-20261231-181954-858` 29 項中 28 通過，已安裝 Hook 測試找不到 candidate 的 `.git/hooks/pre-commit`。既有全域診斷保留，信任設定文字不能證明生命週期已通過。交 Dune 工程線依正常程序驗證，未變更或繞過。待 Claude 回件後核對候選、依證據整改並複審，另待 HH 真人與重大驗收。V-02 HOLD，禁止正式套用。
+
+### R2 ｜ Claude 首審後整改
+
+- 指定 Claude 工作階段 `a1449992-4f73-4e3e-be63-79f35e9477b3` 經 Bridge 對話 `c187fa1c-fbe2-4fe0-8be1-0c489cc9f8ea` 回覆 REQUEST_CHANGES。`CLAUDE-R1.md`，R1 清單及工作樹 16 筆含刪除已複核。
+- F1 將標示改為「隔離預覽目前值」，確認狀態回材料審核看。F2 介面與 SCAN 共用隔離儲能位置檢查。N1–N4 補設備與材料、達上限時的實際阻擋總數與分批說明、缺損清單的局部警示、大小寫和 NFC 重複負控。N5 仍由全面 HOLD 阻擋，正式解除前須獨立處理未解欄位，不先訂正式政策。
+- `review-red-20261231-183254-628` 先重現，`review-green-20261231-183337-302` 整改後 7/7。`control-D4` 至 `control-D6` 分別使對應斷言如期失敗，未改工作樹內的契約。`demo-verify-20261231-183349-225` 驗證實際隔離樣本的模擬搜尋、改值、重掃及還原。`legacy-20261231-183358-417` 6/6 保持 HOLD，`project-dune-20261231-183358-559` 專案檢查完成。完整回歸與 Claude 複審另記。
+
+### 最新交接 ｜ READY_FOR_HH_V55_UAT_WITH_DUNE_HOLD
+
+- 只供 HH 隔離操作。分支 `codex/bio-search-v55`，HEAD `10a071d43247a132baa68e6145da31629e216234` 未移動。工作樹保留全部本機成果，不可重設。程式與測試固定在 R2，`R2/FILES.sha256` 雜湊 `4010A43108ED492DAC53AF06DEE951EE0E3535B3AC412D2C3AC1C5B75C50049E`。複審後只追加本節與日誌，交付清單及完整差異見 `final/`。
+- 原始證據皆在 `開發資料/V55-Cycle-20261231-1817/`。`CLAUDE-R2.md` 和 `bridge-messages.json` 記錄靜態定向複審 APPROVE，F1、F2、N1–N4 關閉，N5 留在解除 V-02 前。Codex 另核對 `node-all-20261231-183407-527` 完成，82 檔 1165 項中 1162 通過、0 失敗、3 跳過。外部 Addon、P6R 舊封存與 JAR 缺件，不列通過。未宣稱跨平台 CI 或全域治理通過。
+- [HH 操作與驗收清單](../../開發資料/V55-Cycle-20261231-1817/HH-UAT.md) 與 `HH-V55-UAT.zip`。72 檔已核對，`zip-test-logs` 保存解開後依說明重掃兩批的結果。樣本首次組裝漏用本機路徑索引、初次模擬誤用 SF-Test 資料夾，已按介面規則修正，診斷及臨時副本一併保存。參見 `DELIVERY.md` 的保留與復原清單。
+- HH 待辦為真人畫面與逐項操作、欄位適用層級及例外裁定。07、08、19、附魔金蘋果選方和遊戲內退桶拆疊延續原追蹤。Dune 工程線須驗證正確根目錄的 Hook、信任及實際生命週期。正式解除前另需未解欄位獨立阻擋、dot／Duet 重大驗收、HH／CTO 與發布授權。未修改正式 Vault、Dune 或共享設定，未提交、推送、合併或發布。
+
+### 2026-12-31 ｜ UAT-R1 差異送審
+
+- 接續 1817 最終未提交成果，HEAD `10a071d43247a132baa68e6145da31629e216234`。HH 已通過 A1、A3、B1～B3、C3、D1 及 A2 配方樹與材料計算。這輪只核 A2 複製 Markdown、C1、C2、補值工具與審核生命週期。
+- [HH 裁定](../../開發資料/V55-UAT-R1-20261231-2055/HH-DECISION.md) 優先。MET 選填，Parser 留白不生工單。已寫的零值及明示狀態保留 MET_UNRESOLVED，非法值或層級標 MET_INVALID，均無核准捷徑。N5 只阻擋實際未解問題。有效人工補值依原 SCAN 核准，改值須重審。
+- 新增「補充 Preview MET」Templater，耗時／能量按配方，儲能按頁面。原 Mini Parser 手動入口沿用。審核報表保留已確認對照和達限未重驗進度，2000 上限不變。2001 條留白及後段浮現測試通過。全套初跑發現 Preferred 已確認對照遺漏，補回後 p5-closure 84/84。完整複跑與新 Claude 裁定見後續交接。
+- 證據根 `開發資料/V55-UAT-R1-20261231-2055/`，保留 baseline、失敗及回歸紀錄。未進入真實 Obsidian、Templater 或遊戲。V-02 HOLD，Dune 另案，無 Git 發布權。
+
+### 最新交接 ｜ READY_FOR_HH_V55_UAT_R1_WITH_DUNE_HOLD
+
+- 原 Claude 回件 `ece476db-c663-4b2d-9ac8-66d117618963` 要求修正模板隱式插入。用未修剪的模板與游標替換模擬重現。R2 明確 return，拒絕、成功或取消都不會再插入輸出。另修裸行漏報、MC 連結與異常重複、舊快照缺獨立碼。
+- 複審 `3f320558-358a-4046-bfbb-ac4732c2729f` APPROVE 以 R2 全套通過為條件。R2/FILES.sha256 為 `29ADB70EE43610B4CE03592A56BCA5259746BFA4054F8BF480E0B2DD5ACDEAD6`。`node-all-20261231-212304-099` 完成 83 檔，1180 通過、0 失敗、3 外部資料略過。定向 14/14。舊 R1 的 MC 連結負對照另已重現。審後只追加本交接及日誌。分支 codex/bio-search-v55 未暫存、未提交。
+- [驗收包與操作](../../開發資料/V55-UAT-R1-20261231-2055/HH-Delta-UAT.md) 只用證據根的 `HH-V55-UAT-R1.zip`，SHA-256 `EE262704D2FFFBEDC7B8659A5C50A5224D8EF4800C7535E376466162F93F8616`。另見 [審核生命週期](../../開發資料/V55-UAT-R1-20261231-2055/REVIEW-LIFECYCLE.md) 與 [工程交接](../../開發資料/V55-UAT-R1-20261231-2055/DELIVERY.md)。還原依 final/FILES.sha256 與 overlay，舊 R1 只供追溯。
+- F1、N1～N3、N5 結案。N4 待 HH 裁定明寫 NOT_APPLICABLE 是否可結案，現維持未解。HH 另驗真實編輯器拒寫與游標、補值、C1/C2、A2 複製。V-02 HOLD，Dune 全域驗收沿用阻塞，無重大驗收與正式發布。
+
+### 2026-12-31 最新交接 ｜ READY_FOR_HH_V55_SCAN_UAT_WITH_DUNE_HOLD
+
+- 從 2055/final 未提交差異續作，codex/bio-search-v55 的 HEAD 仍是 `10a071d43247a132baa68e6145da31629e216234`。新增 [[BIO 掃描與材料審核]]。選批次後直接執行 SCAN、開啟審核表、確認後重掃。日誌在 `開發資料/SCAN/`。原 CLI 保留，發布及封存授權不變。README 由 Claude 提供，Codex 核對後原樣收錄。
+- [交付與證據](../../開發資料/V55-SCAN-20261231-2253/DELIVERY.md) 收錄 R1～R3、原始失敗及回件。Claude R3 訊息 `cdc9ac6f-f92c-494b-90c0-c688112b7de4` APPROVE，SCAN N1～N5 結案。R3/FILES.sha256 為 `8470803E6CA97CF2212042DE7379D880E57245F811BEAC9409E6A9A5FA36A5D9`。全套 `node-all-20261231-231014-794` 共 84 檔，1194 通過、0 失敗、3 外部資料略過。定向 14/14。回歸後已逐檔核對，最後只追加本交接及日誌。
+- HH 開啟 `D:\OB-SF-Archive\HH-V55-Recovery-10a071d4\HH-SCAN-UAT-20261231-2253-R3`，見 [四組差異驗收](../../開發資料/V55-SCAN-20261231-2253/HH-UAT.md)。備份 `HH-V55-SCAN-UAT.zip` 的 SHA-256 是 `D61C414A4809D5821C76CAAC98065375B8F0BD6346B17774CE740B4EA915DC84`。舊 UAT 副本、勾選及設定原地保留。
+- 真實 Node、CLI 及解壓後的五次樣本掃描均已驗證。Templater 與 Obsidian 編輯器、索引、分頁及通知使用離線模擬，待 HH 真人確認。上輪 MET 的 NOT_APPLICABLE 裁定仍待 HH。Dune 另案，V-02 HOLD，沒有更改正式 Vault、信任、Hook 或正式寫入流程。未暫存、提交、推送、合併或發布。

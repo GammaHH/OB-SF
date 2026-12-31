@@ -45,7 +45,8 @@ test('MET dry preview preserves source ID, Preferred and missing-model hold',t=>
     raw.items[0].recipes[0].machineId='slimefun:TEST';
     const registry=normalizedSource(raw), decisions=decision(registry),met={machines:{}};
     const result=generateNormalizedBatch(f.root,registry,decisions,{met,stamp:'met'});
-    assert.match(result.metPreviews[0].body,/待確認清單.*[\s\S]*耗時：.*能量：/);
+    assert.doesNotMatch(result.metPreviews[0].body,/待確認清單|tick::|energy::/);
+    assert.deepEqual(result.metPreviews[0].metBindings[0].metrics,{tick:{state:'UNKNOWN'},energy:{state:'UNKNOWN'}});
     const parsed=reader.parseBIO(result.metPreviews[0].body,result.metPreviews[0]);
     assert.equal(parsed.recipes[0].sourceRecipeId,'recipe-can');
     assert.equal(parsed.recipes[0].preferred,true);
@@ -1094,6 +1095,17 @@ test('Tag recipe convergence: merges verified groups, blocks invalid merges, tra
     const parsedMet = reader.parseBIO(previewMet.body,previewMet);
     assert.deepEqual(parsedMet.diagnostics,[]);
     assert.deepEqual(parsedMet.recipes.find(r=>r.machineMetrics)?.machineMetrics.map(r=>r.recipeId),['recipe-m1','recipe-m2']);
+    f.write(mergedMet.manifest,JSON.stringify(mergedMet.metManifest));
+    f.write(previewMet.path,previewMet.body);
+    const mergedScan = scanPublication(f.root,mergedMet.manifest);
+    assert.deepEqual(mergedScan.diagnostics.map(d=>d.code),['MET_HOLD']);
+    assert.deepEqual(mergedScan.metFieldReview[0].fields,[]);
+    f.write(previewMet.path,insertRouteMetrics(previewMet.body,10,-32));
+    const mergedEdit=scanPublication(f.root,mergedMet.manifest);
+    assert.deepEqual(mergedEdit.diagnostics.map(i=>i.code),['MET_HOLD','METRIC_EDIT_REVIEW']);
+    assert.deepEqual(mergedEdit.metFieldReview[0].fields.map(field=>field.recipeIds),
+        [['recipe-m1','recipe-m2'],['recipe-m1','recipe-m2']]);
+    assert.equal(fs.readFileSync(path.join(f.root,target),'utf8'),original);
     const incompleteSource = makeSource([
         makeLeafRecipe('recipe-m1', 'slimefun:ELECTRIFIED_CRUCIBLE', 'minecraft:oak_leaves', { count: 2 }),
     ]);
@@ -1382,7 +1394,9 @@ test('MET SF5 end-to-end: Normalized + Decision + generated Preview + SCAN + ser
     const noInterval=structuredClone(db);
     delete noInterval.machines[machineId].intervalMC;
     const pending=generateNormalizedBatch(f.root,raw,decisions,{met:noInterval,stamp:'interval'}).metPreviews[0];
-    assert.match(pending.body,/8 SF tick，設備或配方證據不足/);
+    assert.doesNotMatch(pending.body,/待確認清單|tick::|energy::/);
+    assert.equal(pending.metEvidence[0][0].metrics.progressTicks,8);
+    assert.ok(pending.metEvidence[0][0].reasons.includes('ticker'));
     assert.doesNotMatch(pending.body,/尚缺有效速度/);
     const api=require('../../BIO engine/SF5-MET/contract.cjs');
     const standard=structuredClone(noInterval);
@@ -1416,6 +1430,18 @@ test('MET SF5 end-to-end: Normalized + Decision + generated Preview + SCAN + ser
     assert.equal(route.tick.qty,90);
     assert.equal(route.energy.qty,-4);
     assert.equal(derived.publication.timingBasis.basis,'CONFIG_DERIVED');
+    for (const [name,change] of [
+        ['D4', (machine)=>machine.settingsOrigin='ISOLATED_FIRST_START'],
+        ['D5', (_,value)=>value.reasons.push('conditional')],
+        ['D6', (machine)=>machine.intervalMC=10]
+    ]) {
+        const data=structuredClone(standard), value=structuredClone(row);
+        const machine=data.machines[machineId];
+        assert.deepEqual(api.bioMetrics([value],data),{tick:{qty:90},energy:{qty:-4}},name+' control');
+        change(machine,value);
+        value.machineHash=api.digest(JSON.stringify(machine));
+        assert.deepEqual(api.bioMetrics([value],data),{tick:{state:'UNKNOWN'},energy:{state:'UNKNOWN'}},name);
+    }
     assert.throws(()=>api.scan({...derived,body:derived.body.replace('qty:: 90','qty:: 80')},
         registry.items[0],standard.machines,r.recipeId,reader,derived.body,standard),/drift/);
     const scan=value=>api.scan(value,registry.items[0],db.machines,r.recipeId,reader,preview.body,db);
@@ -1436,13 +1462,14 @@ test('MET SF5 end-to-end: Normalized + Decision + generated Preview + SCAN + ser
     assert.equal(api.readBIO(api.candidateBIO(ticket),reader).groups[key].effective.value,4);
 });
 
-test('MET shows unknowns even without a machine ID and binds prior estimates by source', t => {
+test('MET keeps unknowns in evidence without creating missing-field work and binds prior estimates by source', t => {
     const f=fixture(t), registry=normalizedSource(input()), met={machines:{}};
     const options={met,stamp:'missing'};
     const gen=()=>generateNormalizedBatch(f.root,registry,decision(registry),options).metPreviews[0];
     const first=gen();
     assert.doesNotMatch(first.body,/obsf:met|recipe-can|preview_met/);
-    assert.match(first.body,/手動.*耗時：.*能量：/);
+    assert.doesNotMatch(first.body,/待確認清單|耗時：|能量：/);
+    assert.equal(first.metBindings[0].metrics.energy.state,'UNKNOWN');
     const row=reader.parseBIO(first.body,first).recipes[0].machineMetrics[0];
     assert.equal(row.gate,'HOLD');
     options.priorMet={machines:{},normalized:[{itemId:'slimefun:CAN',provider:row.provider,row}]};
@@ -1457,10 +1484,22 @@ test('MET manual preview and prior comparison distinguish non-applicable speed f
         config:'f6300aed9b21a53644505b860c9f4a4c5bfdd5bc42842f96671397989159bfe6',
         model:'INTERACTION',enabled:true,energy:'NOT_APPLICABLE',delay:0,evidence:'fixture'
     }}};
-    const [preview]=generateNormalizedBatch(f.root,registry,decision(registry),{met}).metPreviews;
+    const batch=generateNormalizedBatch(f.root,registry,decision(registry),{met});
+    const [preview]=batch.metPreviews;
     assert.doesNotMatch(preview.body,/待確認清單|tick::|energy::|state::|obsf:met/);
     assert.equal(preview.metEvidence[0][0].metrics.delayMCTicks,0);
     assert.equal(preview.metEvidence[0][0].metrics.energy,'NOT_APPLICABLE');
+    const review=isolatedFieldScan(f,batch);
+    const hidden=review.scan();
+    assert.deepEqual(hidden.metFieldReview[0].fields,[]);
+    assert.equal(hidden.metFieldReview[0].unresolved,0);
+    assert.deepEqual(hidden.diagnostics.map(issue=>issue.code),['MET_HOLD']);
+    const edited=insertRouteMetrics(preview.body.split('## 待確認清單')[0],20,-4);
+    const approved=review.confirm(review.scan(edited));
+    assert.deepEqual(approved.metFieldReview[0].fields.map(field=>[field.source,field.effective.qty,field.origin]),
+        [[{qty:0},20,'HH_MANUAL'],[{state:'NOT_APPLICABLE'},-4,'HH_MANUAL']]);
+    assert.equal(approved.status,'BLOCKED');
+    assert.deepEqual(review.scan(preview.body).metFieldReview,hidden.metFieldReview);
     assert.match(renderNormalizedReview(registry,{},{met,priorMet:{normalized:[]}}),/加工與解鎖差異 .*電力不適用.*速度 不適用/);
 });
 
@@ -1538,6 +1577,14 @@ test('plain manifest cannot clear MET origin, plain edits remain reviewable and 
     assert.throws(()=>publishBIOBatch(f.root,result.manifest,{central:true,write:true}),/MET HOLD/);
     f.write(file,plain.replace(/^\s*- \[output::/m,'\n\t- [tick:: 耗時] (qty:: 0)\n\t- [energy:: 能量] (qty:: -1e2)\n\t- [output::')
         .replace('# 合成/取得','- [capacity:: 儲能] [state:: UNKNOWN]\n# 合成/取得'));
+    const invalid=scan();
+    assert.equal(invalid.status,'BLOCKED');
+    assert.deepEqual(invalid.diagnostics.filter(i=>i.code==='MET_UNRESOLVED').map(i=>i.reason),['UNKNOWN','ZERO']);
+    f.write(invalid.materialReport,fs.readFileSync(path.join(f.root,invalid.materialReport),'utf8')
+        .replace('[ ] [METRIC_EDIT_REVIEW]','[x] [METRIC_EDIT_REVIEW]'));
+    assert.equal(scan().status,'BLOCKED');
+    assert.throws(()=>publishBIOBatch(f.root,result.manifest,{central:true,write:true}),/scan-publication/);
+    f.write(file,plain.replace(/^\s*- \[output::/m,'\n\t- [energy:: 能量] (qty:: -1e2)\n\t- [output::'));
     const review=scan();
     assert.equal(review.status,'REVIEW',JSON.stringify(review.diagnostics));
     assert.doesNotMatch(review.diagnostics[0].message,/MET HOLD/);
@@ -1587,12 +1634,464 @@ test('HH enhanced autocrafter Decision and Preview preserve conditional evidence
     f.write(result.manifest,JSON.stringify(result.metManifest));
     f.write(preview.path,preview.body);
     const scan=()=>scanPublication(f.root,result.manifest);
-    assert.deepEqual(scan().diagnostics.map(d=>d.code),['MET_HOLD']);
+    const initial=scan();
+    assert.deepEqual(initial.diagnostics.map(d=>d.code),['MET_HOLD']);
+    assert.deepEqual(initial.metFieldReview[0].fields.map(field=>[field.key,field.effective.qty,field.origin]),
+        [['tick',10,'SOURCE'],['energy',-32,'SOURCE']]);
     f.write(preview.path,preview.body.replace('qty:: -32','qty:: -16'));
     const changed=scan();
     assert.deepEqual(changed.diagnostics.map(d=>d.code),['MET_HOLD','METRIC_EDIT_REVIEW']);
     const report=fs.readFileSync(path.join(f.root,changed.materialReport),'utf8');
     f.write(changed.materialReport,report.replace('[ ] [METRIC_EDIT_REVIEW]','[x] [METRIC_EDIT_REVIEW]'));
-    assert.deepEqual(scan().diagnostics.map(d=>d.code),['MET_HOLD']);
+    const accepted=scan();
+    assert.deepEqual(accepted.diagnostics.map(d=>d.code),['MET_HOLD']);
+    const [tick,energy]=accepted.metFieldReview[0].fields;
+    assert.equal(tick.origin,'SOURCE');
+    assert.equal(energy.origin,'HH_MANUAL');
+    assert.deepEqual(energy.recipeIds,[recipe.recipeId]);
+    assert.equal(energy.machineId,machine);
+    assert.equal(energy.source.qty,-32);
+    assert.equal(energy.effective.qty,-16);
+    assert.equal(energy.approvalKey,accepted.approvedIssues[0].approvalKey);
+    assert.equal(result.metManifest.metEvidence[0][0][0].metrics.batchJ,16);
     assert.throws(()=>publishBIOBatch(f.root,result.manifest,{central:true,write:true}),/MET HOLD/);
+    f.write(preview.path,preview.body.replace('qty:: -32','qty:: -30'));
+    assert.equal(scan().metFieldReview[0].fields[1].reason,'REVIEW_REQUIRED');
+    const deleted=preview.body.replace(/^.*\[energy::.*/m,'');
+    const review=isolatedFieldScan(f,result);
+    const deletion=review.scan(deleted);
+    assert.equal(deletion.metFieldReview[0].fields[1].reason,'REVIEW_REQUIRED');
+    const removed=review.confirm(deletion);
+    assert.equal(removed.metFieldReview[0].fields[1].origin,'HH_MANUAL');
+    assert.equal(removed.metFieldReview[0].unresolved,0);
+    assert.equal(removed.metFieldReview[0].fields[1].effective,null);
+    assert.deepEqual(review.scan(preview.body).metFieldReview,initial.metFieldReview);
+});
+
+function isolatedFieldScan(f,batch) {
+    const [preview]=batch.metPreviews;
+    const read=file=>fs.readFileSync(path.join(f.root,file),'utf8');
+    f.write(batch.manifest,JSON.stringify(batch.metManifest));
+    f.write(preview.path,preview.body);
+    function scan(body) {
+        if (body !== undefined) f.write(preview.path,body);
+        const result=scanPublication(f.root,batch.manifest);
+        assert.equal(result.status,'BLOCKED');
+        assert.deepEqual(result.counts,{READY:0,REVIEW:0,BLOCKED:1});
+        assert.equal(result.diagnostics[0].code,'MET_HOLD');
+        assert.equal(result.diagnostics[0].approvalKey,undefined);
+        return result;
+    }
+    function confirm(result) {
+        const report=read(result.materialReport);
+        assert.match(report,/\[ \] \[METRIC_EDIT_REVIEW\]/);
+        f.write(result.materialReport,report.replace('[ ] [METRIC_EDIT_REVIEW]','[x] [METRIC_EDIT_REVIEW]'));
+        const next=scan();
+        assert.deepEqual(next.approvedIssues.map(issue=>issue.code),['METRIC_EDIT_REVIEW']);
+        return next;
+    }
+    return {scan,confirm,read};
+}
+
+function insertRouteMetrics(body,tick,energy) {
+    const lines=[['tick',tick],['energy',energy]].filter(([,value])=>value!==undefined)
+        .map(([key,value])=>reader.formatBioMetric(key,typeof value==='number'?{qty:value}:{state:value}));
+    return body.replace(/^([ \t]*- \[output::)/m,lines.join('\n')+'\n$1');
+}
+
+test('MET optional omissions stay silent while explicit abnormal values survive confirmation of adjacent fields',t=>{
+    const f=fixture(t), registry=normalizedSource(input());
+    const batch=generateNormalizedBatch(f.root,registry,decision(registry),{met:{machines:{}},stamp:'states'});
+    const {scan,confirm,read}=isolatedFieldScan(f,batch);
+    const body=batch.metPreviews[0].body.split('## 待確認清單')[0];
+    assert.deepEqual(scan(body).metFieldReview[0].fields,[]);
+    const timeOnly=confirm(scan(insertRouteMetrics(body,12)));
+    assert.deepEqual(timeOnly.metFieldReview[0].fields.map(f=>f.key),['tick']);
+    assert.equal(timeOnly.metFieldReview[0].unresolved,0);
+    for (const [value,reason] of [[0,'ZERO'],['UNKNOWN','UNKNOWN'],['NOT_APPLICABLE','NOT_APPLICABLE']]) {
+        const edited=insertRouteMetrics(body,12,value);
+        const approved=confirm(scan(edited));
+        const [tick,energy]=approved.metFieldReview[0].fields;
+        assert.equal(tick.effective.qty,12);
+        assert.equal(energy.reason,reason);
+        assert.equal(energy.approvalKey,undefined);
+        assert.deepEqual(approved.diagnostics.map(i=>i.code),['MET_HOLD','MET_UNRESOLVED']);
+        assert.equal(energy.effective,null);
+        assert.equal(approved.metFieldReview[0].unresolved,1);
+        assert.equal(read(batch.previews[0]),edited);
+        assert.match(read(approved.materialReport),/未解決 1 欄/);
+        assert.deepEqual(JSON.parse(read(approved.report)).metFieldReview,approved.metFieldReview);
+    }
+    const added=insertRouteMetrics(body,12,5).replace('# 合成/取得','- [capacity:: 儲能] (qty:: 100)\n# 合成/取得');
+    const extra=confirm(scan(added)).metFieldReview[0].fields;
+    assert.equal(extra[0].source,null);
+    assert.equal(extra[0].origin,'HH_MANUAL');
+    assert.equal(extra[0].effective.qty,100);
+    assert.equal(extra[2].effective.qty,5);
+    assert.equal(fs.existsSync(path.join(f.root,'SF-Test/罐頭.md')),false);
+});
+
+test('MET device capacity is page scoped, removal requires confirmation and invalid values block',t=>{
+    const f=fixture(t), registry=normalizedSource(input()), id='slimefun:CAN';
+    const device={id,provider:'Slimefun',enabled:true,status:'STATIC_PROVEN',
+        version:'3d284a62778991708f69274e4830c464e4aa8589',
+        config:'f6300aed9b21a53644505b860c9f4a4c5bfdd5bc42842f96671397989159bfe6',
+        capacity:64,effective:{getCapacity:64}};
+    const batch=generateNormalizedBatch(f.root,registry,decision(registry),{met:{machines:{[id]:device}},stamp:'device'});
+    const {scan,confirm}=isolatedFieldScan(f,batch);
+    const body=batch.metPreviews[0].body, line=reader.formatBioMetric('capacity',{qty:64});
+    const original=scan();
+    assert.equal(original.metFieldReview[0].fields[0].deviceId,id);
+    assert.equal(original.metFieldReview[0].fields[0].effective.qty,64);
+    const changed=confirm(scan(body.replace(line,line.replace('64','1.6e7'))));
+    assert.equal(changed.metFieldReview[0].fields[0].effective.qty,16000000);
+    assert.equal(changed.metFieldReview[0].fields[0].source.qty,64);
+    assert.equal(changed.metFieldReview[0].unresolved,0);
+    const deleted=scan(body.replace(line,''));
+    assert.equal(deleted.metFieldReview[0].fields[0].reason,'REVIEW_REQUIRED');
+    assert.equal(confirm(deleted).metFieldReview[0].fields[0].effective,null);
+    const zero=scan(body.replace(line,line.replace('64','0')));
+    assert.equal(zero.metFieldReview[0].fields[0].reason,'ZERO');
+    assert.equal(zero.metFieldReview[0].fields[0].effective,null);
+    assert.deepEqual(zero.diagnostics.map(i=>i.code),['MET_HOLD','MET_UNRESOLVED']);
+    for (const bad of [body.replace(line,line+'\n'+line),body.replace(line,line.replace('64','-1')),
+        body.replace(line,'').replace('# 合成/取得','# 合成/取得\n'+line),
+        body.replace(line,'').replace(/\[output::/,'[capacity:: 儲能] (qty:: 64)\n\t- [output::')]) {
+        assert.deepEqual(scan(bad).diagnostics.map(issue=>issue.code),['MET_HOLD','MET_INVALID']);
+    }
+    assert.deepEqual(scan(body).metFieldReview,original.metFieldReview);
+    const uncertain=generateNormalizedBatch(f.root,registry,decision(registry),{
+        met:{machines:{[id]:{...device,status:'UNKNOWN'}}},stamp:'unknown-capacity'});
+    const deviceReview=isolatedFieldScan(f,uncertain);
+    assert.deepEqual(deviceReview.scan().metFieldReview[0].fields,[]);
+    const added=uncertain.metPreviews[0].body.replace('# 合成/取得',line+'\n# 合成/取得');
+    const field=deviceReview.confirm(deviceReview.scan(added)).metFieldReview[0].fields[0];
+    assert.deepEqual([field.source.state,field.effective.qty,field.origin],['UNKNOWN',64,'HH_MANUAL']);
+});
+
+test('MET two routes retain independent fields when evidence is in reverse order',t=>{
+    const f=fixture(t),raw=input();
+    const other=structuredClone(raw.items[0].recipes[0]);
+    other.recipeId='recipe-other';
+    other.ingredients[0].qty=2;
+    raw.items[0].recipes.push(other);
+    const registry=normalizedSource(raw);
+    const batch=generateNormalizedBatch(f.root,registry,decision(registry),{met:{machines:{}},stamp:'two-routes'});
+    const {scan,confirm,read}=isolatedFieldScan(f,batch);
+    const body=batch.metPreviews[0].body;
+    const {metBindings}=batch.metManifest.metReview[0];
+    assert.deepEqual(metBindings.map(row=>row.index),[1,0]);
+    const edited=insertRouteMetrics(body,10,-32);
+    const result=confirm(scan(edited));
+    const fields=result.metFieldReview[0].fields;
+    assert.deepEqual(fields.map(field=>field.recipeIds),[metBindings[1].ids,metBindings[1].ids]);
+    assert.deepEqual(fields.map(field=>field.effective),[{qty:10},{qty:-32}]);
+    assert.equal(result.metFieldReview[0].unresolved,0);
+    assert.doesNotMatch(read(result.materialReport),/配方 2.*未知/);
+    const both=edited.replace(/(\[item::.*\(qty:: 2\))/, '$1\n\t- [energy:: 能量] (qty:: 2)');
+    const second=confirm(scan(both));
+    assert.deepEqual(second.metFieldReview[0].fields[2].recipeIds,metBindings[0].ids);
+    assert.match(read(second.materialReport),/配方 2.*手動.*鐵錠 × 2.*能量.*2 J\/s/);
+    const moved=edited.replace('# 合成/取得','# 合成/取得\n### 外部取得\n- 採集：插入另一條來源。');
+    assert.equal(scan(moved).diagnostics[1].code,'MET_INVALID');
+    const foreign=edited.replace('two-routes-隔離審查.json','another-隔離審查.json');
+    assert.equal(scan(foreign).diagnostics[1].code,'MET_INVALID');
+});
+
+test('MET formal-update keeps retained routes separate and rejects stale, hidden or foreign approvals',t=>{
+    const f=fixture(t),registry=normalizedSource(input()),target='SF-Test/罐頭.md';
+    const original='---\ntype: sf-item\nid: CAN\n---\n# 合成/取得\n### 外部取得\n<!-- preferred -->\n- 採集：舊來源。\n# 用途\n手工筆記\n';
+    f.write(target,original);
+    const batch=generateNormalizedBatch(f.root,registry,{},{
+        met:{machines:{}},stamp:'fields-update',fromFormal:true,targets:['slimefun:CAN']});
+    assert.equal(batch.metManifest.reviewDecisions[target].mode,'formal-update');
+    const {scan,confirm,read}=isolatedFieldScan(f,batch);
+    const edited=insertRouteMetrics(batch.metPreviews[0].body,10,-32);
+    const pending=scan(edited);
+    const key=pending.diagnostics.find(issue=>issue.code==='METRIC_EDIT_REVIEW').approvalKey;
+    assert.deepEqual(pending.metFieldReview[0].fields.map(field=>[field.index,field.reason]),
+        [[1,'REVIEW_REQUIRED'],[1,'REVIEW_REQUIRED']]);
+    for (const marker of ['<!-- obsf:approved-missing-content '+key+' -->',
+        '- [x] [RAW_ID_REVIEW] other <!-- obsf:accept-raw-id '+key+' -->']) {
+        f.write(pending.materialReport,marker+'\n');
+        assert.equal(scan().approvedIssues.length,0);
+        assert.equal(scan().approvedIssues.length,0);
+    }
+    const approved=confirm(pending);
+    assert.equal(approved.metFieldReview[0].unresolved,0);
+    assert.deepEqual(approved.metFieldReview[0].fields.map(field=>field.effective.qty),[10,-32]);
+    f.write(approved.report,JSON.stringify({...approved,status:'READY'}));
+    assert.throws(()=>publishBIOBatch(f.root,batch.manifest,{central:true,write:true}),/MET HOLD/);
+    assert.equal(scan(edited.replace('-32','-30')).approvedIssues.length,0);
+    assert.equal(scan(edited.replace('id: CAN','id: OTHER')).diagnostics[1].code,'MET_INVALID');
+    assert.equal(read(target),original);
+    assert.equal(read(batch.manifest),JSON.stringify(batch.metManifest));
+});
+
+test('MET malformed source bindings cannot silently become field overrides and older snapshots stay on hold',t=>{
+    const f=fixture(t), registry=normalizedSource(input());
+    const batch=generateNormalizedBatch(f.root,registry,decision(registry),{met:{machines:{}},stamp:'source-bindings'});
+    const {scan}=isolatedFieldScan(f,batch);
+    for (const change of [
+        (doc,record)=>record.metBindings[0].metrics.energy={qty:-4},
+        (doc,record)=>record.metBindings[0].index=5,
+        (doc,record)=>record.publication.itemId='slimefun:FOREIGN',
+        (doc,record)=>record.device={id:'slimefun:OTHER',capacity:64},
+        (doc,record)=>doc.metricValues={[record.target]:{fields:[]}},
+        (doc,record)=>delete record.publication.metricSourceSHA256
+    ]) {
+        const doc=structuredClone(batch.metManifest);
+        change(doc,doc.metReview[0]);
+        f.write(batch.manifest,JSON.stringify(doc));
+        const result=scan();
+        assert.deepEqual(result.diagnostics.map(issue=>issue.code),['MET_HOLD','MET_INVALID']);
+        assert.deepEqual(result.metFieldReview,[]);
+    }
+    const legacy=structuredClone(batch.metManifest),record=legacy.metReview[0];
+    delete record.publication.metricSourceSHA256;
+    delete record.metBindings[0].index;
+    delete record.metBindings[0].metrics;
+    f.write(batch.manifest,JSON.stringify(legacy));
+    const missingSource=scan();
+    assert.equal(missingSource.metFieldReview[0].reason,'NO_SOURCE_SNAPSHOT');
+    assert.deepEqual(missingSource.diagnostics.map(i=>i.code),['MET_HOLD','NO_SOURCE_SNAPSHOT']);
+    assert.equal(missingSource.diagnostics[1].approvalKey,undefined);
+    const legacyEdit=scan(insertRouteMetrics(batch.metPreviews[0].body,15));
+    assert.deepEqual(legacyEdit.diagnostics.map(i=>i.code),['MET_HOLD','NO_SOURCE_SNAPSHOT']);
+    assert.deepEqual(legacyEdit.approvedIssues,[]);
+});
+
+test('V5.5 SCAN refuses duplicate owners, duplicate identity keys and missing previews without reusing confirmations', t=>{
+    const f=fixture(t),registry=normalizedSource(input());
+    const batch=generateNormalizedBatch(f.root,registry,decision(registry),{met:{machines:{}},stamp:'duplicate'});
+    const {scan,confirm,read}=isolatedFieldScan(f,batch);
+    const text=insertRouteMetrics(batch.metPreviews[0].body,10,-32);
+    const approved=confirm(scan(text));
+    const report=read(approved.materialReport);
+    const duplicate=structuredClone(batch.metManifest);
+    duplicate.metReview.push(structuredClone(duplicate.metReview[0]));
+    duplicate.metEvidence.push(structuredClone(duplicate.metEvidence[0]));
+    f.write(batch.manifest,JSON.stringify(duplicate));
+    const result=scanPublication(f.root,batch.manifest);
+    assert.equal(result.status,'BLOCKED');
+    assert.equal(result.counts.BLOCKED,2);
+    assert.deepEqual(result.diagnostics.map(d=>d.code),['MET_HOLD','MET_INVALID','MET_INVALID']);
+    assert.equal(result.diagnostics[0].affectedPaths.length,2);
+    assert.deepEqual(result.approvedIssues,[]);
+    assert.deepEqual(result.metFieldReview,[]);
+    for(const [a,b] of [
+        [{},{path:'other.md'}],
+        [{},{target:'other.md'}],
+        [{},{path:'other.md',target:duplicate.metReview[0].target.toLowerCase()}],
+        [{path:'Café.md'},{path:'Cafe\u0301.md',target:'other.md'}]
+    ]) {
+        const pair=structuredClone(duplicate);
+        Object.assign(pair.metReview[0],a);
+        Object.assign(pair.metReview[1],b);
+        f.write(batch.manifest,JSON.stringify(pair));
+        const rejected=scanPublication(f.root,batch.manifest);
+        assert.equal(rejected.status,'BLOCKED');
+        assert.equal(rejected.diagnostics.filter(d=>d.code==='MET_INVALID'&&/多次/.test(d.message)).length,2);
+        assert.deepEqual(rejected.metFieldReview,[]);
+        assert.deepEqual(rejected.approvedIssues,[]);
+    }
+    f.write(batch.manifest,JSON.stringify(batch.metManifest));
+    for (const invalid of [text.replace('id: "CAN"','id: "FOREIGN"\nid: "CAN"'),
+        text.replace('id: "CAN"','id: "CAN"\nminecraft_id: minecraft:other')]) {
+        assert.notEqual(invalid,text);
+        f.write(approved.materialReport,report);
+        const rejected=scan(invalid);
+        assert.deepEqual(rejected.diagnostics.map(d=>d.code),['MET_HOLD','MET_INVALID']);
+        assert.deepEqual(rejected.approvedIssues,[]);
+    }
+    fs.unlinkSync(path.join(f.root,batch.previews[0]));
+    const missing=scan();
+    assert.deepEqual(missing.diagnostics.map(d=>d.code),['MET_HOLD','MET_INVALID']);
+    assert.deepEqual(missing.metFieldReview,[]);
+    const restored=scan(text);
+    assert.equal(restored.metFieldReview[0].unresolved,2);
+    assert.equal(confirm(restored).metFieldReview[0].unresolved,0);
+    assert.throws(()=>publishBIOBatch(f.root,batch.manifest,{central:true,write:true}),/MET HOLD/);
+});
+
+test('V5.5 MET issue limit retains truthful blocked totals, partial fields and split guidance',t=>{
+    const f=fixture(t),registry=normalizedSource(input());
+    const batch=generateNormalizedBatch(f.root,registry,decision(registry),{met:{machines:{}},stamp:'limited'});
+    const {read}=isolatedFieldScan(f,batch);
+    const doc=batch.metManifest;
+    doc.metReview.push({...doc.metReview[0],target:'other.md',path:'other.preview.md'});
+    doc.metEvidence.push(doc.metEvidence[0]);
+    f.write(batch.manifest,JSON.stringify(doc));
+    const limited=scanPublication(f.root,batch.manifest,{issueLimit:2});
+    assert.equal(limited.status,'BLOCKED');
+    assert.equal(limited.issueLimitReached,2);
+    assert.equal(limited.candidateCount,2);
+    assert.equal(limited.counts.BLOCKED,2);
+    assert.deepEqual(limited.diagnostics.map(i=>i.code),['MET_HOLD','MET_INVALID']);
+    assert.equal(limited.metFieldReview.length,1);
+    assert.equal(limited.metFieldReview[0].unresolved,0);
+    assert.match(read(limited.materialReport),/僅.*部分.*分批/);
+    assert.doesNotMatch(read(limited.materialReport),/完成整批驗證後才能發布/);
+    assert.deepEqual(limited.approvedIssues,[]);
+});
+
+test('V55 MET_INVALID checkbox is progress only and exits after repair',t=>{
+    const f=fixture(t),registry=normalizedSource(input());
+    const batch=generateNormalizedBatch(f.root,registry,decision(registry),{met:{machines:{}},stamp:'progress'});
+    const {scan,read}=isolatedFieldScan(f,batch);
+    const body=batch.metPreviews[0].body;
+    for(const row of ['\t- [energy:: 能量] (qty:: 1e999)','\t- [energy:: 能量] (qty:: 2e999)',
+        '\t- energy:: -32','- [energy:: 能量] (qty:: -32)']){
+        const result=scan(body.replace(/^([ \t]*- \[output::)/m,row+'\n$1'));
+        const file=result.materialReport;
+        assert.match(read(file),/^- \[ \] \[MET_INVALID\].*obsf:tag-progress /m);
+        assert.doesNotMatch(read(file),/obsf:accept-|^- \[[ x]\] \[MET_HOLD\]/m);
+        f.write(file,read(file).replace('[ ] [MET_INVALID]','[x] [MET_INVALID]'));
+        const checked=scan();
+        assert.deepEqual(checked.diagnostics.map(i=>i.code),['MET_HOLD','MET_INVALID']);
+        assert.equal(checked.diagnostics[1].approvalKey,undefined);
+        assert.deepEqual(checked.approvedIssues,[]);
+        assert.deepEqual(checked.metFieldReview,[]);
+        assert.match(read(file),/^- \[x\] \[MET_INVALID\]/m);
+    }
+    const fixed=scan(body);
+    assert.deepEqual(fixed.diagnostics.map(i=>i.code),['MET_HOLD']);
+    assert.doesNotMatch(read(fixed.materialReport),/MET_INVALID|obsf:tag-progress/);
+});
+
+test('UAT-R1 C1 distinguishes the schema states from illegal tokens, overflow and zero',t=>{
+    const f=fixture(t),registry=normalizedSource(input());
+    const batch=generateNormalizedBatch(f.root,registry,decision(registry),{met:{machines:{}},stamp:'c1'});
+    const {scan,read}=isolatedFieldScan(f,batch);
+    const body=batch.metPreviews[0].body;
+    const energy=value=>body.replace(/^([ \t]*- \[output::)/m,'\t- [energy:: 能量] '+value+'\n$1');
+    for(const value of ['UNKNOWN','NOT_APPLICABLE']){
+        const result=scan(energy('[state:: '+value+']'));
+        assert.deepEqual(result.diagnostics.map(d=>d.code),['MET_HOLD','MET_UNRESOLVED']);
+        assert.equal(result.metFieldReview[0].fields[0].reason,value);
+        assert.match(read(result.materialReport),new RegExp(value));
+        assert.doesNotMatch(read(result.materialReport),/obsf:accept-preview/);
+    }
+    for(const bad of ['(qty:: UNKNOWN)','(qty:: NOT_APPLICABLE)','(qty:: 1e999)','(state:: UNKNOWN)','[state:: unknown]']){
+        const invalid=scan(energy(bad));
+        assert.deepEqual(invalid.diagnostics.map(d=>d.code),['MET_HOLD','MET_INVALID']);
+        assert.match(read(invalid.materialReport),/正文第 .*行.*state:: UNKNOWN/);
+        assert.doesNotMatch(read(invalid.materialReport),/obsf:accept-preview/);
+    }
+    const bare=scan(energy('(qty:: -32)').replace('[energy:: 能量] (qty:: -32)','energy:: -32'));
+    assert.deepEqual(bare.diagnostics.map(i=>i.code),['MET_HOLD','MET_INVALID']);
+    assert.match(read(bare.materialReport),/欄位或狀態語法不符/);
+    const zero=scan(energy('(qty:: 0)'));
+    assert.deepEqual(zero.diagnostics.map(i=>i.code),['MET_HOLD','MET_UNRESOLVED']);
+    assert.match(read(zero.materialReport),/零值/);
+    assert.equal(zero.diagnostics[1].approvalKey,undefined);
+    f.write(zero.materialReport,read(zero.materialReport).replace('- [MET_UNRESOLVED]','- [x] [MET_UNRESOLVED]'));
+    assert.equal(scan().diagnostics[1].code,'MET_UNRESOLVED');
+    assert.deepEqual(scan(body).diagnostics.map(i=>i.code),['MET_HOLD']);
+});
+
+test('UAT-R1 Preview Templater to SCAN confirms one route, invalidates edits and never changes the source',async t=>{
+    const f=fixture(t),raw=input(),{run}=require('../fixtures/preview-met-editor.cjs');
+    const copy=structuredClone(raw.items[0].recipes[0]);
+    copy.recipeId='second';
+    copy.ingredients[0].qty=9;
+    raw.items[0].recipes.push(copy);
+    const registry=normalizedSource(raw);
+    const batch=generateNormalizedBatch(f.root,registry,decision(registry),{met:{machines:{}},stamp:'templater'});
+    const {scan,read,confirm}=isolatedFieldScan(f,batch);
+    const manifest=read(batch.manifest),file=batch.previews[0];
+    const first=await run({file,text:read(file),answers:['energy',1,'-4',true]});
+    assert.equal(first.writes,1,first.notices.join());
+    const accepted=confirm(scan(first.text));
+    assert.equal(accepted.metFieldReview[0].fields.length,1);
+    const [field]=accepted.metFieldReview[0].fields;
+    assert.deepEqual([field.recipeIds,field.source,field.origin,field.effective.qty],[['second'],{state:'UNKNOWN'},'HH_MANUAL',-4]);
+    const changed=await run({file,text:read(file),answers:['energy',1,'-8',true]});
+    assert.equal(changed.writes,1);
+    const pending=scan(changed.text);
+    assert.equal(pending.approvedIssues.length,0);
+    assert.equal(pending.metFieldReview[0].fields[0].effective,null);
+    assert.equal(confirm(pending).metFieldReview[0].fields[0].effective.qty,-8);
+    assert.equal(read(batch.manifest),manifest);
+    assert.equal(fs.existsSync(path.join(f.root,'SF-Test/罐頭.md')),false);
+});
+
+test('UAT-R1 C2 missing source creates no work, manual capacity remains separate from recipe values',t=>{
+    const f=fixture(t),registry=normalizedSource(input());
+    const batch=generateNormalizedBatch(f.root,registry,decision(registry),{met:{machines:{}},stamp:'c2'});
+    const {scan,read,confirm}=isolatedFieldScan(f,batch);
+    const body=batch.metPreviews[0].body, initial=scan();
+    assert.doesNotMatch(body,/待確認清單|耗時：|能量：/);
+    assert.deepEqual(initial.metFieldReview[0].fields,[]);
+    assert.doesNotMatch(read(initial.materialReport),/未知|未解決|MET 欄位核對|\[ \]/);
+    const edited=body.replace('# 合成/取得','- [capacity:: 儲能] (qty:: 64)\n# 合成/取得');
+    const pending=scan(edited);
+    assert.equal(pending.metFieldReview[0].fields[0].reason,'REVIEW_REQUIRED');
+    const result=confirm(pending);
+    const [field]=result.metFieldReview[0].fields;
+    assert.deepEqual([field.source,field.effective.qty,field.origin,field.deviceId],[null,64,'HH_MANUAL','slimefun:CAN']);
+    assert.equal(scan().approvedIssues.length,1);
+    assert.match(read(result.materialReport),/已確認紀錄/);
+    assert.doesNotMatch(read(result.materialReport),/未知|待勾選/);
+    assert.equal(scan(edited.replace('64)','128)')).approvedIssues.length,0);
+    assert.deepEqual(scan(body).metFieldReview[0].fields,[]);
+    assert.equal(fs.existsSync(path.join(f.root,'SF-Test/罐頭.md')),false);
+});
+
+test('UAT-R1 2001 optional recipes stay quiet, capped rescans retain later approvals and expose subsequent edits',t=>{
+    const f=fixture(t),raw=input(),sample=raw.items[0],total=2001;
+    raw.items=Array.from({length:total},(_,i)=>({
+        id:'slimefun:CAN_'+i,name:'Can '+i,recipes:[{...sample.recipes[0],recipeId:'recipe-can-'+i}]
+    }));
+    const registry=normalizedSource(raw);
+    const decisions=Object.fromEntries(registry.items.map((item,i)=>[item.id,{
+        fingerprint:registry.fingerprint,name:'罐頭'+i,folder:'SF-Test',recipeId:item.recipes[0].recipeId,reviewed:true
+    }]));
+    const batch=generateNormalizedBatch(f.root,registry,decisions,{met:{machines:{}},stamp:'coverage'});
+    f.write(batch.manifest,JSON.stringify(batch.metManifest));
+    for(const {path,body} of batch.metPreviews) f.write(path,body);
+    const scan=options=>scanPublication(f.root,batch.manifest,options);
+    const fresh=scan(),read=()=>fs.readFileSync(path.join(f.root,fresh.materialReport),'utf8');
+    assert.equal(fresh.candidateCount,total);
+    assert.equal(fresh.counts.BLOCKED,total);
+    assert.equal(fresh.issueLimitReached,undefined);
+    assert.deepEqual(fresh.diagnostics.map(d=>d.code),['MET_HOLD']);
+    assert.equal(fresh.metFieldReview.length,total);
+    assert.ok(fresh.metFieldReview.every(r=>!r.fields.length));
+    assert.doesNotMatch(read(),/未知|未解決|obsf:accept|\[ \]/);
+    assert.ok(read().length<1200);
+    function edit(i,qty){
+        const preview=batch.metPreviews[i];
+        f.write(preview.path,insertRouteMetrics(preview.body,qty));
+    }
+    const approve=()=>f.write(fresh.materialReport,read().replaceAll('[ ] [METRIC_EDIT_REVIEW]','[x] [METRIC_EDIT_REVIEW]'));
+    edit(total-1,90);
+    const first=scan();
+    assert.equal(first.diagnostics[1].path,batch.metPreviews.at(-1).path);
+    approve();
+    const original=scan().approvedIssues[0].approvalKey;
+    for(let i=0;i<total-1;i++)edit(i,10);
+    const limited=scan();
+    assert.equal(limited.issueLimitReached,2000);
+    assert.equal(limited.diagnostics.length,2000);
+    assert.equal(limited.status,'BLOCKED');
+    assert.equal(limited.counts.READY,0);
+    assert.match(read(),/尚未重驗/);
+    assert.ok(read().includes(original));
+    approve();
+    const tail=scan();
+    assert.equal(tail.issueLimitReached,undefined);
+    assert.equal(tail.approvedIssues.length,total-1);
+    assert.ok(tail.approvedIssues.some(i=>i.approvalKey===original));
+    assert.deepEqual(tail.diagnostics.map(d=>d.code),['MET_HOLD','METRIC_EDIT_REVIEW']);
+    assert.equal(tail.diagnostics[1].path,batch.metPreviews[total-2].path);
+    approve();
+    const accepted=scan();
+    assert.deepEqual(accepted.diagnostics.map(i=>i.code),['MET_HOLD']);
+    assert.equal(accepted.approvedIssues.length,total);
+    assert.equal(accepted.status,'BLOCKED');
+    assert.doesNotMatch(read(),/\[ \] \[METRIC_EDIT_REVIEW\]/);
+    edit(0,11);
+    assert.equal(scan().diagnostics[1].path,batch.metPreviews[0].path);
+    assert.throws(()=>publishBIOBatch(f.root,batch.manifest,{central:true,write:true}),/MET HOLD/);
 });

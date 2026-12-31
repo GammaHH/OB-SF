@@ -365,6 +365,67 @@ test('SCAN continues past approved raw IDs to discover the next issues', t => {
     assert.equal(scanPublication(f.root, f.manifestPath, { issueLimit: 2 }).status, 'READY');
 });
 
+test('UAT-R1 N2 invalid metric keeps MC Preview dependencies resolved and emits one blocking error', t=>{
+    const f=fixture(t);
+    centralMapping(f);
+    f.add('stick','木棒',item('stick','### 外部取得\n<!-- preferred -->\n- 採集：拾取。\n'));
+    const entry=f.add('piston','活塞',item('piston','### 合成配方\n<!-- preferred -->\n- (Machine:: [[工作台]])\n'+
+        '\t- [item:: [['+batch+'/木棒.preview|木棒]]] (qty:: 2)\n\t- [output:: 1]\n'));
+    f.save();
+    const file=path.join(f.root,batch,entry.previewFilename);
+    const original=fs.readFileSync(file,'utf8');
+    fs.writeFileSync(file,original.replace('\t- [output::','\t- [energy:: 能量] (qty:: 1e999)\n\t- [output::'));
+    const result=scanPublication(f.root,f.manifestPath);
+    assert.equal(result.status,'BLOCKED');
+    assert.deepEqual(result.diagnostics.map(i=>i.code),['MET_INVALID']);
+    assert.equal(result.diagnostics[0].approvalKey,undefined);
+    fs.writeFileSync(file,original);
+    assert.equal(scanPublication(f.root,f.manifestPath).status,'READY');
+});
+
+test('UAT-R1 Mini SCAN retains checked raw IDs across truncation, rejects INVALID and reopens only changed decisions', t=>{
+    const f=fixture(t);
+    centralMapping(f);
+    f.save();
+    const pathA=draft(f,'A_FIRST','FIRST_RAW'), pathZ=draft(f,'Z_LAST','LAST_RAW');
+    for(const file of [pathA,pathZ])fs.writeFileSync(file,fs.readFileSync(file,'utf8')
+        .replace('preview_source:','generated_by: obsf-mini-parser\npreview_source:'));
+    const scan=limit=>scanPublication(f.root,f.manifestPath,{issueLimit:limit});
+    const first=scan();
+    const report=path.join(f.root,first.materialReport), read=()=>fs.readFileSync(report,'utf8');
+    const approve=()=>fs.writeFileSync(report,read().replaceAll('[ ] [RAW_ID_REVIEW]','[x] [RAW_ID_REVIEW]'));
+    assert.deepEqual(first.diagnostics.map(d=>d.code),['RAW_ID_REVIEW','RAW_ID_REVIEW']);
+    approve();
+    assert.equal(scan().status,'READY');
+    assert.match(read(),/已確認紀錄/);
+    const original=fs.readFileSync(pathA,'utf8');
+    fs.writeFileSync(pathA,original.replace('FIRST_RAW','NEW_RAW'));
+    assert.equal(scan(1).issueLimitReached,1);
+    assert.match(read(),/尚未重驗/);
+    assert.throws(()=>publishBIOBatch(f.root,f.manifestPath,{central:true,write:true}),/scan-publication/);
+    const again=scan();
+    assert.deepEqual(again.approvedIssues.map(i=>i.message),['LAST_RAW']);
+    assert.deepEqual(again.diagnostics.map(i=>i.message),['NEW_RAW']);
+    fs.writeFileSync(pathA,original.replace('- [output::','\t- [energy:: 能量] (qty:: 1e999)\n- [output::'));
+    const invalid=scan();
+    assert.equal(invalid.status,'BLOCKED');
+    assert.ok(invalid.diagnostics.some(i=>i.code==='MET_INVALID'&&!i.approvalKey));
+    assert.equal(invalid.diagnostics.filter(i=>['MET_INVALID','INVALID_BIO_METRIC'].includes(i.code)).length,1);
+    assert.match(read(),/MET_INVALID.*數值超出範圍/);
+    assert.match(read(),/^- \[ \] \[MET_INVALID\].*obsf:tag-progress /m);
+    fs.writeFileSync(report,read().replace('[ ] [MET_INVALID]','[x] [MET_INVALID]'));
+    const marked=scan();
+    assert.equal(marked.status,'BLOCKED');
+    assert.ok(marked.diagnostics.some(i=>i.code==='MET_INVALID'&&!i.approvalKey));
+    assert.ok(!marked.approvedIssues.some(i=>i.code==='MET_INVALID'));
+    assert.match(read(),/^- \[x\] \[MET_INVALID\]/m);
+    fs.writeFileSync(pathA,original);
+    assert.ok(!scan().diagnostics.some(i=>i.code==='MET_INVALID'));
+    assert.doesNotMatch(read(),/MET_INVALID/);
+    approve();
+    assert.equal(scan().status,'READY');
+});
+
 test('central scan compares updated official files with the edited preview without altering either or the manifest', t => {
     const f = fixture(t);
     centralMapping(f);

@@ -6,7 +6,7 @@ const root=path.resolve(__dirname,'../..'),scripts=path.join(root,'BIO engine/sc
 const json=f=>JSON.parse(fs.readFileSync(f,'utf8'));
 const reader=require('../../BIO engine/BIO 相關模組/搜尋介面模塊/bio_reader_v4.js');
 const cat=require('../../BIO engine/p5-identity.json');
-const v4=fs.readFileSync(path.join(root,'黏液科技DB 搜尋介面V4.md'),'utf8').split('```dataviewjs')[1].split('```')[0];
+const v4=fs.readFileSync(path.join(root,'黏液科技DB 搜尋介面V5.5.md'),'utf8').split('```dataviewjs')[1].split('```')[0];
 const memory=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)}};
 const mount=(store,presence=()=> 'MISSING')=>{
  const doc={createElement:tag=>({tag,children:[],appendChild(x){this.children.push(x)},replaceChildren(){this.children=[]}})};

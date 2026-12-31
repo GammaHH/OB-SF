@@ -111,6 +111,10 @@ function cleanMetric(value) {
     return Number.isFinite(value?.qty) && value.qty !== 0 ? value : undefined;
 }
 
+function metricProblem(value) {
+    return value?.state || (value?.qty === 0 ? 'ZERO' : null);
+}
+
 function cleanBioText(text, metadata, omit = false) {
     const changes = new Map();
     let header = '';
@@ -129,7 +133,7 @@ function metRateMode(rows) {
         rows.every(r=>r.metrics?.debits != null) ? 'PER_DEBIT' : 'UNKNOWN';
 }
 
-function parseBIO(text, metadata = {}, { onRecipe, onPreferred, onMetric } = {}) {
+function parseBIO(text, metadata = {}, { onRecipe, onPreferred, onMetric, isolatedPreview = false } = {}) {
     
     const deviceFields = {};
     const defaultOutput = 1;
@@ -226,22 +230,30 @@ function parseBIO(text, metadata = {}, { onRecipe, onPreferred, onMetric } = {})
             continue;
         }
         if (codeFence) { codeLines.push(line); continue; }
-        if (/^\s*-\s*\[(?:tick|energy|capacity|state)\s*:/i.test(line)) {
+        if (/^\s*(?:[-*+]\s*)?(?:[\[(](?:tick|energy|capacity|state)\s*[:：]|(?:tick|energy|capacity|state)\s*(?:::|：：))/i.test(line)) {
             discardExclusion();
             const match = line.match(/^([ \t]*)-\s*\[(tick|energy|capacity)\s*::\s*([^\]]+)\]\s+(?:\(qty\s*::\s*([^\s)]+)\s*\)|\[state\s*::\s*(UNKNOWN|NOT_APPLICABLE)\s*\])\s*$/);
             try {
-                if (!match) throw Error();
+                if (!match) throw Error('欄位或狀態語法不符');
                 const [, indent, key, label, number, state] = match;
                 const device = key === 'capacity';
                 const owner = device ? deviceFields : current;
-                if (![bioFields[key].label,bioFields[key].legacy].includes(label.trim()) || !owner || Object.hasOwn(owner, key) ||
-                    (device ? indent || current : !indent || !current.machine || current.external)) throw Error();
+                if (device && isolatedPreview && lineIndex >= lines.findIndex(row => /^# 合成\/取得\s*$/.test(row))) {
+                    warning('MET_INVALID', '儲能需位於設備頁頂層，在合成/取得之前');
+                    continue;
+                }
+                if (![bioFields[key].label,bioFields[key].legacy].includes(label.trim())) throw Error('欄位名稱不符');
+                if (!owner || (device ? indent || current : !indent || !current.machine || current.external))
+                    throw Error(bioFields[key].label + '放置層級錯誤');
+                if (Object.hasOwn(owner,key)) throw Error(bioFields[key].label + '重複');
                 const value = parseBioMetric(key, number ?? state);
-                if (number !== undefined && value.state) throw Error();
+                if (number !== undefined && value.state) throw Error('qty 只能填數字，狀態請改用 state');
                 owner[key] = value;
                 onMetric?.(front?.[0] || '', lineIndex, key, value);
-            } catch {
-                warning('INVALID_BIO_METRIC', 'V5.5 數值、狀態或層級無效，正文第 ' + (lineIndex + 1) + ' 行');
+            } catch (error) {
+                const why = error.message === 'INVALID_METRIC' ? '數值超出範圍或格式有誤，耗時與儲能不可為負' : error.message;
+                warning('INVALID_BIO_METRIC', '正文第 ' + (lineIndex + 1) + ' 行，' + why + '。' +
+                    '耗時和能量縮排在配方內，儲能在設備頁頂層。用 (qty:: 數字)、[state:: UNKNOWN] 或 [state:: NOT_APPLICABLE]。');
             }
             continue;
         }
@@ -1191,4 +1203,4 @@ function decisionLog(storage,prefix,catalog,prior,presence) {
     return {read,change,migrate,prior,snapshot,resolveHold};
 }
 
-Object.assign(module.exports,{ambiguousPreferred,analysisStore,loadCatalog,validateCatalog,analysisOwner,analysisRoutes,decisionLog});
+Object.assign(module.exports,{ambiguousPreferred,analysisStore,loadCatalog,validateCatalog,analysisOwner,analysisRoutes,decisionLog,metricProblem});

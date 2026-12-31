@@ -379,7 +379,8 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
             if (prior.diagnostics.length) throw Error('MET 原配方解析失敗');
             const front = text.match(/^\uFEFF?---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/)?.[0] ?? '';
             const body = text.slice(front.length).split('\n');
-            for (const route of [...prior.recipes].reverse()) {
+            for (let index = prior.recipes.length - 1; index >= 0; index--) {
+                const route = prior.recipes[index];
                 if (route.external || !route.machine) continue;
                 const ids = route.sourceRecipeIds || [route.sourceRecipeId];
                 const recipes = ids.map(id => item.recipes.find(r => r.recipeId === id));
@@ -393,7 +394,7 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
                 const tags = ['tick','energy'].filter(key => !route[key] && reader.cleanMetric(values[key])).map(key => reader.formatBioMetric(key,values[key]));
                 if (route.machineMetrics) throw Error('MET duplicate evidence');
                 metEvidence.push(rows);
-                metBindings.push({ids,checksum:reader.metricChecksum(rows)});
+                metBindings.push({ids,checksum:reader.metricChecksum(rows),index,metrics:values});
                 body.splice(insert,0,...tags);
             }
             const capacity = contract.bioCapacity(met.machines[item.id]);
@@ -406,41 +407,7 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
         if (parsed.diagnostics.length) throw new Error('產生的 BIO 未通過配方解析');
         const refs = recipeRefs(parsed.recipes);
         text = stripRecipeSource(text);
-        if (met) {
-            require('../../SF5-MET/contract.cjs').checkBioMetrics(parsed,met,item.id);
-            const contract = require('../../SF5-MET/contract.cjs');
-            const display = [];
-            const name = value => String(value || '未登錄設備').split('/').pop().replace(/\.md$/,'');
-            const device = met.machines[item.id];
-            if (!parsed.capacity && contract.bioCapacity(device)?.state === 'UNKNOWN')
-                display.push('- ' + decision.name + ' ｜ 儲能 ｜ 原始設定 ' +
-                    (device.capacity ?? device.effective?.getCapacity ?? device.firstStartConfiguration?.getCapacity) +
-                    ' J，尚缺正式設定及設備版本核對');
-            for (const route of parsed.recipes) {
-                if (!route.machineMetrics) continue;
-                const values = contract.bioMetrics(route.machineMetrics,met);
-                const title = decision.name + ' × ' + route.output + ' ｜ ' + name(route.machine) +
-                    ' ｜ ' + route.ingredients.map(i=>name(i.name)+' × '+i.qty).join('、');
-                for (const row of route.machineMetrics) {
-                    const p = row.metrics, machine = met.machines[row.machineId];
-                    const missing = [];
-                    if (!route.tick && values.tick.state === 'UNKNOWN') missing.push('耗時：' +
-                        (p?.overflowDelayMCTicks != null ? '一般 ' + p.delayMCTicks + '、滿槽 ' + p.overflowDelayMCTicks + ' MC tick，依條件不同' :
-                        p?.progressTicks != null ? p.progressTicks + ' SF tick，' +
-                            (machine?.status === 'STATIC_PROVEN' && Number.isInteger(machine.speed) && machine.speed > 0
-                                ? '' : '尚缺有效速度，') +
-                            (row.reasons.includes('ticker') ? '設備或配方證據不足，無法套用 SF5 官方預設間隔' :
-                                '須確認單批完成時間，不能直接採用連續週期') :
-                        row.raw?.value != null ? row.raw.value + ' ' + row.raw.unit + '，尚缺 MC tick 換算' : '尚缺可核對的固定製作時間'));
-                    if (!route.energy && values.energy.state === 'UNKNOWN' && p?.energy !== 'NOT_APPLICABLE')
-                        missing.push('能量：' + (p?.batchJ != null ? '每批 ' + p.batchJ + ' J' :
-                            machine?.consumption != null ? '設備設定 ' + machine.consumption + ' J' : '未取得扣電資料') +
-                            '，須核對扣電頻率及固定速率');
-                    if (missing.length) display.push('- ' + title + ' ｜ ' + missing.join(' ｜ '));
-                }
-            }
-            if (display.length) text += '\n\n## 待確認清單（僅供審查）\n\n' + display.join('\n') + '\n';
-        }
+        if (met) require('../../SF5-MET/contract.cjs').checkBioMetrics(parsed,met,item.id);
         if (reader.parseBIO(text, { ...metadataForParse, sourceRecipeRefs: refs }).diagnostics.length) throw new Error('產生的 BIO 來源配方索引無效');
         artifacts.push({ path: preview, text, target, refs, itemId: item.id,
             ...(met ? {metEvidence,metBindings,device:met.machines[item.id],
@@ -479,6 +446,11 @@ function generateNormalizedBatch(root, input, decisions, { write = false, target
         routeReviews: Object.fromEntries(artifacts.map(value => [value.target, routeDifferences.filter(row =>
             row.itemId === value.itemId && REVIEW_STATUSES.includes(row.status))])
             .filter(([, rows]) => rows.length)) };
+    if (met) {
+        const { sourceDigest } = require('../../SF5-MET/field-review.cjs');
+        for (const [i,record] of manifest.metReview.entries())
+            record.publication.metricSourceSHA256 = sourceDigest(manifest, record, parseFrontmatter(artifacts[i].text));
+    }
     const formalUpdates = artifacts.filter(value => value.decision.mode === 'formal-update');
     const outputs = artifacts.length ? [{path:evidence,text:evidenceText}, ...artifacts,
         ...(formalUpdates.length ? [{ path: formalUpdateFolder + '/' + stamp + '.json', text: JSON.stringify({ schemaVersion: 1, manifest: manifestPath,

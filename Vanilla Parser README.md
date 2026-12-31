@@ -571,7 +571,7 @@ Normalized Registry 保留 Minecraft ID，不在 parser 階段套用中文。Gen
 
 以 `preview <target> --update-existing` 產生更新預覽。審查完成後，在更新 Preview 移除阻擋標籤，再走集中 SCAN → PUBLISH。舊版 Templater 僅可檢視。沒有 recipeLock 的舊批次或原版來源、集合設定已變更時，須重新產生 Preview。
 
-更新模式有兩個獨立輸出接口：`updates/*.update-preview.md` 保留原圖片／人工內容並連到同批 Preview，供測試 V4 與新排版；`formal-candidates/*.formal-candidate.md` 使用正式連結，是唯一可套用的內容。即使正式候選沒有變動，也可產生測試更新預覽。Manifest 的 previewFilename／previewSHA256 與 candidateFilename／candidateSHA256 分開記錄，預覽不能冒充正式候選。
+更新模式有兩個獨立輸出接口：`updates/*.update-preview.md` 保留原圖片／人工內容並連到同批 Preview，供測試 V5.5 與新排版；`formal-candidates/*.formal-candidate.md` 使用正式連結，是唯一可套用的內容。即使正式候選沒有變動，也可產生測試更新預覽。Manifest 的 previewFilename／previewSHA256 與 candidateFilename／candidateSHA256 分開記錄，預覽不能冒充正式候選。
 
 測試更新預覽會重綁已有配方的材料連結；已證明完整且等價的 Tag 清單可收為同批索引連結，未證明者保留精確候選並只重綁可用成員。正式套用明確拒絕 updates 中的測試稿，也拒絕正式候選配方內殘留的 Preview 材料路徑，避免把時間戳測試依賴寫進正式 BIO。
 
@@ -591,27 +591,27 @@ Templater User Script folder 維持 `BIO engine`，執行模板 `模板放置處
 
 共用純模組為 `bio/bio_inventory.js`，API `buildBIOInventory(documents, options).get(kind, id)`。Templater 當次盤點也保存於 `globalThis.__obsfBIOInventories[vaultRoot]`；檔案異動後需重新執行盤點。這個入口提供新建／更新的前置索引，目前尚未加入正式 Generator 的自動跳過或覆寫模式。
 
-`### Tag 代表材料` 下逐行列出 `- [item:: [[橡木材]]]` 等候選，用 `<!-- preferred -->` 指定下一個列點為預設代表物。V4 直接把 Tag 的需求量交給被選成員，沿用該成員自己的取得路線。
+`### Tag 代表材料` 下逐行列出 `- [item:: [[橡木材]]]` 等候選，用 `<!-- preferred -->` 指定下一個列點為預設代表物。V5.5 直接把 Tag 的需求量交給被選成員，沿用該成員自己的取得路線。
 
 預覽中的連結優先指向同批產物。Tag BIO 尚未產生或建立時，配方用 Tag 名稱顯示，連結指向已選的代表物。Normalized Recipe 仍保留原本的 Tag ID 與成員。
 
 外部取得段落使用 `- 分類：說明`，例如 `- 採集：砍伐天然生成的橡木原木。`。已確認的 Base，以及只有外部取得的 BIO，都在列點前輸出 `<!-- preferred -->`。來源尚未確認時輸出 `- 外部取得：具體來源待人工確認。`。
 
-V4 在 `### 外部取得` 中逐行讀取列點，以第一個全形冒號拆成分類和說明，保留完整文字供介面顯示。建議分類為「採集」「採掘」「掉落」「戰利品」「外部取得」。`<!-- preferred -->` 套用到下一個列點，選定外部取得路線時作為遞歸終點。自由文字列點以原文顯示並歸入「外部取得」。人工可直接維護列點文字和 preferred 位置。
+V5.5 在 `### 外部取得` 中逐行讀取列點，以第一個全形冒號拆成分類和說明，保留完整文字供介面顯示。建議分類為「採集」「採掘」「掉落」「戰利品」「外部取得」。`<!-- preferred -->` 套用到下一個列點，選定外部取得路線時作為遞歸終點。自由文字列點以原文顯示並歸入「外部取得」。人工可直接維護列點文字和 preferred 位置。
 
-### BIO 搜尋介面 V4
+### BIO 搜尋介面 V5.5
 
 衍生色系 BIO 的成員集合由完整的記憶體 Normalized Registry 收集，不以單一 target 的生成路線子集合驗證全域代表物。例如白羊毛染色路線排除白羊毛作為輸入，不代表全域「任意羊毛」也要排除白羊毛。只為當次用到的群組產生索引，每條 recipe 的合法 alternatives 仍保留原本範圍，不因全域索引擴充而放寬。
 
 路線下拉選單以提供科技作 optgroup 標題，同組選項僅顯示「機器 ｜ 材料」。不同產量造成重複標籤時補上產量，燉湯等效果差異保留；完整來源、取得方式與產量可在選項 tooltip 查看。顯示分組不改變正文 preferred 的選擇順序，材料下拉仍保留原有行為。
 
-新生成的 NOTE 使用 `處理時間 200 ticks`、`經驗值 0.7`；底層仍保留原始 `cookingTime` 欄位。V4 讀取舊的「烹調時間（原始 ticks）：200」「烹調時間 200 ticks」「經驗值：0.7」時，也以新格式呈現；不直接修改舊 BIO。更新比較會辨識相同欄位及值，單純排版差異不重複加 NOTE，實際數值不同仍列入審核。
+新生成的 NOTE 使用 `處理時間 200 ticks`、`經驗值 0.7`；底層仍保留原始 `cookingTime` 欄位。V5.5 讀取舊的「烹調時間（原始 ticks）：200」「烹調時間 200 ticks」「經驗值：0.7」時，也以新格式呈現；不直接修改舊 BIO。更新比較會辨識相同欄位及值，單純排版差異不重複加 NOTE，實際數值不同仍列入審核。
 
-`generate=false` 只停用獨立 Tag BIO 的生成，配方中的 Tag 仍保留合法材料下拉。已有確認身份的正式 Tag BIO 或當次生成的 Tag preview 時，材料改連到該索引並由 V4 導航，不重複內嵌清單。染色的 alternatives 必須保留該配方的精確成員，不能因存在「任意羊毛」就放入原配方不接受的顏色。
+`generate=false` 只停用獨立 Tag BIO 的生成，配方中的 Tag 仍保留合法材料下拉。已有確認身份的正式 Tag BIO 或當次生成的 Tag preview 時，材料改連到該索引並由 V5.5 導航，不重複內嵌清單。染色的 alternatives 必須保留該配方的精確成員，不能因存在「任意羊毛」就放入原配方不接受的顏色。
 
 染色集合可使用 `<!-- except self -->` 緊接下一個材料行，保留 `[[黑色羊毛|任意羊毛]]` 這類代表材料連結；此時不再重複列出長篇 `obsf:choices`。只有已驗證可讀集合的完整成員恰等於原配方候選加成品自身、且各候選數量一致時才輸出此格式，否則保留原清單。self 是配方成品的 canonical Minecraft identity，並非代表材料或集合 BIO。
 
-V4 依成品顏色 family 尋找對應 `derived_group` 集合，同一批次資料夾優先，再使用唯一正式集合；不借用其他 preview 批次。讀取成員後排除成品自身，在合法候選內優先使用材料行的代表連結，仍可手動切換；每個成品的排除與選擇分開，不修改共享集合或原配方 preferred。缺少集合／身份不明／排除後無候選需列診斷並保留需求，不能退回不合法成員。
+V5.5 依成品顏色 family 尋找對應 `derived_group` 集合，同一批次資料夾優先，再使用唯一正式集合；不借用其他 preview 批次。讀取成員後排除成品自身，在合法候選內優先使用材料行的代表連結，仍可手動切換；每個成品的排除與選擇分開，不修改共享集合或原配方 preferred。缺少集合／身份不明／排除後無候選需列診斷並保留需求，不能退回不合法成員。
 
 完整 Tag 與衍生集合的成員完全一致時，可以共用同一個實體 BIO。例如繪畫的 `#minecraft:wool` 直接連到「任意羊毛」，使用完整 16 色；染色則保留代表材料連結並用 `except self` 排除成品自身。Tag 身份仍保留於來源 Registry，不因共用顯示索引而改寫。只有唯一且已驗證可讀的集合可共用；原 Tag 有自身可用 BIO 時優先沿用，否則無法證明等價就保留精確清單。
 
@@ -625,9 +625,9 @@ V4 依成品顏色 family 尋找對應 `derived_group` 集合，同一批次資�
 
 Mini Parser 另讀取同檔的 Machine Dictionary 與 Provider Headings，每次執行使用同一份表格快照，不保留寫死的設備中文 fallback。重複已啟用設備 ID 或錯誤表格會停止；未知／停用的來源設備 ID 原樣保留並警告。Mini Parser 的新 BIO 不寫 YAML output，Java／YAML／手動仍各自產生配方內 `[output:: N]`；追加既有 BIO 不修改其原 YAML。Mini Parser 仍維持 `### 常規` 和跨插件 `#####` 層級，不自動接入 Machine 分類搬移。11/20 新增相關 mock 與路徑回歸案例，尚待使用者執行與 Obsidian 實測。
 
-新生及更新候選不保留 YAML `output`，舊數值直接移除，不轉為配方產量。V4 只使用選定路線的 `[output:: n]`；未填預設為 1，忽略舊 YAML `output`。解析器仍須明確輸出非 1 的產量。
+新生及更新候選不保留 YAML `output`，舊數值直接移除，不轉為配方產量。V5.5 只使用選定路線的 `[output:: n]`；未填預設為 1，忽略舊 YAML `output`。解析器仍須明確輸出非 1 的產量。
 
-配方的 `### 取得方式` 可包含 `##### 提供科技`。Generator 的 Vanilla 機器路線使用 `##### Minecraft 原版`，V4 保留三級取得方式並另外讀取五級 provider。`Minecraft 原版` 對應已勾選的 MC 資料夾，`Slimefun 原版` 對應已勾選的 `SF-*(原版)` 資料夾，其他 provider 名稱須與範圍資料夾一致。舊 BIO 沒有 provider 時仍相容，不自行推測來源。
+配方的 `### 取得方式` 可包含 `##### 提供科技`。Generator 的 Vanilla 機器路線使用 `##### Minecraft 原版`，V5.5 保留三級取得方式並另外讀取五級 provider。`Minecraft 原版` 對應已勾選的 MC 資料夾，`Slimefun 原版` 對應已勾選的 `SF-*(原版)` 資料夾，其他 provider 名稱須與範圍資料夾一致。舊 BIO 沒有 provider 時仍相容，不自行推測來源。
 
 多個 `<!-- preferred -->` 是合法的有序優先候選，不再產生 MULTIPLE_PREFERRED／MULTIPLE_TAG_PREFERRED 警告。選擇次序為：當次有效的手動選擇 → 過濾後正文最前面的 preferred → 過濾後正文第一條路線。preferred 不再繞過取得方式篩選，也不特別把「常規」排到正文前。自動 fallback 不寫入當次手動選擇 Map，所以恢復範圍後可以回到首選；正式 BIO 標記不變。Tag 的候選仍是擇一，不會相加。
 
@@ -635,7 +635,7 @@ Mini Parser 另讀取同檔的 Machine Dictionary 與 Provider Headings，每次
 
 更新預覽可依明確的 Slimefun／SF provider，或唯一且 type 為 sf-* 的設備 BIO，辨識其他科技路線。這些路線以 OTHER_SOURCE_PRESERVED 記錄，保留而不要求存在於 Vanilla JSON。這只是來源辨識，並非宣告所有配方數值已驗收；無法確認來源者仍需審核。
 
-在 Obsidian 開啟 `黏液科技DB 搜尋介面V4.md`，以 DataviewJS 執行搜尋介面。頁面從 Vault 讀取 `BIO engine/BIO 相關模組/搜尋介面模塊/bio_reader_v4.js`，沿用 V3 的搜尋、資料夾範圍、材料統計與設備需求介面。
+在 Obsidian 開啟 `黏液科技DB 搜尋介面V5.5.md`，以 DataviewJS 執行搜尋介面。頁面從 Vault 讀取 `BIO engine/BIO 相關模組/搜尋介面模塊/bio_reader_v4.js`，沿用 V3 的搜尋、資料夾範圍、材料統計與設備需求介面。
 
 - 取得路線下拉同時顯示外部取得和機器配方；葉節點也可切換到另一條配方。
 - 首次開啟預設納入所有取得小節，選取後可用原有的小節篩選縮小範圍。
@@ -647,17 +647,17 @@ Mini Parser 另讀取同檔的 Machine Dictionary 與 Provider Headings，每次
 - 路線下的 `- [note:: 說明]` 會附加到配方樹、Mermaid、製作教程與輸出檔案。多方塊結構使用 `Machine:: 無/從背包合成`，並以 NOTE 提供搭建說明。
 - 循環、缺少 BIO 和無效候選資料會顯示診斷。
 
-Generator 對已連結到 Tag BIO 的材料，只輸出材料連結和需求數量。候選集中在 Tag BIO 的逐行 item 列中，由 preferred 決定預設值，V4 沿文件連結展開。舊版 Tag 成員表和獨立代表列仍可讀取。Tag BIO 尚未建立時，以及配方特有的 alternatives，暫以 `<!-- obsf:choices {...} -->` 保存確切候選範圍。
+Generator 對已連結到 Tag BIO 的材料，只輸出材料連結和需求數量。候選集中在 Tag BIO 的逐行 item 列中，由 preferred 決定預設值，V5.5 沿文件連結展開。舊版 Tag 成員表和獨立代表列仍可讀取。Tag BIO 尚未建立時，以及配方特有的 alternatives，暫以 `<!-- obsf:choices {...} -->` 保存確切候選範圍。
 
-Node 測試涵蓋純讀取模組及使用 Vault／DOM 替身的 V4 頁面入口。實際 Obsidian 整合仍需在 DEV Vault 手動驗證。
+Node 測試涵蓋純讀取模組及使用 Vault／DOM 替身的 V5.5 頁面入口。實際 Obsidian 整合仍需在 DEV Vault 手動驗證。
 
-### V4 報告、製作教程與分析保護
+### V5.5 報告、製作教程與分析保護
 
 「複製 Markdown＋製作教程」輸出 Mermaid 配方樹、三類編號 Checklist，以及由底層備料、設備製作到成品的製作教程。每條教程最多列出五種材料，超過五種時拆成備料步驟。批數與產量沿用目前選中的路線；重複需求合併時保留原先計算的批數和材料成本。
 
-預設深度上限 200、總展開節點 1000（含設備依賴），並有 30 秒分析時間保護與每 50 節點讓出 UI 的處理。V4 的「分析保護」可自行調整，最多 500 層、2000 節點、60 秒；時間欄位直接以秒輸入。觸及限制的分支標成未展開，保留部分結果並標示統計可能不完整。Mermaid 預設最多顯示 200 節點；圖表截斷與分析截斷分別記錄。
+預設深度上限 200、總展開節點 1000（含設備依賴），並有 30 秒分析時間保護與每 50 節點讓出 UI 的處理。V5.5 的「分析保護」可自行調整，最多 500 層、2000 節點、60 秒；時間欄位直接以秒輸入。觸及限制的分支標成未展開，保留部分結果並標示統計可能不完整。Mermaid 預設最多顯示 200 節點；圖表截斷與分析截斷分別記錄。
 
-報告較大或分析被截斷時，V4 提示改用 Templater 輸出 JSON／PDF。JSON 保留目前已分析的資料、選中路線與完成狀態；輸出格式切換不會自動補跑被截斷的依賴。
+報告較大或分析被截斷時，V5.5 提示改用 Templater 輸出 JSON／PDF。JSON 保留目前已分析的資料、選中路線與完成狀態；輸出格式切換不會自動補跑被截斷的依賴。
 
 報告警告逐項區分「分析已截斷」「缺少物品 BIO」「缺少設備 BIO」「循環依賴」「缺少可用配方」「取得說明待確認」和「BIO 格式錯誤」，多種原因可並列。Mermaid 的圖表顯示上限另行提示。JSON 的 `assessment` 保存各類原因與受影響項目。
 
@@ -665,7 +665,7 @@ Templater 設定與操作：
 
 1. Template folder location 保持 `模板放置處`。
 2. Script files folder location 設為 `BIO engine`，重新整理 User script functions，確認可偵測 `export_report_v4`。
-3. 在 V4 完成一次分析。
+3. 在 V5.5 完成一次分析。
 4. 點選分析標題旁、複製按鈕右邊的「📤 匯出其他格式」。也可以手動執行 `Templater: Open insert template modal`，選擇 `V4-輸出製作報告`。
 5. 選 Markdown、JSON 或 PDF。檔案寫入 `BIO-相關介面/BIO-輸出報告/`，每次使用新的時間戳檔名。
 

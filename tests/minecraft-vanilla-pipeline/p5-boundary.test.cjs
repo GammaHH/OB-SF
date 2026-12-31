@@ -41,7 +41,7 @@ test('Route Decision reopens saved drafts and previews persisted recipe independ
     save(reopened,ids[1]);assert.equal(analysis.get(owner),'other');
     reopened.ack.checked=true;reopened.revoke.onclick();reopened.preview.onclick();
     assert.match(reopened.result.textContent,/尚未保存/);
-    const search=fs.readFileSync(path.join(root,'黏液科技DB 搜尋介面V4.md'),'utf8');
+    const search=fs.readFileSync(path.join(root,'黏液科技DB 搜尋介面V5.5.md'),'utf8');
     assert.doesNotMatch(search,/mountDecisions|decisionLog|obsf:p5:decision|bio_review_decisions_view|HH 候選選方/);
     assert.equal(reader.mountDecisions,undefined);
 });

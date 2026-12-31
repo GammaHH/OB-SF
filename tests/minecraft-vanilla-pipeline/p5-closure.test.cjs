@@ -1166,7 +1166,7 @@ test('a BIO whose type and ID belong to different namespaces is no material, mac
 });
 
 test('V4 rebuilds its live BIO links from the frozen identity table on every reload', () => {
-    const text = fs.readFileSync(path.resolve(__dirname, '../../黏液科技DB 搜尋介面V4.md'), 'utf8').replace(/\r\n/g, '\n');
+    const text = fs.readFileSync(path.resolve(__dirname, '../../黏液科技DB 搜尋介面V5.5.md'), 'utf8').replace(/\r\n/g, '\n');
     const part = (from, to) => { const at = text.indexOf(from); assert.ok(at > 0); return text.slice(at, text.indexOf(to, at)); };
     const load = part('let bioPages =', '// ==='), reload = part('bioPages = catalog.pages', 'uniqueFolders =');
     const plate = name => ({ type: 'sf-item', id: 'PLATE', file: { path: 'SF-Test/' + name + '.md' } });
@@ -1551,6 +1551,11 @@ for (const ambiguous of [false, true]) test('GPA3 retained short output ' + (amb
         const latest = normalizedSource(source(...next.items[0].recipes, { ...bonusRecipe([], 'later'), output: 7 }));
         f.decisions(decide(latest));
         const update = f.generate(latest, 'recheck');
+        assert.equal(f.accept(update).status, 'READY');
+        const previousGold = f.read(paths.gold);
+        fs.unlinkSync(path.join(f.root, paths.gold));
+        rejectExistingBonus(f, update, bonusMismatch);
+        f.write(paths.gold, previousGold);
         assert.equal(f.accept(update).status, 'READY');
         f.write(paths.gold, ingot('stone'));
         f.write('SF-Test/同名.md', page('sf-item', 'id: ' + short));

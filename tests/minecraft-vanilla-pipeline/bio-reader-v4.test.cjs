@@ -432,10 +432,11 @@ class Element {
 async function loadView(files, pages) {
     const storage = new Map();
     const vaultRoot = path.resolve(__dirname, "..", "..");
-    const page = fs.readFileSync(path.join(vaultRoot, "黏液科技DB 搜尋介面V4.md"), "utf8");
+    const page = fs.readFileSync(path.join(vaultRoot, "黏液科技DB 搜尋介面V5.5.md"), "utf8");
     const code = page.match(/```dataviewjs\r?\n([\s\S]*?)\r?\n```/)[1];
     const notices = [];
     const exportCalls = [];
+    const copied = [];
     const templater = {
         create_running_config: (template_file, target_file, run_mode) => ({ template_file, target_file, run_mode }),
         read_and_parse_template: async config => { exportCalls.push(config); return ""; }
@@ -446,9 +447,9 @@ async function loadView(files, pages) {
             getMarkdownFiles: () => [...files.keys()].map(value => ({
                 path: value, basename: path.posix.basename(value, ".md")
             })),
-            adapter: { read: async relative => fs.readFileSync(path.join(vaultRoot, relative), "utf8") },
+            adapter: { read: async relative => files.get(relative) ?? fs.readFileSync(path.join(vaultRoot, relative), "utf8") },
             getAbstractFileByPath: value => files.has(value) ||
-                ["模板放置處/V4-輸出製作報告.md", "黏液科技DB 搜尋介面V4.md"].includes(value)
+                ["模板放置處/V4-輸出製作報告.md", "黏液科技DB 搜尋介面V5.5.md"].includes(value)
                 ? { path: value } : null,
             read: async file => files.get(file.path)
         },
@@ -466,13 +467,14 @@ async function loadView(files, pages) {
     }, {
         createElement: tag => new Element(tag),
         createTextNode: text => ({ textContent: text })
-    }, { getItem: k => storage.get(k) ?? null, setItem: (k,v) => storage.set(k,v) }, function (message) { notices.push(message); }, {},
+    }, { getItem: k => storage.get(k) ?? null, setItem: (k,v) => storage.set(k,v) }, function (message) { notices.push(message); },
+    { clipboard: { writeText: async value => copied.push(value) } },
     name => {
         assert.equal(name, "obsidian");
         
         return { parseYaml: JSON.parse };
     });
-    return { view, notices, exportCalls };
+    return { view, notices, exportCalls, copied };
 }
 
 function page(name, properties = {}) {
@@ -742,7 +744,7 @@ test("the export button beside Copy invokes the output-only Templater template",
     await button.listeners.click();
     assert.equal(exportCalls.length, 1);
     assert.equal(exportCalls[0].template_file.path, "模板放置處/V4-輸出製作報告.md");
-    assert.equal(exportCalls[0].target_file.path, "黏液科技DB 搜尋介面V4.md");
+    assert.equal(exportCalls[0].target_file.path, "黏液科技DB 搜尋介面V5.5.md");
     assert.equal(button.disabled, false);
     assert.deepEqual(notices, []);
 });
@@ -976,6 +978,174 @@ test('SF5 chance and byproducts preserve deterministic identity and distinguish 
     const external = reader.parseBIO('### 外部取得\n- 採集：自行取得\n- [chance:: 1/9]\n');
     assert.deepEqual(external.diagnostics.map(issue => issue.code), ['CHANCE_ON_EXTERNAL']);
     assert.equal(external.recipes.length, 1);
+});
+
+test("V5.5 keeps returned buckets and other outputs separate from the primary yield", async () => {
+    const target = page("測試多產物");
+    const milk = page("鮮奶桶");
+    const body = [
+        "### 常規",
+        "- (Machine:: 無/手動)",
+        "- [item:: [[鮮奶桶]]] (qty:: 3)",
+        "- [output:: 1]",
+        "- [byproduct:: [[MC-物品資料庫/鐵桶|鐵桶]]] (qty:: 3)",
+        "- [byproduct:: [[測試副產物]]] (qty:: 2)"
+    ].join("\n");
+    const parsed = reader.parseBIO(body);
+    assert.deepEqual(parsed.diagnostics, []);
+    assert.equal(parsed.recipes[0].output, 1);
+    const files = new Map([
+        [target.file.path, body],
+        [milk.file.path, "### 外部取得\n- 採集：測試材料\n"]
+    ]);
+    const { view, copied } = await loadView(files, [target, milk]);
+    await view.analyzePage(target);
+    const report = view.latestReport();
+    assert.equal(report.tree.batches, 1);
+    assert.equal(report.materials.length, 1);
+    assert.equal(report.materials[0].qty, 3);
+    assert.match(view.buildPlainTextReport(target, 1, view.currentTree()), /附帶產出：鐵桶 ×3、測試副產物 ×2/);
+    view.targetQtyInput.value = "4";
+    await view.analyzePage(target);
+    assert.equal(view.latestReport().materials[0].qty, 12);
+    assert.match(renderedText(view.analysisContainer), /每批附帶產出：鐵桶 ×3、測試副產物 ×2/);
+    function copyButton(element) {
+        if (element.textContent?.includes("複製 Markdown")) return element;
+        return (element.children || []).map(copyButton).find(Boolean);
+    }
+    await copyButton(view.analysisContainer).listeners.click();
+    assert.equal(copied.length, 1);
+    assert.match(copied[0], /測試多產物 ×4/);
+    assert.match(copied[0], /鮮奶桶[^\n]*12/);
+    assert.match(copied[0], /每批附帶產出：鐵桶 ×3、測試副產物 ×2/);
+    assert.doesNotMatch(copied[0].split("【逐步製作教程】")[0], /- \[ \].*(鐵桶|測試副產物)/);
+    assert.doesNotMatch(renderedText(view.analysisContainer), /耗時|儲能|能量/);
+});
+
+function renderedText(element) {
+    return [element.textContent, ...(element.children || []).map(renderedText)].join(" ");
+}
+
+test("V5.5 route display switches MC ticks and signed J/s, reloads edits and preserves page capacity", async () => {
+    const target = page("欄位切換"), raw = page("材料甲");
+    const body = ["- [capacity:: 儲能] (qty:: 64)", "# 合成/取得", "### 常規", "<!-- preferred -->",
+        "- (Machine:: 無/手動)", "    - [item:: [[材料甲]]] (qty:: 1)",
+        "    - [tick:: 耗時] (qty:: 10)", "    - [energy:: 能量] (qty:: -32)", "    - [output:: 2]",
+        "- (Machine:: 無/手動)", "    - [item:: [[材料甲]]] (qty:: 2)",
+        "    - [tick:: 耗時] (qty:: 20)", "    - [energy:: 能量] (qty:: 0.000001)", "    - [output:: 1]"].join("\n");
+    const files = new Map([[target.file.path, savedBio(target,body)], [raw.file.path,savedBio(raw,"### 外部取得\n- 採集：測試\n")]]);
+    const {view} = await loadView(files,[target,raw]);
+    const text = () => renderedText(view.analysisContainer);
+    await view.analyzePage(target);
+    assert.match(text(),/耗時 10 MC tick ｜ 能量 -32 J\/s ｜ 本頁設備儲能 64 J/);
+    const selector=findSelect(view.analysisContainer);
+    selector.value=view.currentTree().recipeOptions[1].key;
+    await selector.listeners.change({stopPropagation(){}});
+    assert.match(text(),/耗時 20 MC tick ｜ 能量 0.000001 J\/s ｜ 本頁設備儲能 64 J/);
+    assert.doesNotMatch(text(),/-32 J\/s/);
+    files.set(target.file.path,savedBio(target,body.replace("0.000001","-25")));
+    await view.reloadButton.listeners.click();
+    assert.match(text(),/耗時 20 MC tick ｜ 能量 -25 J\/s/);
+    assert.equal(view.currentTree().output,1);
+    files.set(target.file.path,savedBio(target,body.replace("0.000001","1e999")));
+    await view.reloadButton.listeners.click();
+    assert.match(text(),/欄位或來源待核對/);
+    assert.doesNotMatch(text(),/-25 J\/s|0 J\/s/);
+    assert.ok(view.latestReport().warnings.some(line=>line.includes("INVALID_BIO_METRIC")));
+});
+
+async function isolatedSearchFixture() {
+    const manifest="@自動化BIO Preview/batch/normalized-test/BIO Publication.json";
+    const target="MC/測試.md", file="@自動化BIO Preview/plugin/測試-隔離審查.preview.md";
+    const pageData=page("測試",{minecraft_id:"minecraft:test",id:"TEST",publish_target:target,
+        preview_source:"plugin",preview_manifest:manifest,preview_registry_sha256:"a".repeat(64)});
+    pageData.file={path:file,name:"測試-隔離審查.preview",folder:"@自動化BIO Preview/plugin"};
+    const body="# 合成/取得\n### 常規\n- (Machine:: 無/手動)\n    - [item:: [[材料]]] (qty:: 1)\n    - [energy:: 能量] (qty:: -30)\n    - [output:: 1]";
+    const refs=[[reader.sourceRouteKey(reader.parseBIO(body).recipes[0]),0,"recipe-test",null]];
+    const rows=[{recipeId:"recipe-test",machineId:null,gate:"HOLD"}];
+    const entry={path:file,target,publication:{itemId:"minecraft:test"},sourceRecipeRefs:refs,
+        metBindings:[{ids:["recipe-test"],checksum:reader.metricChecksum(rows)}]};
+    const batch={kind:"obsf-bio-publication",schemaVersion:1,entries:[],batchDirectory:path.posix.dirname(manifest),normalizedSourceSHA256:pageData.preview_registry_sha256,
+        normalizedRecipeRefs:{[target]:refs},metReview:[entry],metEvidence:[[rows]]};
+    const files=new Map([[file,body],[manifest,JSON.stringify(batch)]]);
+    const {view}=await loadView(files,[pageData]);
+    return {view,files,manifest,batch,pageData,file,body};
+}
+
+test("V5.5 isolated search binds a single manifest entry and never treats raw values as approved",async()=>{
+    const {view,files,manifest,batch,pageData}=await isolatedSearchFixture();
+    await view.analyzePage(pageData);
+    assert.match(renderedText(view.analysisContainer),/V-02 HOLD.*隔離預覽目前值.*能量 -30 J\/s/);
+    assert.doesNotMatch(renderedText(view.analysisContainer),/人工確認|READY/);
+    for (const change of [b=>b.metReview[0].path="other.md",b=>b.metReview[0].publication.itemId="minecraft:other",
+        b=>b.metEvidence[0][0][0].gate="READY",b=>b.metEvidence=[],b=>b.schemaVersion=2,b=>b.entries.push({}),
+        b=>{b.metReview.push({...b.metReview[0],path:"another.md",target:b.metReview[0].target.toLowerCase()});b.metEvidence.push([]);},
+        b=>{b.metReview.push({...b.metReview[0],target:"another.md"});b.metEvidence.push([]);}]) {
+        const altered=structuredClone(batch);
+        change(altered);
+        files.set(manifest,JSON.stringify(altered));
+        await view.analyzePage(pageData);
+        assert.match(renderedText(view.analysisContainer),/V-02 HOLD.*欄位或來源待核對/);
+        assert.doesNotMatch(renderedText(view.analysisContainer),/-30 J\/s/);
+    }
+});
+
+test("V5.5 isolated RELOAD labels an edit as the current preview, never the original or approved value",async()=>{
+    const {view,files,pageData,file,body}=await isolatedSearchFixture();
+    files.set(file,savedBio(pageData,body.replace('-30','-32')));
+    await view.analyzePage(pageData);
+    assert.match(renderedText(view.analysisContainer),/能量 -32 J\/s/);
+    files.set(file,savedBio(pageData,body));
+    await view.reloadButton.listeners.click();
+    const text=renderedText(view.analysisContainer);
+    assert.match(text,/V-02 HOLD.*隔離預覽目前值.*材料審核.*能量 -30 J\/s/);
+    assert.doesNotMatch(text,/預覽原值|人工確認|READY|-32 J\/s/);
+});
+
+test("V5.5 isolated search rejects misplaced capacity and recovers on repair",async()=>{
+    const {view,files,pageData,file,body}=await isolatedSearchFixture();
+    const capacity='- [capacity:: 儲能] (qty:: 64)\n';
+    for(const bad of [body.replace('# 合成/取得\n','# 合成/取得\n'+capacity),capacity+body.replace('# 合成/取得\n','')]){
+        files.set(file,savedBio(pageData,bad));
+        await view.analyzePage(pageData);
+        assert.match(renderedText(view.analysisContainer),/V-02 HOLD.*欄位或來源待核對/);
+        assert.doesNotMatch(renderedText(view.analysisContainer),/儲能 64 J/);
+    }
+    files.set(file,savedBio(pageData,(capacity+body).replaceAll('\n','\r\n')));
+    await view.reloadButton.listeners.click();
+    assert.match(renderedText(view.analysisContainer),/V-02 HOLD.*本頁設備儲能 64 J/);
+});
+
+test("V5.5 isolated search handles missing and unreadable manifests locally",async()=>{
+    const {view,files,manifest,batch,pageData}=await isolatedSearchFixture();
+    for(const value of [undefined,'{','null','[]']){
+        if(value===undefined)files.delete(manifest);
+        else files.set(manifest,value);
+        await view.analyzePage(pageData);
+        const text=renderedText(view.analysisContainer);
+        assert.match(text,/V-02 HOLD.*欄位或來源待核對/);
+        assert.doesNotMatch(text,/-30 J\/s/);
+    }
+    files.set(manifest,JSON.stringify(batch));
+    await view.analyzePage(pageData);
+    assert.match(renderedText(view.analysisContainer),/V-02 HOLD.*能量 -30 J\/s/);
+});
+
+test("UAT-R1 isolated view distinguishes omitted, explicit state, zero and illegal fields",async()=>{
+    const {view,files,pageData,file,body}=await isolatedSearchFixture();
+    for(const [line,pattern] of [
+        ['[state:: UNKNOWN]',/能量待處理（UNKNOWN）/],
+        ['[state:: NOT_APPLICABLE]',/能量待處理（NOT_APPLICABLE）/],
+        ['(qty:: 0)',/能量待處理（零值）/],
+        ['(qty:: UNKNOWN)',/欄位或來源待核對/]
+    ]){
+        files.set(file,body.replace('(qty:: -30)',line));
+        await view.analyzePage(pageData);
+        assert.match(renderedText(view.analysisContainer),pattern);
+    }
+    files.set(file,body.replace(/^.*\[energy::.*/m,''));
+    await view.analyzePage(pageData);
+    assert.doesNotMatch(renderedText(view.analysisContainer),/能量待處理|能量 0|UNKNOWN/);
 });
 
 test("V4 expands probabilistic BIOs through multiple routes and marks mixed material totals", async () => {
