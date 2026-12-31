@@ -4,7 +4,6 @@ const root=path.resolve(__dirname,'../..');
 const reader=require('../../BIO engine/BIO 相關模組/搜尋介面模塊/bio_reader_v4.js');
 const {parseFrontmatter}=require('../../BIO engine/BIO 相關模組/MC解析器模塊/bio/bio_scanner');
 const source=fs.readFileSync(path.join(root,'模板放置處/補充 Preview MET.md'),'utf8');
-// Single execution tag. Fallthrough emits the literal suffix, including the final newline.
 const [,script,suffix]=source.match(/^<%\*([\s\S]*?)%>(\s*)$/);
 const execute=new (Object.getPrototypeOf(async function(){}).constructor)('tp','app','Notice',script+'\nreturn '+JSON.stringify(suffix)+';');
 const title='@自動化BIO Preview/mini/範例.preview.md';

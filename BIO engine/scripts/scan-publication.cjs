@@ -1,6 +1,5 @@
 'use strict';
 
-// The desktop template has precisely one operation. Do not accept CLI verbs or free-form options here.
 const fs = require('node:fs');
 const path = require('node:path');
 const {createHash} = require('node:crypto');

@@ -5,7 +5,6 @@ const {spawn} = require('node:child_process');
 const {createHash,randomUUID} = require('node:crypto');
 const {previewRoot,previewRoots,rootForPreview} = require('./bio-preview-paths.cjs');
 const process = require('node:process');
-// Obsidian's process.execPath is Electron. Only use execPath when hosted by Node itself.
 const node = process.versions.electron ? 'C:\\Program Files\\nodejs\\node.exe' : process.execPath;
 const worker = 'BIO engine/scripts/scan-publication.cjs';
 const basename = 'BIO Publication.json';
@@ -113,7 +112,6 @@ function readReceipt(root,name,log,meta) {
 async function openReport(app,file) {
     let target = app.vault.getAbstractFileByPath(file);
     if (!target) {
-        // A first scan can finish before Obsidian indexes the newly created report.
         target = await new Promise(resolve=>{
             const ref = app.vault.on('create',entry=>{ if (entry.path===file) finish(entry); });
             const timer = setTimeout(()=>finish(app.vault.getAbstractFileByPath(file)),2500);
@@ -158,7 +156,6 @@ async function scanFromEditor(app,tp,Notice) {
         });
         await runChild(exe,args,root,log,meta);
         const result = readReceipt(root,name,log,meta);
-        // The host can reflect SCAN's own writes into already open editors.
         const refreshed = new Set([result.materialReport,...result.completedPreviews.map(item=>item.file)]);
         for (const [file,editor] of changes) {
             const normalized = value => value.replace(/\r\n/g,'\n');

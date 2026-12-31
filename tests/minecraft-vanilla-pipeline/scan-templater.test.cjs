@@ -260,7 +260,6 @@ test('SCAN template N5 refuses a late save on a Preview just completed by the wo
     let saved=false;
     t.mock.method(fs,'readFileSync',(file,...args)=>{
         const data=read(file,...args);
-        // Save after the child has returned its receipt, before the editor opens the result.
         if (!saved && typeof file==='string' && path.basename(file)==='stdout.log' &&
             file.startsWith(f.abs(logs)+path.sep)) {
             const completed=f.read(mini);

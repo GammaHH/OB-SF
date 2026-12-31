@@ -800,7 +800,6 @@ function preparePublication(root, manifestRelative, options = {}) {
         if (options.central && invalidMetric.length && invalidMetric.length === parsed.diagnostics.length) {
             recordPreservationIssue({code:'MET_INVALID',path:slash(path.relative(root,entry.previewPath)),
                 affectedPaths:[entry.targetPath],message:invalidMetric.map(d=>d.message).join('、')},entry);
-            // Dependency review still needs the converted links, never the raw Preview paths.
             entry.text = text;
             continue;
         }
@@ -1221,7 +1220,6 @@ function carryReviewProgress(lines, oldReport, decisions, materialRows) {
 function scanPublication(root, manifestRelative, options) {
     const manifest = insidePreview(path.resolve(root),manifestRelative);
     if (path.basename(manifest) !== 'BIO Publication.json') throw Error('請指定 BIO Publication.json');
-    // Use the same exclusive file as publish, archive and refresh. Never reclaim an existing lock.
     const lock = manifest + '.publishing.lock';
     let fd;
     try { fd = fs.openSync(lock,'wx'); }
@@ -1267,7 +1265,6 @@ function scanLocked(root, manifestRelative, { lookupVanilla, issueLimit = PUBLIC
         if (plan) basePreviews = createSelectedMaterialBases(root, materialRows, decisions, plan);
         if (plan && !result.issueLimitReached) completedPreviews = completeStandalonePreviews(plan);
         if (!result.issueLimitReached && (basePreviews.length || completedPreviews.length)) {
-            // Base creation and metadata completion intentionally change Preview inputs.
             inputs.clear();
             ({ result } = scanPublicationCandidates(root, manifestRelative, previewApprovals, issueLimit, oldMaterialReport, track));
             materialRows = materialReviewRows(root, result.diagnostics, lookupVanilla);
@@ -1395,8 +1392,6 @@ function scanLocked(root, manifestRelative, { lookupVanilla, issueLimit = PUBLIC
     } finally {
         if (fs.existsSync(temporary)) fs.unlinkSync(temporary);
     }
-    // Bind auto-completed previews to the content used for the final pass. Re-reading here
-    // could accidentally bind the receipt to a subsequent edit instead.
     return { ...result, report: slash(path.relative(root, report)),
         ...(completedPreviews.length ? {completedPreviews:completedPreviews.map(file=>({
             file, sha256:inputs.get(insidePreview(root,file))

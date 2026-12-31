@@ -253,7 +253,6 @@ function reviewCandidates(plan, mapping, onIssue) {
             const body = activeMarkdown(text);
             const markerCount = body.filter(line => line.trim() === '<!-- preferred -->').length;
             for (const diagnostic of parsed.diagnostics) {
-                // Publication has already reported this target's metric errors as one blocking MET_INVALID.
                 if (['INVALID_BIO_METRIC','MET_INVALID'].includes(diagnostic.code) &&
                     plan.preservationIssues?.some(d => d.code === 'MET_INVALID' && d.affectedPaths?.includes(file))) continue;
                 issue(file, diagnostic.code, diagnostic.message);
