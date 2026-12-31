@@ -2,9 +2,10 @@
 
 ## 2027-01-01 ｜ V5.5 功能凍結與 V-02 真人驗收
 
-- HH 確認 V-02 真人功能驗收除 `MET_INVALID` 勾選框外均通過，不重跑完整 UAT。唯一整改沿用材料審核進度標記。勾選後仍阻擋，不寫核准或採用非法值。修正 Preview 並重掃後才移除已解決項目。
-- 基於 10a071d4 及 SCAN R3 全部未提交成果。定向回歸在啟動前遭工具政策拒絕，舊回歸不覆蓋本次差異。複審、測試與 Git 最新證據見 [本機結案紀錄](../../開發資料/V55-CLOSE-20270101-0010/CLOSEOUT.md)。
-- 正式寫入仍 HOLD。Dune 另案，重大獨立驗收及正式放行未完成。僅準備 MASS DEC，尚未啟動。
+- HH 確認 V-02 真人功能驗收通過。原唯一例外 MET_INVALID Checkbox Finding 已由定向回歸與 Claude 複審關閉，未重跑整套真人 UAT。勾選只記進度，仍阻擋非法值，不寫入核准。修正 Preview 並完整重掃後才移除。診斷達上限時舊紀錄可能保留至下次完整重掃。
+- Claude R1、R2 靜態 APPROVE（回件 a1a2ffb3-24a6-4ac7-8523-2e8009eea0b6、cedf9ed2-fab0-4e32-b1b5-97d4cf35da39）。首輪 CI 阻擋後只移除六檔共 12 行註解。未變更 Hook 或 CI。最後兩次本機測試遭拒，動態證據來自 CI。
+- 功能版 aac0b4a546e5684bae284415ac97bc409f5854da 的 [CI 52999145159](https://github.com/GammaHH/OB-SF/actions/runs/52999145159) 三項通過。Node 1195 通過、0 失敗、3 略過，Python 29、Linux P4 127 通過。已核對 Checkbox、UAT-R1 Mini SCAN、SCAN template 實跑。文件提交後的候選 SHA、獨立 CI 與證據索引見 [PR #50](https://github.com/GammaHH/OB-SF/pull/50)，舊 CI 僅對應功能版。
+- Duet 獨立驗收及 HH 最終放行待辦。正式寫入與發布 HOLD，Dune 另案。MASS DEC 留待下一階段。以下為歷次紀錄。
 
 GammaHH/OB-SF，D:\OB-SF-MET，codex/sf5-met，鎖定工作樹。基底 d23a9d0fd865c0d92a8f7dc67d934093391f34dd。寫入者 codex-OB-SF-Codex-2。HH 本輪授權本地 commit；不推送、不建 PR、不合併。候選 SHA 由證據包 HEAD.txt 記錄。原工作區 P6-T 和正式資料未改動。
 

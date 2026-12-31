@@ -2,7 +2,7 @@
 
 ## V5.5 功能凍結 ｜ 2027-01-01
 
-HH 已完成 V-02 真人功能驗收，唯一例外為 `MET_INVALID` 進度勾選，依 HH 指示用定向回歸及 Claude 複審收尾。結果見 [CHECKPOINT](CHECKPOINT.md)。既有隔離與正式發布限制維持。下一階段準備 MASS DEC，本輪不啟動。
+HH 已通過 V-02 真人功能驗收。MET_INVALID 進度勾選例外已由定向回歸及 Claude 複審關閉。詳見 [CHECKPOINT](CHECKPOINT.md) 與 [PR #50](https://github.com/GammaHH/OB-SF/pull/50)。待 Duet 獨立驗收及 HH 放行，維持隔離、正式寫入及發布 HOLD。下一階段 MASS DEC 尚未啟動。
 
 ## 隔離契約 v1
 

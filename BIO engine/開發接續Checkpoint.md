@@ -1,5 +1,10 @@
 # P4 v2 自主週期 Checkpoint — 2026-12-04
 
+## V5.5 合併前交接（2027-01-01）
+
+- [PR #50](https://github.com/GammaHH/OB-SF/pull/50) 已凍結 BIO 搜尋、Preview MET 與 SCAN。HH 通過 V-02 真人功能驗收，MET_INVALID 勾選框例外經定向回歸與 Claude 兩輪靜態複審關閉。功能版 aac0b4a 的三項 CI 通過。
+- [詳細 CHECKPOINT](SF5-MET/CHECKPOINT.md) 記錄驗收範圍和限制，文件版 SHA 與 CI 以 PR 證據索引為準。待 Duet 獨立驗收與 HH 放行，正式寫入及發布 HOLD。Dune 另案。下一階段為 MASS DEC，尚未啟動。
+
 ## P6-R 離線整合正式結案（2026-12-29）
 
 - [#45](https://github.com/GammaHH/OB-SF/pull/45) MERGED。合併提交 e856fe63a2b8c00c246d80288a0b869ca19ca360，第一親為含 #46、#47 的 main 30ced4df0338720f61306057680f458fc131ccf0，第二親為核准 HEAD 74dac6a8c169be28cba6250d04e0d5f776665112。合併與核准 Tree 均為 609613201de1789d0c2a1ae8b0b7cbce73ae3a75。
