@@ -137,10 +137,45 @@ function assertListsBelongToRun(manifest, names, workspace) {
     if (foreign.length) throw new Error('清單和指標不是同一批，已停止：' + foreign.join('、') + '。請把清單與指標一起還原到同一次執行，並保留檔頭的 p6t:run 註解。');
 }
 
+function verifyChecklist(manifest, workspace, edits, approvals) {
+    const decode = text => text.replace(/<br\s*\/?>/gi, '\n').replace(/\\\||&#124;/g, '|')
+        .replace(/&#32;/g, ' ').replace(/&#9;/g, '\t').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+    const shown = new Map();
+    for (const { name } of manifest.documents) {
+        const lines = fs.readFileSync(path.join(workspace, name), 'utf8').split(/\r?\n/);
+        for (const [i, line] of lines.entries()) {
+            const hit = /^- \[([ xX])\] \d+\. 粗譯文：(.*?) <!-- sf5:review ([0-9a-f]{20}) -->$/.exec(line);
+            if (!hit) continue;
+            const [, mark, rough, id] = hit;
+            if (shown.has(id)) throw new Error('清單編號重複，請核對 ' + name + ' ' + id);
+            const mine = [];
+            for (let j = i + 2; lines[j]?.startsWith('    '); j++) mine.push(lines[j].slice(4));
+            shown.set(id, { name, checked: mark !== ' ', rough: decode(rough), mine: decode(mine.join('\n')).replace(/^ +| +$/g, '') });
+        }
+    }
+    const mismatch = manifest.rows.filter(row => {
+        const item = shown.get(row.id), edit = edits.get(row.id);
+        if (!item || item.name !== row.document || item.checked !== edit?.checked) return true;
+        if (!item.checked) return false;
+        const mine = item.mine === core.colorPrefix(row.traditional) ? '' : item.mine;
+        return core.withoutColors(mine || item.rough) !== core.withoutColors(approvals.get(core.rowKey(row))?.value);
+    });
+    if (mismatch.length || shown.size !== manifest.rows.length || edits.size !== shown.size)
+        throw new Error('工具讀出的勾選或譯文與清單不符，請核對清單及讀取工具後再 Sync：' + label(mismatch));
+}
+
 function readReview(sources, args, workspace) {
     const { run, documents, manifestSha256 } = readActive(sources, args);
     const manifestFile = path.join(run, 'review-manifest.json'), manifest = json(manifestFile), glossary = json(path.join(run, 'inputs/glossary.json'));
     if ((manifestSha256 || manifest.kind === core.REVIEW_KIND) && digest(manifestFile) !== manifestSha256) throw new Error('執行目錄的審查紀錄在切換後被改動，或指標沒有記錄它的雜湊：' + manifestFile);
+    if (args.command !== 'sync' && (manifest.tools || manifest.kind === core.REVIEW_KIND)) {
+        const drift = toolDrift(manifest.tools, toolPins(sources));
+        if (drift.length) {
+            const message = '讀取清單的工具已變更，請先執行 Sync 再重新匯入：' + drift.join('、');
+            if (args.command === 'import') throw new Error(message);
+            return { blockedTool: message };
+        }
+    }
     const names = [DECISIONS, ...manifest.documents.map(entry => entry.name)];
     const extra = transaction.ownedFiles(documents).filter(name => !names.includes(name));
     if (extra.length) throw new Error('清單資料夾有不屬於本次審查的檔案：' + extra.join('、'));
@@ -157,6 +192,7 @@ function readReview(sources, args, workspace) {
     const pins = new Map(readVerifiedInventory(run, manifest).map(entry => [entry.provider, entry]));
     const origin = row => ({ run, commit: pins.get(row.provider)?.commit ?? null, version: pins.get(row.provider)?.version ?? null, jarSha256: pins.get(row.provider)?.jarSha256 ?? null });
     const approvals = core.approvalsFrom(manifest.rows, edits, tool.review.approvedValue, manifest.retired || [], origin);
+    if (args.command === 'sync') verifyChecklist(manifest, workspace, edits, approvals);
     const checked = manifest.rows.filter(row => edits.get(row.id).checked), value = row => approvals.get(core.rowKey(row));
     const unreadable = checked.filter(row => core.nameTextProblem(value(row).value));
     if (unreadable.length) throw new Error('譯文' + core.nameTextProblem(value(unreadable[0]).value) + '，請重新輸入：' + label(unreadable));
@@ -272,6 +308,10 @@ function gate({ sources, glossary, dictionaryPath }, args) {
     const active = readActive(sources, args), run = path.resolve(args.run || active.run);
     return withWorkspace(pointerFile(sources, args), workspace => {
         const review = readReview(sources, args, workspace);
+        if (review.blockedTool) {
+            process.exitCode = 1;
+            return { publication: 'BLOCKED', problems: [review.blockedTool], checked: 0, blocked: [] };
+        }
         if (Boolean(args.provider) === Boolean(args.items)) throw new Error('請指定 --provider 或 --items 其中一個');
         const wanted = args.provider ? review.manifest.rows.filter(row => row.provider === args.provider).map(core.rowKey) : json(args.items);
         const origins = new Map(), manifestOf = file => {

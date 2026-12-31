@@ -8,7 +8,8 @@ const REVIEW_CODES = new Set(['NO_ENGLISH', 'ENGLISH_INFERRED', 'NO_CANDIDATE', 
     'CORE_TERM_MISMATCH', 'SF4_DIFFERS', 'BIO_DIFFERS', 'LATIN_RESIDUE', 'AGENT_COINED']);
 
 const sha = value => createHash('sha256').update(value).digest('hex');
-const plain = value => String(value ?? '').replace(CODE, '').replace(/\s+/g, ' ').trim();
+const withoutColors = value => String(value ?? '').replace(CODE, '');
+const plain = value => withoutColors(value).replace(/\s+/g, ' ').trim();
 const colorPrefix = value => String(value ?? '').match(new RegExp('^(?:' + CODE.source + ')+', 'i'))?.[0] || '';
 const CJK = '[\\u3400-\\u9fff\\uff08\\uff09\\uff1a]';
 const tidy = value => value.replace(new RegExp('(' + CJK + '(?:' + CODE.source + ')*)[ ]+(?=(?:' + CODE.source + ')*' + CJK + ')', 'gi'), '$1').replace(/：[ ]+/g, '：');
@@ -543,8 +544,8 @@ function carryEdits(previousRows, edits, rows, earlier = []) {
         if (!touched) continue;
         if (!row) { orphaned.push({ provider: before.provider, itemId: before.itemId, checked: edit.checked, mine: edit.mine || null, rough: edit.rough ?? before.traditional, edited: edit.rough !== undefined }); continue; }
         const rough = edit.checked || edit.rough !== undefined ? edit.rough ?? before.traditional ?? before.english ?? '' : undefined;
-        if (row.approved?.state === 'RECONFIRM') { next.set(id, { checked: false, mine: edit.mine || rough || row.approved.value }); continue; }
-        if (rough !== undefined && tokensOf(rough) !== tokensOf(row.traditional)) { next.set(id, { checked: false, mine: edit.mine || rough }); continue; }
+        if (row.approved?.state === 'RECONFIRM') { next.set(id, { checked: false, mine: edit.mine || edit.rough || '' }); continue; }
+        if (rough !== undefined && tokensOf(rough) !== tokensOf(row.traditional)) { next.set(id, { checked: false, mine: edit.mine || edit.rough || '' }); continue; }
         next.set(id, { checked: edit.checked, mine: edit.mine || '', ...(rough !== undefined ? { rough } : {}) });
     }
     const returned = restoreHumanTextUnticked(rows.filter(row => !previous.has(row.id)), earlier, next);
@@ -555,7 +556,7 @@ function restoreHumanTextUnticked(returnedRows, earlier, next) {
     const returned = new Set();
     for (const row of returnedRows) {
         const last = earlier.filter(entry => rowKey(entry) === rowKey(row)).at(-1);
-        const mine = last?.mine || (last?.checked || last?.edited ? last.rough : null) || row.approved?.value;
+        const mine = last?.mine || (last?.edited ? last.rough : null);
         if (last) returned.add(rowKey(row));
         if (mine) next.set(row.id, { checked: false, mine });
     }
@@ -649,5 +650,5 @@ function evaluatePublication({ approved, manifest, manifestSha256, documentSha25
 }
 
 module.exports = { REVIEW_KIND, contentSha256, nameTextProblem, invisibleEntryLine, runMarkOf, readOwningRunMark, decisionChanges, tokensOf, decisionVersion, checkDecisionValue, checkGlossary, stampDecisions, reconcileDecisions, rowSnapshot, fillUnrecordedFieldsFromSameRelease, approvalState, lostHumanText, supersededApprovals, approvalRecord, provesOrigin, evaluatePublication,
-     GRADES, sha, plain, colorPrefix, nameKey, reviewId, rowKey, humanize, resolveDecisions, createEngine, coreTermIssues, latinResidue, buildRows, summarize,
+     GRADES, sha, plain, withoutColors, colorPrefix, nameKey, reviewId, rowKey, humanize, resolveDecisions, createEngine, coreTermIssues, latinResidue, buildRows, summarize,
     decisionReport, collisionReport, renderDecisions, readDecisions, planDocuments, renderChecklist, carryEdits, approvalsFrom, publicationBlockers };
