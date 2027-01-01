@@ -1600,3 +1600,32 @@ for (const replace of [false, true]) test('GPA3 provider-local recipe identity '
         check(publishedRoutes(f));
     }
 });
+
+test('DOT-V55-N02 retiring a route reviews only its own energy removal', t => {
+    const f = fixture(t);
+    f.publish(f.generate(normalizedSource(source(recipe('recipe-a', 4), recipe('recipe-b', 2))), 'first'));
+    const formal = f.read(TARGET).replace(/^([^\n]*\(qty:: ([42])\)\n)(?=[^\n]*output)/gm,
+        (_, line, qty) => line + '\t- [energy:: 能量] (qty:: -' + qty + '0)\n');
+    assert.deepEqual(routesIn(formal).map(r=>r.energy?.qty),[-40,-20]);
+    f.write(TARGET, formal);
+    const batch = f.generate(normalizedSource(source(recipe('recipe-a', 4), recipe('recipe-c', 1))), 'retire');
+    untag(f, batch);
+    const draft = f.read(batch.previews[0]);
+    f.write(batch.previews[0], draft.replace(/- \*\*生產設備\*\*[^\n]*\n[^\n]*\(qty:: 2\)\n[^\n]*energy[^\n]*\n[^\n]*output[^\n]*\n/, ''));
+    const pending = scanPublication(f.root, batch.manifest);
+    assert.equal(pending.status,'BLOCKED');
+    const missing = pending.diagnostics.find(d=>d.code==='PREVIEW_CONTENT_MISSING');
+    assert.ok(missing.approvalKey);
+    f.write(pending.materialReport, f.read(pending.materialReport).split('\n').map(line=>
+        line.includes(missing.approvalKey) ? line.replace('[ ]','[x]') : line).join('\n'));
+    assert.equal(scanPublication(f.root,batch.manifest).status,'REVIEW');
+    assert.ok(codes(pending).includes('EXISTING_ROUTE_RETIRED'));
+    const edit = pending.diagnostics.find(d=>d.code==='METRIC_EDIT_REVIEW');
+    assert.deepEqual(edit.changes.map(c=>[c.before,c.after]),[[-20,'省略']]);
+    assert.throws(()=>publishBIOBatch(f.root,batch.manifest,{central:true,write:true}));
+    assert.equal(f.read(TARGET),formal);
+    f.write(pending.materialReport, f.read(pending.materialReport).replace(/^- \[ \](.*obsf:accept-preview .*)$/gm, '- [x]$1'));
+    assert.equal(scanPublication(f.root,batch.manifest).status,'READY');
+    publishBIOBatch(f.root,batch.manifest,{central:true,write:true});
+    assert.deepEqual(routesIn(f.read(TARGET)).map(r=>[r.ingredients[0].qty,r.energy?.qty]),[[4,-40],[1,undefined]]);
+});

@@ -176,8 +176,20 @@ function formalLinkEntries(root) {
             ...value.frontmatter, path: value.path, name: path.posix.basename(value.path, '.md'), aliases: [].concat(value.frontmatter.aliases || []) }))];
 }
 
+function metricOwner(route) {
+    const ids = route.sourceRecipeIds ?? (route.sourceRecipeId ? [route.sourceRecipeId] : []);
+    return hash(JSON.stringify([reader.sourceRouteKey(route), [...ids].sort(), route.sourceMachineId,
+        route.ingredients.map(slot => [slot.type, slot.excludeSelf, slot.choices?.map(choice => choice.type)])]));
+}
+
 function parsedMetricValues({capacity, recipes}) {
-    const fields = recipes.flatMap((r,index) => r.tick || r.energy ? [{index,tick:r.tick,energy:r.energy}] : []);
+    const owners = recipes.map(metricOwner);
+    const counts = new Map();
+    for (const owner of owners) counts.set(owner,(counts.get(owner) ?? 0) + 1);
+    const fields = recipes.flatMap((r,index) => r.tick || r.energy ? [{
+        index, owner:counts.get(owners[index]) === 1 ? owners[index] : null,
+        tick:r.tick, energy:r.energy
+    }] : []);
     return capacity || fields.length ? {capacity,fields} : null;
 }
 
@@ -222,11 +234,20 @@ function metricReview(root, entry, values, previous, recipes, isolated = false) 
         if (show(before) !== show(after)) changes.push({stage:scope + reader.bioFields[key].label, before:show(before), after:show(after)});
     };
     add('capacity','設備 ',previous?.capacity,values?.capacity);
-    const rows = data => new Map(data?.fields.map(row=>[row.index,row]));
+    const rows = data => new Map(data?.fields.map(row=>[row.owner,row]));
     const old = rows(previous), current = rows(values);
-    for (const i of new Set([...old.keys(), ...current.keys()])) {
-        const scope = metricRouteLabel(recipes[i],i);
-        for (const key of ['tick','energy']) add(key,scope + ' ｜ ',old.get(i)?.[key],current.get(i)?.[key]);
+    const routes = new Map();
+    for (const [index, route] of recipes.entries()) {
+        const owner = metricOwner(route);
+        routes.set(owner, routes.has(owner) ? null : index);
+    }
+    for (const owner of new Set([...old.keys(), ...current.keys()])) {
+        const i = routes.get(owner);
+        if (!owner || i === null || (i === undefined && current.has(owner)) || old.size !== (previous?.fields.length ?? 0) || current.size !== (values?.fields.length ?? 0))
+            return {code:'MET_INVALID', path:slash(path.relative(root,entry.previewPath)), affectedPaths:[entry.targetPath],
+                message:'MET 配方身分缺失或不唯一，請核對路線並從可信來源重建基準。'};
+        const scope = i === undefined ? '原配方 ' + (old.get(owner).index + 1) + '（已移除）' : metricRouteLabel(recipes[i],i);
+        for (const key of ['tick','energy']) add(key,scope + ' ｜ ',old.get(owner)?.[key],current.get(owner)?.[key]);
     }
     if (!changes.length) return null;
     return {code:'METRIC_EDIT_REVIEW', path:slash(path.relative(root,entry.previewPath)), sourcePath:entry.sourcePath,
@@ -795,7 +816,7 @@ function preparePublication(root, manifestRelative, options = {}) {
         entry.retiredRoutes = removed.filter(row => row.status === 'EXISTING_ROUTE_NOT_IN_SOURCE');
         if (removed.length && entry.sourceRecipeRefs) entry.sourceRecipeRefs = withoutRemovedRefs(entry.sourceRecipeRefs, removed);
         const parsed = reader.parseBIO(text, { ...metadata, base_material: metadata.base_material === 'true',
-            sourceRecipeRefs: entry.sourceRecipeRefs }, {isolatedPreview:entry.editedMetrics});
+            sourceRecipeRefs: entry.sourceRecipeRefs }, {isolatedPreview:true});
         const invalidMetric = parsed.diagnostics.filter(d => ['INVALID_BIO_METRIC','MET_INVALID'].includes(d.code));
         if (options.central && invalidMetric.length && invalidMetric.length === parsed.diagnostics.length) {
             recordPreservationIssue({code:'MET_INVALID',path:slash(path.relative(root,entry.previewPath)),
@@ -876,8 +897,8 @@ function preparePublication(root, manifestRelative, options = {}) {
             if (!options.central) throw Error(issue.message);
             recordPreservationIssue(issue,entry);
         }
-        if (entry.editedMetrics) {
-            entry.metricEdit = metricReview(root, entry, metricValues(entry.text), entry.priorMetrics, parsed.recipes);
+        if (entry.editedMetrics || entry.priorMetrics?.fields.length) {
+            entry.metricEdit = metricReview(root, entry, metricValues(entry.text), entry.priorMetrics, reader.parseBIO(entry.text,parseFrontmatter(entry.text)).recipes);
             entry.candidateSHA256 ??= hash(text);
             if (entry.metricEdit) recordPreservationIssue(entry.metricEdit, entry);
         }
@@ -1035,10 +1056,10 @@ function scanPublicationCandidates(root, manifest, checked, issueLimit, material
                     continue;
                 }
                 let edit;
-                const values = parsedMetricValues(parsed);
-                if ((values && hash(JSON.stringify(values))) !== (doc.metricSnapshots?.[record.target] ?? null)) {
+                const values = metricValues(text);
+                if (values?.fields.length || (values && hash(JSON.stringify(values))) !== (doc.metricSnapshots?.[record.target] ?? null)) {
                     const entry = {previewPath,targetPath:record.target,previewSHA256:hash(text),candidateSHA256:hash(reader.cleanBioText(text,metadata))};
-                    edit = metricReview(root,entry,values,doc.metricValues?.[record.target],parsed.recipes,true);
+                    edit = metricReview(root,entry,values,doc.metricValues?.[record.target],reader.parseBIO(text,parseFrontmatter(text)).recipes,true);
                     if (edit) setIssueApprovalKey(edit,entry,input,true);
                 }
                 let review;
