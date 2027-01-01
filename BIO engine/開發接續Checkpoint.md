@@ -1,5 +1,9 @@
 # P4 v2 自主週期 Checkpoint — 2026-12-04
 
+## P6-T 翻譯審查（2027-01-01）
+
+- R5 已保全。R6 僅處理 N-16、N-17，待人工轉交複審，未正式遷移或發布。詳見 [Translation Checkpoint](P6-T%20Translation%20Checkpoint.md)。
+
 ## P6-R 離線整合正式結案（2026-12-29）
 
 - [#45](https://github.com/GammaHH/OB-SF/pull/45) MERGED。合併提交 e856fe63a2b8c00c246d80288a0b869ca19ca360，第一親為含 #46、#47 的 main 30ced4df0338720f61306057680f458fc131ccf0，第二親為核准 HEAD 74dac6a8c169be28cba6250d04e0d5f776665112。合併與核准 Tree 均為 609613201de1789d0c2a1ae8b0b7cbce73ae3a75。
