@@ -1,0 +1,50 @@
+[
+  {
+    "name": "r6-unbound",
+    "file": "BIO engine/SF5-MET/contract.cjs",
+    "from": "b.ids.length!==1 || ",
+    "to": ""
+  },
+  {
+    "name": "r6-unknown-version",
+    "file": "BIO engine/SF5-MET/contract.cjs",
+    "from": "m.version==='UNKNOWN' || ",
+    "to": ""
+  },
+  {
+    "name": "r6-manifest",
+    "file": "BIO engine/SF5-MET/addon-snapshot.cjs",
+    "from": "if(digest(raw)!==approved)throw Error('unapproved addon manifest');",
+    "to": ""
+  },
+  {
+    "name": "r6-registry-digest",
+    "file": "BIO engine/SF5-MET/addon-snapshot.cjs",
+    "from": "if(record?.sha256!==digest(bytes)||record.bytes!==bytes.length)throw Error('addon registry drift');",
+    "to": ""
+  },
+  {
+    "name": "r6-old-registrations",
+    "file": "BIO engine/SF5-MET/addon-snapshot.cjs",
+    "from": "db.processing=db.processing.filter(r=>!target(db.machines[r.machineId]));",
+    "to": ""
+  },
+  {
+    "name": "r6-old-machines",
+    "file": "BIO engine/SF5-MET/addon-snapshot.cjs",
+    "from": "if(target(m))delete db.machines[id];",
+    "to": "if(target(m))continue;"
+  },
+  {
+    "name": "r6-unknown-power",
+    "file": "BIO engine/SF5-MET/coverage.cjs",
+    "from": "if(numeric(p.ticks))d[6]='STATIC';",
+    "to": "if(numeric(p.ticks))d[6]='STATIC';if(d[0]==='UNKNOWN')d[0]='N/A';"
+  },
+  {
+    "name": "r6-capacity",
+    "file": "BIO engine/SF5-MET/addon-snapshot.cjs",
+    "from": "machine.capacity!==proof.value||",
+    "to": ""
+  }
+]

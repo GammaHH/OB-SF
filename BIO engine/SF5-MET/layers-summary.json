@@ -1,0 +1,1582 @@
+{
+  "audit": [
+    {
+      "provider": "dynatech",
+      "commit": "834e896564b4338145aa50f3315c96302885e50a",
+      "registrations": 123,
+      "processes": 552,
+      "derived": 4,
+      "delegated": 1
+    },
+    {
+      "provider": "exoticgarden",
+      "commit": "ff8233cd7f02f56906387c985664fb558d54c5db",
+      "registrations": 264,
+      "processes": 225,
+      "derived": 4,
+      "delegated": 0
+    },
+    {
+      "provider": "infinityexpansion",
+      "commit": "e20f4d43c61e43e0eba57b8fcfc0cc4df6ff75f6",
+      "registrations": 146,
+      "processes": 333,
+      "derived": 10,
+      "delegated": 11
+    },
+    {
+      "provider": "networks",
+      "commit": "79d93f9fb4bf9c7c903ecd6fe818affb53d92bcf",
+      "registrations": 64,
+      "processes": 8,
+      "derived": 0,
+      "delegated": 4
+    },
+    {
+      "provider": "supreme",
+      "commit": "64e8819cc7f5c5e5b47f27d2acf63825427e33bd",
+      "registrations": 510,
+      "processes": 1686,
+      "derived": 11,
+      "delegated": 5
+    }
+  ],
+  "summary": {
+    "slimefun5/recipe": {
+      "records": 1237,
+      "batchEnergy": {
+        "VERIFIED": 0,
+        "STATIC": 778,
+        "UNKNOWN": 0,
+        "N/A": 459,
+        "applicableOrPending": 778,
+        "coveredPct": 100,
+        "verifiedPct": 0
+      },
+      "processingTime": {
+        "VERIFIED": 0,
+        "STATIC": 778,
+        "UNKNOWN": 0,
+        "N/A": 459,
+        "applicableOrPending": 778,
+        "coveredPct": 100,
+        "verifiedPct": 0
+      },
+      "registeredUnlock": {
+        "VERIFIED": 0,
+        "STATIC": 932,
+        "UNKNOWN": 305,
+        "N/A": 0,
+        "applicableOrPending": 1237,
+        "coveredPct": 75.34,
+        "verifiedPct": 0
+      },
+      "productionXPInput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 1237,
+        "N/A": 0,
+        "applicableOrPending": 1237,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPOutput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 1237,
+        "N/A": 0,
+        "applicableOrPending": 1237,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      }
+    },
+    "P5/recipe": {
+      "records": 1237,
+      "batchEnergy": {
+        "VERIFIED": 0,
+        "STATIC": 778,
+        "UNKNOWN": 0,
+        "N/A": 459,
+        "applicableOrPending": 778,
+        "coveredPct": 100,
+        "verifiedPct": 0
+      },
+      "processingTime": {
+        "VERIFIED": 0,
+        "STATIC": 778,
+        "UNKNOWN": 0,
+        "N/A": 459,
+        "applicableOrPending": 778,
+        "coveredPct": 100,
+        "verifiedPct": 0
+      },
+      "registeredUnlock": {
+        "VERIFIED": 0,
+        "STATIC": 932,
+        "UNKNOWN": 305,
+        "N/A": 0,
+        "applicableOrPending": 1237,
+        "coveredPct": 75.34,
+        "verifiedPct": 0
+      },
+      "productionXPInput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 1237,
+        "N/A": 0,
+        "applicableOrPending": 1237,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPOutput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 1237,
+        "N/A": 0,
+        "applicableOrPending": 1237,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      }
+    },
+    "dynatech/recipe": {
+      "records": 123,
+      "batchEnergy": {
+        "VERIFIED": 0,
+        "STATIC": 5,
+        "UNKNOWN": 9,
+        "N/A": 109,
+        "applicableOrPending": 14,
+        "coveredPct": 35.71,
+        "verifiedPct": 0
+      },
+      "processingTime": {
+        "VERIFIED": 0,
+        "STATIC": 1,
+        "UNKNOWN": 11,
+        "N/A": 111,
+        "applicableOrPending": 12,
+        "coveredPct": 8.33,
+        "verifiedPct": 0
+      },
+      "registeredUnlock": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 123,
+        "N/A": 0,
+        "applicableOrPending": 123,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPInput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 118,
+        "N/A": 5,
+        "applicableOrPending": 118,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPOutput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 118,
+        "N/A": 5,
+        "applicableOrPending": 118,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      }
+    },
+    "P6/recipe": {
+      "records": 1107,
+      "batchEnergy": {
+        "VERIFIED": 0,
+        "STATIC": 69,
+        "UNKNOWN": 173,
+        "N/A": 865,
+        "applicableOrPending": 242,
+        "coveredPct": 28.51,
+        "verifiedPct": 0
+      },
+      "processingTime": {
+        "VERIFIED": 0,
+        "STATIC": 18,
+        "UNKNOWN": 175,
+        "N/A": 914,
+        "applicableOrPending": 193,
+        "coveredPct": 9.33,
+        "verifiedPct": 0
+      },
+      "registeredUnlock": {
+        "VERIFIED": 0,
+        "STATIC": 84,
+        "UNKNOWN": 1023,
+        "N/A": 0,
+        "applicableOrPending": 1107,
+        "coveredPct": 7.59,
+        "verifiedPct": 0
+      },
+      "productionXPInput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 762,
+        "N/A": 345,
+        "applicableOrPending": 762,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPOutput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 762,
+        "N/A": 345,
+        "applicableOrPending": 762,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      }
+    },
+    "exoticgarden/recipe": {
+      "records": 264,
+      "batchEnergy": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 0,
+        "N/A": 264,
+        "applicableOrPending": 0,
+        "coveredPct": null,
+        "verifiedPct": null
+      },
+      "processingTime": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 0,
+        "N/A": 264,
+        "applicableOrPending": 0,
+        "coveredPct": null,
+        "verifiedPct": null
+      },
+      "registeredUnlock": {
+        "VERIFIED": 0,
+        "STATIC": 1,
+        "UNKNOWN": 263,
+        "N/A": 0,
+        "applicableOrPending": 264,
+        "coveredPct": 0.38,
+        "verifiedPct": 0
+      },
+      "productionXPInput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 156,
+        "N/A": 108,
+        "applicableOrPending": 156,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPOutput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 156,
+        "N/A": 108,
+        "applicableOrPending": 156,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      }
+    },
+    "infinityexpansion/recipe": {
+      "records": 146,
+      "batchEnergy": {
+        "VERIFIED": 0,
+        "STATIC": 64,
+        "UNKNOWN": 2,
+        "N/A": 80,
+        "applicableOrPending": 66,
+        "coveredPct": 96.97,
+        "verifiedPct": 0
+      },
+      "processingTime": {
+        "VERIFIED": 0,
+        "STATIC": 17,
+        "UNKNOWN": 2,
+        "N/A": 127,
+        "applicableOrPending": 19,
+        "coveredPct": 89.47,
+        "verifiedPct": 0
+      },
+      "registeredUnlock": {
+        "VERIFIED": 0,
+        "STATIC": 83,
+        "UNKNOWN": 63,
+        "N/A": 0,
+        "applicableOrPending": 146,
+        "coveredPct": 56.85,
+        "verifiedPct": 0
+      },
+      "productionXPInput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 77,
+        "N/A": 69,
+        "applicableOrPending": 77,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPOutput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 77,
+        "N/A": 69,
+        "applicableOrPending": 77,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      }
+    },
+    "networks/recipe": {
+      "records": 64,
+      "batchEnergy": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 1,
+        "N/A": 63,
+        "applicableOrPending": 1,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "processingTime": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 1,
+        "N/A": 63,
+        "applicableOrPending": 1,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "registeredUnlock": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 64,
+        "N/A": 0,
+        "applicableOrPending": 64,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPInput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 56,
+        "N/A": 8,
+        "applicableOrPending": 56,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPOutput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 56,
+        "N/A": 8,
+        "applicableOrPending": 56,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      }
+    },
+    "supreme/recipe": {
+      "records": 510,
+      "batchEnergy": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 161,
+        "N/A": 349,
+        "applicableOrPending": 161,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "processingTime": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 161,
+        "N/A": 349,
+        "applicableOrPending": 161,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "registeredUnlock": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 510,
+        "N/A": 0,
+        "applicableOrPending": 510,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPInput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 355,
+        "N/A": 155,
+        "applicableOrPending": 355,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPOutput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 355,
+        "N/A": 155,
+        "applicableOrPending": 355,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      }
+    },
+    "dynatech/process": {
+      "records": 552,
+      "batchEnergy": {
+        "VERIFIED": 0,
+        "STATIC": 465,
+        "UNKNOWN": 0,
+        "N/A": 87,
+        "applicableOrPending": 465,
+        "coveredPct": 100,
+        "verifiedPct": 0
+      },
+      "processingTime": {
+        "VERIFIED": 0,
+        "STATIC": 537,
+        "UNKNOWN": 4,
+        "N/A": 11,
+        "applicableOrPending": 541,
+        "coveredPct": 99.26,
+        "verifiedPct": 0
+      },
+      "registeredUnlock": {
+        "VERIFIED": 0,
+        "STATIC": 1,
+        "UNKNOWN": 551,
+        "N/A": 0,
+        "applicableOrPending": 552,
+        "coveredPct": 0.18,
+        "verifiedPct": 0
+      },
+      "productionXPInput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 9,
+        "N/A": 543,
+        "applicableOrPending": 9,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPOutput": {
+        "VERIFIED": 0,
+        "STATIC": 2,
+        "UNKNOWN": 9,
+        "N/A": 541,
+        "applicableOrPending": 11,
+        "coveredPct": 18.18,
+        "verifiedPct": 0
+      }
+    },
+    "P6/process": {
+      "records": 2804,
+      "batchEnergy": {
+        "VERIFIED": 0,
+        "STATIC": 2296,
+        "UNKNOWN": 0,
+        "N/A": 508,
+        "applicableOrPending": 2296,
+        "coveredPct": 100,
+        "verifiedPct": 0
+      },
+      "processingTime": {
+        "VERIFIED": 0,
+        "STATIC": 2256,
+        "UNKNOWN": 64,
+        "N/A": 484,
+        "applicableOrPending": 2320,
+        "coveredPct": 97.24,
+        "verifiedPct": 0
+      },
+      "registeredUnlock": {
+        "VERIFIED": 0,
+        "STATIC": 331,
+        "UNKNOWN": 2472,
+        "N/A": 1,
+        "applicableOrPending": 2803,
+        "coveredPct": 11.81,
+        "verifiedPct": 0
+      },
+      "productionXPInput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 135,
+        "N/A": 2669,
+        "applicableOrPending": 135,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPOutput": {
+        "VERIFIED": 0,
+        "STATIC": 21,
+        "UNKNOWN": 135,
+        "N/A": 2648,
+        "applicableOrPending": 156,
+        "coveredPct": 13.46,
+        "verifiedPct": 0
+      }
+    },
+    "exoticgarden/process": {
+      "records": 225,
+      "batchEnergy": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 0,
+        "N/A": 225,
+        "applicableOrPending": 0,
+        "coveredPct": null,
+        "verifiedPct": null
+      },
+      "processingTime": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 0,
+        "N/A": 225,
+        "applicableOrPending": 0,
+        "coveredPct": null,
+        "verifiedPct": null
+      },
+      "registeredUnlock": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 224,
+        "N/A": 1,
+        "applicableOrPending": 224,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPInput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 117,
+        "N/A": 108,
+        "applicableOrPending": 117,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPOutput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 117,
+        "N/A": 108,
+        "applicableOrPending": 117,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      }
+    },
+    "infinityexpansion/process": {
+      "records": 333,
+      "batchEnergy": {
+        "VERIFIED": 0,
+        "STATIC": 315,
+        "UNKNOWN": 0,
+        "N/A": 18,
+        "applicableOrPending": 315,
+        "coveredPct": 100,
+        "verifiedPct": 0
+      },
+      "processingTime": {
+        "VERIFIED": 0,
+        "STATIC": 219,
+        "UNKNOWN": 53,
+        "N/A": 61,
+        "applicableOrPending": 272,
+        "coveredPct": 80.51,
+        "verifiedPct": 0
+      },
+      "registeredUnlock": {
+        "VERIFIED": 0,
+        "STATIC": 330,
+        "UNKNOWN": 3,
+        "N/A": 0,
+        "applicableOrPending": 333,
+        "coveredPct": 99.1,
+        "verifiedPct": 0
+      },
+      "productionXPInput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 0,
+        "N/A": 333,
+        "applicableOrPending": 0,
+        "coveredPct": null,
+        "verifiedPct": null
+      },
+      "productionXPOutput": {
+        "VERIFIED": 0,
+        "STATIC": 19,
+        "UNKNOWN": 0,
+        "N/A": 314,
+        "applicableOrPending": 19,
+        "coveredPct": 100,
+        "verifiedPct": 0
+      }
+    },
+    "networks/process": {
+      "records": 8,
+      "batchEnergy": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 0,
+        "N/A": 8,
+        "applicableOrPending": 0,
+        "coveredPct": null,
+        "verifiedPct": null
+      },
+      "processingTime": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 0,
+        "N/A": 8,
+        "applicableOrPending": 0,
+        "coveredPct": null,
+        "verifiedPct": null
+      },
+      "registeredUnlock": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 8,
+        "N/A": 0,
+        "applicableOrPending": 8,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPInput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 0,
+        "N/A": 8,
+        "applicableOrPending": 0,
+        "coveredPct": null,
+        "verifiedPct": null
+      },
+      "productionXPOutput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 0,
+        "N/A": 8,
+        "applicableOrPending": 0,
+        "coveredPct": null,
+        "verifiedPct": null
+      }
+    },
+    "supreme/process": {
+      "records": 1686,
+      "batchEnergy": {
+        "VERIFIED": 0,
+        "STATIC": 1516,
+        "UNKNOWN": 0,
+        "N/A": 170,
+        "applicableOrPending": 1516,
+        "coveredPct": 100,
+        "verifiedPct": 0
+      },
+      "processingTime": {
+        "VERIFIED": 0,
+        "STATIC": 1500,
+        "UNKNOWN": 7,
+        "N/A": 179,
+        "applicableOrPending": 1507,
+        "coveredPct": 99.54,
+        "verifiedPct": 0
+      },
+      "registeredUnlock": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 1686,
+        "N/A": 0,
+        "applicableOrPending": 1686,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPInput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 9,
+        "N/A": 1677,
+        "applicableOrPending": 9,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPOutput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 9,
+        "N/A": 1677,
+        "applicableOrPending": 9,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      }
+    },
+    "dynatech/derived": {
+      "records": 4,
+      "batchEnergy": {
+        "VERIFIED": 0,
+        "STATIC": 4,
+        "UNKNOWN": 0,
+        "N/A": 0,
+        "applicableOrPending": 4,
+        "coveredPct": 100,
+        "verifiedPct": 0
+      },
+      "processingTime": {
+        "VERIFIED": 0,
+        "STATIC": 4,
+        "UNKNOWN": 0,
+        "N/A": 0,
+        "applicableOrPending": 4,
+        "coveredPct": 100,
+        "verifiedPct": 0
+      },
+      "registeredUnlock": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 4,
+        "N/A": 0,
+        "applicableOrPending": 4,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPInput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 4,
+        "N/A": 0,
+        "applicableOrPending": 4,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPOutput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 4,
+        "N/A": 0,
+        "applicableOrPending": 4,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      }
+    },
+    "P6/derived": {
+      "records": 29,
+      "batchEnergy": {
+        "VERIFIED": 0,
+        "STATIC": 29,
+        "UNKNOWN": 0,
+        "N/A": 0,
+        "applicableOrPending": 29,
+        "coveredPct": 100,
+        "verifiedPct": 0
+      },
+      "processingTime": {
+        "VERIFIED": 0,
+        "STATIC": 29,
+        "UNKNOWN": 0,
+        "N/A": 0,
+        "applicableOrPending": 29,
+        "coveredPct": 100,
+        "verifiedPct": 0
+      },
+      "registeredUnlock": {
+        "VERIFIED": 0,
+        "STATIC": 10,
+        "UNKNOWN": 19,
+        "N/A": 0,
+        "applicableOrPending": 29,
+        "coveredPct": 34.48,
+        "verifiedPct": 0
+      },
+      "productionXPInput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 29,
+        "N/A": 0,
+        "applicableOrPending": 29,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPOutput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 29,
+        "N/A": 0,
+        "applicableOrPending": 29,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      }
+    },
+    "dynatech/variant": {
+      "records": 11,
+      "batchEnergy": {
+        "VERIFIED": 0,
+        "STATIC": 11,
+        "UNKNOWN": 0,
+        "N/A": 0,
+        "applicableOrPending": 11,
+        "coveredPct": 100,
+        "verifiedPct": 0
+      },
+      "processingTime": {
+        "VERIFIED": 0,
+        "STATIC": 11,
+        "UNKNOWN": 0,
+        "N/A": 0,
+        "applicableOrPending": 11,
+        "coveredPct": 100,
+        "verifiedPct": 0
+      },
+      "registeredUnlock": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 11,
+        "N/A": 0,
+        "applicableOrPending": 11,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPInput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 11,
+        "N/A": 0,
+        "applicableOrPending": 11,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPOutput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 11,
+        "N/A": 0,
+        "applicableOrPending": 11,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      }
+    },
+    "P6/variant": {
+      "records": 78,
+      "batchEnergy": {
+        "VERIFIED": 0,
+        "STATIC": 78,
+        "UNKNOWN": 0,
+        "N/A": 0,
+        "applicableOrPending": 78,
+        "coveredPct": 100,
+        "verifiedPct": 0
+      },
+      "processingTime": {
+        "VERIFIED": 0,
+        "STATIC": 78,
+        "UNKNOWN": 0,
+        "N/A": 0,
+        "applicableOrPending": 78,
+        "coveredPct": 100,
+        "verifiedPct": 0
+      },
+      "registeredUnlock": {
+        "VERIFIED": 0,
+        "STATIC": 30,
+        "UNKNOWN": 48,
+        "N/A": 0,
+        "applicableOrPending": 78,
+        "coveredPct": 38.46,
+        "verifiedPct": 0
+      },
+      "productionXPInput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 78,
+        "N/A": 0,
+        "applicableOrPending": 78,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPOutput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 78,
+        "N/A": 0,
+        "applicableOrPending": 78,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      }
+    },
+    "exoticgarden/derived": {
+      "records": 4,
+      "batchEnergy": {
+        "VERIFIED": 0,
+        "STATIC": 4,
+        "UNKNOWN": 0,
+        "N/A": 0,
+        "applicableOrPending": 4,
+        "coveredPct": 100,
+        "verifiedPct": 0
+      },
+      "processingTime": {
+        "VERIFIED": 0,
+        "STATIC": 4,
+        "UNKNOWN": 0,
+        "N/A": 0,
+        "applicableOrPending": 4,
+        "coveredPct": 100,
+        "verifiedPct": 0
+      },
+      "registeredUnlock": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 4,
+        "N/A": 0,
+        "applicableOrPending": 4,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPInput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 4,
+        "N/A": 0,
+        "applicableOrPending": 4,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPOutput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 4,
+        "N/A": 0,
+        "applicableOrPending": 4,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      }
+    },
+    "exoticgarden/variant": {
+      "records": 12,
+      "batchEnergy": {
+        "VERIFIED": 0,
+        "STATIC": 12,
+        "UNKNOWN": 0,
+        "N/A": 0,
+        "applicableOrPending": 12,
+        "coveredPct": 100,
+        "verifiedPct": 0
+      },
+      "processingTime": {
+        "VERIFIED": 0,
+        "STATIC": 12,
+        "UNKNOWN": 0,
+        "N/A": 0,
+        "applicableOrPending": 12,
+        "coveredPct": 100,
+        "verifiedPct": 0
+      },
+      "registeredUnlock": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 12,
+        "N/A": 0,
+        "applicableOrPending": 12,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPInput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 12,
+        "N/A": 0,
+        "applicableOrPending": 12,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPOutput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 12,
+        "N/A": 0,
+        "applicableOrPending": 12,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      }
+    },
+    "infinityexpansion/derived": {
+      "records": 10,
+      "batchEnergy": {
+        "VERIFIED": 0,
+        "STATIC": 10,
+        "UNKNOWN": 0,
+        "N/A": 0,
+        "applicableOrPending": 10,
+        "coveredPct": 100,
+        "verifiedPct": 0
+      },
+      "processingTime": {
+        "VERIFIED": 0,
+        "STATIC": 10,
+        "UNKNOWN": 0,
+        "N/A": 0,
+        "applicableOrPending": 10,
+        "coveredPct": 100,
+        "verifiedPct": 0
+      },
+      "registeredUnlock": {
+        "VERIFIED": 0,
+        "STATIC": 10,
+        "UNKNOWN": 0,
+        "N/A": 0,
+        "applicableOrPending": 10,
+        "coveredPct": 100,
+        "verifiedPct": 0
+      },
+      "productionXPInput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 10,
+        "N/A": 0,
+        "applicableOrPending": 10,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPOutput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 10,
+        "N/A": 0,
+        "applicableOrPending": 10,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      }
+    },
+    "infinityexpansion/variant": {
+      "records": 30,
+      "batchEnergy": {
+        "VERIFIED": 0,
+        "STATIC": 30,
+        "UNKNOWN": 0,
+        "N/A": 0,
+        "applicableOrPending": 30,
+        "coveredPct": 100,
+        "verifiedPct": 0
+      },
+      "processingTime": {
+        "VERIFIED": 0,
+        "STATIC": 30,
+        "UNKNOWN": 0,
+        "N/A": 0,
+        "applicableOrPending": 30,
+        "coveredPct": 100,
+        "verifiedPct": 0
+      },
+      "registeredUnlock": {
+        "VERIFIED": 0,
+        "STATIC": 30,
+        "UNKNOWN": 0,
+        "N/A": 0,
+        "applicableOrPending": 30,
+        "coveredPct": 100,
+        "verifiedPct": 0
+      },
+      "productionXPInput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 30,
+        "N/A": 0,
+        "applicableOrPending": 30,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPOutput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 30,
+        "N/A": 0,
+        "applicableOrPending": 30,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      }
+    },
+    "supreme/derived": {
+      "records": 11,
+      "batchEnergy": {
+        "VERIFIED": 0,
+        "STATIC": 11,
+        "UNKNOWN": 0,
+        "N/A": 0,
+        "applicableOrPending": 11,
+        "coveredPct": 100,
+        "verifiedPct": 0
+      },
+      "processingTime": {
+        "VERIFIED": 0,
+        "STATIC": 11,
+        "UNKNOWN": 0,
+        "N/A": 0,
+        "applicableOrPending": 11,
+        "coveredPct": 100,
+        "verifiedPct": 0
+      },
+      "registeredUnlock": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 11,
+        "N/A": 0,
+        "applicableOrPending": 11,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPInput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 11,
+        "N/A": 0,
+        "applicableOrPending": 11,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPOutput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 11,
+        "N/A": 0,
+        "applicableOrPending": 11,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      }
+    },
+    "supreme/variant": {
+      "records": 25,
+      "batchEnergy": {
+        "VERIFIED": 0,
+        "STATIC": 25,
+        "UNKNOWN": 0,
+        "N/A": 0,
+        "applicableOrPending": 25,
+        "coveredPct": 100,
+        "verifiedPct": 0
+      },
+      "processingTime": {
+        "VERIFIED": 0,
+        "STATIC": 25,
+        "UNKNOWN": 0,
+        "N/A": 0,
+        "applicableOrPending": 25,
+        "coveredPct": 100,
+        "verifiedPct": 0
+      },
+      "registeredUnlock": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 25,
+        "N/A": 0,
+        "applicableOrPending": 25,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPInput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 25,
+        "N/A": 0,
+        "applicableOrPending": 25,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPOutput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 25,
+        "N/A": 0,
+        "applicableOrPending": 25,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      }
+    },
+    "dynatech/delegated": {
+      "records": 1,
+      "batchEnergy": {
+        "VERIFIED": 0,
+        "STATIC": 1,
+        "UNKNOWN": 0,
+        "N/A": 0,
+        "applicableOrPending": 1,
+        "coveredPct": 100,
+        "verifiedPct": 0
+      },
+      "processingTime": {
+        "VERIFIED": 0,
+        "STATIC": 1,
+        "UNKNOWN": 0,
+        "N/A": 0,
+        "applicableOrPending": 1,
+        "coveredPct": 100,
+        "verifiedPct": 0
+      },
+      "registeredUnlock": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 1,
+        "N/A": 0,
+        "applicableOrPending": 1,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPInput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 1,
+        "N/A": 0,
+        "applicableOrPending": 1,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPOutput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 1,
+        "N/A": 0,
+        "applicableOrPending": 1,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      }
+    },
+    "P6/delegated": {
+      "records": 21,
+      "batchEnergy": {
+        "VERIFIED": 0,
+        "STATIC": 2,
+        "UNKNOWN": 12,
+        "N/A": 7,
+        "applicableOrPending": 14,
+        "coveredPct": 14.29,
+        "verifiedPct": 0
+      },
+      "processingTime": {
+        "VERIFIED": 0,
+        "STATIC": 2,
+        "UNKNOWN": 12,
+        "N/A": 7,
+        "applicableOrPending": 14,
+        "coveredPct": 14.29,
+        "verifiedPct": 0
+      },
+      "registeredUnlock": {
+        "VERIFIED": 0,
+        "STATIC": 11,
+        "UNKNOWN": 10,
+        "N/A": 0,
+        "applicableOrPending": 21,
+        "coveredPct": 52.38,
+        "verifiedPct": 0
+      },
+      "productionXPInput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 21,
+        "N/A": 0,
+        "applicableOrPending": 21,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPOutput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 21,
+        "N/A": 0,
+        "applicableOrPending": 21,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      }
+    },
+    "infinityexpansion/delegated": {
+      "records": 11,
+      "batchEnergy": {
+        "VERIFIED": 0,
+        "STATIC": 1,
+        "UNKNOWN": 8,
+        "N/A": 2,
+        "applicableOrPending": 9,
+        "coveredPct": 11.11,
+        "verifiedPct": 0
+      },
+      "processingTime": {
+        "VERIFIED": 0,
+        "STATIC": 1,
+        "UNKNOWN": 8,
+        "N/A": 2,
+        "applicableOrPending": 9,
+        "coveredPct": 11.11,
+        "verifiedPct": 0
+      },
+      "registeredUnlock": {
+        "VERIFIED": 0,
+        "STATIC": 11,
+        "UNKNOWN": 0,
+        "N/A": 0,
+        "applicableOrPending": 11,
+        "coveredPct": 100,
+        "verifiedPct": 0
+      },
+      "productionXPInput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 11,
+        "N/A": 0,
+        "applicableOrPending": 11,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPOutput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 11,
+        "N/A": 0,
+        "applicableOrPending": 11,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      }
+    },
+    "networks/delegated": {
+      "records": 4,
+      "batchEnergy": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 4,
+        "N/A": 0,
+        "applicableOrPending": 4,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "processingTime": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 4,
+        "N/A": 0,
+        "applicableOrPending": 4,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "registeredUnlock": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 4,
+        "N/A": 0,
+        "applicableOrPending": 4,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPInput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 4,
+        "N/A": 0,
+        "applicableOrPending": 4,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPOutput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 4,
+        "N/A": 0,
+        "applicableOrPending": 4,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      }
+    },
+    "supreme/delegated": {
+      "records": 5,
+      "batchEnergy": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 0,
+        "N/A": 5,
+        "applicableOrPending": 0,
+        "coveredPct": null,
+        "verifiedPct": null
+      },
+      "processingTime": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 0,
+        "N/A": 5,
+        "applicableOrPending": 0,
+        "coveredPct": null,
+        "verifiedPct": null
+      },
+      "registeredUnlock": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 5,
+        "N/A": 0,
+        "applicableOrPending": 5,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPInput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 5,
+        "N/A": 0,
+        "applicableOrPending": 5,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      },
+      "productionXPOutput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 5,
+        "N/A": 0,
+        "applicableOrPending": 5,
+        "coveredPct": 0,
+        "verifiedPct": 0
+      }
+    },
+    "exoticgarden/delegated": {
+      "records": 0,
+      "batchEnergy": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 0,
+        "N/A": 0,
+        "applicableOrPending": 0,
+        "coveredPct": null,
+        "verifiedPct": null
+      },
+      "processingTime": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 0,
+        "N/A": 0,
+        "applicableOrPending": 0,
+        "coveredPct": null,
+        "verifiedPct": null
+      },
+      "registeredUnlock": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 0,
+        "N/A": 0,
+        "applicableOrPending": 0,
+        "coveredPct": null,
+        "verifiedPct": null
+      },
+      "productionXPInput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 0,
+        "N/A": 0,
+        "applicableOrPending": 0,
+        "coveredPct": null,
+        "verifiedPct": null
+      },
+      "productionXPOutput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 0,
+        "N/A": 0,
+        "applicableOrPending": 0,
+        "coveredPct": null,
+        "verifiedPct": null
+      }
+    },
+    "networks/derived": {
+      "records": 0,
+      "batchEnergy": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 0,
+        "N/A": 0,
+        "applicableOrPending": 0,
+        "coveredPct": null,
+        "verifiedPct": null
+      },
+      "processingTime": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 0,
+        "N/A": 0,
+        "applicableOrPending": 0,
+        "coveredPct": null,
+        "verifiedPct": null
+      },
+      "registeredUnlock": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 0,
+        "N/A": 0,
+        "applicableOrPending": 0,
+        "coveredPct": null,
+        "verifiedPct": null
+      },
+      "productionXPInput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 0,
+        "N/A": 0,
+        "applicableOrPending": 0,
+        "coveredPct": null,
+        "verifiedPct": null
+      },
+      "productionXPOutput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 0,
+        "N/A": 0,
+        "applicableOrPending": 0,
+        "coveredPct": null,
+        "verifiedPct": null
+      }
+    },
+    "networks/variant": {
+      "records": 0,
+      "batchEnergy": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 0,
+        "N/A": 0,
+        "applicableOrPending": 0,
+        "coveredPct": null,
+        "verifiedPct": null
+      },
+      "processingTime": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 0,
+        "N/A": 0,
+        "applicableOrPending": 0,
+        "coveredPct": null,
+        "verifiedPct": null
+      },
+      "registeredUnlock": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 0,
+        "N/A": 0,
+        "applicableOrPending": 0,
+        "coveredPct": null,
+        "verifiedPct": null
+      },
+      "productionXPInput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 0,
+        "N/A": 0,
+        "applicableOrPending": 0,
+        "coveredPct": null,
+        "verifiedPct": null
+      },
+      "productionXPOutput": {
+        "VERIFIED": 0,
+        "STATIC": 0,
+        "UNKNOWN": 0,
+        "N/A": 0,
+        "applicableOrPending": 0,
+        "coveredPct": null,
+        "verifiedPct": null
+      }
+    }
+  }
+}

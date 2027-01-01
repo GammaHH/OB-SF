@@ -252,7 +252,11 @@ function reviewCandidates(plan, mapping, onIssue) {
             if (!/^[A-Za-z0-9_.:-]+$/.test(metadata.id)) issue(file, 'INVALID_IDENTITY', 'YAML id 格式無效');
             const body = activeMarkdown(text);
             const markerCount = body.filter(line => line.trim() === '<!-- preferred -->').length;
-            for (const diagnostic of parsed.diagnostics) issue(file, diagnostic.code, diagnostic.message);
+            for (const diagnostic of parsed.diagnostics) {
+                if (['INVALID_BIO_METRIC','MET_INVALID'].includes(diagnostic.code) &&
+                    plan.preservationIssues?.some(d => d.code === 'MET_INVALID' && d.affectedPaths?.includes(file))) continue;
+                issue(file, diagnostic.code, diagnostic.message);
+            }
             const validMarker = collection ? parsed.recipes[0]?.ingredients[0]?.choices?.filter(choice => choice.preferred).length === 1 : preferred.length === 1;
             const singleUnmarkedUpdate = Boolean(candidate.sourcePath && !collection &&
                 parsed.recipes.length === 1 && !preferred.length && !markerCount);

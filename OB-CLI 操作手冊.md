@@ -536,6 +536,24 @@ node 'BIO engine/scripts/ob-cli.cjs' addon-survey --jars=D:/SF5-TestServer/plugi
 
 ## 9. Publication SCAN
 
+### Obsidian 內直接掃描
+
+Windows 桌面版安裝 Node.js（`C:\Program Files\nodejs\node.exe`）及 Templater。模板目錄設為 `模板放置處`。這個入口不需要設 User scripts folder 或啟用使用者系統指令。更新工具檔後請重開 Vault。
+
+1. 儲存開啟中的 Preview 和材料審核表。在編輯頁按 Ctrl + P，選 **Templater: Open insert template modal** → [[BIO 掃描與材料審核]]。
+2. 核對批次路徑。選單優先標出可辨識的目前批次，也可指定其他批次。單獨手動建立的 Mini Preview 可選 standalone。選定後立即掃描，Esc 在啟動前取消。
+3. 等待完成通知。掃描期間不要編輯 Preview、審核表或同時跑 CLI。超過 60 秒會提醒，仍等待原程序結束，沒有強制中斷或自動重跑。
+4. 完成後會開啟該批材料審核表，已開啟則切回原分頁。第一次建立若索引尚未完成，依提示開啟檔案。核對後勾選可確認項、儲存，再由同一模板重掃。需人工處理的進度勾選不會解除阻擋。若達掃描上限，先處理已列問題，再重掃。
+5. `BLOCKED` 和 `REVIEW` 都可能是有效的掃描結果。V-02 仍須 `BLOCKED`、`MET_HOLD`、READY 0。檔案異動、預檢或執行失敗時請依提示檢查，不要用舊表判定通過。
+
+同一批次的掃描、發布、封存與刷新共用 `BIO Publication.json.publishing.lock`。碰到鎖時暫停操作。若由 SCAN 建立，可讀取鎖內的程序編號、開始時間與批次路徑，對照日誌和工作管理員。空檔也可能由其他操作持有，不能只靠時間推斷鎖已失效。若程序確已異常結束，請保留日誌與原檔，交由工作區負責人核對其他寫入者、發布收據及批次狀態。僅在確認無寫入且取得清理授權後移走殘留鎖，再手動重掃。工具不會強制解鎖。
+
+直接執行只開放 Publication SCAN。使用固定 Node 入口和單一清單路徑，沒有自由命令輸入。掃描可重建審核 Markdown、JSON、建立材料 Base Preview 或補齊預覽欄位。正式 BIO、PUBLISH、ARCHIVE 及權限審查仍依原流程。Review Queue 的 SCAN 另走既有 CLI。
+
+每次啟動在 Vault 的 `開發資料/SCAN/<時間及識別碼>/` 留下 `run.json`、`stdout.log`、`stderr.log`。結束碼 0 表示 READY，2 表示需審核或阻擋，須同時核對本次回件與檔案。模板執行器預檢失敗或其他錯誤會回報失敗，保留診斷。取消選單不啟動程序。原 `OB-CLI` 與 `BIO套用更新` 模板仍只複製前景 PowerShell 指令。
+
+### CLI 操作
+
 **格式：**
 
 ```powershell

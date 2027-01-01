@@ -1,0 +1,141 @@
+{
+  "config": "f6300aed9b21a53644505b860c9f4a4c5bfdd5bc42842f96671397989159bfe6",
+  "sources": {
+    "slimefun5": {
+      "sha256": "2b0cee5432a8b3ab6ceaf461a68cc553c803347cc847794c9c54d29071ac40cc",
+      "version": "3d284a62778991708f69274e4830c464e4aa8589",
+      "fingerprint": "sha256:d559a3bd3dbbe0b50586cb2b7d6976b723baaef5e9ee7cb8faa45ddc4e9d7d71"
+    },
+    "dynatech": {
+      "sha256": "2f285702a67982a49b85e2fd7aed01b3bc3ea7398996604d89e3562c5b495967",
+      "version": "834e896564b4338145aa50f3315c96302885e50a"
+    },
+    "exoticgarden": {
+      "sha256": "544a0636de0400cb8b3362cfa81211ead99bace465e492fc5792b6bfb79b1869",
+      "version": "ff8233cd7f02f56906387c985664fb558d54c5db"
+    },
+    "infinityexpansion": {
+      "sha256": "37974fb549a50515f19a5ed426a56369927549e629c0804e8702b3ef9e115561",
+      "version": "e20f4d43c61e43e0eba57b8fcfc0cc4df6ff75f6"
+    },
+    "networks": {
+      "sha256": "1825fe1f34a2414e58d49c6589537754eb19083cbdc6c56f83671792ec474264",
+      "version": "79d93f9fb4bf9c7c903ecd6fe818affb53d92bcf"
+    },
+    "supreme": {
+      "sha256": "150613aa2b8f1b267ae8a39dd949d8517a7bdc21aa4517ec6301cb63eaa0d078",
+      "version": "64e8819cc7f5c5e5b47f27d2acf63825427e33bd"
+    }
+  },
+  "machines": 1271,
+  "manual": 99,
+  "defaults": 59,
+  "registrationMatches": 568,
+  "groups": {
+    "slimefun5/recipe": {
+      "records": 1237,
+      "machines": 40,
+      "raw": 1027,
+      "energy": 778,
+      "hold": 1237
+    },
+    "dynatech/recipe": {
+      "records": 123,
+      "machines": 9,
+      "raw": 105,
+      "energy": 6,
+      "hold": 123
+    },
+    "dynatech/process": {
+      "records": 552,
+      "machines": 53,
+      "raw": 542,
+      "energy": 359,
+      "hold": 552
+    },
+    "exoticgarden/recipe": {
+      "records": 264,
+      "machines": 4,
+      "raw": 196,
+      "energy": 108,
+      "hold": 264
+    },
+    "exoticgarden/process": {
+      "records": 225,
+      "machines": 2,
+      "raw": 108,
+      "energy": 0,
+      "hold": 225
+    },
+    "infinityexpansion/recipe": {
+      "records": 146,
+      "machines": 7,
+      "raw": 144,
+      "energy": 69,
+      "hold": 146
+    },
+    "infinityexpansion/process": {
+      "records": 333,
+      "machines": 44,
+      "raw": 283,
+      "energy": 325,
+      "hold": 333
+    },
+    "networks/recipe": {
+      "records": 64,
+      "machines": 2,
+      "raw": 63,
+      "energy": 8,
+      "hold": 64
+    },
+    "networks/process": {
+      "records": 8,
+      "machines": 1,
+      "raw": 8,
+      "energy": 0,
+      "hold": 8
+    },
+    "supreme/recipe": {
+      "records": 510,
+      "machines": 6,
+      "raw": 346,
+      "energy": 155,
+      "hold": 510
+    },
+    "supreme/process": {
+      "records": 1686,
+      "machines": 71,
+      "raw": 1686,
+      "energy": 1531,
+      "hold": 1686
+    },
+    "Slimefun/registry": {
+      "records": 1251,
+      "machines": 31,
+      "raw": 1251,
+      "energy": 1251,
+      "hold": 1251
+    },
+    "LiteXpansion/registry": {
+      "records": 59,
+      "machines": 3,
+      "raw": 59,
+      "energy": 0,
+      "hold": 59
+    },
+    "FluffyMachines/registry": {
+      "records": 9,
+      "machines": 1,
+      "raw": 9,
+      "energy": 0,
+      "hold": 9
+    },
+    "InfinityExpansion/registry": {
+      "records": 54,
+      "machines": 1,
+      "raw": 54,
+      "energy": 0,
+      "hold": 54
+    }
+  }
+}

@@ -1,0 +1,1065 @@
+{
+  "providers": {
+    "dynatech": {
+      "commit": "834e896564b4338145aa50f3315c96302885e50a",
+      "tree": "4da359d1fbce5c08b6218b3be4f8e1de9ceac3e7",
+      "javaFiles": 116,
+      "hits": [],
+      "scope": "PROVIDER_STATIC_ONLY"
+    },
+    "exoticgarden": {
+      "commit": "ff8233cd7f02f56906387c985664fb558d54c5db",
+      "tree": "40dff001ff9bb74766726a9cf5003373bd29c853",
+      "javaFiles": 37,
+      "hits": [
+        "src/main/java/io/github/thebusybiscuit/exoticgarden/ExoticGarden.java:21",
+        "src/main/java/io/github/thebusybiscuit/exoticgarden/ExoticGarden.java:409",
+        "src/main/java/io/github/thebusybiscuit/exoticgarden/ExoticGarden.java:410",
+        "src/main/java/io/github/thebusybiscuit/exoticgarden/ExoticGarden.java:411"
+      ],
+      "scope": "PROVIDER_STATIC_ONLY"
+    },
+    "infinityexpansion": {
+      "commit": "e20f4d43c61e43e0eba57b8fcfc0cc4df6ff75f6",
+      "tree": "dfc49162279d7749e59f9a2816c3297155620549",
+      "javaFiles": 55,
+      "hits": [
+        "src/main/java/io/github/mooy1/infinityexpansion/InfinityExpansion.java:19",
+        "src/main/java/io/github/mooy1/infinityexpansion/InfinityExpansion.java:93",
+        "src/main/java/io/github/mooy1/infinityexpansion/InfinityExpansion.java:94",
+        "src/main/java/io/github/mooy1/infinityexpansion/categories/InfinityGroup.java:35",
+        "src/main/java/io/github/mooy1/infinityexpansion/categories/InfinityGroup.java:175",
+        "src/main/java/io/github/mooy1/infinityexpansion/categories/InfinityGroup.java:176",
+        "src/main/java/io/github/mooy1/infinityexpansion/categories/InfinityGroup.java:178",
+        "src/main/java/io/github/mooy1/infinityexpansion/categories/InfinityGroup.java:184",
+        "src/main/java/io/github/mooy1/infinityexpansion/categories/InfinityGroup.java:187",
+        "src/main/java/io/github/mooy1/infinityexpansion/items/Researches.java:13",
+        "src/main/java/io/github/mooy1/infinityexpansion/items/Researches.java:15",
+        "src/main/java/io/github/mooy1/infinityexpansion/items/Researches.java:17",
+        "src/main/java/io/github/mooy1/infinityexpansion/items/Researches.java:19",
+        "src/main/java/io/github/mooy1/infinityexpansion/items/Researches.java:137"
+      ],
+      "scope": "PROVIDER_STATIC_ONLY"
+    },
+    "networks": {
+      "commit": "79d93f9fb4bf9c7c903ecd6fe818affb53d92bcf",
+      "tree": "d1f7d4844ddced80ee76adb5720bf59a223c2fb2",
+      "javaFiles": 85,
+      "hits": [
+        "src/main/java/io/github/sefiraat/networks/utils/Theme.java:24"
+      ],
+      "scope": "PROVIDER_STATIC_ONLY"
+    },
+    "supreme": {
+      "commit": "64e8819cc7f5c5e5b47f27d2acf63825427e33bd",
+      "tree": "bf9e930bb1f41ba985d55600bb5e830bc7340d35",
+      "javaFiles": 105,
+      "hits": [
+        "src/main/java/com/github/relativobr/supreme/SupremeLocalization.java:50",
+        "src/main/java/com/github/relativobr/supreme/SupremeLocalization.java:51",
+        "src/main/java/com/github/relativobr/supreme/SupremeLocalization.java:53"
+      ],
+      "scope": "PROVIDER_STATIC_ONLY"
+    },
+    "infinitylib": {
+      "commit": "dfcdfd12c69bc559486488e9f69f3832be976358",
+      "tree": "db5f0aa5c524d341fa5fdcbabc13c99856df2185",
+      "javaFiles": 32,
+      "hits": [],
+      "scope": "PROVIDER_STATIC_ONLY"
+    }
+  },
+  "groups": [
+    {
+      "id": "infinityexpansion:harvesting_void",
+      "numericId": 314000000,
+      "value": 35,
+      "source": "Researches.java:22",
+      "members": [
+        {
+          "symbol": "Materials.VOID_BIT",
+          "item": "slimefun:VOID_BIT",
+          "line": 34
+        },
+        {
+          "symbol": "Materials.VOID_DUST",
+          "item": "slimefun:VOID_DUST",
+          "line": 35
+        },
+        {
+          "symbol": "Materials.VOID_INGOT",
+          "item": "slimefun:VOID_INGOT",
+          "line": 36
+        },
+        {
+          "symbol": "Machines.VOID_HARVESTER",
+          "item": "slimefun:VOID_HARVESTER",
+          "line": 57
+        }
+      ]
+    },
+    {
+      "id": "infinityexpansion:infinity_gear",
+      "numericId": 314000001,
+      "value": 60,
+      "source": "Researches.java:25",
+      "members": [
+        {
+          "symbol": "Gear.AXE",
+          "item": "slimefun:INFINITY_AXE",
+          "line": 46
+        },
+        {
+          "symbol": "Gear.BLADE",
+          "item": "slimefun:INFINITY_BLADE",
+          "line": 44
+        },
+        {
+          "symbol": "Gear.BOW",
+          "item": "slimefun:INFINITY_BOW",
+          "line": 48
+        },
+        {
+          "symbol": "Gear.PICKAXE",
+          "item": "slimefun:INFINITY_PICKAXE",
+          "line": 45
+        },
+        {
+          "symbol": "Gear.SHOVEL",
+          "item": "slimefun:INFINITY_SHOVEL",
+          "line": 47
+        },
+        {
+          "symbol": "Gear.SHIELD",
+          "item": "slimefun:INFINITY_SHIELD",
+          "line": 43
+        },
+        {
+          "symbol": "Gear.CROWN",
+          "item": "slimefun:INFINITY_CROWN",
+          "line": 38
+        },
+        {
+          "symbol": "Gear.CHESTPLATE",
+          "item": "slimefun:INFINITY_CHESTPLATE",
+          "line": 39
+        },
+        {
+          "symbol": "Gear.LEGGINGS",
+          "item": "slimefun:INFINITY_LEGGINGS",
+          "line": 40
+        },
+        {
+          "symbol": "Gear.BOOTS",
+          "item": "slimefun:INFINITY_BOOTS",
+          "line": 41
+        },
+        {
+          "symbol": "Gear.INFINITY_MATRIX",
+          "item": "slimefun:INFINITY_MATRIX",
+          "line": 42
+        }
+      ]
+    },
+    {
+      "id": "infinityexpansion:singularities",
+      "numericId": 314000002,
+      "value": 35,
+      "source": "Researches.java:29",
+      "members": [
+        {
+          "symbol": "Materials.ALUMINUM_SINGULARITY",
+          "item": "slimefun:ALUMINUM_SINGULARITY",
+          "line": 58
+        },
+        {
+          "symbol": "Materials.SILVER_SINGULARITY",
+          "item": "slimefun:SILVER_SINGULARITY",
+          "line": 59
+        },
+        {
+          "symbol": "Materials.COPPER_SINGULARITY",
+          "item": "slimefun:COPPER_SINGULARITY",
+          "line": 55
+        },
+        {
+          "symbol": "Materials.LEAD_SINGULARITY",
+          "item": "slimefun:LEAD_SINGULARITY",
+          "line": 61
+        },
+        {
+          "symbol": "Materials.ZINC_SINGULARITY",
+          "item": "slimefun:ZINC_SINGULARITY",
+          "line": 56
+        },
+        {
+          "symbol": "Materials.TIN_SINGULARITY",
+          "item": "slimefun:TIN_SINGULARITY",
+          "line": 57
+        },
+        {
+          "symbol": "Materials.MAGNESIUM_SINGULARITY",
+          "item": "slimefun:MAGNESIUM_SINGULARITY",
+          "line": 60
+        },
+        {
+          "symbol": "Materials.COAL_SINGULARITY",
+          "item": "slimefun:COAL_SINGULARITY",
+          "line": 67
+        },
+        {
+          "symbol": "Materials.IRON_SINGULARITY",
+          "item": "slimefun:IRON_SINGULARITY",
+          "line": 63
+        },
+        {
+          "symbol": "Materials.GOLD_SINGULARITY",
+          "item": "slimefun:GOLD_SINGULARITY",
+          "line": 62
+        },
+        {
+          "symbol": "Materials.DIAMOND_SINGULARITY",
+          "item": "slimefun:DIAMOND_SINGULARITY",
+          "line": 64
+        },
+        {
+          "symbol": "Materials.EMERALD_SINGULARITY",
+          "item": "slimefun:EMERALD_SINGULARITY",
+          "line": 65
+        },
+        {
+          "symbol": "Materials.LAPIS_SINGULARITY",
+          "item": "slimefun:LAPIS_SINGULARITY",
+          "line": 69
+        },
+        {
+          "symbol": "Materials.REDSTONE_SINGULARITY",
+          "item": "slimefun:REDSTONE_SINGULARITY",
+          "line": 68
+        },
+        {
+          "symbol": "Materials.NETHERITE_SINGULARITY",
+          "item": "slimefun:NETHERITE_SINGULARITY",
+          "line": 66
+        },
+        {
+          "symbol": "Materials.QUARTZ_SINGULARITY",
+          "item": "slimefun:QUARTZ_SINGULARITY",
+          "line": 70
+        },
+        {
+          "symbol": "Machines.SINGULARITY_CONSTRUCTOR",
+          "item": "slimefun:SINGULARITY_CONSTRUCTOR",
+          "line": 54
+        },
+        {
+          "symbol": "Machines.RESOURCE_SYNTHESIZER",
+          "item": "slimefun:RESOURCE_SYNTHESIZER",
+          "line": 29
+        }
+      ]
+    },
+    {
+      "id": "infinityexpansion:infinity_ingot",
+      "numericId": 314000003,
+      "value": 40,
+      "source": "Researches.java:49",
+      "members": [
+        {
+          "symbol": "Materials.EARTH_SINGULARITY",
+          "item": "slimefun:EARTH_SINGULARITY",
+          "line": 49
+        },
+        {
+          "symbol": "Materials.FORTUNE_SINGULARITY",
+          "item": "slimefun:FORTUNE_SINGULARITY",
+          "line": 48
+        },
+        {
+          "symbol": "Materials.MAGIC_SINGULARITY",
+          "item": "slimefun:MAGIC_SINGULARITY",
+          "line": 51
+        },
+        {
+          "symbol": "Materials.METAL_SINGULARITY",
+          "item": "slimefun:METAL_SINGULARITY",
+          "line": 50
+        },
+        {
+          "symbol": "Materials.INFINITE_INGOT",
+          "item": "slimefun:INFINITE_INGOT",
+          "line": 47
+        },
+        {
+          "symbol": "Blocks.INFINITY_FORGE",
+          "item": "slimefun:INFINITY_FORGE",
+          "line": 22
+        }
+      ]
+    },
+    {
+      "id": "infinityexpansion:harvesting_end",
+      "numericId": 314000004,
+      "value": 20,
+      "source": "Researches.java:53",
+      "members": [
+        {
+          "symbol": "Materials.ENDER_ESSENCE",
+          "item": "slimefun:END_ESSENCE",
+          "line": 52
+        },
+        {
+          "symbol": "Gear.ENDER_FLAME",
+          "item": "slimefun:ENDER_FLAME",
+          "line": 37
+        },
+        {
+          "symbol": "Gear.VEIN_MINER_RUNE",
+          "item": "slimefun:VEIN_MINER_RUNE",
+          "line": 49
+        }
+      ]
+    },
+    {
+      "id": "infinityexpansion:mob_data",
+      "numericId": 314000005,
+      "value": 30,
+      "source": "Researches.java:56",
+      "members": [
+        {
+          "symbol": "MobData.CHAMBER",
+          "item": "slimefun:MOB_SIMULATION_CHAMBER",
+          "line": 30
+        },
+        {
+          "symbol": "MobData.EMPTY_DATA_CARD",
+          "item": "slimefun:EMPTY_DATA_CARD",
+          "line": 28
+        },
+        {
+          "symbol": "MobData.INFUSER",
+          "item": "slimefun:DATA_INFUSER",
+          "line": 29
+        },
+        {
+          "symbol": "MobData.COW",
+          "item": "slimefun:COW_DATA_CARD",
+          "line": 32
+        },
+        {
+          "symbol": "MobData.SHEEP",
+          "item": "slimefun:SHEEP_DATA_CARD",
+          "line": 33
+        },
+        {
+          "symbol": "MobData.CHICKEN",
+          "item": "slimefun:CHICKEN_DATA_CARD",
+          "line": 34
+        }
+      ]
+    },
+    {
+      "id": "infinityexpansion:oscillators",
+      "numericId": 314000006,
+      "value": 30,
+      "source": "Researches.java:60",
+      "members": [
+        {
+          "symbol": "Quarries.DIAMOND_OSCILLATOR",
+          "item": "slimefun:QUARRY_OSCILLATOR_DIAMOND",
+          "line": 37
+        },
+        {
+          "symbol": "Quarries.EMERALD_OSCILLATOR",
+          "item": "slimefun:QUARRY_OSCILLATOR_EMERALD",
+          "line": 41
+        },
+        {
+          "symbol": "Quarries.LAPIS_OSCILLATOR",
+          "item": "slimefun:QUARRY_OSCILLATOR_LAPIS_LAZULI",
+          "line": 39
+        },
+        {
+          "symbol": "Quarries.REDSTONE_OSCILLATOR",
+          "item": "slimefun:QUARRY_OSCILLATOR_REDSTONE",
+          "line": 38
+        },
+        {
+          "symbol": "Quarries.QUARTZ_OSCILLATOR",
+          "item": "slimefun:QUARRY_OSCILLATOR_QUARTZ",
+          "line": 40
+        }
+      ]
+    },
+    {
+      "id": "infinityexpansion:machine_materials",
+      "numericId": 314000007,
+      "value": 20,
+      "source": "Researches.java:64",
+      "members": [
+        {
+          "symbol": "Materials.MAGSTEEL",
+          "item": "slimefun:MAGSTEEL",
+          "line": 42
+        },
+        {
+          "symbol": "Materials.MAGSTEEL_PLATE",
+          "item": "slimefun:MAGSTEEL_PLATE",
+          "line": 29
+        },
+        {
+          "symbol": "Materials.MACHINE_CIRCUIT",
+          "item": "slimefun:MACHINE_CIRCUIT",
+          "line": 31
+        },
+        {
+          "symbol": "Materials.MACHINE_CORE",
+          "item": "slimefun:MACHINE_CORE",
+          "line": 33
+        },
+        {
+          "symbol": "Materials.MACHINE_PLATE",
+          "item": "slimefun:MACHINE_PLATE",
+          "line": 30
+        }
+      ]
+    },
+    {
+      "id": "infinityexpansion:compressed_cobble",
+      "numericId": 314000008,
+      "value": 15,
+      "source": "Researches.java:68",
+      "members": [
+        {
+          "symbol": "Materials.COBBLE_1",
+          "item": "slimefun:COMPRESSED_COBBLESTONE_1",
+          "line": 37
+        },
+        {
+          "symbol": "Materials.COBBLE_2",
+          "item": "slimefun:COMPRESSED_COBBLESTONE_2",
+          "line": 38
+        },
+        {
+          "symbol": "Materials.COBBLE_3",
+          "item": "slimefun:COMPRESSED_COBBLESTONE_3",
+          "line": 39
+        },
+        {
+          "symbol": "Materials.COBBLE_4",
+          "item": "slimefun:COMPRESSED_COBBLESTONE_4",
+          "line": 40
+        },
+        {
+          "symbol": "Materials.COBBLE_5",
+          "item": "slimefun:COMPRESSED_COBBLESTONE_5",
+          "line": 41
+        },
+        {
+          "symbol": "Machines.COBBLE_PRESS",
+          "item": "slimefun:COBBLE_PRESS",
+          "line": 28
+        }
+      ]
+    },
+    {
+      "id": "infinityexpansion:starter_machines",
+      "numericId": 314000009,
+      "value": 15,
+      "source": "Researches.java:72",
+      "members": [
+        {
+          "symbol": "Machines.BASIC_COBBLE",
+          "item": "slimefun:BASIC_COBBLE_GEN",
+          "line": 50
+        },
+        {
+          "symbol": "Machines.BASIC_GROWER",
+          "item": "slimefun:BASIC_VIRTUAL_FARM",
+          "line": 30
+        },
+        {
+          "symbol": "Machines.BASIC_TREE",
+          "item": "slimefun:BASIC_TREE_GROWER",
+          "line": 33
+        },
+        {
+          "symbol": "Quarries.BASIC_QUARRY",
+          "item": "slimefun:BASIC_QUARRY",
+          "line": 28
+        }
+      ]
+    },
+    {
+      "id": "infinityexpansion:strainers",
+      "numericId": 314000010,
+      "value": 10,
+      "source": "Researches.java:76",
+      "members": [
+        {
+          "symbol": "Blocks.STRAINER_BASE",
+          "item": "slimefun:STRAINER_BASE",
+          "line": 20
+        },
+        {
+          "symbol": "Materials.BASIC_STRAINER",
+          "item": "slimefun:BASIC_STRAINER",
+          "line": 72
+        },
+        {
+          "symbol": "Materials.ADVANCED_STRAINER",
+          "item": "slimefun:ADVANCED_STRAINER",
+          "line": 73
+        },
+        {
+          "symbol": "Materials.REINFORCED_STRAINER",
+          "item": "slimefun:REINFORCED_STRAINER",
+          "line": 74
+        }
+      ]
+    },
+    {
+      "id": "infinityexpansion:starter_power",
+      "numericId": 314000011,
+      "value": 15,
+      "source": "Researches.java:80",
+      "members": [
+        {
+          "symbol": "Generators.BASIC_PANEL",
+          "item": "slimefun:BASIC_PANEL",
+          "line": 38
+        },
+        {
+          "symbol": "Generators.HYDRO",
+          "item": "slimefun:HYDRO_GENERATOR",
+          "line": 34
+        }
+      ]
+    },
+    {
+      "id": "infinityexpansion:advanced_power",
+      "numericId": 314000012,
+      "value": 35,
+      "source": "Researches.java:83",
+      "members": [
+        {
+          "symbol": "Generators.ADVANCED_PANEL",
+          "item": "slimefun:ADVANCED_PANEL",
+          "line": 39
+        },
+        {
+          "symbol": "Generators.GEOTHERMAL",
+          "item": "slimefun:GEOTHERMAL_GENERATOR",
+          "line": 36
+        },
+        {
+          "symbol": "Generators.REINFORCED_HYDRO",
+          "item": "slimefun:REINFORCED_HYDRO_GENERATOR",
+          "line": 35
+        },
+        {
+          "symbol": "Generators.REINFORCED_GEOTHERMAL",
+          "item": "slimefun:REINFORCED_GEOTHERMAL_GENERATOR",
+          "line": 37
+        },
+        {
+          "symbol": "Generators.CELESTIAL_PANEL",
+          "item": "slimefun:CELESTIAL_PANEL",
+          "line": 40
+        },
+        {
+          "symbol": "SlimefunExtension.ADVANCED_NETHER_STAR_REACTOR",
+          "item": "slimefun:ADVANCED_NETHER_STAR_REACTOR",
+          "line": 76
+        }
+      ]
+    },
+    {
+      "id": "infinityexpansion:advanced_machines",
+      "numericId": 314000013,
+      "value": 40,
+      "source": "Researches.java:88",
+      "members": [
+        {
+          "symbol": "Machines.DUST_EXTRACTOR",
+          "item": "slimefun:DUST_EXTRACTOR",
+          "line": 42
+        },
+        {
+          "symbol": "Machines.EXTREME_FREEZER",
+          "item": "slimefun:EXTREME_FREEZER",
+          "line": 41
+        },
+        {
+          "symbol": "Machines.GEO_QUARRY",
+          "item": "slimefun:GEO_QUARRY",
+          "line": 40
+        },
+        {
+          "symbol": "Machines.DECOMPRESSOR",
+          "item": "slimefun:DECOMPRESSOR",
+          "line": 47
+        },
+        {
+          "symbol": "Machines.STONEWORKS_FACTORY",
+          "item": "slimefun:STONEWORKS_FACTORY",
+          "line": 56
+        },
+        {
+          "symbol": "Machines.BASIC_OBSIDIAN",
+          "item": "slimefun:BASIC_OBSIDIAN_GEN",
+          "line": 53
+        },
+        {
+          "symbol": "Machines.INGOT_FORMER",
+          "item": "slimefun:INGOT_FORMER",
+          "line": 44
+        },
+        {
+          "symbol": "Blocks.ADVANCED_ANVIL",
+          "item": "slimefun:ADVANCED_ANVIL",
+          "line": 21
+        },
+        {
+          "symbol": "Machines.URANIUM_EXTRACTOR",
+          "item": "slimefun:URANIUM_EXTRACTOR",
+          "line": 46
+        },
+        {
+          "symbol": "Machines.GEAR_TRANSFORMER",
+          "item": "slimefun:GEAR_TRANSFORMER",
+          "line": 49
+        }
+      ]
+    },
+    {
+      "id": "infinityexpansion:upgraded_machines",
+      "numericId": 314000014,
+      "value": 40,
+      "source": "Researches.java:94",
+      "members": [
+        {
+          "symbol": "SlimefunExtension.ADVANCED_CHARGER",
+          "item": "slimefun:ADVANCED_CHARGER",
+          "line": 74
+        },
+        {
+          "symbol": "SlimefunExtension.ADVANCED_ENCHANTER",
+          "item": "slimefun:ADVANCED_ENCHANTER",
+          "line": 77
+        },
+        {
+          "symbol": "SlimefunExtension.ADVANCED_DISENCHANTER",
+          "item": "slimefun:ADVANCED_DISENCHANTER",
+          "line": 78
+        },
+        {
+          "symbol": "SlimefunExtension.ADVANCED_SMELTERY",
+          "item": "slimefun:ADVANCED_SMELTERY",
+          "line": 73
+        },
+        {
+          "symbol": "Machines.ADVANCED_COBBLE",
+          "item": "slimefun:ADVANCED_COBBLE_GEN",
+          "line": 51
+        },
+        {
+          "symbol": "Machines.ADVANCED_GROWER",
+          "item": "slimefun:ADVANCED_VIRTUAL_FARM",
+          "line": 31
+        },
+        {
+          "symbol": "Machines.ADVANCED_TREE",
+          "item": "slimefun:ADVANCED_TREE_GROWER",
+          "line": 34
+        },
+        {
+          "symbol": "SlimefunExtension.ADVANCED_GEO_MINER",
+          "item": "slimefun:ADVANCED_GEO_MINER",
+          "line": 72
+        },
+        {
+          "symbol": "Quarries.ADVANCED_QUARRY",
+          "item": "slimefun:ADVANCED_QUARRY",
+          "line": 29
+        }
+      ]
+    },
+    {
+      "id": "infinityexpansion:infinity_upgrades",
+      "numericId": 314000015,
+      "value": 80,
+      "source": "Researches.java:100",
+      "members": [
+        {
+          "symbol": "Machines.INFINITE_VOID_HARVESTER",
+          "item": "slimefun:INFINITE_VOID_HARVESTER",
+          "line": 58
+        },
+        {
+          "symbol": "Machines.INFINITY_COBBLE",
+          "item": "slimefun:INFINITY_COBBLE_GEN",
+          "line": 52
+        },
+        {
+          "symbol": "Machines.INFINITY_CONSTRUCTOR",
+          "item": "slimefun:INFINITY_CONSTRUCTOR",
+          "line": 55
+        },
+        {
+          "symbol": "Machines.INFINITY_GROWER",
+          "item": "slimefun:INFINITY_VIRTUAL_FARM",
+          "line": 32
+        },
+        {
+          "symbol": "Machines.INFINITY_TREE",
+          "item": "slimefun:INFINITY_TREE_GROWER",
+          "line": 35
+        },
+        {
+          "symbol": "Machines.INFINITY_INGOT_FORMER",
+          "item": "slimefun:INFINITY_INGOT_FORMER",
+          "line": 45
+        },
+        {
+          "symbol": "Generators.INFINITE_PANEL",
+          "item": "slimefun:INFINITE_PANEL",
+          "line": 42
+        },
+        {
+          "symbol": "Generators.INFINITY_REACTOR",
+          "item": "slimefun:INFINITY_REACTOR",
+          "line": 33
+        },
+        {
+          "symbol": "Storage.INFINITY_STORAGE",
+          "item": "slimefun:INFINITY_STORAGE",
+          "line": 31
+        },
+        {
+          "symbol": "SlimefunExtension.INFINITY_CAPACITOR",
+          "item": "slimefun:INFINITY_CAPACITOR",
+          "line": 81
+        },
+        {
+          "symbol": "SlimefunExtension.INFINITY_CHARGER",
+          "item": "slimefun:INFINITY_CHARGER",
+          "line": 75
+        },
+        {
+          "symbol": "SlimefunExtension.INFINITY_DISENCHANTER",
+          "item": "slimefun:INFINITY_DISENCHANTER",
+          "line": 80
+        },
+        {
+          "symbol": "SlimefunExtension.INFINITY_ENCHANTER",
+          "item": "slimefun:INFINITY_ENCHANTER",
+          "line": 79
+        },
+        {
+          "symbol": "Quarries.INFINITY_QUARRY",
+          "item": "slimefun:INFINITY_QUARRY",
+          "line": 31
+        },
+        {
+          "symbol": "Machines.INFINITY_DUST_EXTRACTOR",
+          "item": "slimefun:INFINITY_DUST_EXTRACTOR",
+          "line": 43
+        }
+      ]
+    },
+    {
+      "id": "infinityexpansion:void_upgrades",
+      "numericId": 314000016,
+      "value": 45,
+      "source": "Researches.java:108",
+      "members": [
+        {
+          "symbol": "Generators.VOID_PANEL",
+          "item": "slimefun:VOID_PANEL",
+          "line": 41
+        },
+        {
+          "symbol": "SlimefunExtension.VOID_CAPACITOR",
+          "item": "slimefun:VOID_CAPACITOR",
+          "line": 82
+        },
+        {
+          "symbol": "Storage.VOID_STORAGE",
+          "item": "slimefun:VOID_STORAGE",
+          "line": 30
+        },
+        {
+          "symbol": "Machines.POWERED_BEDROCK",
+          "item": "slimefun:POWERED_BEDROCK",
+          "line": 37
+        },
+        {
+          "symbol": "Quarries.VOID_QUARRY",
+          "item": "slimefun:VOID_QUARRY",
+          "line": 30
+        }
+      ]
+    },
+    {
+      "id": "infinityexpansion:advanced_alloys",
+      "numericId": 314000017,
+      "value": 30,
+      "source": "Researches.java:112",
+      "members": [
+        {
+          "symbol": "Materials.TITANIUM",
+          "item": "slimefun:TITANIUM",
+          "line": 44
+        },
+        {
+          "symbol": "Materials.ADAMANTITE",
+          "item": "slimefun:ADAMANTITE",
+          "line": 46
+        },
+        {
+          "symbol": "Materials.MAGNONIUM",
+          "item": "slimefun:MAGNONIUM",
+          "line": 43
+        },
+        {
+          "symbol": "Materials.MYTHRIL",
+          "item": "slimefun:MYTHRIL",
+          "line": 45
+        }
+      ]
+    },
+    {
+      "id": "infinityexpansion:big_storage",
+      "numericId": 314000018,
+      "value": 20,
+      "source": "Researches.java:115",
+      "members": [
+        {
+          "symbol": "Storage.STORAGE_FORGE",
+          "item": "slimefun:STORAGE_FORGE",
+          "line": 19
+        },
+        {
+          "symbol": "Storage.BASIC_STORAGE",
+          "item": "slimefun:BASIC_STORAGE",
+          "line": 27
+        },
+        {
+          "symbol": "Storage.ADVANCED_STORAGE",
+          "item": "slimefun:ADVANCED_STORAGE",
+          "line": 28
+        },
+        {
+          "symbol": "Storage.REINFORCED_STORAGE",
+          "item": "slimefun:REINFORCED_STORAGE",
+          "line": 29
+        }
+      ]
+    },
+    {
+      "id": "infinityexpansion:infinity_materials",
+      "numericId": 314000019,
+      "value": 40,
+      "source": "Researches.java:118",
+      "members": [
+        {
+          "symbol": "Materials.INFINITY_SINGULARITY",
+          "item": "slimefun:INFINITY_SINGULARITY",
+          "line": 71
+        },
+        {
+          "symbol": "Materials.INFINITE_CORE",
+          "item": "slimefun:INFINITE_MACHINE_CORE",
+          "line": 28
+        },
+        {
+          "symbol": "Materials.INFINITE_CIRCUIT",
+          "item": "slimefun:INFINITE_MACHINE_CIRCUIT",
+          "line": 27
+        }
+      ]
+    },
+    {
+      "id": "infinityexpansion:neutral_mob_data",
+      "numericId": 314000020,
+      "value": 25,
+      "source": "Researches.java:121",
+      "members": [
+        {
+          "symbol": "MobData.SLIME",
+          "item": "slimefun:SLIME_DATA_CARD",
+          "line": 38
+        },
+        {
+          "symbol": "MobData.MAGMA_CUBE",
+          "item": "slimefun:MAGMA_CUBE_DATA_CARD",
+          "line": 39
+        },
+        {
+          "symbol": "MobData.BEE",
+          "item": "slimefun:BEE_DATA_CARD",
+          "line": 37
+        },
+        {
+          "symbol": "MobData.VILLAGER",
+          "item": "slimefun:VILLAGER_DATA_CARD",
+          "line": 35
+        }
+      ]
+    },
+    {
+      "id": "infinityexpansion:hostile_mob_data",
+      "numericId": 314000021,
+      "value": 30,
+      "source": "Researches.java:124",
+      "members": [
+        {
+          "symbol": "MobData.ZOMBIE",
+          "item": "slimefun:ZOMBIE_DATA_CARD",
+          "line": 42
+        },
+        {
+          "symbol": "MobData.SPIDER",
+          "item": "slimefun:SPIDER_DATA_CARD",
+          "line": 43
+        },
+        {
+          "symbol": "MobData.SKELETON",
+          "item": "slimefun:SKELETON_DATA_CARD",
+          "line": 44
+        },
+        {
+          "symbol": "MobData.CREEPER",
+          "item": "slimefun:CREEPER_DATA_CARD",
+          "line": 45
+        },
+        {
+          "symbol": "MobData.GUARDIAN",
+          "item": "slimefun:GUARDIAN_DATA_CARD",
+          "line": 49
+        },
+        {
+          "symbol": "MobData.WITCH",
+          "item": "slimefun:WITCH_DATA_CARD",
+          "line": 41
+        }
+      ]
+    },
+    {
+      "id": "infinityexpansion:advanced_mob_data",
+      "numericId": 314000022,
+      "value": 45,
+      "source": "Researches.java:128",
+      "members": [
+        {
+          "symbol": "MobData.WITHER_SKELETON",
+          "item": "slimefun:WITHER_SKELETON_DATA_CARD",
+          "line": 47
+        },
+        {
+          "symbol": "MobData.ENDERMEN",
+          "item": "slimefun:ENDERMEN_DATA_CARD",
+          "line": 48
+        },
+        {
+          "symbol": "MobData.IRON_GOLEM",
+          "item": "slimefun:IRON_GOLEM_DATA_CARD",
+          "line": 50
+        },
+        {
+          "symbol": "MobData.BLAZE",
+          "item": "slimefun:BLAZE_DATA_CARD",
+          "line": 51
+        }
+      ]
+    },
+    {
+      "id": "infinityexpansion:boss_mob_data",
+      "numericId": 314000023,
+      "value": 60,
+      "source": "Researches.java:131",
+      "members": [
+        {
+          "symbol": "MobData.WITHER",
+          "item": "slimefun:WITHER_DATA_CARD",
+          "line": 53
+        },
+        {
+          "symbol": "MobData.ENDER_DRAGON",
+          "item": "slimefun:ENDER_DRAGON_DATA_CARD",
+          "line": 54
+        }
+      ]
+    },
+    {
+      "id": "exoticgarden:kitchen",
+      "numericId": 600,
+      "value": 30,
+      "source": "ExoticGarden.java:407-411",
+      "members": [
+        {
+          "item": "slimefun:KITCHEN",
+          "symbol": "kitchen",
+          "line": 407
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "sha256": "ce05fcee4c3f6e359b4a4afded5233ab50ad7c9fca600c2cacbb786f54f8a2c9",
+    "key": "balance-options.enable-researches",
+    "value": false,
+    "interval": 20,
+    "multiplier": 1
+  },
+  "tiers": {
+    "PASSIVE": {
+      "xp": 1,
+      "energy": 75
+    },
+    "NEUTRAL": {
+      "xp": 1,
+      "energy": 150
+    },
+    "HOSTILE": {
+      "xp": 2,
+      "energy": 300
+    },
+    "ADVANCED": {
+      "xp": 4,
+      "energy": 600
+    },
+    "MINI_BOSS": {
+      "xp": 32,
+      "energy": 4500
+    },
+    "BOSS": {
+      "xp": 96,
+      "energy": 9000
+    }
+  },
+  "cards": {
+    "COW_DATA_CARD": "PASSIVE",
+    "SHEEP_DATA_CARD": "PASSIVE",
+    "CHICKEN_DATA_CARD": "PASSIVE",
+    "VILLAGER_DATA_CARD": "NEUTRAL",
+    "BEE_DATA_CARD": "NEUTRAL",
+    "SLIME_DATA_CARD": "NEUTRAL",
+    "MAGMA_CUBE_DATA_CARD": "NEUTRAL",
+    "WITCH_DATA_CARD": "ADVANCED",
+    "ZOMBIE_DATA_CARD": "HOSTILE",
+    "SPIDER_DATA_CARD": "HOSTILE",
+    "SKELETON_DATA_CARD": "HOSTILE",
+    "CREEPER_DATA_CARD": "HOSTILE",
+    "WITHER_SKELETON_DATA_CARD": "ADVANCED",
+    "ENDERMEN_DATA_CARD": "ADVANCED",
+    "GUARDIAN_DATA_CARD": "HOSTILE",
+    "IRON_GOLEM_DATA_CARD": "ADVANCED",
+    "BLAZE_DATA_CARD": "ADVANCED",
+    "WITHER_DATA_CARD": "MINI_BOSS",
+    "ENDER_DRAGON_DATA_CARD": "BOSS",
+    "VEX_DATA_CARD": "HOSTILE",
+    "PHANTOM_DATA_CARD": "HOSTILE"
+  }
+}

@@ -93,6 +93,8 @@ function readDraft(text) {
             const [, checked, label, id] = match;
             recipe = { id, label: label.replaceAll('`', ''), checked: checked !== ' ' };
             recipes.push(recipe);
+        } else if (recipe && line.startsWith('  - V5.5 ')) {
+            recipe.bioMetrics = line.slice('  - V5.5 '.length);
         } else if (recipe && line.startsWith('  - 設備：')) {
             recipe.machine = line.slice('  - 設備：'.length);
         } else if (recipe && /^  - (宣告的)?證據範圍：/.test(line)) {
@@ -575,7 +577,7 @@ async function renderReviewForm(app, dv, providerId, loadNode = globalThis.requi
             const grouped = new Map();
             for (const recipe of opened.recipes) {
                 const key = recipe.materialRoute;
-                const note = recipe.scopeNote ? ' ｜ ' + recipe.scopeNote : '';
+                const note = (recipe.bioMetrics ? ' ｜ ' + recipe.bioMetrics : '') + (recipe.scopeNote ? ' ｜ ' + recipe.scopeNote : '');
                 if (!key) { addRouteOption(control, recipe.id, recipe.label + note); continue; }
                 if (!grouped.has(key)) grouped.set(key, control.createEl('optgroup', { attr: { label: key } }));
                 addRouteOption(grouped.get(key), recipe.id, (recipe.machine ? recipe.machine + ' ｜ ' + recipe.id : recipe.label) + note);

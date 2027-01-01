@@ -1,0 +1,1275 @@
+{
+  "slimefun5/recipe": {
+    "records": 1237,
+    "batchEnergy": {
+      "VERIFIED": 0,
+      "STATIC": 778,
+      "UNKNOWN": 0,
+      "N/A": 459,
+      "applicableOrPending": 778,
+      "coveredPct": 100,
+      "verifiedPct": 0
+    },
+    "processingTime": {
+      "VERIFIED": 0,
+      "STATIC": 778,
+      "UNKNOWN": 0,
+      "N/A": 459,
+      "applicableOrPending": 778,
+      "coveredPct": 100,
+      "verifiedPct": 0
+    },
+    "consumptionParameter": {
+      "VERIFIED": 0,
+      "STATIC": 778,
+      "UNKNOWN": 0,
+      "N/A": 459,
+      "applicableOrPending": 778,
+      "coveredPct": 100,
+      "verifiedPct": 0
+    },
+    "productionParameter": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 1237,
+      "N/A": 0,
+      "applicableOrPending": 1237,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "interactionDelay": {
+      "VERIFIED": 0,
+      "STATIC": 459,
+      "UNKNOWN": 0,
+      "N/A": 778,
+      "applicableOrPending": 459,
+      "coveredPct": 100,
+      "verifiedPct": 0
+    },
+    "cycle": {
+      "VERIFIED": 0,
+      "STATIC": 778,
+      "UNKNOWN": 0,
+      "N/A": 459,
+      "applicableOrPending": 778,
+      "coveredPct": 100,
+      "verifiedPct": 0
+    },
+    "timeParameter": {
+      "VERIFIED": 0,
+      "STATIC": 778,
+      "UNKNOWN": 0,
+      "N/A": 459,
+      "applicableOrPending": 778,
+      "coveredPct": 100,
+      "verifiedPct": 0
+    },
+    "ready": 0
+  },
+  "dynatech/recipe": {
+    "records": 123,
+    "batchEnergy": {
+      "VERIFIED": 0,
+      "STATIC": 5,
+      "UNKNOWN": 9,
+      "N/A": 109,
+      "applicableOrPending": 14,
+      "coveredPct": 35.71,
+      "verifiedPct": 0
+    },
+    "processingTime": {
+      "VERIFIED": 0,
+      "STATIC": 1,
+      "UNKNOWN": 11,
+      "N/A": 111,
+      "applicableOrPending": 12,
+      "coveredPct": 8.33,
+      "verifiedPct": 0
+    },
+    "consumptionParameter": {
+      "VERIFIED": 0,
+      "STATIC": 5,
+      "UNKNOWN": 9,
+      "N/A": 109,
+      "applicableOrPending": 14,
+      "coveredPct": 35.71,
+      "verifiedPct": 0
+    },
+    "productionParameter": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 114,
+      "N/A": 9,
+      "applicableOrPending": 114,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "interactionDelay": {
+      "VERIFIED": 0,
+      "STATIC": 102,
+      "UNKNOWN": 9,
+      "N/A": 12,
+      "applicableOrPending": 111,
+      "coveredPct": 91.89,
+      "verifiedPct": 0
+    },
+    "cycle": {
+      "VERIFIED": 0,
+      "STATIC": 1,
+      "UNKNOWN": 11,
+      "N/A": 111,
+      "applicableOrPending": 12,
+      "coveredPct": 8.33,
+      "verifiedPct": 0
+    },
+    "timeParameter": {
+      "VERIFIED": 0,
+      "STATIC": 3,
+      "UNKNOWN": 9,
+      "N/A": 111,
+      "applicableOrPending": 12,
+      "coveredPct": 25,
+      "verifiedPct": 0
+    },
+    "ready": 0
+  },
+  "dynatech/process": {
+    "records": 552,
+    "batchEnergy": {
+      "VERIFIED": 0,
+      "STATIC": 465,
+      "UNKNOWN": 0,
+      "N/A": 87,
+      "applicableOrPending": 465,
+      "coveredPct": 100,
+      "verifiedPct": 0
+    },
+    "processingTime": {
+      "VERIFIED": 0,
+      "STATIC": 537,
+      "UNKNOWN": 4,
+      "N/A": 11,
+      "applicableOrPending": 541,
+      "coveredPct": 99.26,
+      "verifiedPct": 0
+    },
+    "consumptionParameter": {
+      "VERIFIED": 0,
+      "STATIC": 465,
+      "UNKNOWN": 0,
+      "N/A": 87,
+      "applicableOrPending": 465,
+      "coveredPct": 100,
+      "verifiedPct": 0
+    },
+    "productionParameter": {
+      "VERIFIED": 0,
+      "STATIC": 31,
+      "UNKNOWN": 521,
+      "N/A": 0,
+      "applicableOrPending": 552,
+      "coveredPct": 5.62,
+      "verifiedPct": 0
+    },
+    "interactionDelay": {
+      "VERIFIED": 0,
+      "STATIC": 11,
+      "UNKNOWN": 0,
+      "N/A": 541,
+      "applicableOrPending": 11,
+      "coveredPct": 100,
+      "verifiedPct": 0
+    },
+    "cycle": {
+      "VERIFIED": 0,
+      "STATIC": 537,
+      "UNKNOWN": 4,
+      "N/A": 11,
+      "applicableOrPending": 541,
+      "coveredPct": 99.26,
+      "verifiedPct": 0
+    },
+    "timeParameter": {
+      "VERIFIED": 0,
+      "STATIC": 540,
+      "UNKNOWN": 1,
+      "N/A": 11,
+      "applicableOrPending": 541,
+      "coveredPct": 99.82,
+      "verifiedPct": 0
+    },
+    "ready": 0
+  },
+  "exoticgarden/recipe": {
+    "records": 264,
+    "batchEnergy": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 0,
+      "N/A": 264,
+      "applicableOrPending": 0,
+      "coveredPct": null,
+      "verifiedPct": null
+    },
+    "processingTime": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 0,
+      "N/A": 264,
+      "applicableOrPending": 0,
+      "coveredPct": null,
+      "verifiedPct": null
+    },
+    "consumptionParameter": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 0,
+      "N/A": 264,
+      "applicableOrPending": 0,
+      "coveredPct": null,
+      "verifiedPct": null
+    },
+    "productionParameter": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 196,
+      "N/A": 68,
+      "applicableOrPending": 196,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "interactionDelay": {
+      "VERIFIED": 0,
+      "STATIC": 196,
+      "UNKNOWN": 0,
+      "N/A": 68,
+      "applicableOrPending": 196,
+      "coveredPct": 100,
+      "verifiedPct": 0
+    },
+    "cycle": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 0,
+      "N/A": 264,
+      "applicableOrPending": 0,
+      "coveredPct": null,
+      "verifiedPct": null
+    },
+    "timeParameter": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 0,
+      "N/A": 264,
+      "applicableOrPending": 0,
+      "coveredPct": null,
+      "verifiedPct": null
+    },
+    "ready": 0
+  },
+  "exoticgarden/process": {
+    "records": 225,
+    "batchEnergy": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 0,
+      "N/A": 225,
+      "applicableOrPending": 0,
+      "coveredPct": null,
+      "verifiedPct": null
+    },
+    "processingTime": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 0,
+      "N/A": 225,
+      "applicableOrPending": 0,
+      "coveredPct": null,
+      "verifiedPct": null
+    },
+    "consumptionParameter": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 0,
+      "N/A": 225,
+      "applicableOrPending": 0,
+      "coveredPct": null,
+      "verifiedPct": null
+    },
+    "productionParameter": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 117,
+      "N/A": 108,
+      "applicableOrPending": 117,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "interactionDelay": {
+      "VERIFIED": 0,
+      "STATIC": 117,
+      "UNKNOWN": 0,
+      "N/A": 108,
+      "applicableOrPending": 117,
+      "coveredPct": 100,
+      "verifiedPct": 0
+    },
+    "cycle": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 0,
+      "N/A": 225,
+      "applicableOrPending": 0,
+      "coveredPct": null,
+      "verifiedPct": null
+    },
+    "timeParameter": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 0,
+      "N/A": 225,
+      "applicableOrPending": 0,
+      "coveredPct": null,
+      "verifiedPct": null
+    },
+    "ready": 0
+  },
+  "infinityexpansion/recipe": {
+    "records": 146,
+    "batchEnergy": {
+      "VERIFIED": 0,
+      "STATIC": 64,
+      "UNKNOWN": 2,
+      "N/A": 80,
+      "applicableOrPending": 66,
+      "coveredPct": 96.97,
+      "verifiedPct": 0
+    },
+    "processingTime": {
+      "VERIFIED": 0,
+      "STATIC": 17,
+      "UNKNOWN": 2,
+      "N/A": 127,
+      "applicableOrPending": 19,
+      "coveredPct": 89.47,
+      "verifiedPct": 0
+    },
+    "consumptionParameter": {
+      "VERIFIED": 0,
+      "STATIC": 64,
+      "UNKNOWN": 2,
+      "N/A": 80,
+      "applicableOrPending": 66,
+      "coveredPct": 96.97,
+      "verifiedPct": 0
+    },
+    "productionParameter": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 146,
+      "N/A": 0,
+      "applicableOrPending": 146,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "interactionDelay": {
+      "VERIFIED": 0,
+      "STATIC": 127,
+      "UNKNOWN": 2,
+      "N/A": 17,
+      "applicableOrPending": 129,
+      "coveredPct": 98.45,
+      "verifiedPct": 0
+    },
+    "cycle": {
+      "VERIFIED": 0,
+      "STATIC": 17,
+      "UNKNOWN": 2,
+      "N/A": 127,
+      "applicableOrPending": 19,
+      "coveredPct": 89.47,
+      "verifiedPct": 0
+    },
+    "timeParameter": {
+      "VERIFIED": 0,
+      "STATIC": 17,
+      "UNKNOWN": 2,
+      "N/A": 127,
+      "applicableOrPending": 19,
+      "coveredPct": 89.47,
+      "verifiedPct": 0
+    },
+    "ready": 0
+  },
+  "infinityexpansion/process": {
+    "records": 333,
+    "batchEnergy": {
+      "VERIFIED": 0,
+      "STATIC": 315,
+      "UNKNOWN": 0,
+      "N/A": 18,
+      "applicableOrPending": 315,
+      "coveredPct": 100,
+      "verifiedPct": 0
+    },
+    "processingTime": {
+      "VERIFIED": 0,
+      "STATIC": 219,
+      "UNKNOWN": 53,
+      "N/A": 61,
+      "applicableOrPending": 272,
+      "coveredPct": 80.51,
+      "verifiedPct": 0
+    },
+    "consumptionParameter": {
+      "VERIFIED": 0,
+      "STATIC": 315,
+      "UNKNOWN": 0,
+      "N/A": 18,
+      "applicableOrPending": 315,
+      "coveredPct": 100,
+      "verifiedPct": 0
+    },
+    "productionParameter": {
+      "VERIFIED": 0,
+      "STATIC": 10,
+      "UNKNOWN": 323,
+      "N/A": 0,
+      "applicableOrPending": 333,
+      "coveredPct": 3,
+      "verifiedPct": 0
+    },
+    "interactionDelay": {
+      "VERIFIED": 0,
+      "STATIC": 52,
+      "UNKNOWN": 0,
+      "N/A": 281,
+      "applicableOrPending": 52,
+      "coveredPct": 100,
+      "verifiedPct": 0
+    },
+    "cycle": {
+      "VERIFIED": 0,
+      "STATIC": 219,
+      "UNKNOWN": 53,
+      "N/A": 61,
+      "applicableOrPending": 272,
+      "coveredPct": 80.51,
+      "verifiedPct": 0
+    },
+    "timeParameter": {
+      "VERIFIED": 0,
+      "STATIC": 222,
+      "UNKNOWN": 50,
+      "N/A": 61,
+      "applicableOrPending": 272,
+      "coveredPct": 81.62,
+      "verifiedPct": 0
+    },
+    "ready": 0
+  },
+  "networks/recipe": {
+    "records": 64,
+    "batchEnergy": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 1,
+      "N/A": 63,
+      "applicableOrPending": 1,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "processingTime": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 1,
+      "N/A": 63,
+      "applicableOrPending": 1,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "consumptionParameter": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 1,
+      "N/A": 63,
+      "applicableOrPending": 1,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "productionParameter": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 64,
+      "N/A": 0,
+      "applicableOrPending": 64,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "interactionDelay": {
+      "VERIFIED": 0,
+      "STATIC": 63,
+      "UNKNOWN": 1,
+      "N/A": 0,
+      "applicableOrPending": 64,
+      "coveredPct": 98.44,
+      "verifiedPct": 0
+    },
+    "cycle": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 1,
+      "N/A": 63,
+      "applicableOrPending": 1,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "timeParameter": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 1,
+      "N/A": 63,
+      "applicableOrPending": 1,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "ready": 0
+  },
+  "networks/process": {
+    "records": 8,
+    "batchEnergy": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 0,
+      "N/A": 8,
+      "applicableOrPending": 0,
+      "coveredPct": null,
+      "verifiedPct": null
+    },
+    "processingTime": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 0,
+      "N/A": 8,
+      "applicableOrPending": 0,
+      "coveredPct": null,
+      "verifiedPct": null
+    },
+    "consumptionParameter": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 0,
+      "N/A": 8,
+      "applicableOrPending": 0,
+      "coveredPct": null,
+      "verifiedPct": null
+    },
+    "productionParameter": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 8,
+      "N/A": 0,
+      "applicableOrPending": 8,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "interactionDelay": {
+      "VERIFIED": 0,
+      "STATIC": 8,
+      "UNKNOWN": 0,
+      "N/A": 0,
+      "applicableOrPending": 8,
+      "coveredPct": 100,
+      "verifiedPct": 0
+    },
+    "cycle": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 0,
+      "N/A": 8,
+      "applicableOrPending": 0,
+      "coveredPct": null,
+      "verifiedPct": null
+    },
+    "timeParameter": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 0,
+      "N/A": 8,
+      "applicableOrPending": 0,
+      "coveredPct": null,
+      "verifiedPct": null
+    },
+    "ready": 0
+  },
+  "supreme/recipe": {
+    "records": 510,
+    "batchEnergy": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 161,
+      "N/A": 349,
+      "applicableOrPending": 161,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "processingTime": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 161,
+      "N/A": 349,
+      "applicableOrPending": 161,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "consumptionParameter": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 161,
+      "N/A": 349,
+      "applicableOrPending": 161,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "productionParameter": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 507,
+      "N/A": 3,
+      "applicableOrPending": 507,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "interactionDelay": {
+      "VERIFIED": 0,
+      "STATIC": 346,
+      "UNKNOWN": 161,
+      "N/A": 3,
+      "applicableOrPending": 507,
+      "coveredPct": 68.24,
+      "verifiedPct": 0
+    },
+    "cycle": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 161,
+      "N/A": 349,
+      "applicableOrPending": 161,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "timeParameter": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 161,
+      "N/A": 349,
+      "applicableOrPending": 161,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "ready": 0
+  },
+  "supreme/process": {
+    "records": 1686,
+    "batchEnergy": {
+      "VERIFIED": 0,
+      "STATIC": 1516,
+      "UNKNOWN": 0,
+      "N/A": 170,
+      "applicableOrPending": 1516,
+      "coveredPct": 100,
+      "verifiedPct": 0
+    },
+    "processingTime": {
+      "VERIFIED": 0,
+      "STATIC": 1500,
+      "UNKNOWN": 7,
+      "N/A": 179,
+      "applicableOrPending": 1507,
+      "coveredPct": 99.54,
+      "verifiedPct": 0
+    },
+    "consumptionParameter": {
+      "VERIFIED": 0,
+      "STATIC": 1516,
+      "UNKNOWN": 0,
+      "N/A": 170,
+      "applicableOrPending": 1516,
+      "coveredPct": 100,
+      "verifiedPct": 0
+    },
+    "productionParameter": {
+      "VERIFIED": 0,
+      "STATIC": 15,
+      "UNKNOWN": 1671,
+      "N/A": 0,
+      "applicableOrPending": 1686,
+      "coveredPct": 0.89,
+      "verifiedPct": 0
+    },
+    "interactionDelay": {
+      "VERIFIED": 0,
+      "STATIC": 164,
+      "UNKNOWN": 0,
+      "N/A": 1522,
+      "applicableOrPending": 164,
+      "coveredPct": 100,
+      "verifiedPct": 0
+    },
+    "cycle": {
+      "VERIFIED": 0,
+      "STATIC": 1500,
+      "UNKNOWN": 7,
+      "N/A": 179,
+      "applicableOrPending": 1507,
+      "coveredPct": 99.54,
+      "verifiedPct": 0
+    },
+    "timeParameter": {
+      "VERIFIED": 0,
+      "STATIC": 1507,
+      "UNKNOWN": 0,
+      "N/A": 179,
+      "applicableOrPending": 1507,
+      "coveredPct": 100,
+      "verifiedPct": 0
+    },
+    "ready": 0
+  },
+  "Slimefun/registry": {
+    "records": 1251,
+    "batchEnergy": {
+      "VERIFIED": 0,
+      "STATIC": 1251,
+      "UNKNOWN": 0,
+      "N/A": 0,
+      "applicableOrPending": 1251,
+      "coveredPct": 100,
+      "verifiedPct": 0
+    },
+    "processingTime": {
+      "VERIFIED": 0,
+      "STATIC": 1251,
+      "UNKNOWN": 0,
+      "N/A": 0,
+      "applicableOrPending": 1251,
+      "coveredPct": 100,
+      "verifiedPct": 0
+    },
+    "consumptionParameter": {
+      "VERIFIED": 0,
+      "STATIC": 1251,
+      "UNKNOWN": 0,
+      "N/A": 0,
+      "applicableOrPending": 1251,
+      "coveredPct": 100,
+      "verifiedPct": 0
+    },
+    "productionParameter": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 1251,
+      "N/A": 0,
+      "applicableOrPending": 1251,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "interactionDelay": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 0,
+      "N/A": 1251,
+      "applicableOrPending": 0,
+      "coveredPct": null,
+      "verifiedPct": null
+    },
+    "cycle": {
+      "VERIFIED": 0,
+      "STATIC": 1251,
+      "UNKNOWN": 0,
+      "N/A": 0,
+      "applicableOrPending": 1251,
+      "coveredPct": 100,
+      "verifiedPct": 0
+    },
+    "timeParameter": {
+      "VERIFIED": 0,
+      "STATIC": 1251,
+      "UNKNOWN": 0,
+      "N/A": 0,
+      "applicableOrPending": 1251,
+      "coveredPct": 100,
+      "verifiedPct": 0
+    },
+    "ready": 0
+  },
+  "LiteXpansion/registry": {
+    "records": 59,
+    "batchEnergy": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 59,
+      "N/A": 0,
+      "applicableOrPending": 59,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "processingTime": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 59,
+      "N/A": 0,
+      "applicableOrPending": 59,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "consumptionParameter": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 59,
+      "N/A": 0,
+      "applicableOrPending": 59,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "productionParameter": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 59,
+      "N/A": 0,
+      "applicableOrPending": 59,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "interactionDelay": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 59,
+      "N/A": 0,
+      "applicableOrPending": 59,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "cycle": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 59,
+      "N/A": 0,
+      "applicableOrPending": 59,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "timeParameter": {
+      "VERIFIED": 0,
+      "STATIC": 59,
+      "UNKNOWN": 0,
+      "N/A": 0,
+      "applicableOrPending": 59,
+      "coveredPct": 100,
+      "verifiedPct": 0
+    },
+    "ready": 0
+  },
+  "FluffyMachines/registry": {
+    "records": 9,
+    "batchEnergy": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 9,
+      "N/A": 0,
+      "applicableOrPending": 9,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "processingTime": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 9,
+      "N/A": 0,
+      "applicableOrPending": 9,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "consumptionParameter": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 9,
+      "N/A": 0,
+      "applicableOrPending": 9,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "productionParameter": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 9,
+      "N/A": 0,
+      "applicableOrPending": 9,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "interactionDelay": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 9,
+      "N/A": 0,
+      "applicableOrPending": 9,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "cycle": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 9,
+      "N/A": 0,
+      "applicableOrPending": 9,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "timeParameter": {
+      "VERIFIED": 0,
+      "STATIC": 9,
+      "UNKNOWN": 0,
+      "N/A": 0,
+      "applicableOrPending": 9,
+      "coveredPct": 100,
+      "verifiedPct": 0
+    },
+    "ready": 0
+  },
+  "InfinityExpansion/registry": {
+    "records": 54,
+    "batchEnergy": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 54,
+      "N/A": 0,
+      "applicableOrPending": 54,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "processingTime": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 54,
+      "N/A": 0,
+      "applicableOrPending": 54,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "consumptionParameter": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 54,
+      "N/A": 0,
+      "applicableOrPending": 54,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "productionParameter": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 54,
+      "N/A": 0,
+      "applicableOrPending": 54,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "interactionDelay": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 54,
+      "N/A": 0,
+      "applicableOrPending": 54,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "cycle": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 54,
+      "N/A": 0,
+      "applicableOrPending": 54,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "timeParameter": {
+      "VERIFIED": 0,
+      "STATIC": 54,
+      "UNKNOWN": 0,
+      "N/A": 0,
+      "applicableOrPending": 54,
+      "coveredPct": 100,
+      "verifiedPct": 0
+    },
+    "ready": 0
+  },
+  "ALL/recipe": {
+    "records": 2344,
+    "batchEnergy": {
+      "VERIFIED": 0,
+      "STATIC": 847,
+      "UNKNOWN": 173,
+      "N/A": 1324,
+      "applicableOrPending": 1020,
+      "coveredPct": 83.04,
+      "verifiedPct": 0
+    },
+    "processingTime": {
+      "VERIFIED": 0,
+      "STATIC": 796,
+      "UNKNOWN": 175,
+      "N/A": 1373,
+      "applicableOrPending": 971,
+      "coveredPct": 81.98,
+      "verifiedPct": 0
+    },
+    "consumptionParameter": {
+      "VERIFIED": 0,
+      "STATIC": 847,
+      "UNKNOWN": 173,
+      "N/A": 1324,
+      "applicableOrPending": 1020,
+      "coveredPct": 83.04,
+      "verifiedPct": 0
+    },
+    "productionParameter": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 2264,
+      "N/A": 80,
+      "applicableOrPending": 2264,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "interactionDelay": {
+      "VERIFIED": 0,
+      "STATIC": 1293,
+      "UNKNOWN": 173,
+      "N/A": 878,
+      "applicableOrPending": 1466,
+      "coveredPct": 88.2,
+      "verifiedPct": 0
+    },
+    "cycle": {
+      "VERIFIED": 0,
+      "STATIC": 796,
+      "UNKNOWN": 175,
+      "N/A": 1373,
+      "applicableOrPending": 971,
+      "coveredPct": 81.98,
+      "verifiedPct": 0
+    },
+    "timeParameter": {
+      "VERIFIED": 0,
+      "STATIC": 798,
+      "UNKNOWN": 173,
+      "N/A": 1373,
+      "applicableOrPending": 971,
+      "coveredPct": 82.18,
+      "verifiedPct": 0
+    },
+    "ready": 0
+  },
+  "ALL/process": {
+    "records": 2804,
+    "batchEnergy": {
+      "VERIFIED": 0,
+      "STATIC": 2296,
+      "UNKNOWN": 0,
+      "N/A": 508,
+      "applicableOrPending": 2296,
+      "coveredPct": 100,
+      "verifiedPct": 0
+    },
+    "processingTime": {
+      "VERIFIED": 0,
+      "STATIC": 2256,
+      "UNKNOWN": 64,
+      "N/A": 484,
+      "applicableOrPending": 2320,
+      "coveredPct": 97.24,
+      "verifiedPct": 0
+    },
+    "consumptionParameter": {
+      "VERIFIED": 0,
+      "STATIC": 2296,
+      "UNKNOWN": 0,
+      "N/A": 508,
+      "applicableOrPending": 2296,
+      "coveredPct": 100,
+      "verifiedPct": 0
+    },
+    "productionParameter": {
+      "VERIFIED": 0,
+      "STATIC": 56,
+      "UNKNOWN": 2640,
+      "N/A": 108,
+      "applicableOrPending": 2696,
+      "coveredPct": 2.08,
+      "verifiedPct": 0
+    },
+    "interactionDelay": {
+      "VERIFIED": 0,
+      "STATIC": 352,
+      "UNKNOWN": 0,
+      "N/A": 2452,
+      "applicableOrPending": 352,
+      "coveredPct": 100,
+      "verifiedPct": 0
+    },
+    "cycle": {
+      "VERIFIED": 0,
+      "STATIC": 2256,
+      "UNKNOWN": 64,
+      "N/A": 484,
+      "applicableOrPending": 2320,
+      "coveredPct": 97.24,
+      "verifiedPct": 0
+    },
+    "timeParameter": {
+      "VERIFIED": 0,
+      "STATIC": 2269,
+      "UNKNOWN": 51,
+      "N/A": 484,
+      "applicableOrPending": 2320,
+      "coveredPct": 97.8,
+      "verifiedPct": 0
+    },
+    "ready": 0
+  },
+  "ALL/registry": {
+    "records": 1373,
+    "batchEnergy": {
+      "VERIFIED": 0,
+      "STATIC": 1251,
+      "UNKNOWN": 122,
+      "N/A": 0,
+      "applicableOrPending": 1373,
+      "coveredPct": 91.11,
+      "verifiedPct": 0
+    },
+    "processingTime": {
+      "VERIFIED": 0,
+      "STATIC": 1251,
+      "UNKNOWN": 122,
+      "N/A": 0,
+      "applicableOrPending": 1373,
+      "coveredPct": 91.11,
+      "verifiedPct": 0
+    },
+    "consumptionParameter": {
+      "VERIFIED": 0,
+      "STATIC": 1251,
+      "UNKNOWN": 122,
+      "N/A": 0,
+      "applicableOrPending": 1373,
+      "coveredPct": 91.11,
+      "verifiedPct": 0
+    },
+    "productionParameter": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 1373,
+      "N/A": 0,
+      "applicableOrPending": 1373,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "interactionDelay": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 122,
+      "N/A": 1251,
+      "applicableOrPending": 122,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "cycle": {
+      "VERIFIED": 0,
+      "STATIC": 1251,
+      "UNKNOWN": 122,
+      "N/A": 0,
+      "applicableOrPending": 1373,
+      "coveredPct": 91.11,
+      "verifiedPct": 0
+    },
+    "timeParameter": {
+      "VERIFIED": 0,
+      "STATIC": 1373,
+      "UNKNOWN": 0,
+      "N/A": 0,
+      "applicableOrPending": 1373,
+      "coveredPct": 100,
+      "verifiedPct": 0
+    },
+    "ready": 0
+  },
+  "P6/recipe": {
+    "records": 1107,
+    "batchEnergy": {
+      "VERIFIED": 0,
+      "STATIC": 69,
+      "UNKNOWN": 173,
+      "N/A": 865,
+      "applicableOrPending": 242,
+      "coveredPct": 28.51,
+      "verifiedPct": 0
+    },
+    "processingTime": {
+      "VERIFIED": 0,
+      "STATIC": 18,
+      "UNKNOWN": 175,
+      "N/A": 914,
+      "applicableOrPending": 193,
+      "coveredPct": 9.33,
+      "verifiedPct": 0
+    },
+    "consumptionParameter": {
+      "VERIFIED": 0,
+      "STATIC": 69,
+      "UNKNOWN": 173,
+      "N/A": 865,
+      "applicableOrPending": 242,
+      "coveredPct": 28.51,
+      "verifiedPct": 0
+    },
+    "productionParameter": {
+      "VERIFIED": 0,
+      "STATIC": 0,
+      "UNKNOWN": 1027,
+      "N/A": 80,
+      "applicableOrPending": 1027,
+      "coveredPct": 0,
+      "verifiedPct": 0
+    },
+    "interactionDelay": {
+      "VERIFIED": 0,
+      "STATIC": 834,
+      "UNKNOWN": 173,
+      "N/A": 100,
+      "applicableOrPending": 1007,
+      "coveredPct": 82.82,
+      "verifiedPct": 0
+    },
+    "cycle": {
+      "VERIFIED": 0,
+      "STATIC": 18,
+      "UNKNOWN": 175,
+      "N/A": 914,
+      "applicableOrPending": 193,
+      "coveredPct": 9.33,
+      "verifiedPct": 0
+    },
+    "timeParameter": {
+      "VERIFIED": 0,
+      "STATIC": 20,
+      "UNKNOWN": 173,
+      "N/A": 914,
+      "applicableOrPending": 193,
+      "coveredPct": 10.36,
+      "verifiedPct": 0
+    },
+    "ready": 0
+  }
+}

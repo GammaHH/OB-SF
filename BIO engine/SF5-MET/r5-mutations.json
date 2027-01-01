@@ -1,0 +1,50 @@
+[
+  {
+    "name": "own-reason-ticker",
+    "file": "BIO engine/SF5-MET/contract.cjs",
+    "from": "reasons.push('ticker')",
+    "to": "0"
+  },
+  {
+    "name": "own-reason-registrationGuard",
+    "file": "BIO engine/SF5-MET/contract.cjs",
+    "from": "reasons.push('registrationGuard')",
+    "to": "0"
+  },
+  {
+    "name": "own-reason-research",
+    "file": "BIO engine/SF5-MET/contract.cjs",
+    "from": "        reasons.push('research');",
+    "to": "        ;"
+  },
+  {
+    "name": "own-nonelectric-by-default",
+    "file": "BIO engine/SF5-MET/coverage.cjs",
+    "from": "const nonElectric=world || (p?.energy==='NOT_APPLICABLE'&&!!p.evidence);",
+    "to": "const nonElectric=world || !numeric(p?.batchJ);"
+  },
+  {
+    "name": "delta-describe-fixed-1-tick",
+    "file": "BIO engine/SF5-MET/contract.cjs",
+    "from": "(integer(p.cycleTicks)?'理想間隔 '+p.cycleTicks+' '+p.domain:'週期 UNKNOWN')",
+    "to": "'理想間隔 1 SF tick'"
+  },
+  {
+    "name": "delta-audit-call-dropped",
+    "file": "BIO engine/SF5-MET/audit-core.cjs",
+    "from": "            checkDelay(m,ref);",
+    "to": ""
+  },
+  {
+    "name": "delta-live-call-dropped",
+    "file": "BIO engine/SF5-MET/verify-live.cjs",
+    "from": "            checkBatch(rows,start,ends,i,debit,expected,t);",
+    "to": ""
+  },
+  {
+    "name": "delta-overflow-unchecked",
+    "file": "BIO engine/SF5-MET/audit-core.cjs",
+    "from": "    assert.equal(m.overflowDelayMCTicks,ref.overflow);",
+    "to": ""
+  }
+]

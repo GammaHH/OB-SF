@@ -1,0 +1,127 @@
+    private boolean metStarted;
+    private final Map<String,Object> metReport=new LinkedHashMap<>();
+
+    private void storageCase(String name, io.github.thebusybiscuit.slimefun5.storage.Storage store) {
+        var cases=new ArrayList<Object>();
+        for(var g:Slimefun.getRegistry().getResearches()){
+            if(g.getID()!=173)continue;
+            var id=UUID.randomUUID();
+            var data=store.loadPlayerData(id);
+            if(!data.getResearches().isEmpty())throw new IllegalStateException("nonempty test profile");
+            data.addResearch(g);
+            var before=data.getResearches().stream().map(r->r.getKey().toString()).sorted().toList();
+            store.savePlayerData(id,data);
+            var after=store.loadPlayerData(id).getResearches().stream().map(r->r.getKey().toString()).sorted().toList();
+            cases.add(Map.of("selected",g.getKey().toString(),"costLevels",g.getCost(),"enabled",g.isEnabled(),
+                "before",before,"after",after));
+        }
+        metReport.put(name,cases);
+    }
+
+    private String metStack(ItemStack stack) {
+        if(stack==null||stack.getType().isAir())return "empty";
+        var sf=SlimefunItem.getByItem(stack);
+        return (sf==null?stack.getType().name():sf.getId())+"*"+stack.getAmount();
+    }
+
+    private void secondaryCases(org.bukkit.World world,int interval){
+        var auto=world.getBlockAt(2,80,10);
+        var gen=world.getBlockAt(8,80,10);
+        var bottom=auto.getRelative(org.bukkit.block.BlockFace.DOWN);
+        if(!auto.getType().isAir()||!gen.getType().isAir()||!bottom.getType().isAir())throw new IllegalStateException("occupied");
+        var a=SlimefunItem.getById("ENHANCED_AUTO_CRAFTER");
+        var g=SlimefunItem.getById("BASIC_COBBLE_GEN");
+        var ap=(io.github.thebusybiscuit.slimefun5.core.attributes.EnergyNetComponent)a;
+        var gp=(io.github.thebusybiscuit.slimefun5.core.attributes.EnergyNetComponent)g;
+        bottom.setType(org.bukkit.Material.CHEST,false);
+        var chest=((org.bukkit.block.Chest)bottom.getState()).getBlockInventory();
+        chest.setItem(0,new ItemStack(org.bukkit.Material.WHITE_WOOL,2));
+        auto.setType(a.getItem().getType(),false);
+        gen.setType(g.getItem().getType(),false);
+        me.mrCookieSlime.Slimefun.api.BlockStorage.store(auto,a.getId());
+        me.mrCookieSlime.Slimefun.api.BlockStorage.store(gen,g.getId());
+        var skull=(org.bukkit.block.Skull)auto.getState();
+        skull.getPersistentDataContainer().set(new org.bukkit.NamespacedKey(Slimefun.instance(),"recipe_key"),
+            org.bukkit.persistence.PersistentDataType.STRING,"CLOTH");
+        skull.update(true,false);
+        ap.setCharge(auto.getLocation(),64);
+        gp.setCharge(gen.getLocation(),48);
+        var inv=me.mrCookieSlime.Slimefun.api.BlockStorage.getInventory(gen);
+        var snapshots=new ArrayList<Object>();
+        metReport.put("secondary",snapshots);
+        var task=Bukkit.getScheduler().runTaskTimer(this,()->{
+            var stacks=new ArrayList<String>();
+            for(var stack:chest.getContents())if(stack!=null&&!stack.getType().isAir())stacks.add(metStack(stack));
+            snapshots.add(Map.of("mc",Bukkit.getCurrentTick(),"auto",ap.getCharge(auto.getLocation()),
+                "chest",stacks,"generator",gp.getCharge(gen.getLocation()),"output",metStack(inv.getItemInSlot(13))));
+        },1L,1L);
+        Bukkit.getScheduler().runTaskLater(this,task::cancel,interval*8L);
+    }
+
+    private void startFixture() {
+        try {
+            var dir=Path.of("").toRealPath();
+            if(!Boolean.getBoolean("obsf.met.fixture")||!Boolean.getBoolean("obsf.met.furnace")
+                ||!Boolean.getBoolean("obsf.probe.active")||!"127.0.0.1".equals(Bukkit.getIp())
+                ||Bukkit.getPort()!=25753||!Bukkit.getOnlinePlayers().isEmpty()
+                ||!dir.getFileName().toString().matches("lab-[0-9]+")
+                ||!dir.getParent().getFileName().toString().equals("MET-R4")
+                ||!Files.isRegularFile(dir.resolve("plan.json"))||!Files.isRegularFile(dir.resolve("guard.pass"))
+                ||metStarted)return;
+            var world=Bukkit.getWorld("met-fixture");
+            if(world==null)throw new IllegalStateException("missing world");
+            metStarted=true;
+            var interval=Slimefun.getTickerTask().getTickRate();
+            if(interval<=0||interval>60)throw new IllegalStateException("ticker");
+            world.setChunkForceLoaded(0,0,true);
+            var fixtures=new ArrayList<Object>();
+            var labels=List.of("BASELINE_I","BASELINE_II","BASELINE_III","NO_POWER_RESTORE","NO_INPUT","BLOCKED_UNBLOCK");
+            metReport.put("fixtures",fixtures);
+            metReport.put("intervalMC",interval);
+            int start=Bukkit.getCurrentTick();
+            metReport.put("start",start);
+            for(int i=0;i<labels.size();i++){
+                String id=i==1?"ELECTRIC_FURNACE_2":i==2?"ELECTRIC_FURNACE_3":"ELECTRIC_FURNACE";
+                var item=(AContainer)SlimefunItem.getById(id);
+                var block=world.getBlockAt(2+i*2,80,4);
+                if(!block.getType().isAir())throw new IllegalStateException("occupied fixture");
+                block.setType(item.getItem().getType(),false);
+                me.mrCookieSlime.Slimefun.api.BlockStorage.store(block,id);
+                var menu=me.mrCookieSlime.Slimefun.api.BlockStorage.getInventory(block);
+                if(menu==null)throw new IllegalStateException("inventory "+id);
+                item.setCharge(block.getLocation(),i==3?0:item.getCapacity());
+                if(i!=4)menu.replaceExistingItem(item.getInputSlots()[0],new ItemStack(org.bukkit.Material.COBBLESTONE,2));
+                if(i==5)for(int slot:item.getOutputSlots())menu.replaceExistingItem(slot,new ItemStack(org.bukkit.Material.DIRT,64));
+                fixtures.add(Map.of("scenario",labels.get(i),"id",id,"location",block.getLocation().toString(),
+                    "initialCharge",item.getCharge(block.getLocation()),"inputSlots",item.getInputSlots(),"outputSlots",item.getOutputSlots(),
+                    "speed",item.getSpeed(),"cost",item.getEnergyConsumption()));
+            }
+            try{secondaryCases(world,interval);}catch(Throwable failure){metReport.put("secondaryError",failure.toString());}
+            Bukkit.getScheduler().runTaskLater(this,()->{
+                try{
+                    var item=(AContainer)SlimefunItem.getById("ELECTRIC_FURNACE");
+                    var recovery=world.getBlockAt(8,80,4);
+                    metReport.put("transition",Bukkit.getCurrentTick());
+                    item.setCharge(recovery.getLocation(),item.getCapacity());
+                    var menu=me.mrCookieSlime.Slimefun.api.BlockStorage.getInventory(world.getBlockAt(12,80,4));
+                    for(int slot:item.getOutputSlots())menu.replaceExistingItem(slot,null);
+                }catch(Exception e){getLogger().log(Level.SEVERE,"MET transition failed",e);}
+            },14L*interval);
+            Bukkit.getScheduler().runTaskLater(this,()->{
+                try {
+                    metReport.put("end",Bukkit.getCurrentTick());
+                    storageCase("legacy",new io.github.thebusybiscuit.slimefun5.storage.backend.legacy.LegacyStorage());
+                    var jdbc=new io.github.thebusybiscuit.slimefun5.storage.backend.jdbc.JdbcStorage("MET","jdbc:h2:mem:met173");
+                    try{storageCase("jdbc",jdbc);}finally{jdbc.close();}
+                }catch(Throwable e){metReport.put("storageError",e.toString());getLogger().log(Level.SEVERE,"MET storage failed",e);}
+                try{
+                    Files.createDirectories(dir.resolve("data-storage/Slimefun/universal-inventories"));
+                    Files.writeString(dir.resolve("fixture.json"),new GsonBuilder().setPrettyPrinting().create().toJson(metReport),StandardOpenOption.CREATE_NEW);
+                    metWindow=Map.of("scenario","BASELINE","afterMC",start,"throughMC",Bukkit.getCurrentTick()-1);
+                    writeCapture(Bukkit.getConsoleSender());
+                    getLogger().info("MET_CAPTURE_COMPLETE");
+                }catch(Throwable e){getLogger().log(Level.SEVERE,"MET_CAPTURE_FAILED",e);}
+                finally{metWindow=null;world.setChunkForceLoaded(0,0,false);}
+            },42L*interval);
+        }catch(Throwable e){getLogger().log(Level.SEVERE,"MET_FIXTURE_FAILED",e);}
+    }

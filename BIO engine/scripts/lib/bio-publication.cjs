@@ -176,6 +176,86 @@ function formalLinkEntries(root) {
             ...value.frontmatter, path: value.path, name: path.posix.basename(value.path, '.md'), aliases: [].concat(value.frontmatter.aliases || []) }))];
 }
 
+function metricOwner(route) {
+    const ids = route.sourceRecipeIds ?? (route.sourceRecipeId ? [route.sourceRecipeId] : []);
+    return hash(JSON.stringify([reader.sourceRouteKey(route), [...ids].sort(), route.sourceMachineId,
+        route.ingredients.map(slot => [slot.type, slot.excludeSelf, slot.choices?.map(choice => choice.type)])]));
+}
+
+function parsedMetricValues({capacity, recipes}) {
+    const owners = recipes.map(metricOwner);
+    const counts = new Map();
+    for (const owner of owners) counts.set(owner,(counts.get(owner) ?? 0) + 1);
+    const fields = recipes.flatMap((r,index) => r.tick || r.energy ? [{
+        index, owner:counts.get(owners[index]) === 1 ? owners[index] : null,
+        tick:r.tick, energy:r.energy
+    }] : []);
+    return capacity || fields.length ? {capacity,fields} : null;
+}
+
+function metricValues(text) {
+    return parsedMetricValues(reader.parseBIO(text,parseFrontmatter(text)));
+}
+
+function metricSnapshot(text) {
+    const values = metricValues(text);
+    return values ? hash(JSON.stringify(values)) : null;
+}
+
+function metricRouteLabel(route, index) {
+    const name = value => String(value || '').split('/').pop();
+    return ['配方 ' + (index+1), name(route?.machine),
+        route?.ingredients.map(item=>name(item.name)+' × '+item.qty).join('、')].filter(Boolean).join(' ｜ ');
+}
+
+function metricProblems(parsed, file, target) {
+    const issues = [];
+    function check(key, value, owner) {
+        const reason = reader.metricProblem(value);
+        if (!reason) return;
+        const {label, unit} = reader.bioFields[key];
+        const why = { ZERO:'零值', UNKNOWN:'UNKNOWN（未知）', NOT_APPLICABLE:'NOT_APPLICABLE（不適用）' }[reason];
+        issues.push({code:'MET_UNRESOLVED',path:file,affectedPaths:[target],field:key,reason,
+            message:owner + ' ｜ ' + label + '為' + why + '，不能勾選放行。請改填' +
+                (key === 'energy' ? '非零數值' : '正數') + '（' + unit + '），或移除選填行後重掃。'});
+    }
+    check('capacity',parsed.capacity,'設備');
+    for (const [index,route] of parsed.recipes.entries())
+        for (const key of ['tick','energy'])
+            if (route[key]) check(key,route[key],metricRouteLabel(route,index));
+    return issues;
+}
+
+function metricReview(root, entry, values, previous, recipes, isolated = false) {
+    const changes = [];
+    const add = (key, scope, before, after) => {
+        if (reader.metricProblem(after)) return;
+        const show = value => value?.qty ?? value?.state ?? '省略';
+        if (show(before) !== show(after)) changes.push({stage:scope + reader.bioFields[key].label, before:show(before), after:show(after)});
+    };
+    add('capacity','設備 ',previous?.capacity,values?.capacity);
+    const rows = data => new Map(data?.fields.map(row=>[row.owner,row]));
+    const old = rows(previous), current = rows(values);
+    const routes = new Map();
+    for (const [index, route] of recipes.entries()) {
+        const owner = metricOwner(route);
+        routes.set(owner, routes.has(owner) ? null : index);
+    }
+    for (const owner of new Set([...old.keys(), ...current.keys()])) {
+        const i = routes.get(owner);
+        if (!owner || i === null || (i === undefined && current.has(owner)) || old.size !== (previous?.fields.length ?? 0) || current.size !== (values?.fields.length ?? 0))
+            return {code:'MET_INVALID', path:slash(path.relative(root,entry.previewPath)), affectedPaths:[entry.targetPath],
+                message:'MET 配方身分缺失或不唯一，請核對路線並從可信來源重建基準。'};
+        const scope = i === undefined ? '原配方 ' + (old.get(owner).index + 1) + '（已移除）' : metricRouteLabel(recipes[i],i);
+        for (const key of ['tick','energy']) add(key,scope + ' ｜ ',old.get(owner)?.[key],current.get(owner)?.[key]);
+    }
+    if (!changes.length) return null;
+    return {code:'METRIC_EDIT_REVIEW', path:slash(path.relative(root,entry.previewPath)), sourcePath:entry.sourcePath,
+        affectedPaths:[entry.targetPath], origin:'HH_MANUAL', changes,
+        message:'確認人工新增、變更或移除的有效欄位，勾選後請重掃。' +
+            (isolated ? '確認不會解除 MET HOLD。' : '')};
+}
+
 function bindVanillaRecipes(root, batchDirectory, entries, texts, prior = null) {
     const bindings = new Map(), directory = slash(path.relative(root, batchDirectory));
     for (const entry of entries) for (const name of entry.linkFilenames || [])
@@ -190,6 +270,9 @@ function bindVanillaRecipes(root, batchDirectory, entries, texts, prior = null) 
         }
         const generated = formalizePreview(texts.get(entry), bindings);
         entry.recipeLock = lockVanillaRecipes(generated, resolve, source);
+        const snapshot = metricSnapshot(texts.get(entry));
+        if (snapshot) { entry.metricSnapshot = snapshot; entry.metricValues = metricValues(texts.get(entry)); }
+        else { delete entry.metricSnapshot; delete entry.metricValues; }
     }
 }
 
@@ -236,10 +319,11 @@ function previewSemanticPayload(text, { ignorePreferred = false, ignoreLevel = f
         defaultName: representative ? undefined : value.defaultName, choiceId: value.choiceId, choiceKind: value.choiceKind,
         choices: value.choices?.map(choice => ingredient(choice)) });
     const fields = Object.fromEntries(Object.entries(metadata || {}).filter(([key]) => key !== 'type' && (!ignoreLevel || key !== 'level') && (!ignoreBase || key !== 'base_material')).sort(([a], [b]) => a.localeCompare(b)));
-    return { metadata: fields, recipes: parsed.recipes.filter(route => !ignoreBase || !route.external).map(route => ({ section: route.section, provider: route.provider,
+    return { metadata: fields, ...(parsed.capacity ? {capacity:parsed.capacity} : {}), recipes: parsed.recipes.filter(route => !ignoreBase || !route.external).map(route => ({ section: route.section, provider: route.provider,
         machine: route.machine, preferred: ignorePreferred ? undefined : route.preferred, external: route.external, sourceText: route.sourceText,
         sourceRecipeId: route.sourceRecipeId, ...(route.sourceRecipeIds ? { sourceRecipeIds: route.sourceRecipeIds } : {}), sourceMachineId: route.sourceMachineId,
         preferredStages: ignorePreferred ? undefined : route.preferredStages,
+        ...(route.tick ? {tick:route.tick} : {}), ...(route.energy ? {energy:route.energy} : {}),
         tagRepresentative: route.tagRepresentative, output: route.output, notes: route.notes,
         ...reader.routeOutputSemantics(route),
         ingredients: route.ingredients.map(value => ingredient(value, ignorePreferred && route.tagRepresentative)) })) };
@@ -534,7 +618,7 @@ function retainsContent(original, candidate, rules, resolveName = () => null, op
         }).replace(/(?<!!)\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g, (whole, name) => {
             const id = resolveName(name); return id ? '[[' + id + ']]' : whole;
         }));
-    const compact = value => recipeLayout(canonicalLinks(value)).split(/\r?\n/).map(line => line.trim().replace(/[ \t]+/g, ' ')
+    const compact = value => recipeLayout(canonicalLinks(reader.cleanBioText(value,parseFrontmatter(value),true))).split(/\r?\n/).map(line => line.trim().replace(/[ \t]+/g, ' ')
         .replace(/\[(?:item|drop)::/gi, '[item::')).filter(Boolean).join('\n');
     
     const comparableBody = text => {
@@ -570,7 +654,9 @@ function preparePublication(root, manifestRelative, options = {}) {
     root = path.resolve(root);
     const manifestPath = insidePreview(root, manifestRelative);
     const manifestBytes = fs.readFileSync(manifestPath);
+    options.trackScanInput?.(manifestPath,manifestBytes);
     const manifest = JSON.parse(manifestBytes.toString('utf8'));
+    if (Object.hasOwn(manifest,'metReview') || Object.hasOwn(manifest, 'metEvidence') || manifest.entries?.some?.(entry => entry && Object.hasOwn(entry,'metEvidence'))) throw Error('MET HOLD (V-02) manifest');
     if (manifest.conditionalSidecar || manifest.signatures ||
         manifest.entries?.some?.(entry=>entry?.conditionalRef || entry?.ref?.startsWith('conditional:')) ||
         JSON.stringify(manifest.normalizedRecipeRefs || {}).includes('"conditional:'))
@@ -646,6 +732,13 @@ function preparePublication(root, manifestRelative, options = {}) {
         const preview = entry.draftSource ? insidePreview(root, entry.draftPath, entry.draftSource)
             : inside(root, slash(path.relative(root, path.resolve(batchDirectory, entry.previewFilename))), manifest.batchDirectory);
         const text = fs.readFileSync(preview, 'utf8'), metadata = parseFrontmatter(text);
+        options.trackScanInput?.(preview,text);
+        if (String(metadata?.preview_evidence).endsWith('-隔離審查.json') || preview.endsWith('-隔離審查.preview.md') || text.includes('待確認清單（僅供審查）') || Object.hasOwn(metadata, 'preview_met') || /<!--\s*obsf:met(?=\s|-->|$|[%[{])|加工估算（隔離預覽，禁止發布）/i.test(text)) throw new Error('MET HOLD (V-02) ' + entry.identity + ' ｜ ' + slash(path.relative(root, preview)));
+        const expectedMetrics = entry.metricSnapshot ?? manifest.metricSnapshots?.[entry.targetPath];
+        const priorMetrics = entry.metricValues ?? manifest.metricValues?.[entry.targetPath] ??
+            (source ? metricValues(source.toString('utf8')) : null);
+        const editedMetrics = metricSnapshot(text) !== (expectedMetrics ?? (priorMetrics ? hash(JSON.stringify(priorMetrics)) : null));
+        if (editedMetrics && !options.central) throw Error('V5.5 修改須經 SCAN 人工確認 ' + entry.identity);
         const previewId = identity(metadata);
         const allowedTypes = entry.kind === 'item'
             ? ['mc-item', 'mc-drop', ...(entry.draftSource ? ['sf-item', 'sf-drop', 'sf-GEO'] : [])]
@@ -691,7 +784,7 @@ function preparePublication(root, manifestRelative, options = {}) {
             throw new Error('預覽配方語意已變更（允許 type／排版' + (ignorePreferred ? '／preferred' : '；舊批次改 preferred 前請執行 allow-preferred') + (ignoreLevel ? '／LEVEL' : '；改 LEVEL 前請執行 allow-level') + '）：' + entry.identity);
         }
         if (entry.kind === 'item') types.set(withoutMD(entry.targetPath), metadata.type);
-        prepared.push({ ...entry, path: target, text, source, sourceSHA256, previewPath: preview, previewSHA256: hash(text), levelIssue });
+        prepared.push({ ...entry, path: target, text, source, sourceSHA256, previewPath: preview, previewSHA256: hash(text), editedMetrics, priorMetrics, levelIssue });
     }
     const names = linkNames(root, registry.entries, records, manifest.entries);
     let linkIdentity;
@@ -723,7 +816,14 @@ function preparePublication(root, manifestRelative, options = {}) {
         entry.retiredRoutes = removed.filter(row => row.status === 'EXISTING_ROUTE_NOT_IN_SOURCE');
         if (removed.length && entry.sourceRecipeRefs) entry.sourceRecipeRefs = withoutRemovedRefs(entry.sourceRecipeRefs, removed);
         const parsed = reader.parseBIO(text, { ...metadata, base_material: metadata.base_material === 'true',
-            sourceRecipeRefs: entry.sourceRecipeRefs });
+            sourceRecipeRefs: entry.sourceRecipeRefs }, {isolatedPreview:true});
+        const invalidMetric = parsed.diagnostics.filter(d => ['INVALID_BIO_METRIC','MET_INVALID'].includes(d.code));
+        if (options.central && invalidMetric.length && invalidMetric.length === parsed.diagnostics.length) {
+            recordPreservationIssue({code:'MET_INVALID',path:slash(path.relative(root,entry.previewPath)),
+                affectedPaths:[entry.targetPath],message:invalidMetric.map(d=>d.message).join('、')},entry);
+            entry.text = text;
+            continue;
+        }
         if (parsed.diagnostics.length) throw new Error('預覽配方未完整解析：' + entry.identity + ' ' + JSON.stringify(parsed.diagnostics));
         if (entry.kind !== 'item') {
             const route = parsed.recipes.length === 1 && parsed.recipes[0].tagRepresentative ? parsed.recipes[0] : null;
@@ -748,6 +848,7 @@ function preparePublication(root, manifestRelative, options = {}) {
                     (withoutMD(value.targetPath) === withoutMD(name) || value.identity === resolved))) throw new Error('引用了被略過且未確認的 BIO／集合：' + name);
             }
         }
+        text = reader.cleanBioText(text, metadata);
         if (entry.sourceRecipeRefs) text = stripRecipeSource(text);
         if (entry.sourcePath) {
             const original = entry.source.toString('utf8');
@@ -792,6 +893,15 @@ function preparePublication(root, manifestRelative, options = {}) {
                     onDifference({ code: 'PREVIEW_RETENTION_CONFLICT', message });
             }
         }
+        for (const issue of metricProblems(parsed,slash(path.relative(root,entry.previewPath)),entry.targetPath)) {
+            if (!options.central) throw Error(issue.message);
+            recordPreservationIssue(issue,entry);
+        }
+        if (entry.editedMetrics || entry.priorMetrics?.fields.length) {
+            entry.metricEdit = metricReview(root, entry, metricValues(entry.text), entry.priorMetrics, reader.parseBIO(entry.text,parseFrontmatter(entry.text)).recipes);
+            entry.candidateSHA256 ??= hash(text);
+            if (entry.metricEdit) recordPreservationIssue(entry.metricEdit, entry);
+        }
         entry.text = text; entry.candidateSHA256 ??= hash(text);
         entry.changed = !entry.sourcePath || entry.sourceSHA256 !== entry.candidateSHA256;
     }
@@ -811,14 +921,17 @@ function readPreviewApprovals(markdown) {
     return new Set([...checkedRows, ...markdown.matchAll(hiddenPreservationApproval)].map(match => match[1]));
 }
 
-const editableIssues = new Set(['PREVIEW_CONTENT_MISSING', 'YAML_DIFF', 'REVIEW_REQUIRED', 'PREFERRED_CHANGE_REVIEW',
+const editableIssues = new Set(['METRIC_EDIT_REVIEW', 'PREVIEW_CONTENT_MISSING', 'YAML_DIFF', 'REVIEW_REQUIRED', 'PREFERRED_CHANGE_REVIEW',
     'EXISTING_ROUTE_NOT_IN_SOURCE', 'EXISTING_ROUTE_RETIRED', 'EXISTING_ROUTE_PROVIDER_UNCONFIRMED', 'EXISTING_ROUTE_CHANGED', 'PREFERRED_ROUTE_CHANGED', 'VANILLA_ROUTE_REVIEW']);
 const identityFields = new Set(['id', 'minecraft_id', 'minecraft_tag', 'tag_identity', 'derived_group']);
 
-function setIssueApprovalKey(issue, entry, currentInput) {
-    if (!issue.approvalKey && entry?.sourcePath && editableIssues.has(issue.code) && !identityFields.has(issue.field)) {
+function setIssueApprovalKey(issue, entry, currentInput, isolatedMetric = false) {
+    if (!issue.approvalKey && (entry?.sourcePath || entry && issue.code === 'METRIC_EDIT_REVIEW') && editableIssues.has(issue.code) && !identityFields.has(issue.field)) {
+        const identity = issue.code === 'METRIC_EDIT_REVIEW' ? { ...issue,
+            message:'確認人工修改後的耗時、能量及儲能。零值及狀態行將省略。' +
+                (isolatedMetric ? '確認不會解除 MET HOLD。' : '') } : issue;
         issue.approvalKey = hash(JSON.stringify([currentInput, entry.targetPath, entry.sourceSHA256,
-            entry.previewSHA256, entry.candidateSHA256, issue]));
+            entry.previewSHA256, entry.candidateSHA256, identity]));
     }
 }
 
@@ -852,7 +965,7 @@ function reviewSnapshot(plan, checked, onIssue) {
         .filter(issue => issue.code === 'VANILLA_ROUTE_REVIEW' && issue.comparison[0].before.length === 1)
         .map(issue => issue.sourcePath));
     const requiresReview = issue => (issue.code === 'PREVIEW_CONTENT_MISSING' && issue.approvalKey &&
-        changedVanilla.has(issue.sourcePath)) || ['REVIEW_REQUIRED', 'RAW_ID_REVIEW', 'PREFERRED_CHANGE_REVIEW',
+        changedVanilla.has(issue.sourcePath)) || ['METRIC_EDIT_REVIEW', 'REVIEW_REQUIRED', 'RAW_ID_REVIEW', 'PREFERRED_CHANGE_REVIEW',
         'EXISTING_ROUTE_NOT_IN_SOURCE', 'EXISTING_ROUTE_RETIRED', 'EXISTING_ROUTE_PROVIDER_UNCONFIRMED', 'EXISTING_ROUTE_CHANGED', 'PREFERRED_ROUTE_CHANGED', 'VANILLA_ROUTE_REVIEW'].includes(issue.code);
     const blockedPaths = new Set(issues.filter(issue => !requiresReview(issue)).flatMap(issue => issue.affectedPaths || [issue.path]));
     const awaitingPaths = new Set(issues.filter(requiresReview).flatMap(issue => issue.affectedPaths || [issue.path]));
@@ -866,7 +979,7 @@ function reviewSnapshot(plan, checked, onIssue) {
         candidateCount: plan.entries.length, ...(plan.heldItems.length ? { heldItems: plan.heldItems } : {}) };
 }
 
-function scanPublicationCandidates(root, manifest, checked, issueLimit) {
+function scanPublicationCandidates(root, manifest, checked, issueLimit, materialReport, trackScanInput) {
     const limitReached = Symbol('publication issue limit');
     const diagnostics = [], approvedIssues = [];
     const onIssue = (issue, entry, currentInput) => {
@@ -877,14 +990,105 @@ function scanPublicationCandidates(root, manifest, checked, issueLimit) {
             if (diagnostics.length >= issueLimit) throw limitReached;
         }
     };
-    let plan;
+    let plan, isolated;
     try {
-        plan = preparePublication(root, manifest, { central: true, onIssue });
+        const bytes = fs.readFileSync(insidePreview(root,manifest));
+        trackScanInput(insidePreview(root,manifest),bytes);
+        const doc = JSON.parse(bytes);
+        if (Object.hasOwn(doc,'metReview')) {
+            const count = doc.metReview?.length, versions = [], metFieldReview = [];
+            if (!Array.isArray(doc.metReview) || !count || !Array.isArray(doc.metEvidence) ||
+                doc.metEvidence.length !== count) throw Error('MET HOLD (V-02) 證據缺失');
+            if (doc.kind !== 'obsf-bio-publication' || doc.schemaVersion !== 1 ||
+                doc.batchDirectory + '/BIO Publication.json' !== manifest ||
+                !Array.isArray(doc.entries) || doc.entries.length) throw Error('MET HOLD (V-02) 清單或批次不符');
+            const { reviewFields } = require('../../SF5-MET/field-review.cjs');
+            isolated = {candidateCount:count,counts:{READY:0,REVIEW:0,BLOCKED:count},metFieldReview};
+            const confirmed = materialReport.matchAll(/^- \[[xX]\] \[METRIC_EDIT_REVIEW\] [^\r\n]*<!-- obsf:accept-preview ([a-f0-9]{64}) -->[ \t]*$/gm);
+            checked = new Set([...confirmed].map(match => match[1]));
+            const input = hash(bytes);
+            const paths = new Set(), targets = new Set(), duplicates = new Set();
+            const normalized = name => name.replaceAll('\\','/').normalize('NFC').toLowerCase();
+            for (const record of doc.metReview) {
+                if (typeof record?.path !== 'string' || typeof record.target !== 'string')
+                    throw Error('MET HOLD (V-02) 缺少預覽或目標路徑');
+                for (const [set,name] of [[paths,record.path],[targets,record.target]]) {
+                    const key = normalized(name);
+                    if (set.has(key)) duplicates.add(key);
+                    set.add(key);
+                }
+            }
+            onIssue({code:'MET_HOLD',path:count === 1 ? doc.metReview[0].path : manifest,
+                affectedPaths:doc.metReview.map(record=>record.target),message:'MET HOLD (V-02) 整批隔離審查，禁止發布'});
+            for (const [index,record] of doc.metReview.entries()) {
+                if (duplicates.has(normalized(record.path)) || duplicates.has(normalized(record.target))) {
+                    onIssue({code:'MET_INVALID',path:record.path,message:'同一預覽或目標在批次中出現多次，無法綁定人工確認'});
+                    continue;
+                }
+                let previewPath, text;
+                try {
+                    previewPath = insidePreview(root,record.path,'plugin');
+                    text = fs.readFileSync(previewPath,'utf8');
+                    trackScanInput(previewPath,text);
+                } catch (error) {
+                    onIssue({code:'MET_INVALID',message:'無法讀取隔離預覽 ' + record.path + ' ' + (error.code || '路徑無效')});
+                    continue;
+                }
+                const metadata = parseFrontmatter(text);
+                versions.push(hash(text));
+                const metEvidence = doc.metEvidence[index];
+                const header = text.match(/^\uFEFF?---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/)?.[1] || '';
+                const keys = [...header.matchAll(/^(type|id|minecraft_id|publish_target|preview_[\w-]+):/gm)].map(m=>m[1]);
+                if (new Set(keys).size !== keys.length || !metadata || reader.identityConflict(metadata) ||
+                    !Array.isArray(metEvidence) || !Array.isArray(record.metBindings) ||
+                    (metEvidence.length && !Array.isArray(record.sourceRecipeRefs)) || record.target !== metadata.publish_target ||
+                    metadata.preview_manifest !== manifest || !record.publication?.itemId ||
+                    identity(metadata)?.replace(/^sf:/,'slimefun:') !== record.publication.itemId ||
+                    metadata.preview_registry_sha256 !== doc.normalizedSourceSHA256 ||
+                    hash(JSON.stringify(metEvidence)) !== record.publication.metEvidenceSHA256 ||
+                    JSON.stringify(record.sourceRecipeRefs) !== JSON.stringify(doc.normalizedRecipeRefs?.[record.target])) {
+                    onIssue({code:'MET_INVALID',path:record.path,message:'請核對頁首身分、來源證據與配方索引'});
+                    continue;
+                }
+                const parsed = reader.parseBIO(text,{...metadata,...record,metEvidence},{isolatedPreview:true});
+                if (parsed.diagnostics.length) {
+                    onIssue({code:'MET_INVALID',path:record.path,message:parsed.diagnostics.map(d=>d.code+' '+d.message).join('、')});
+                    continue;
+                }
+                let edit;
+                const values = metricValues(text);
+                if (values?.fields.length || (values && hash(JSON.stringify(values))) !== (doc.metricSnapshots?.[record.target] ?? null)) {
+                    const entry = {previewPath,targetPath:record.target,previewSHA256:hash(text),candidateSHA256:hash(reader.cleanBioText(text,metadata))};
+                    edit = metricReview(root,entry,values,doc.metricValues?.[record.target],reader.parseBIO(text,parseFrontmatter(text)).recipes,true);
+                    if (edit) setIssueApprovalKey(edit,entry,input,true);
+                }
+                let review;
+                try {
+                    const key = edit && checked.has(edit.approvalKey) ? edit.approvalKey : undefined;
+                    review = reviewFields(doc,record,metadata,parsed,key);
+                    if (review.fields.length) review.routeLabels = parsed.recipes.map(metricRouteLabel);
+                    metFieldReview.push(review);
+                } catch (error) {
+                    onIssue({code:'MET_INVALID',path:record.path,message:error.message});
+                    continue;
+                }
+                for (const issue of metricProblems(parsed,record.path,record.target)) onIssue(issue);
+                if (review.reason === 'NO_SOURCE_SNAPSHOT') {
+                    onIssue({code:review.reason,path:record.path,affectedPaths:[record.target],
+                        message:'舊清單沒有可驗證的欄位來源快照，請由原始資料重新產生隔離預覽。'});
+                    continue;
+                }
+                if (edit) onIssue(edit);
+            }
+            return {result:{schemaVersion:1,status:'BLOCKED',diagnostics,approvedIssues,...isolated,
+                fingerprint:hash(JSON.stringify([input,versions,diagnostics,approvedIssues,metFieldReview]))}};
+        }
+        plan = preparePublication(root, manifest, { central: true, onIssue, trackScanInput });
         return { plan, result: reviewSnapshot(plan, checked, onIssue) };
     } catch (error) {
         if (error !== limitReached) throw error;
         return { plan, result: { schemaVersion: 1, status: 'BLOCKED', diagnostics, approvedIssues, issueLimitReached: issueLimit,
-            candidateCount: plan?.entries.length ?? 0, counts: { READY: 0, REVIEW: 0, BLOCKED: 0 } } };
+            candidateCount: plan?.entries.length ?? 0, counts: { READY: 0, REVIEW: 0, BLOCKED: 0 }, ...isolated } };
     }
 }
 
@@ -1014,12 +1218,59 @@ function completeStandalonePreviews(plan) {
     return completed;
 }
 
-function scanPublication(root, manifestRelative, { lookupVanilla, issueLimit = PUBLICATION_ISSUE_LIMIT } = {}) {
+function carryReviewProgress(lines, oldReport, decisions, materialRows) {
+    const marker = /<!-- obsf:(?:accept-preview|accept-raw-id|material-manual|tag-progress) ([a-f0-9]{64}) -->[ \t]*$/;
+    const printed = new Set(lines.map(line=>line.match(marker)?.[1]).filter(Boolean));
+    const carried = [];
+    for (const line of oldReport.split(/\r?\n/)) {
+        const key = line.match(marker)?.[1];
+        if (!key || printed.has(key) || !/^- \[[xX]\] /.test(line)) continue;
+        printed.add(key);
+        carried.push(line);
+    }
+    const shown = new Set(materialRows.filter(row=>row.selectable).map(row=>row.id));
+    for (const [id,decision] of decisions) {
+        if (shown.has(id) || !(decision.checked || decision.acquisitions.length)) continue;
+        carried.push('- [' + (decision.checked ? 'x' : ' ') + '] ' + id + ' <!-- obsf:material-base ' + id + ' -->',
+            ...decision.acquisitions.map(value=>'  - 取得方式：' + value));
+    }
+    if (carried.length) lines.push('', '## 尚未重驗的舊紀錄', '',
+        '掃描提前停止，以下保留原勾選及取得方式。後續 SCAN 仍須核對相同識別碼。', '', ...carried);
+}
+
+function scanPublication(root, manifestRelative, options) {
+    const manifest = insidePreview(path.resolve(root),manifestRelative);
+    if (path.basename(manifest) !== 'BIO Publication.json') throw Error('請指定 BIO Publication.json');
+    const lock = manifest + '.publishing.lock';
+    let fd;
+    try { fd = fs.openSync(lock,'wx'); }
+    catch (error) {
+        if (error.code === 'EEXIST') throw Error('批次鎖已存在。請核對掃描、發布、封存或刷新程序及日誌。');
+        throw error;
+    }
+    try {
+        fs.writeFileSync(fd,JSON.stringify({operation:'SCAN',pid:process.pid,started:new Date().toISOString(),manifestRelative}));
+        return scanLocked(root,manifestRelative,options);
+    } finally { fs.closeSync(fd); fs.unlinkSync(lock); }
+}
+
+function scanLocked(root, manifestRelative, { lookupVanilla, issueLimit = PUBLICATION_ISSUE_LIMIT } = {}) {
     root = path.resolve(root);
     const manifest = insidePreview(root, manifestRelative);
     const report = insidePreview(root, slash(path.relative(root, manifest)) + '.review.json');
     const materialReport = materialReportPath(root, manifest);
-    const oldMaterialReport = fs.existsSync(materialReport) ? fs.readFileSync(materialReport, 'utf8') : '';
+    const readMaterial = () => fs.existsSync(materialReport) ? fs.readFileSync(materialReport, 'utf8') : null;
+    const initialMaterial = readMaterial();
+    const oldMaterialReport = initialMaterial ?? '';
+    const inputs = new Map();
+    const track = (file,content) => inputs.set(file,hash(content));
+    function verifyInputs() {
+        for (const [file,digest] of inputs) {
+            if (hash(fs.readFileSync(file)) !== digest)
+                throw Error('掃描期間內容已變更，請儲存後重掃：' + slash(path.relative(root,file)));
+        }
+        if (readMaterial() !== initialMaterial) throw Error('掃描期間材料審核已變更，未覆蓋勾選。請重掃。');
+    }
     const decisions = readMaterialDecisions(oldMaterialReport);
     const previewApprovals = readPreviewApprovals(oldMaterialReport);
     const markedProgress = new Set([...oldMaterialReport.matchAll(/^- \[[xX]\] [^\r\n]*<!-- obsf:(?:material-manual|tag-progress) ([a-f0-9]{64}) -->[ \t]*$/gm)]
@@ -1030,12 +1281,13 @@ function scanPublication(root, manifestRelative, { lookupVanilla, issueLimit = P
     let result, materialRows = [], basePreviews = [], completedPreviews = [];
     try {
         let plan;
-        ({ plan, result } = scanPublicationCandidates(root, manifestRelative, previewApprovals, issueLimit));
+        ({ plan, result } = scanPublicationCandidates(root, manifestRelative, previewApprovals, issueLimit, oldMaterialReport, track));
         materialRows = materialReviewRows(root, result.diagnostics, lookupVanilla);
         if (plan) basePreviews = createSelectedMaterialBases(root, materialRows, decisions, plan);
-        if (!result.issueLimitReached) completedPreviews = completeStandalonePreviews(plan);
+        if (plan && !result.issueLimitReached) completedPreviews = completeStandalonePreviews(plan);
         if (!result.issueLimitReached && (basePreviews.length || completedPreviews.length)) {
-            ({ result } = scanPublicationCandidates(root, manifestRelative, previewApprovals, issueLimit));
+            inputs.clear();
+            ({ result } = scanPublicationCandidates(root, manifestRelative, previewApprovals, issueLimit, oldMaterialReport, track));
             materialRows = materialReviewRows(root, result.diagnostics, lookupVanilla);
         }
     }
@@ -1056,7 +1308,9 @@ function scanPublication(root, manifestRelative, { lookupVanilla, issueLimit = P
         const summary = ['READY', 'REVIEW', 'BLOCKED'].map(key => result.counts[key].toLocaleString('en-US') + ' ' + key).join('、');
         const lines = ['**' + summary + '**', '', '# 材料審核', '', '勾選可確認為外部取得的原版材料，在勾選框下、「引用」上方每行填一種取得方式。重跑 SCAN 建立 Base 預覽，第一條為首選。', '',
             '「需人工處理」的勾選框只記錄處理進度。SCAN 每次都會核對材料 Preview 或正式 BIO。', ''];
-        if (result.issueLimitReached)
+        if (result.issueLimitReached && result.metFieldReview)
+            lines.push('> 達到 ' + result.issueLimitReached + ' 筆診斷上限，僅列出部分核對結果。請分批產生隔離預覽再重掃，整批維持 MET HOLD。', '');
+        else if (result.issueLimitReached)
             lines.push('> 已找到 ' + result.issueLimitReached + ' 項待處理問題，掃描提前停止。處理後重掃，完成整批驗證後才能發布。', '');
         for (const row of materialRows) {
             if (row.selectable) {
@@ -1080,9 +1334,7 @@ function scanPublication(root, manifestRelative, { lookupVanilla, issueLimit = P
         if (result.issueLimitReached) {
             for (const [, key] of oldMaterialReport.matchAll(hiddenPreservationApproval)) hiddenApprovals.add(key);
         }
-        const allIssues = [...result.diagnostics,
-            ...result.approvedIssues.filter(issue => issue.code !== 'PREVIEW_CONTENT_MISSING')];
-        const rawReviews = new Map(allIssues.filter(issue => issue.code === 'RAW_ID_REVIEW').map(issue => [issue.approvalKey, issue]));
+        const rawReviews = new Map(result.diagnostics.filter(issue => issue.code === 'RAW_ID_REVIEW').map(issue => [issue.approvalKey, issue]));
         if (rawReviews.size) {
             lines.push('', '## 保留原始材料 ID', '', '目前找不到對應 BIO。勾選後重跑 SCAN，即可確認按原始 ID 發布。', '');
             for (const [approvalKey, issue] of rawReviews) {
@@ -1091,21 +1343,27 @@ function scanPublication(root, manifestRelative, { lookupVanilla, issueLimit = P
                     ' · 保留原始 ID `' + issue.message + '` <!-- obsf:accept-raw-id ' + approvalKey + ' -->');
             }
         }
-        const otherIssues = allIssues.filter(issue => !['UNRESOLVED_MATERIAL', 'RAW_ID_REVIEW'].includes(issue.code));
+        if (result.metFieldReview)
+            lines.push(...require('../../SF5-MET/field-review.cjs').fieldReport(result.metFieldReview, display));
+        const otherIssues = result.diagnostics.filter(issue => !['UNRESOLVED_MATERIAL', 'RAW_ID_REVIEW'].includes(issue.code));
         if (otherIssues.length) {
             lines.push('', '## 其他審核問題', '',
-                '一般審核項目勾選後採用目前的 Preview。待審查標籤的勾選框只記錄進度，須在 Preview 移除標籤並重跑 SCAN。', '');
+                'MET 異常與待審查標籤的勾選只記錄進度，仍阻擋。請修正 Preview 後重掃。未附勾選框的異常也不能放行。', '');
             for (const issue of otherIssues) {
                 const progressKey = issue.code === 'PUBLICATION_TAG_BLOCKED'
-                    ? hash(JSON.stringify(['publication-tag', issue.path, issue.tags])) : null;
+                    ? hash(JSON.stringify(['publication-tag', issue.path, issue.tags]))
+                    : issue.code === 'MET_INVALID'
+                        ? hash(JSON.stringify([issue.code,issue.path,issue.message,
+                            typeof issue.path === 'string' && inputs.get(path.resolve(root,issue.path))]))
+                        : null;
                 const checkKey = issue.approvalKey || progressKey;
-                const checked = progressKey ? markedProgress.has(progressKey) : previewApprovals.has(checkKey);
+                const checked = progressKey && markedProgress.has(progressKey);
                 const checkbox = checkKey ? (checked ? '[x] ' : '[ ] ') : '';
                 const marker = checkKey ? ' <!-- obsf:' + (progressKey ? 'tag-progress' : 'accept-preview') + ' ' + checkKey + ' -->' : '';
                 const source = issue.sourcePath ? '（正式檔 ' + noteLink(issue.sourcePath, issue.sourceLine) + '）' : '';
                 lines.push('- ' + checkbox + '[' + issue.code + '] ' + noteLink(issue.previewPath || issue.path || '', issue.line) +
                     ' · ' + display(issue.message) + source + marker);
-                if (issue.code === 'PREFERRED_CHANGE_REVIEW') {
+                if (issue.code === 'PREFERRED_CHANGE_REVIEW' || issue.code === 'METRIC_EDIT_REVIEW') {
                     for (const change of issue.changes)
                         lines.push('  - ' + display(change.stage) + ' · 舊 ' + display(change.before) + ' → 新 ' + display(change.after));
                 }
@@ -1120,12 +1378,29 @@ function scanPublication(root, manifestRelative, { lookupVanilla, issueLimit = P
         if (result.heldItems?.length) lines.push('', '## 本批保留未更新（HOLD）', '',
             '以下物品沒有放進本批 Preview，正式 BIO 與審核決策均未變更。', '',
             ...result.heldItems.map(row => '- [' + display(row.status) + '] ' + display(row.itemId) + ' · ' + display(row.message)));
+        const approved = new Map(result.approvedIssues.filter(issue => issue.code !== 'PREVIEW_CONTENT_MISSING')
+            .map(issue => [issue.approvalKey,issue]));
+        if (approved.size) {
+            lines.push('', '## 已確認紀錄', '', '已退出待處理清單。請保留識別碼，修改後重掃會重新核對。', '');
+            for (const [key,issue] of approved) {
+                const raw = issue.code === 'RAW_ID_REVIEW';
+                const label = raw ? '保留原始 ID `' + display(issue.message) + '`' : display(issue.message);
+                lines.push('- [x] [' + issue.code + '] ' + noteLink(issue.previewPath || issue.path || '') +
+                    ' · ' + label + ' <!-- obsf:accept-' + (raw ? 'raw-id' : 'preview') + ' ' + key + ' -->');
+                for (const change of issue.changes || [])
+                    lines.push('  - ' + display(change.stage) + ' · 舊 ' + display(change.before) + ' → 新 ' + display(change.after));
+                for (const change of issue.comparison || [])
+                    lines.push('  - ' + display(change.field) + ' · 正式 ' + display(change.before) + ' → 來源 ' + display(change.after));
+            }
+        }
+        if (result.issueLimitReached) carryReviewProgress(lines,oldMaterialReport,decisions,materialRows);
         if (hiddenApprovals.size) {
             lines.push('', ...[...hiddenApprovals].map(key => '<!-- obsf:approved-missing-content ' + key + ' -->'));
         }
         const temporaryMaterial = materialReport + '.' + randomUUID() + '.tmp';
         try {
             fs.writeFileSync(temporaryMaterial, lines.join('\n') + '\n', { flag: 'wx' });
+            verifyInputs();
             fs.renameSync(temporaryMaterial, materialReport);
         } finally { if (fs.existsSync(temporaryMaterial)) fs.unlinkSync(temporaryMaterial); }
         result.materialReport = slash(path.relative(root, materialReport));
@@ -1138,7 +1413,10 @@ function scanPublication(root, manifestRelative, { lookupVanilla, issueLimit = P
     } finally {
         if (fs.existsSync(temporary)) fs.unlinkSync(temporary);
     }
-    return { ...result, report: slash(path.relative(root, report)) };
+    return { ...result, report: slash(path.relative(root, report)),
+        ...(completedPreviews.length ? {completedPreviews:completedPreviews.map(file=>({
+            file, sha256:inputs.get(insidePreview(root,file))
+        }))} : {}) };
 }
 
 function assertReview(plan) {
@@ -1216,6 +1494,7 @@ function publishBIOBatch(root, manifestRelative, options = {}) {
             skipped: plan.skipped.map(value => value.identity), files: writes.map(({ entry, sha256 }) => ({ path: entry.targetPath, created: !entry.sourcePath,
                 sourceSHA256: entry.sourceSHA256 || null, reviewedCandidateSHA256: entry.candidateSHA256, candidateSHA256: sha256, written: false,
                 draftPath: entry.draftPath, previewSHA256: entry.previewSHA256, sourceRecipeRefs: entry.sourceRecipeRefs,
+                ...(entry.metricEdit ? {metricEdit:entry.metricEdit} : {}),
                 ...(entry.byproductLinks ? { byproductLinks: [...entry.byproductLinks] } : {}),
                 ...(entry.retiredRoutes.length ? { retiredRoutes: entry.retiredRoutes.map(row => ({ recipeId: row.recipeId, route: row.route,
                     preferred: row.preferred, preferredStages: row.preferredStages })) } : {}) })),
@@ -1261,4 +1540,4 @@ function publishBIOBatch(root, manifestRelative, options = {}) {
     } finally { fs.closeSync(lock); fs.unlinkSync(lockPath); }
 }
 
-module.exports = { publicationManifest, bindVanillaRecipes, preparePublication, publishBIOBatch, scanPublication, selectPublicationManifest, standaloneManifest, isStandaloneManifest, formalizePreview, inputFingerprint, identity, retainsContent, previewSemanticHash, allowPreferredEdits, allowLevelEdits, parseBIOLevel, publicationPath: inside, insidePreview };
+module.exports = { metricValues, metricSnapshot, publicationManifest, bindVanillaRecipes, preparePublication, publishBIOBatch, scanPublication, selectPublicationManifest, standaloneManifest, isStandaloneManifest, formalizePreview, inputFingerprint, identity, retainsContent, previewSemanticHash, allowPreferredEdits, allowLevelEdits, parseBIOLevel, publicationPath: inside, insidePreview };

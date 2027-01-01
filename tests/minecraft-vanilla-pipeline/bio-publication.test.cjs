@@ -365,6 +365,67 @@ test('SCAN continues past approved raw IDs to discover the next issues', t => {
     assert.equal(scanPublication(f.root, f.manifestPath, { issueLimit: 2 }).status, 'READY');
 });
 
+test('UAT-R1 N2 invalid metric keeps MC Preview dependencies resolved and emits one blocking error', t=>{
+    const f=fixture(t);
+    centralMapping(f);
+    f.add('stick','木棒',item('stick','### 外部取得\n<!-- preferred -->\n- 採集：拾取。\n'));
+    const entry=f.add('piston','活塞',item('piston','### 合成配方\n<!-- preferred -->\n- (Machine:: [[工作台]])\n'+
+        '\t- [item:: [['+batch+'/木棒.preview|木棒]]] (qty:: 2)\n\t- [output:: 1]\n'));
+    f.save();
+    const file=path.join(f.root,batch,entry.previewFilename);
+    const original=fs.readFileSync(file,'utf8');
+    fs.writeFileSync(file,original.replace('\t- [output::','\t- [energy:: 能量] (qty:: 1e999)\n\t- [output::'));
+    const result=scanPublication(f.root,f.manifestPath);
+    assert.equal(result.status,'BLOCKED');
+    assert.deepEqual(result.diagnostics.map(i=>i.code),['MET_INVALID']);
+    assert.equal(result.diagnostics[0].approvalKey,undefined);
+    fs.writeFileSync(file,original);
+    assert.equal(scanPublication(f.root,f.manifestPath).status,'READY');
+});
+
+test('UAT-R1 Mini SCAN retains checked raw IDs across truncation, rejects INVALID and reopens only changed decisions', t=>{
+    const f=fixture(t);
+    centralMapping(f);
+    f.save();
+    const pathA=draft(f,'A_FIRST','FIRST_RAW'), pathZ=draft(f,'Z_LAST','LAST_RAW');
+    for(const file of [pathA,pathZ])fs.writeFileSync(file,fs.readFileSync(file,'utf8')
+        .replace('preview_source:','generated_by: obsf-mini-parser\npreview_source:'));
+    const scan=limit=>scanPublication(f.root,f.manifestPath,{issueLimit:limit});
+    const first=scan();
+    const report=path.join(f.root,first.materialReport), read=()=>fs.readFileSync(report,'utf8');
+    const approve=()=>fs.writeFileSync(report,read().replaceAll('[ ] [RAW_ID_REVIEW]','[x] [RAW_ID_REVIEW]'));
+    assert.deepEqual(first.diagnostics.map(d=>d.code),['RAW_ID_REVIEW','RAW_ID_REVIEW']);
+    approve();
+    assert.equal(scan().status,'READY');
+    assert.match(read(),/已確認紀錄/);
+    const original=fs.readFileSync(pathA,'utf8');
+    fs.writeFileSync(pathA,original.replace('FIRST_RAW','NEW_RAW'));
+    assert.equal(scan(1).issueLimitReached,1);
+    assert.match(read(),/尚未重驗/);
+    assert.throws(()=>publishBIOBatch(f.root,f.manifestPath,{central:true,write:true}),/scan-publication/);
+    const again=scan();
+    assert.deepEqual(again.approvedIssues.map(i=>i.message),['LAST_RAW']);
+    assert.deepEqual(again.diagnostics.map(i=>i.message),['NEW_RAW']);
+    fs.writeFileSync(pathA,original.replace('- [output::','\t- [energy:: 能量] (qty:: 1e999)\n- [output::'));
+    const invalid=scan();
+    assert.equal(invalid.status,'BLOCKED');
+    assert.ok(invalid.diagnostics.some(i=>i.code==='MET_INVALID'&&!i.approvalKey));
+    assert.equal(invalid.diagnostics.filter(i=>['MET_INVALID','INVALID_BIO_METRIC'].includes(i.code)).length,1);
+    assert.match(read(),/MET_INVALID.*數值超出範圍/);
+    assert.match(read(),/^- \[ \] \[MET_INVALID\].*obsf:tag-progress /m);
+    fs.writeFileSync(report,read().replace('[ ] [MET_INVALID]','[x] [MET_INVALID]'));
+    const marked=scan();
+    assert.equal(marked.status,'BLOCKED');
+    assert.ok(marked.diagnostics.some(i=>i.code==='MET_INVALID'&&!i.approvalKey));
+    assert.ok(!marked.approvedIssues.some(i=>i.code==='MET_INVALID'));
+    assert.match(read(),/^- \[x\] \[MET_INVALID\]/m);
+    fs.writeFileSync(pathA,original);
+    assert.ok(!scan().diagnostics.some(i=>i.code==='MET_INVALID'));
+    assert.doesNotMatch(read(),/MET_INVALID/);
+    approve();
+    assert.equal(scan().status,'READY');
+});
+
 test('central scan compares updated official files with the edited preview without altering either or the manifest', t => {
     const f = fixture(t);
     centralMapping(f);
@@ -1334,4 +1395,197 @@ test('Vanilla gate N02 derived choice type follows linked batch classification',
     assert.equal(publishBIOBatch(f.root,f.manifestPath,{central:true,write:true}).changed, 3);
     const route = vanillaReader.parseBIO(fs.readFileSync(path.join(f.root,stick.targetPath),'utf8')).recipes[0];
     assert.deepEqual(route.ingredients[0].choices.map(c => c.type), ['drop','item']);
+});
+
+test('V-02 locks a marked mini preview even with a prior READY report and manual approval', t => {
+    const f = fixture(t);
+    centralMapping(f);
+    f.add('stick', '木棒', item('stick', '### 外部取得\n<!-- preferred -->\n- 採集：拾取。\n'));
+    f.save();
+    const mini = draft(f, 'HM_TEST', 'minecraft:stick');
+    assert.equal(scanPublication(f.root, f.manifestPath).status, 'READY');
+    fs.appendFileSync(mini, '\n- [x] approved\n<!-- obsf:met %5B%7B%22gate%22%3A%22READY%22%7D%5D -->\n');
+    for (const central of [true,false])
+        assert.throws(() => publishBIOBatch(f.root, f.manifestPath, { central, write:true }), /MET HOLD/);
+    assert.notEqual(scanPublication(f.root, f.manifestPath).status, 'READY');
+    assert.equal(fs.existsSync(path.join(f.root,'SF-海曼科技院/HM_TEST.md')),false);
+});
+
+test('V-02 rejects the generated estimate section after stripping HTML comments', t => {
+    const f=fixture(t);
+    centralMapping(f);
+    f.add('stick','木棒',item('stick')); f.save();
+    const mini=draft(f,'HM_TEST','minecraft:stick');
+    fs.appendFileSync(mini,'\n## 加工估算（隔離預覽，禁止發布）\n\n- 8 J\n');
+    assert.throws(()=>publishBIOBatch(f.root,f.manifestPath,{central:true,write:true}),/MET HOLD/);
+});
+
+for (const update of [false,true]) {
+    test('V-02 Vanilla batch blocks mixed-case marker on ' + (update ? 'update' : 'new BIO'), t => {
+        const f=fixture(t);
+        centralMapping(f);
+        const ext='### 外部取得\n<!-- preferred -->\n- 採集：拾取。\n';
+        const original=update ? item('stick',ext) : null;
+        const text=item('stick',ext+'- 交易：新增方式。\n<!-- ObSf:MeT %5B%5D -->\n');
+        const record=f.add('stick','木棒',text,original);
+        f.save();
+        const target=path.join(f.root,record.targetPath);
+        assert.equal(scanPublication(f.root,f.manifestPath).status,'BLOCKED');
+        assert.throws(()=>publishBIOBatch(f.root,f.manifestPath,{central:true,write:true}),/MET HOLD/);
+        assert.equal(fs.existsSync(target)?fs.readFileSync(target,'utf8'):null,original);
+    });
+}
+
+test('V-02 Vanilla batch permits prose and a different comment name', t => {
+    const f=fixture(t);
+    centralMapping(f);
+    const text=item('stick','### 外部取得\n<!-- preferred -->\n- 採集：說明 obsf:met。\n<!-- obsf:metal-note -->\n');
+    const record=f.add('stick','木棒',text);
+    f.save();
+    assert.equal(scanPublication(f.root,f.manifestPath).status,'READY');
+    publishBIOBatch(f.root,f.manifestPath,{central:true,write:true});
+    assert.match(fs.readFileSync(path.join(f.root,record.targetPath),'utf8'),/obsf:metal-note/);
+});
+
+test('V5.5 SCAN accepts equivalent capacity, reviews manual edits and blocks MET provenance independently',t=>{
+    const f=fixture(t);
+    centralMapping(f);
+    const body=item('stick','### 外部取得\n<!-- preferred -->\n- 採集：拾取。\n')
+        .replace('# 合成/取得','- [capacity:: 儲能容量] (qty:: 1.6E7)\n# 合成/取得');
+    const rec=f.add('stick','木棒',body);f.save();
+    assert.match(body,/capacity::/);
+    const file=path.join(f.root,batch,rec.previewFilename);
+    fs.writeFileSync(file,body.replace('1.6E7','16000000'));
+    assert.equal(scanPublication(f.root,f.manifestPath).status,'READY');
+    fs.writeFileSync(file,body.replace('1.6E7','1.7e7'));
+    const review=scanPublication(f.root,f.manifestPath);
+    assert.equal(review.status,'REVIEW');
+    const checklist=path.join(f.root,review.materialReport);
+    assert.match(fs.readFileSync(checklist,'utf8'),/METRIC_EDIT_REVIEW.*obsf:accept-preview/);
+    fs.writeFileSync(checklist,fs.readFileSync(checklist,'utf8').replace('[ ] [METRIC_EDIT_REVIEW]','[x] [METRIC_EDIT_REVIEW]'));
+    assert.equal(scanPublication(f.root,f.manifestPath).status,'READY');
+    fs.writeFileSync(file,body.replace(/- \[capacity::.*\n/,''));
+    assert.throws(()=>publishBIOBatch(f.root,f.manifestPath,{central:true,write:true}),/scan-publication/);
+    assert.equal(scanPublication(f.root,f.manifestPath).status,'REVIEW');
+    fs.writeFileSync(file,body.replace('---\n','---\npreview_met: 5.5\n'));
+    assert.match(scanPublication(f.root,f.manifestPath).diagnostics[0].message,/MET HOLD/);
+    assert.throws(()=>publishBIOBatch(f.root,f.manifestPath,{central:true,write:true}),/MET HOLD/);
+    for(const bad of ['NaN','-3']){
+        fs.writeFileSync(file,body.replace('1.6E7',bad));
+        assert.equal(scanPublication(f.root,f.manifestPath).status,'BLOCKED');
+    }
+    fs.writeFileSync(file,body);
+    const manifest=path.join(f.root,f.manifestPath);
+    fs.writeFileSync(manifest,JSON.stringify({...JSON.parse(fs.readFileSync(manifest)),metEvidence:[]}));
+    assert.equal(scanPublication(f.root,f.manifestPath).status,'BLOCKED');
+    assert.throws(()=>publishBIOBatch(f.root,f.manifestPath,{central:true,write:true}),/MET HOLD/);
+});
+
+test('existing BIO metric deletion uses existing review and preserves notes', t=>{
+    const f=fixture(t);
+    centralMapping(f);
+    const original=item('iron_ingot','### 外部取得\n<!-- preferred -->\n- 採集：測試。\n\n人工筆記\n')
+        .replace('# 合成/取得','- [capacity:: 儲能容量] (qty:: 64)\n# 合成/取得');
+    const rec=f.add('iron_ingot','鐵錠',original,original);f.save();
+    const file=path.join(f.root,batch,rec.previewFilename);
+    fs.writeFileSync(file,original.replace(/- \[capacity::.*\n/,''));
+    const review=scanPublication(f.root,f.manifestPath);
+    assert.deepEqual(review.diagnostics.map(i=>i.code),['METRIC_EDIT_REVIEW']);
+    const checklist=path.join(f.root,review.materialReport);
+    fs.writeFileSync(checklist,fs.readFileSync(checklist,'utf8').replace('[ ] [METRIC_EDIT_REVIEW]','[x] [METRIC_EDIT_REVIEW]'));
+    assert.equal(scanPublication(f.root,f.manifestPath).status,'READY');
+    publishBIOBatch(f.root,f.manifestPath,{central:true,write:true});
+    const formal=fs.readFileSync(path.join(f.root,rec.targetPath),'utf8');
+    assert.doesNotMatch(formal,/capacity::|待確認清單/);
+    assert.match(formal,/人工筆記/);
+});
+
+for (const layer of ['filename','diagnostics','metReview']) test('V-02 independent '+layer+' guard',t=>{
+    const f=fixture(t);
+    centralMapping(f);
+    const body=item('stick','### 外部取得\n<!-- preferred -->\n- 採集：拾取。\n');
+    const rec=f.add('stick',layer==='filename'?'木棒-隔離審查':'木棒',body);
+    f.save();
+    if (layer==='diagnostics') fs.appendFileSync(path.join(f.root,batch,rec.previewFilename),'\n## 待確認清單（僅供審查）\n');
+    const file=path.join(f.root,f.manifestPath);
+    if (layer==='metReview') fs.writeFileSync(file,JSON.stringify({...JSON.parse(fs.readFileSync(file)),metReview:[]}));
+    const review=scanPublication(f.root,f.manifestPath);
+    assert.equal(review.status,'BLOCKED');
+    assert.match(review.diagnostics[0].message,/MET HOLD/);
+    fs.writeFileSync(file+'.review.json',JSON.stringify({...review,status:'READY'}));
+    assert.throws(()=>publishBIOBatch(f.root,f.manifestPath,{central:true,write:true}),/MET HOLD/);
+});
+
+function metricFixture(t, existing, duplicate = false) {
+    const f = fixture(t);
+    centralMapping(f);
+    for (const [id,name] of [['stick','木棒'],['iron_ingot','鐵錠']])
+        fs.writeFileSync(path.join(f.root,'MC-物品資料庫',name+'.md'),item(id,'### 外部取得\n<!-- preferred -->\n- 採集：測試。\n'));
+    const route = (name,energy,preferred) => (preferred ? '<!-- preferred -->\n' : '') +
+        '- (Machine:: [[工作台]])\n\t- [item:: [['+name+']]] (qty:: 1)\n\t- [energy:: 能量] (qty:: '+energy+')\n\t- [output:: 1]\n';
+    const doc = (reverse,swap) => {
+        const rows = [route('木棒',swap?-20:-10,true),route(duplicate?'木棒':'鐵錠',swap?-10:-20,false)];
+        return item('piston','### 合成配方\n##### Minecraft 原版\n'+(reverse?rows.reverse():rows).join(''))
+            .replace('# 合成/取得','- [capacity:: 儲能] (qty:: 64)\n# 合成/取得');
+    };
+    const base = doc(false,false);
+    const record = f.add('piston','活塞',base,existing?base:null);
+    f.save();
+    return {base,doc,target:path.join(f.root,record.targetPath),
+        scan(text) {
+            fs.writeFileSync(path.join(f.root,batch,record.previewFilename),text);
+            return scanPublication(f.root,f.manifestPath);
+        },
+        approve(s) {
+            const file = path.join(f.root,s.materialReport);
+            fs.writeFileSync(file,fs.readFileSync(file,'utf8').replace('[ ] [METRIC_EDIT_REVIEW]','[x] [METRIC_EDIT_REVIEW]'));
+        },
+        publish:()=>publishBIOBatch(f.root,f.manifestPath,{central:true,write:true})};
+}
+
+test('DOT-V55-N01 capacity placement survives neither unchanged value nor prior approval', t => {
+    const f = metricFixture(t,true);
+    assert.equal(f.scan(f.base).status,'READY');
+    const valid = f.base.replace('64','65');
+    f.approve(f.scan(valid));
+    assert.equal(f.scan(valid).status,'READY');
+    for (const text of [f.base,valid]) {
+        const bad = text.replace(/(- \[capacity::.*)\n# 合成\/取得/,'# 合成/取得\n$1');
+        const s = f.scan(bad);
+        assert.equal(s.status,'BLOCKED');
+        assert.ok(s.diagnostics.some(d=>d.code==='MET_INVALID'));
+        assert.throws(f.publish);
+        assert.equal(fs.readFileSync(f.target,'utf8'),f.base);
+        assert.equal(f.scan(f.base).status,'READY');
+    }
+});
+
+test('DOT-V55-N02 NEW reorder binds approvals and values to routes', t => {
+    const f = metricFixture(t,false);
+    assert.equal(f.scan(f.doc(true,false)).status,'READY');
+    const wrong = f.doc(true,true);
+    const s = f.scan(wrong);
+    assert.equal(s.status,'REVIEW');
+    assert.deepEqual(s.diagnostics.find(d=>d.code==='METRIC_EDIT_REVIEW').changes.map(c=>[c.before,c.after]),[[-10,-20],[-20,-10]]);
+    assert.throws(f.publish);
+    assert.ok(!fs.existsSync(f.target));
+    f.approve(s);
+    assert.equal(f.scan(wrong).status,'READY');
+    assert.equal(f.scan(f.doc(false,true)).status,'REVIEW');
+    assert.equal(f.scan(f.doc(true,false)).status,'READY');
+    f.publish();
+    const reader = require('../../BIO engine/BIO 相關模組/搜尋介面模塊/bio_reader_v4.js');
+    assert.deepEqual(reader.parseBIO(fs.readFileSync(f.target,'utf8')).recipes.map(r=>[r.ingredients[0].name,r.energy.qty]),
+        [['鐵錠',-20],['木棒',-10]]);
+});
+
+test('DOT-V55-N02 existing BIO and ambiguous routes cannot silently change owners', t => {
+    const f = metricFixture(t,true);
+    assert.equal(f.scan(f.base).status,'READY');
+    assert.equal(f.scan(f.doc(true,true)).status,'BLOCKED');
+    assert.throws(f.publish);
+    assert.equal(fs.readFileSync(f.target,'utf8'),f.base);
+    const dup = metricFixture(t,false,true);
+    assert.ok(dup.scan(dup.base).diagnostics.some(d=>d.code==='MET_INVALID'));
+    assert.throws(dup.publish);
 });

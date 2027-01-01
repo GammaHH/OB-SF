@@ -1,0 +1,478 @@
+{
+  "db": {
+    "config": "f6300aed9b21a53644505b860c9f4a4c5bfdd5bc42842f96671397989159bfe6",
+    "machines": {
+      "slimefun:ENHANCED_AUTO_CRAFTER": {
+        "id": "slimefun:ENHANCED_AUTO_CRAFTER",
+        "provider": "Slimefun",
+        "implementation": "io.github.thebusybiscuit.slimefun5.implementation.items.autocrafters.EnhancedAutoCrafter",
+        "enabled": true,
+        "version": "3d284a62778991708f69274e4830c464e4aa8589",
+        "config": "f6300aed9b21a53644505b860c9f4a4c5bfdd5bc42842f96671397989159bfe6",
+        "pointer": "/items/820",
+        "effective": {
+          "getCapacity": 256,
+          "getEnergyConsumption": 16
+        },
+        "settings": {},
+        "capacity": 256,
+        "consumption": 16,
+        "production": null,
+        "speed": null,
+        "domain": "SF_TICK",
+        "intervalMC": null,
+        "model": "SUCCESS_ONLY",
+        "status": "STATIC_PROVEN",
+        "probe": "NOT RUN",
+        "ancestry": [
+          "EnhancedAutoCrafter",
+          "SlimefunAutoCrafter",
+          "AbstractAutoCrafter",
+          "SlimefunItem"
+        ],
+        "evidence": "AbstractAutoCrafter.java:107-117,167-194,454"
+      }
+    },
+    "research": {
+      "byItem": {
+        "slimefun:ENHANCED_AUTO_CRAFTER": [
+          "slimefun:auto_crafting"
+        ],
+        "slimefun:CLOTH": [
+          "slimefun:first_aid"
+        ],
+        "slimefun:ELECTRIC_FURNACE": [
+          "slimefun:electric_furnaces"
+        ]
+      },
+      "groups": {
+        "slimefun:auto_crafting": {
+          "id": "slimefun:auto_crafting",
+          "numericId": 273,
+          "registered": {
+            "value": 30,
+            "unit": "XP_LEVEL",
+            "evidence": {
+              "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/ResearchSetup.java",
+              "line": 287
+            }
+          },
+          "effective": null,
+          "observed": null,
+          "status": "STATIC_PROVEN",
+          "source": {
+            "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/ResearchSetup.java",
+            "line": 287
+          },
+          "items": [
+            "slimefun:CRAFTING_MOTOR",
+            "slimefun:VANILLA_AUTO_CRAFTER",
+            "slimefun:ENHANCED_AUTO_CRAFTER",
+            "slimefun:ARMOR_AUTO_CRAFTER"
+          ]
+        },
+        "slimefun:first_aid": {
+          "id": "slimefun:first_aid",
+          "numericId": 86,
+          "registered": {
+            "value": 2,
+            "unit": "XP_LEVEL",
+            "evidence": {
+              "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/ResearchSetup.java",
+              "line": 115
+            }
+          },
+          "effective": null,
+          "observed": null,
+          "status": "STATIC_PROVEN",
+          "source": {
+            "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/ResearchSetup.java",
+            "line": 115
+          },
+          "items": [
+            "slimefun:CLOTH",
+            "slimefun:RAG",
+            "slimefun:BANDAGE",
+            "slimefun:SPLINT",
+            "slimefun:CAN",
+            "slimefun:VITAMINS",
+            "slimefun:MEDICINE"
+          ]
+        },
+        "slimefun:electric_furnaces": {
+          "id": "slimefun:electric_furnaces",
+          "numericId": 170,
+          "registered": {
+            "value": 15,
+            "unit": "XP_LEVEL",
+            "evidence": {
+              "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/ResearchSetup.java",
+              "line": 182
+            }
+          },
+          "effective": null,
+          "observed": null,
+          "status": "STATIC_PROVEN",
+          "source": {
+            "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/ResearchSetup.java",
+            "line": 182
+          },
+          "items": [
+            "slimefun:ELECTRIC_FURNACE"
+          ]
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "minecraft:enchanted_golden_apple",
+      "recipe": {
+        "recipeId": "recipe-870b4bd1afa5cc8859db610b",
+        "sourceType": "ENHANCED_CRAFTING_TABLE",
+        "section": null,
+        "machineId": "slimefun:ENHANCED_AUTO_CRAFTER",
+        "recipeKind": "machine-inherited",
+        "layout": "unknown",
+        "output": 1,
+        "ingredients": [
+          {
+            "kind": "item",
+            "id": "slimefun:GOLD_24K_BLOCK",
+            "qty": 8,
+            "name": "純金磚 (24克拉)"
+          },
+          {
+            "kind": "item",
+            "id": "minecraft:apple",
+            "qty": 1
+          }
+        ],
+        "slots": [
+          {
+            "kind": "item",
+            "id": "slimefun:GOLD_24K_BLOCK",
+            "qty": 1,
+            "name": null,
+            "constant": "GOLD_24K_BLOCK",
+            "source": {
+              "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+              "line": 511
+            }
+          },
+          {
+            "kind": "item",
+            "id": "slimefun:GOLD_24K_BLOCK",
+            "qty": 1,
+            "name": null,
+            "constant": "GOLD_24K_BLOCK",
+            "source": {
+              "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+              "line": 511
+            }
+          },
+          {
+            "kind": "item",
+            "id": "slimefun:GOLD_24K_BLOCK",
+            "qty": 1,
+            "name": null,
+            "constant": "GOLD_24K_BLOCK",
+            "source": {
+              "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+              "line": 511
+            }
+          },
+          {
+            "kind": "item",
+            "id": "slimefun:GOLD_24K_BLOCK",
+            "qty": 1,
+            "name": null,
+            "constant": "GOLD_24K_BLOCK",
+            "source": {
+              "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+              "line": 511
+            }
+          },
+          {
+            "kind": "item",
+            "id": "minecraft:apple",
+            "qty": 1
+          },
+          {
+            "kind": "item",
+            "id": "slimefun:GOLD_24K_BLOCK",
+            "qty": 1,
+            "name": null,
+            "constant": "GOLD_24K_BLOCK",
+            "source": {
+              "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+              "line": 511
+            }
+          },
+          {
+            "kind": "item",
+            "id": "slimefun:GOLD_24K_BLOCK",
+            "qty": 1,
+            "name": null,
+            "constant": "GOLD_24K_BLOCK",
+            "source": {
+              "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+              "line": 511
+            }
+          },
+          {
+            "kind": "item",
+            "id": "slimefun:GOLD_24K_BLOCK",
+            "qty": 1,
+            "name": null,
+            "constant": "GOLD_24K_BLOCK",
+            "source": {
+              "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+              "line": 511
+            }
+          },
+          {
+            "kind": "item",
+            "id": "slimefun:GOLD_24K_BLOCK",
+            "qty": 1,
+            "name": null,
+            "constant": "GOLD_24K_BLOCK",
+            "source": {
+              "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+              "line": 511
+            }
+          }
+        ],
+        "status": "REVIEW",
+        "warnings": [
+          "設定自動合成機時，需先持有此物品作為樣本。"
+        ],
+        "source": {
+          "repository": "Slimefun5/Slimefun5",
+          "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+          "sourcePrefix": "core/src/main/java",
+          "ref": "v5.3.3",
+          "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java",
+          "line": 1313
+        },
+        "additionalSources": [
+          {
+            "repository": "Slimefun5/Slimefun5",
+            "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+            "sourcePrefix": "core/src/main/java",
+            "ref": "v5.3.3",
+            "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java",
+            "line": 2703
+          },
+          {
+            "repository": "Slimefun5/Slimefun5",
+            "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+            "sourcePrefix": "core/src/main/java",
+            "ref": "v5.3.3",
+            "file": "io/github/thebusybiscuit/slimefun5/implementation/items/autocrafters/EnhancedAutoCrafter.java",
+            "line": 29
+          }
+        ],
+        "machineName": "自動合成機 (進階)"
+      }
+    },
+    {
+      "id": "slimefun:CLOTH",
+      "recipe": {
+        "recipeId": "recipe-251eea513e555dfff898ebb0",
+        "sourceType": "ENHANCED_CRAFTING_TABLE",
+        "section": null,
+        "machineId": "slimefun:ENHANCED_AUTO_CRAFTER",
+        "recipeKind": "machine-inherited",
+        "layout": "unknown",
+        "output": 8,
+        "ingredients": [
+          {
+            "kind": "item",
+            "id": "minecraft:white_wool",
+            "qty": 1
+          }
+        ],
+        "slots": [
+          {
+            "kind": "item",
+            "id": "minecraft:white_wool",
+            "qty": 1
+          }
+        ],
+        "status": "REVIEW",
+        "warnings": [
+          "設定自動合成機時，需先持有此物品作為樣本。"
+        ],
+        "source": {
+          "repository": "Slimefun5/Slimefun5",
+          "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+          "sourcePrefix": "core/src/main/java",
+          "ref": "v5.3.3",
+          "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java",
+          "line": 1032
+        },
+        "additionalSources": [
+          {
+            "repository": "Slimefun5/Slimefun5",
+            "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+            "sourcePrefix": "core/src/main/java",
+            "ref": "v5.3.3",
+            "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java",
+            "line": 2703
+          },
+          {
+            "repository": "Slimefun5/Slimefun5",
+            "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+            "sourcePrefix": "core/src/main/java",
+            "ref": "v5.3.3",
+            "file": "io/github/thebusybiscuit/slimefun5/implementation/items/autocrafters/EnhancedAutoCrafter.java",
+            "line": 29
+          }
+        ],
+        "machineName": "自動合成機 (進階)"
+      }
+    },
+    {
+      "id": "slimefun:ELECTRIC_FURNACE",
+      "recipe": {
+        "recipeId": "recipe-d1c77a1749ad10d5d086290a",
+        "sourceType": "ENHANCED_CRAFTING_TABLE",
+        "section": null,
+        "machineId": "slimefun:ENHANCED_AUTO_CRAFTER",
+        "recipeKind": "machine-inherited",
+        "layout": "unknown",
+        "output": 1,
+        "ingredients": [
+          {
+            "kind": "item",
+            "id": "minecraft:furnace",
+            "qty": 1
+          },
+          {
+            "kind": "item",
+            "id": "slimefun:GILDED_IRON",
+            "qty": 4,
+            "name": "鍍金鐵錠"
+          },
+          {
+            "kind": "item",
+            "id": "slimefun:HEATING_COIL",
+            "qty": 1,
+            "name": "加熱線圈"
+          },
+          {
+            "kind": "item",
+            "id": "slimefun:ELECTRIC_MOTOR",
+            "qty": 1,
+            "name": "電動馬達"
+          }
+        ],
+        "slots": [
+          {
+            "kind": "item",
+            "id": "minecraft:furnace",
+            "qty": 1
+          },
+          {
+            "kind": "item",
+            "id": "slimefun:GILDED_IRON",
+            "qty": 1,
+            "name": null,
+            "constant": "GILDED_IRON",
+            "source": {
+              "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+              "line": 477
+            }
+          },
+          {
+            "kind": "item",
+            "id": "slimefun:HEATING_COIL",
+            "qty": 1,
+            "name": null,
+            "constant": "HEATING_COIL",
+            "source": {
+              "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+              "line": 391
+            }
+          },
+          {
+            "kind": "item",
+            "id": "slimefun:GILDED_IRON",
+            "qty": 1,
+            "name": null,
+            "constant": "GILDED_IRON",
+            "source": {
+              "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+              "line": 477
+            }
+          },
+          {
+            "kind": "item",
+            "id": "slimefun:GILDED_IRON",
+            "qty": 1,
+            "name": null,
+            "constant": "GILDED_IRON",
+            "source": {
+              "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+              "line": 477
+            }
+          },
+          {
+            "kind": "item",
+            "id": "slimefun:ELECTRIC_MOTOR",
+            "qty": 1,
+            "name": null,
+            "constant": "ELECTRIC_MOTOR",
+            "source": {
+              "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+              "line": 393
+            }
+          },
+          {
+            "kind": "item",
+            "id": "slimefun:GILDED_IRON",
+            "qty": 1,
+            "name": null,
+            "constant": "GILDED_IRON",
+            "source": {
+              "file": "io/github/thebusybiscuit/slimefun5/implementation/SlimefunItems.java",
+              "line": 477
+            }
+          }
+        ],
+        "status": "REVIEW",
+        "warnings": [
+          "設定自動合成機時，需先持有此物品作為樣本。"
+        ],
+        "source": {
+          "repository": "Slimefun5/Slimefun5",
+          "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+          "sourcePrefix": "core/src/main/java",
+          "ref": "v5.3.3",
+          "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java",
+          "line": 1622
+        },
+        "additionalSources": [
+          {
+            "repository": "Slimefun5/Slimefun5",
+            "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+            "sourcePrefix": "core/src/main/java",
+            "ref": "v5.3.3",
+            "file": "io/github/thebusybiscuit/slimefun5/implementation/setup/SlimefunItemSetup.java",
+            "line": 2703
+          },
+          {
+            "repository": "Slimefun5/Slimefun5",
+            "commit": "3d284a62778991708f69274e4830c464e4aa8589",
+            "sourcePrefix": "core/src/main/java",
+            "ref": "v5.3.3",
+            "file": "io/github/thebusybiscuit/slimefun5/implementation/items/autocrafters/EnhancedAutoCrafter.java",
+            "line": 29
+          }
+        ],
+        "machineName": "自動合成機 (進階)"
+      }
+    }
+  ]
+}

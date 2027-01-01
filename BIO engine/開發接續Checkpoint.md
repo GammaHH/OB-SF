@@ -1,5 +1,16 @@
 # P4 v2 自主週期 Checkpoint — 2026-12-04
 
+## V5.5 整合前最終裁定（2027-01-01）
+
+- 依 HH 轉達，dot 對 PR #50 的 ccfc108ceffee5b57abf9a0cb4386b85e2f14ff6 裁定 ACCEPT WITH CONDITIONS。N01 儲能位置、N02 配方身分、F01 退役路線均 CLOSED。沿用 HH V-02 PASS。下方各階段待審狀態為當時紀錄。
+- MET 隔離報表採用及正式發布維持 HOLD。無 binding 的舊值仍按索引顯示，重排後不能據此認定配方歸屬或核准。正式寫入仍未放行，Dune 另案，MASS DEC 未啟動。
+- 已納入 [PR #51](https://github.com/GammaHH/OB-SF/pull/51) 的 main 0c267f965a8a0fefc3c8a977a61490a489b7d6c0，僅本交接文件衝突。整合候選及 CI 見 [PR #50](https://github.com/GammaHH/OB-SF/pull/50)，合併由 HH 決定。
+
+## V5.5 合併前交接（2027-01-01）
+
+- [PR #50](https://github.com/GammaHH/OB-SF/pull/50) 已凍結 BIO 搜尋、Preview MET 與 SCAN。HH 通過 V-02 真人功能驗收，MET_INVALID 勾選框例外經定向回歸與 Claude 兩輪靜態複審關閉。功能版 aac0b4a 的三項 CI 通過。
+- [詳細 CHECKPOINT](SF5-MET/CHECKPOINT.md) 記錄驗收範圍和限制，文件版 SHA 與 CI 以 PR 證據索引為準。待 Duet 獨立驗收與 HH 放行，正式寫入及發布 HOLD。Dune 另案。下一階段為 MASS DEC，尚未啟動。
+
 ## P6-T 翻譯審查（2027-01-01）
 
 - R5 已保全。R6 僅處理 N-16、N-17，待人工轉交複審，未正式遷移或發布。詳見 [Translation Checkpoint](P6-T%20Translation%20Checkpoint.md)。

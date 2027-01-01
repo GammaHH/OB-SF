@@ -31,7 +31,7 @@ function expectedOutput(recipe) {
 
 function byproductText(recipe) {
     return recipe.byproducts?.length
-        ? " ｜ 附帶產出：" + recipe.byproducts.map(item =>
+        ? " ｜ 每批附帶產出：" + recipe.byproducts.map(item =>
             (item.label || item.name) + " ×" + formatNumber(item.qty)).join("、")
         : "";
 }

@@ -1,16 +1,16 @@
 ---
 created: 2026-11-12
-updated: 2026-11-20 23:09:13
+updated: 2026-12-30 23:38:02
 ---
 - 終界
-# BIO 搜尋介面 V4
+# BIO 搜尋介面 V5.5
 
 選擇目標後，可在遞歸樹切換取得路線與 Tag／擇一材料。外部取得會顯示 BIO 的來源說明。
 修改 BIO 並儲存後，按 RELOAD 可直接重讀檔案、更新搜尋清單並重算目前目標。
 
 ```dataviewjs
 // ============================================================
-// Slimefun / Minecraft BIO 遞歸搜索引擎 - V4
+// Slimefun / Minecraft BIO 遞歸搜索引擎 - V5.5
 //
 // 功能：
 // 1. 搜尋 BIO：檔名 / id / aliases
@@ -1603,15 +1603,39 @@ function resolveBio(
 // ============================================================
 
 let refsCache=null;
-async function readCanonicalRefs(page, adapter) {
+async function readCanonicalRefs(page, adapter, evidence) {
     const manifest=page.preview_manifest, path=page.file.path, target=page.publish_target;
     if(manifest && page.preview_source==="plugin"){
         if(typeof manifest!=="string" || !/^@自動化BIO Preview\/batch\/normalized-[A-Za-z0-9_-]+\/BIO Publication\.json$/.test(manifest) ||
             !path.startsWith("@自動化BIO Preview/plugin/") || typeof target!=="string")return [];
-        const batch=JSON.parse(await adapter.read(manifest));
-        if(batch.kind!=="obsf-bio-publication" || batch.batchDirectory+"/BIO Publication.json"!==manifest ||
+        let batch;
+        try {
+            batch=JSON.parse(await adapter.read(manifest));
+        } catch (error) {
+            if (!evidence.isolated) throw error;
+            return [];
+        }
+        if(batch?.kind!=="obsf-bio-publication" || batch.batchDirectory+"/BIO Publication.json"!==manifest ||
            batch.normalizedSourceSHA256!==page.preview_registry_sha256) return [];
-        return batch.normalizedRecipeRefs?.[target] ?? [];
+        const refs=batch.normalizedRecipeRefs?.[target] ?? [];
+        if (batch.metReview !== undefined || batch.metEvidence !== undefined || evidence.isolated) {
+            evidence.isolated = true;
+            const records = batch.metReview;
+            if (batch.schemaVersion !== 1 || !Array.isArray(batch.entries) || batch.entries.length ||
+                !Array.isArray(records) || !Array.isArray(batch.metEvidence) ||
+                records.length !== batch.metEvidence.length) return [];
+            const normalized = name => name.replaceAll('\\','/').normalize('NFC').toLowerCase();
+            if (records.some(row => typeof row?.path !== 'string' || typeof row.target !== 'string')) return [];
+            const matches = records.filter(row => normalized(row.path) === normalized(path) ||
+                normalized(row.target) === normalized(target));
+            const record = matches[0];
+            if (matches.length !== 1 || record.path !== path || record.target !== target ||
+                record.publication?.itemId !== bioReaderV4.pageIdentity(page) ||
+                !Array.isArray(record.metBindings) || JSON.stringify(record.sourceRecipeRefs) !== JSON.stringify(refs)) return [];
+            evidence.metBindings = record.metBindings;
+            evidence.metEvidence = batch.metEvidence[records.indexOf(record)];
+        }
+        return refs;
     }
     if(page.sourceRecipeRefs!==undefined)return page.sourceRecipeRefs;
     const dir="開發資料/review/bio-publications";
@@ -1708,7 +1732,15 @@ async function parseBio(page) {
         parseCache.set(page.file.path, blocked);
         return blocked;
     }
-    const refs=await readCanonicalRefs(page,app.vault.adapter); const parsed = bioReaderV4.parseBIO(text,{...page,sourceRecipeRefs:refs});
+    const evidence = { isolated: page.file.path.endsWith('-隔離審查.preview.md') ||
+        String(page.preview_evidence).endsWith('-隔離審查.json') || page.preview_met !== undefined };
+    const refs = await readCanonicalRefs(page,app.vault.adapter,evidence);
+    const parsed = bioReaderV4.parseBIO(text,{...page,...evidence,sourceRecipeRefs:refs},{isolatedPreview:evidence.isolated});
+    if (evidence.isolated) {
+        parsed.isolated = true;
+        if (!evidence.metBindings || !evidence.metEvidence)
+            parsed.diagnostics.push({code:'MET_INVALID',message:'隔離預覽與審查清單不符，請核對來源並重掃。'});
+    }
     parsed.recipes=parsed.recipes.map(route=>bioReaderV4.canonicalView(route,canonicalCatalog,bioReaderV4.pageIdentity(page)));
     parsed.recipes=bioReaderV4.analysisRoutes(parsed.recipes,canonicalCatalog);
     for(const route of parsed.recipes)if(route.identityError)parsed.diagnostics.push({code:route.identityError,message:"身分或連結待確認 "+(route.sourceRecipeId||"")});
@@ -1946,7 +1978,7 @@ async function runReportExport(button, tree = currentTree) {
         app.plugins?.plugins?.["templater-obsidian"];
     const engine = plugin?.templater;
     const template = app.vault.getAbstractFileByPath("模板放置處/V4-輸出製作報告.md");
-    const target = app.vault.getAbstractFileByPath("黏液科技DB 搜尋介面V4.md");
+    const target = app.vault.getAbstractFileByPath("黏液科技DB 搜尋介面V5.5.md");
     if (!engine?.create_running_config || !engine?.read_and_parse_template || !template || !target) {
         new Notice("請啟用 Templater，確認輸出模板存在，腳本資料夾設為 BIO engine。");
         return;
@@ -1986,6 +2018,7 @@ async function expandBio(page, requiredQty, index, stack = [], expectedDemand = 
     const selected = chooseRecipe(page, parsed, index, stack);
     const allowed = getAllowedRecipes(parsed);
     const node = treeNode(page, requiredQty, {
+        metricDisplay: metricDisplay(parsed, selected),
         output: selected?.output || parsed.defaultOutput,
         ...(expectedDemand ? { expectedDemand: true } : {}),
         ...(bioReportsV4.isProbabilistic(selected?.chance) ? { chance: selected.chance } : {}),
@@ -2176,6 +2209,35 @@ function renderRecipeControls(node, parent) {
     }
 }
 
+function metricDisplay(parsed, selected) {
+    const values = [];
+    const blocked = parsed.diagnostics.some(d => ['INVALID_BIO_METRIC','INVALID_SOURCE_RECIPE_REFS','MET_INVALID'].includes(d.code));
+    if (parsed.isolated) values.push("V-02 HOLD · 隔離預覽目前值，核對狀態見材料審核");
+    if (blocked) values.push("欄位或來源待核對");
+    else {
+        for (const key of ["tick", "energy", "capacity"]) {
+            const field = bioReaderV4.bioFields[key];
+            const raw = field.scope === "device" ? parsed[key] : selected?.[key];
+            if (!raw || (field.scope === "recipe" && selected.identityError)) continue;
+            const label = field.scope === "device" ? "本頁設備儲能" : field.label;
+            const problem = bioReaderV4.metricProblem(raw);
+            if (parsed.isolated && problem)
+                values.push(label + "待處理（" + (problem === "ZERO" ? "零值" : problem) + "）");
+            else if (bioReaderV4.cleanMetric(raw)) values.push(label + " " + raw.qty + " " + field.unit);
+        }
+    }
+    return { values, warning: blocked || parsed.isolated };
+}
+
+function renderMetrics(node, parent) {
+    if (!node.metricDisplay?.values.length) return;
+    const line = document.createElement("div");
+    line.style.cssText = "margin:3px 0 5px 22px;font-size:0.9em;line-height:1.6;overflow-wrap:anywhere";
+    line.style.color = node.metricDisplay.warning ? "var(--text-warning)" : "var(--text-muted)";
+    line.textContent = node.metricDisplay.values.join(" ｜ ");
+    parent.appendChild(line);
+}
+
 function renderTreeNode(
     node,
     parent,
@@ -2299,6 +2361,7 @@ function renderTreeNode(
             warning.style.color = "#e69532";
             row.appendChild(warning);
         }
+        renderMetrics(node, row);
         renderRecipeControls(node, row);
 
         parent.appendChild(
@@ -2388,6 +2451,7 @@ function renderTreeNode(
     summary.appendChild(
         info
     );
+    renderMetrics(node, summary);
 
 
     details.appendChild(

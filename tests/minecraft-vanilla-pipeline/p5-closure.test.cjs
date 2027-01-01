@@ -1166,7 +1166,7 @@ test('a BIO whose type and ID belong to different namespaces is no material, mac
 });
 
 test('V4 rebuilds its live BIO links from the frozen identity table on every reload', () => {
-    const text = fs.readFileSync(path.resolve(__dirname, '../../黏液科技DB 搜尋介面V4.md'), 'utf8').replace(/\r\n/g, '\n');
+    const text = fs.readFileSync(path.resolve(__dirname, '../../黏液科技DB 搜尋介面V5.5.md'), 'utf8').replace(/\r\n/g, '\n');
     const part = (from, to) => { const at = text.indexOf(from); assert.ok(at > 0); return text.slice(at, text.indexOf(to, at)); };
     const load = part('let bioPages =', '// ==='), reload = part('bioPages = catalog.pages', 'uniqueFolders =');
     const plate = name => ({ type: 'sf-item', id: 'PLATE', file: { path: 'SF-Test/' + name + '.md' } });
@@ -1552,6 +1552,11 @@ for (const ambiguous of [false, true]) test('GPA3 retained short output ' + (amb
         f.decisions(decide(latest));
         const update = f.generate(latest, 'recheck');
         assert.equal(f.accept(update).status, 'READY');
+        const previousGold = f.read(paths.gold);
+        fs.unlinkSync(path.join(f.root, paths.gold));
+        rejectExistingBonus(f, update, bonusMismatch);
+        f.write(paths.gold, previousGold);
+        assert.equal(f.accept(update).status, 'READY');
         f.write(paths.gold, ingot('stone'));
         f.write('SF-Test/同名.md', page('sf-item', 'id: ' + short));
         rejectExistingBonus(f, update, bonusMismatch);
@@ -1594,4 +1599,33 @@ for (const replace of [false, true]) test('GPA3 provider-local recipe identity '
         f.publish(draft);
         check(publishedRoutes(f));
     }
+});
+
+test('DOT-V55-N02 retiring a route reviews only its own energy removal', t => {
+    const f = fixture(t);
+    f.publish(f.generate(normalizedSource(source(recipe('recipe-a', 4), recipe('recipe-b', 2))), 'first'));
+    const formal = f.read(TARGET).replace(/^([^\n]*\(qty:: ([42])\)\n)(?=[^\n]*output)/gm,
+        (_, line, qty) => line + '\t- [energy:: 能量] (qty:: -' + qty + '0)\n');
+    assert.deepEqual(routesIn(formal).map(r=>r.energy?.qty),[-40,-20]);
+    f.write(TARGET, formal);
+    const batch = f.generate(normalizedSource(source(recipe('recipe-a', 4), recipe('recipe-c', 1))), 'retire');
+    untag(f, batch);
+    const draft = f.read(batch.previews[0]);
+    f.write(batch.previews[0], draft.replace(/- \*\*生產設備\*\*[^\n]*\n[^\n]*\(qty:: 2\)\n[^\n]*energy[^\n]*\n[^\n]*output[^\n]*\n/, ''));
+    const pending = scanPublication(f.root, batch.manifest);
+    assert.equal(pending.status,'BLOCKED');
+    const missing = pending.diagnostics.find(d=>d.code==='PREVIEW_CONTENT_MISSING');
+    assert.ok(missing.approvalKey);
+    f.write(pending.materialReport, f.read(pending.materialReport).split('\n').map(line=>
+        line.includes(missing.approvalKey) ? line.replace('[ ]','[x]') : line).join('\n'));
+    assert.equal(scanPublication(f.root,batch.manifest).status,'REVIEW');
+    assert.ok(codes(pending).includes('EXISTING_ROUTE_RETIRED'));
+    const edit = pending.diagnostics.find(d=>d.code==='METRIC_EDIT_REVIEW');
+    assert.deepEqual(edit.changes.map(c=>[c.before,c.after]),[[-20,'省略']]);
+    assert.throws(()=>publishBIOBatch(f.root,batch.manifest,{central:true,write:true}));
+    assert.equal(f.read(TARGET),formal);
+    f.write(pending.materialReport, f.read(pending.materialReport).replace(/^- \[ \](.*obsf:accept-preview .*)$/gm, '- [x]$1'));
+    assert.equal(scanPublication(f.root,batch.manifest).status,'READY');
+    publishBIOBatch(f.root,batch.manifest,{central:true,write:true});
+    assert.deepEqual(routesIn(f.read(TARGET)).map(r=>[r.ingredients[0].qty,r.energy?.qty]),[[4,-40],[1,undefined]]);
 });
