@@ -6,6 +6,8 @@ SF5 翻譯工具的工作目錄由本機設定，操作見 [[SF5-翻譯計畫/Sl
 
 # BIO 指令速查
 
+選方及草稿切換先讀 [[BIO engine/DATA-GOV-01]]。
+
 在 Vault 根目錄開啟 PowerShell。把「參數」換成下方整段指令參數，路徑換成你這批的檔案。
 
 ```powershell
@@ -13,10 +15,10 @@ node 'BIO engine/scripts/ob-cli.cjs' <參數>
 ```
 
 - `scan-publication --manifest="<批次的 BIO Publication.json 路徑>"`（**掃描已產生的 Preview**，檢查配方、材料、Preferred、人工修改與發布阻擋，更新材料審核表。改稿或勾選後用同一條指令重掃。）
-- `review scan --normalized="<來源 JSON 路徑>"`（建立或更新選方佇列，保留未完成的審核項目，或開啟下一個待審物品。）
-- `review recalculate --normalized="<來源 JSON 路徑>"`（重新檢查目前的選方草稿與相依項目，更新審核決策。）
-- `review next --normalized="<來源 JSON 路徑>"`（目前物品審核完成後，切到下一個待審物品。）
-- `preview --normalized="<來源 JSON 路徑>"`（預演一般 BIO 草稿。加 `--write` 才會產生 Preview 檔案與批次清單。）
+- `review scan --normalized="參考資料/OB-SF Normalized/approved/p5-1213.json"`（建立或更新選方佇列，保留未完成的審核項目，或開啟下一個待審物品。）
+- `review recalculate --normalized="參考資料/OB-SF Normalized/approved/p5-1213.json"`（重新檢查目前的選方草稿與相依項目，更新審核決策。）
+- `review next --normalized="參考資料/OB-SF Normalized/approved/p5-1213.json"`（目前物品審核完成後，切到下一個待審物品。）
+- `preview --normalized="參考資料/OB-SF Normalized/approved/p5-1213.json"`（預演一般 BIO 草稿。加 `--write` 才會產生 Preview 檔案與批次清單。）
 - `audit-preferred --scope=preview`（檢查 Preview 的預設路線並產生報告。）
 - `publish --manifest="<批次的 BIO Publication.json 路徑>"`（預演普通批次的正式寫入。僅限已授權的發布流程，BIO-UAT1 不執行。）
 - `archive-publication --manifest="<批次的 BIO Publication.json 路徑>"`（預演封存已完成發布的批次。BIO-UAT1 不執行。）

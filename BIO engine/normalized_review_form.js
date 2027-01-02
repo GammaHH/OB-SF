@@ -3,7 +3,10 @@ const recipeLine = /^- \[([ xX])\] (.+) <!-- obsf:normalized-recipe ([A-Za-z0-9_
 const scopeLevelToken = / <!-- obsf:evidence-scope-level (registration-only|unrecognized) -->$/;
 const externalLine = /^- \[([ xX])\] .*<!-- obsf:normalized-external -->[ \t]*$/;
 const externalRoute = ':external';
-const activeReviewPath = 'BIO-相關介面/BIO Recipe Review.md';
+function reviewPath(app) {
+    const draft='BIO-相關介面/BIO Recipe Draft.md';
+    return app.vault.getFileByPath?.(draft)?.path===draft ? draft : 'BIO-相關介面/BIO Recipe Review.md';
+}
 const stageLabels = { early: '前期預設', mid: '中期預設', late: '後期預設' };
 const stageField = /^- (前期預設|中期預設|後期預設)：(.*)$/;
 const priorStageField = /^- 既有(前期預設|中期預設|後期預設)：(\S+)[ \t]*$/;
@@ -202,7 +205,7 @@ async function runReviewCLI(app, loadNode, opened, advance, report) {
     }
     if (!await run('recalculate') || !advance) return false;
     verifyState(await readState());
-    const note = await fs.readFile(path.join(vault, activeReviewPath), 'utf8');
+    const note = await fs.readFile(path.join(vault, reviewPath(app)), 'utf8');
     if (readDraft(note).block !== opened.block) throw new Error('儲存後的草稿已有新編輯，已停止切換');
     if (!await run('next')) return false;
     return (await readState()).current !== state.current;
@@ -256,7 +259,7 @@ async function candidateContext(app,dv,parent,storage=globalThis.localStorage) {
     if(!vaultKey || !storage)throw Error('MISSING_SCOPE');
     function presence(id) {
         const matches=dv.pages().array().filter(p=>!p.preview_manifest &&
-            !p.file.path.startsWith('@自動化BIO Preview/') && !/(?:^|\/)preview\//i.test(p.file.path) &&
+            !p.file.path.startsWith('開發資料/') && !p.file.path.startsWith('@自動化BIO Preview/') && !/(?:^|\/)preview\//i.test(p.file.path) &&
             reader.pageIdentity(p)===id);
         return matches.length>1?'CONFLICT':matches.length?'PRESENT':'MISSING';
     }
@@ -453,7 +456,7 @@ async function confirmReopen(app, request, loadNode, execute=runDecisionReopen) 
         const saved=(row.adapter==='normalized'?registry.normalizedTargets:registry.targets)?.[row.target];
         if(!saved || JSON.stringify(saved)!==request.snapshot || pendingReview.get(vault)!==request)
             throw Error('決策版本過期，請返回決策總覽重新核對');
-        const draft=await vault.adapter.read(activeReviewPath);
+        const draft=await vault.adapter.read(reviewPath(app));
         if(draft!==request.draft || pendingReview.get(vault)!==request)
             throw Error('審核草稿已變更，請重新核對');
         pendingReview.delete(vault);
@@ -469,7 +472,7 @@ async function confirmReopen(app, request, loadNode, execute=runDecisionReopen) 
 
 function showMinecraftReturn(app,request,loadNode) {
     const view=app.workspace.activeLeaf?.view;
-    if(view?.file?.path!==activeReviewPath || pendingReview.get(app.vault)!==request)
+    if(view?.file?.path!==reviewPath(app) || pendingReview.get(app.vault)!==request)
         throw Error('未切換到指定審核頁或要求已過期');
     const doc=view.containerEl.ownerDocument;
     const dialog=doc.createElement('dialog');
@@ -514,8 +517,8 @@ async function renderReviewForm(app, dv, providerId, loadNode = globalThis.requi
     if (existingPanel) panel.replaceChildren();
     const message = panel.createEl('pre', { attr: { role: 'status', style: 'white-space: pre-wrap' } });
     try {
-        const path = dv.current()?.file?.path ?? activeReviewPath;
-        if(path===activeReviewPath && showReturn(app,panel,loadNode))return;
+        const path = dv.current()?.file?.path ?? reviewPath(app);
+        if(path===reviewPath(app) && showReturn(app,panel,loadNode))return;
         const file = app.vault.getAbstractFileByPath(path);
         if (!file) throw new Error('找不到審核筆記：' + path);
         if (typeof app.vault.process !== 'function') throw new Error('此介面需要 Obsidian 的 Vault.process');
@@ -624,7 +627,7 @@ async function renderReviewForm(app, dv, providerId, loadNode = globalThis.requi
             routeHint.textContent = pendingRoute ? routeMissing : '';
             message.textContent = session.message;
             button.disabled = session.busy || pendingRoute;
-            recalculate.disabled = next.disabled = button.disabled || !loadNode || path !== activeReviewPath;
+            recalculate.disabled = next.disabled = button.disabled || !loadNode || path !== reviewPath(app);
         };
         session.refresh = () => renderReviewForm(app, dv, providerId, loadNode, panel);
         session.update();
