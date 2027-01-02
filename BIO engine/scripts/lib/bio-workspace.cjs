@@ -10,7 +10,14 @@ const legacy = Object.freeze({
     queue: 'Minecraft Review Queue.md', decisions: 'Minecraft Review Decisions.json',
     decisionSummary: 'Minecraft Review Decisions.md', collections: 'Minecraft Tag BIO Mapping Draft.md'
 });
+function governed(root) {
+    const entry = path.join(root,names.recipeReview);
+    return fs.existsSync(path.join(root,'參考資料/OB-SF Normalized/approved')) ||
+        (fs.existsSync(entry) && fs.readFileSync(entry,'utf8').includes('obsf:approved-review'));
+}
 function workspaceName(root, key) {
+    if ((key==='recipeReview'||key==='baseReview') && governed(root))
+        return names[key].replace(' Review.md',' Draft.md');
     if (!names[key]) throw new Error('未知 BIO workspace key：' + key);
     if (fs.existsSync(path.join(root, path.posix.dirname(names[key])))) return names[key];
     const previous = path.posix.basename(names[key]);
@@ -33,4 +40,4 @@ function collectionTexts(root) {
     return { tags: read(legacy.collections), groups: read('Minecraft BIO Group Mapping Draft.md'),
         files: [legacy.collections, 'Minecraft BIO Group Mapping Draft.md'] };
 }
-module.exports = { names, legacy, workspaceName, resolveLegacyDefault, collectionTexts };
+module.exports = { governed, names, legacy, workspaceName, resolveLegacyDefault, collectionTexts };

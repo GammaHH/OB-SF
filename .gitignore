@@ -9,7 +9,11 @@
 /BIO Review Decisions.json.tmp
 /參考資料/Slimefun4-source/
 /參考資料/Slimefun5-source/
-/參考資料/OB-SF Normalized/
+/參考資料/OB-SF Normalized/*
+!/參考資料/OB-SF Normalized/approved/
+/參考資料/OB-SF Normalized/approved/*
+!/參考資料/OB-SF Normalized/approved/p5-1213.json
+!/參考資料/OB-SF Normalized/approved/providers.json
 /MC-自動化BIO/
 /BIO-輸出報告/
 /@自動化BIO Preview/
@@ -21,3 +25,5 @@ __pycache__/
 /BIO-相關介面/BIO Review Queue.md
 /BIO-相關介面/BIO Review Decisions.json.previous
 /BIO-相關介面/BIO Review Decisions.json.tmp
+/BIO-相關介面/BIO Recipe Draft.md
+/BIO-相關介面/BIO Base Material Draft.md

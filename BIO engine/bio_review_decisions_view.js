@@ -89,7 +89,9 @@ function loadAssessment(app,registry,loadNode){
         }
         return sources.get(relative);
     };
+    const pinned=lib('bio-workspace').governed(root) ? lib('approved-source').approvedSource(root) : null;
     const sourceFor=id=>{
+        if(pinned)return pinned;
         const relative=registry.normalizedTargets[id]?.sourcePath;
         return relative ? get(relative) : null;
     };
@@ -108,13 +110,16 @@ async function navigateReview(app,registryPath,registry,row,page=recipePage,load
     const saved=registry[key]?.[row.target];
     const current=JSON.parse(await vault.adapter.read(registryPath))[key]?.[row.target];
     if(!saved || JSON.stringify(saved)!==JSON.stringify(current))throw Error('決策版本過期，請重新開啟總覽');
-    const draft=await vault.adapter.read(recipePage);
+    const local=recipePage.replace(' Review.md',' Draft.md');
+    const active=vault.getAbstractFileByPath?.(local)?.path===local ? local : recipePage;
+    const draft=await vault.adapter.read(active);
     const minecraft=/^(?:\uFEFF)?---\r?\n(?:(?!^---\r?$)[^\n]*\n)*?type:\s*minecraft-recipe-review\s*$/m.test(draft);
     if(!minecraft && !draft.includes('renderReviewForm('))throw Error('審核頁格式無法辨識，請核對目前草稿');
-    const request={registryPath,row,page,snapshot:JSON.stringify(saved),draft};
+    const destination=active===local ? page.replace(' Review.md',' Draft.md') : page;
+    const request={registryPath,row,page:destination,snapshot:JSON.stringify(saved),draft};
     pendingReview.set(vault,request);
     try {
-        await app.workspace.openLinkText(recipePage,'',true);
+        await app.workspace.openLinkText(active,'',true);
         if(minecraft){
             const helper={exports:{}};
             new Function('module',await vault.adapter.read('BIO engine/normalized_review_form.js'))(helper);
@@ -143,7 +148,7 @@ async function renderDecisionSummary(app, dv, registryPath, loadNode = globalThi
         }
         panel.createEl('p', { text: '已儲存的 Minecraft 目標 ' + Object.keys(registry.targets || {}).length +
             ' ｜ Normalized 決策 ' + Object.keys(registry.normalizedTargets || {}).length });
-        const draft = app.vault.getAbstractFileByPath(recipePage);
+        const draft = app.vault.getAbstractFileByPath('BIO-相關介面/BIO Recipe Draft.md') || app.vault.getAbstractFileByPath(recipePage);
         if (draft) {
             const text = await app.vault.read(draft);
             const target = text.match(/^## ([a-z][a-z0-9_.-]*:[A-Za-z0-9_./-]+)\s*$/m)?.[1];
@@ -153,7 +158,7 @@ async function renderDecisionSummary(app, dv, registryPath, loadNode = globalThi
                 row.createEl('a', { text: '開啟配方審核', attr: { href: '#' } }).addEventListener('click', event => {
                     event.preventDefault();
                     pendingReview.delete(app.vault);
-                    return app.workspace.openLinkText(recipePage, '', false);
+                    return app.workspace.openLinkText(draft.path, '', false);
                 });
             }
         }

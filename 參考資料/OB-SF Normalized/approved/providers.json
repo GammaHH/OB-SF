@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "providers": {
+    "slimefun5": {
+      "status": "APPROVED",
+      "version": "P5-1213",
+      "schema": "OB-SF Normalized Recipe V1",
+      "schemaVersion": 1,
+      "sourceCommit": "3d284a62778991708f69274e4830c464e4aa8589",
+      "path": "參考資料/OB-SF Normalized/approved/p5-1213.json",
+      "sha256": "2b677d74c2a0bc6e6b3ec669a52fc00b168360b2a2e47add2a3b46ea7dd28bba",
+      "parent": "sha256:2f65bd5ac55334b8c01442c149eabc80d4ba1a57276719df973ec8f0610170d5",
+      "reviewFingerprint": "sha256:56a22f1514c4941f34b3262402cb2a8ef188f42148e3e121842e21beb547ff26"
+    },
+    "p6": { "status": "HOLD" }
+  }
+}

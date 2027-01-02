@@ -254,24 +254,24 @@ NEXT
 
 ## 5. Normalized JSON Review
 
-適用於 Slimefun Parser 或其他已完成標準化的資料。
+核定 P5 專用。先讀 [[BIO engine/DATA-GOV-01]] 保全決策。第一次執行 review scan --provider=slimefun5，若舊草稿阻擋，先核對並加 --backup-current。舊 @BIO-相關介面 須另行對帳。
 
 **通用格式：**
 
 ```powershell
-node 'BIO engine/scripts/ob-cli.cjs' review <scan|start|next|recalculate|revoke> --normalized="<JSON 相對路徑>"
+node 'BIO engine/scripts/ob-cli.cjs' review <scan|start|next|recalculate|revoke> --normalized="參考資料/OB-SF Normalized/approved/p5-1213.json"
 ```
 
 ### SCAN
 
 ```powershell
-node 'BIO engine/scripts/ob-cli.cjs' review scan --normalized="開發資料/review/parser-runs/<批次資料夾>/<Normalized JSON 檔名>"
+node 'BIO engine/scripts/ob-cli.cjs' review scan --normalized="參考資料/OB-SF Normalized/approved/p5-1213.json"
 ```
 
 ### NEXT
 
 ```powershell
-node 'BIO engine/scripts/ob-cli.cjs' review next --normalized="開發資料/review/parser-runs/<批次資料夾>/<Normalized JSON 檔名>"
+node 'BIO engine/scripts/ob-cli.cjs' review next --normalized="參考資料/OB-SF Normalized/approved/p5-1213.json"
 ```
 
 ### START
@@ -279,24 +279,23 @@ node 'BIO engine/scripts/ob-cli.cjs' review next --normalized="開發資料/revi
 指定一筆目標時可直接 START，先用 `--dry-run` 查看切換結果。
 
 ```powershell
-$Json = '開發資料/review/parser-runs/slimefun-preview-pilot-20261121-190853-110/Normalized Recipes.json'
-node 'BIO engine/scripts/ob-cli.cjs' review start --normalized="$Json" --target=slimefun:CARBON --dry-run
+node 'BIO engine/scripts/ob-cli.cjs' review start --normalized="參考資料/OB-SF Normalized/approved/p5-1213.json" --target=slimefun:CARBON --dry-run
 ```
 
 目前審核含待保存內容、已有手動編輯，或來自另一份來源時，START 會擋下切換。請先在 Obsidian 儲存編輯，再明確用 `--backup-current` 備份現有 Review 文件和狀態。CLI 能檢查已儲存在磁碟的內容。備份位置會顯示在輸出，位於 `開發資料/review/normalized-start-backups/`。重開同一來源和目標會沿用目前審核。
 
 ```powershell
-node 'BIO engine/scripts/ob-cli.cjs' review start --normalized="$Json" --target=slimefun:CARBON --backup-current
+node 'BIO engine/scripts/ob-cli.cjs' review start --normalized="參考資料/OB-SF Normalized/approved/p5-1213.json" --target=slimefun:CARBON --backup-current
 ```
 
 START 保留既有 Decision Registry。針對同一份來源，上一筆已 RECALCULATE 為 READY 且頁面與保存的決策一致時，可直接 START 下一筆。
 
-在 Obsidian 的閱讀模式開啟 `BIO Recipe Review.md`，即可用 DataviewJS 表單填寫中文名稱、正式資料夾並選擇採用路線。請先在 Dataview 設定啟用 JavaScript queries。按「儲存審核草稿」會更新同頁的 Markdown 欄位，再執行 RECALCULATE 寫入決策。配方來源與警告可在表單下方核對。
+在 Obsidian 的閱讀模式開啟 `BIO Recipe Review.md`，從固定入口進入 `BIO Recipe Draft.md`，即可用 DataviewJS 表單填寫中文名稱、正式資料夾並選擇採用路線。請先在 Dataview 設定啟用 JavaScript queries。按「儲存審核草稿」會更新同頁的 Markdown 欄位，再執行 RECALCULATE 寫入決策。配方來源與警告可在表單下方核對。
 
 ### RECALCULATE
 
 ```powershell
-node 'BIO engine/scripts/ob-cli.cjs' review recalculate --normalized="開發資料/review/parser-runs/<批次資料夾>/<Normalized JSON 檔名>"
+node 'BIO engine/scripts/ob-cli.cjs' review recalculate --normalized="參考資料/OB-SF Normalized/approved/p5-1213.json"
 ```
 
 各審核操作應持續指定**同一份 Normalized JSON**。
@@ -337,13 +336,13 @@ Parser 的 `REVIEW` 仍記錄材料、設備或產量的來源不確定性。人
 **格式：**
 
 ```powershell
-node 'BIO engine/scripts/ob-cli.cjs' preview --normalized="<JSON 相對路徑>"
+node 'BIO engine/scripts/ob-cli.cjs' preview --normalized="參考資料/OB-SF Normalized/approved/p5-1213.json"
 ```
 
 **範例：**
 
 ```powershell
-node 'BIO engine/scripts/ob-cli.cjs' preview --normalized="開發資料/review/parser-runs/<批次資料夾>/<Normalized JSON 檔名>"
+node 'BIO engine/scripts/ob-cli.cjs' preview --normalized="參考資料/OB-SF Normalized/approved/p5-1213.json"
 ```
 
 預設處理目前來源中已完成 Review 的目標。
@@ -351,7 +350,7 @@ node 'BIO engine/scripts/ob-cli.cjs' preview --normalized="開發資料/review/p
 ### B. 正式產生 Preview
 
 ```powershell
-node 'BIO engine/scripts/ob-cli.cjs' preview --normalized="開發資料/review/parser-runs/<批次資料夾>/<Normalized JSON 檔名>" --write
+node 'BIO engine/scripts/ob-cli.cjs' preview --normalized="參考資料/OB-SF Normalized/approved/p5-1213.json" --write
 ```
 
 這裡的 `--write` 是**寫入 Preview**，不是發布正式 BIO。
@@ -361,7 +360,7 @@ node 'BIO engine/scripts/ob-cli.cjs' preview --normalized="開發資料/review/p
 例如 Slimefun 的 Tin Can：
 
 ```powershell
-node 'BIO engine/scripts/ob-cli.cjs' preview --normalized="開發資料/review/parser-runs/<批次資料夾>/<Normalized JSON 檔名>" --target=slimefun:CAN --write
+node 'BIO engine/scripts/ob-cli.cjs' preview --normalized="參考資料/OB-SF Normalized/approved/p5-1213.json" --target=slimefun:CAN --write
 ```
 
 適合單筆驗證，避免第一次就生成大量候選。
@@ -375,19 +374,19 @@ node 'BIO engine/scripts/ob-cli.cjs' preview --normalized="開發資料/review/p
 **指令格式：**
 
 ```powershell
-node 'BIO engine/scripts/ob-cli.cjs' preview --normalized="<JSON 相對路徑>" --from-formal --target=<物品ID>
+node 'BIO engine/scripts/ob-cli.cjs' preview --normalized="參考資料/OB-SF Normalized/approved/p5-1213.json" --from-formal --target=<物品ID>
 ```
 
 ### A. 預演
 
 ```powershell
-node 'BIO engine/scripts/ob-cli.cjs' preview --normalized="開發資料/review/parser-runs/<批次資料夾>/<Normalized JSON 檔名>" --from-formal --target=slimefun:CAN
+node 'BIO engine/scripts/ob-cli.cjs' preview --normalized="參考資料/OB-SF Normalized/approved/p5-1213.json" --from-formal --target=slimefun:CAN
 ```
 
 ### B. 產生 Update Preview
 
 ```powershell
-node 'BIO engine/scripts/ob-cli.cjs' preview --normalized="開發資料/review/parser-runs/<批次資料夾>/<Normalized JSON 檔名>" --from-formal --target=slimefun:CAN --write
+node 'BIO engine/scripts/ob-cli.cjs' preview --normalized="參考資料/OB-SF Normalized/approved/p5-1213.json" --from-formal --target=slimefun:CAN --write
 ```
 
 主要行為：

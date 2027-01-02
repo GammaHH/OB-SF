@@ -41,25 +41,15 @@ else if (action === 'publication') {
     const operation = await tp.system.suggester(['SCAN','NEXT','RECALCULATE'],['scan','next','recalculate'],false,'Minecraft source adapter');
     if (!operation) return;
     args.push('review',operation,'--source=minecraft');
+} else if(action !== 'preview') {
+    const operation = await tp.system.suggester(['SCAN','NEXT','RECALCULATE'],['scan','next','recalculate'],false,'核定 P5 選方');
+    if (!operation) return;
+    args.push('review',operation,'--provider=slimefun5');
 } else {
-    const paths = app.vault.getFiles().filter(file => /normalized[ -]recipes\.json$/i.test(file.name))
-        .map(file => file.path).sort((a,b) => b.localeCompare(a));
-    let normalized = await tp.system.suggester([...paths, '輸入 Vault 相對路徑'], [...paths, ''], false, '選擇標準化資料來源');
-    if (normalized == null) return;
-    if (!normalized) {
-        normalized = (await tp.system.prompt('在 Vault 內的標準化 JSON 路徑：'))?.trim().replaceAll('\\', '/');
-        if (!normalized) return;
-    }
-    if (action === 'preview') {
-        const write = await tp.system.suggester(['預演，列出將產生的檔案','寫入 Preview，正式 BIO 不變'],[false,true],false,'產生目前來源中已完成 Review 的目標');
-        if (write == null) return;
-        args.push('preview','--normalized='+normalized);
-        if (write) args.push('--write');
-    } else {
-        const operation = await tp.system.suggester(['SCAN','NEXT','RECALCULATE'],['scan','next','recalculate'],false,'Normalized source adapter');
-        if (!operation) return;
-        args.push('review',operation,'--normalized='+normalized);
-    }
+    const write = await tp.system.suggester(['預演，列出將產生的檔案','寫入 Preview，正式 BIO 不變'],[false,true],false,'產生核定 P5 來源已完成 Review 的目標');
+    if (write == null) return;
+    args.push('preview','--normalized=參考資料/OB-SF Normalized/approved/p5-1213.json');
+    if (write) args.push('--write');
 }
 const helper = { exports: {} };
 new Function('module', await app.vault.adapter.read('BIO engine/BIO 相關模組/搜尋介面模塊/foreground_command.js'))(helper);
