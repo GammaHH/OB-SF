@@ -1,4 +1,4 @@
-**目前狀態見 [CLOSURE.md](CLOSURE.md)。Claude REQUEST_CHANGES。無座標失配仍有假覆蓋，禁止生存驗收。下方為前版紀錄或待放行程序。**
+**現行判定見 [R3.md](R3.md) 與 CHECKPOINT.md。以下保留 R2 歷史與待放行程序。真人 UAT 仍 HOLD。**
 
 # R2 暫停放行
 

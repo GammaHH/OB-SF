@@ -7,15 +7,36 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex')
 const matrixHash = '52b874869e36ee3888f7b5a145ab74520eb0e841d653aba8e79b114268fd3158'
 const rowKey = r => [r.addon,r.kind,r.index].join('/')
 const counts = {infinityexpansion:146,dynatech:123,exoticgarden:264,supreme:510,networks:64}
+const research = JSON.parse(fs.readFileSync(path.join(__dirname,'research-inputs.json')))
+const manifestHash=hash(JSON.stringify(research))
+assert.equal(manifestHash,'b03c16d68741ab66810aa553be25ade2b7c6d435cd1d4e58b428c0f16121f119')
+const tools=Object.fromEntries(['replay.cjs','seal.cjs'].map(name=>[name,hash(fs.readFileSync(path.join(__dirname,name)))]))
+function checkedInput(addon,ext,bytes) {
+  const pin=research.sources[addon]
+  const text=bytes.toString('utf8').replaceAll('\r\n','\n')
+  assert.equal(hash(text),pin.lfSHA256[ext],addon+'.'+ext+' drift')
+  const doc=JSON.parse(text)
+  assert.equal(doc.addon,addon)
+  assert.equal(doc.schema,ext==='expected'?'OB-SF Registration Expectation 1':'OB-SF Addon Forward Candidate 1')
+  assert.equal(ext==='expected'?doc.commit:doc.inputs.sources[0].commit,pin.commit)
+  return doc
+}
 function catalog() {
   const bytes=fs.readFileSync(path.join(__dirname,'../COVERAGE-MATRIX-R3.json'))
   assert.equal(hash(bytes),matrixHash,'unexpected P6-R baseline')
   const {rows,summary}=JSON.parse(bytes)
   assert.equal(rows.length,4069)
-  const unique=new Set(), sources={}, jars={}
+  const unique=new Set(), sources={}, jars={}, provenance={}
   for(const [addon,n] of Object.entries(counts)) {
-    const load=ext=>JSON.parse(fs.readFileSync(path.join(__dirname,'../../Addon Forward',addon+'.'+ext+'.json')))
+    const raw={}
+    const load=ext=>{
+      const bytes=fs.readFileSync(path.join(__dirname,'../../Addon Forward',addon+'.'+ext+'.json'))
+      raw[ext]=hash(bytes)
+      return checkedInput(addon,ext,bytes)
+    }
     const c=load('candidates'), e=load('expected')
+    provenance[addon]={...research.sources[addon],rawSHA256:raw,schemas:[c.schema,e.schema],
+      coreCommit:e.environment.sf5Commit,coreJar:e.environment.jarSha256,addonJar:c.inputs.jar.sha256}
     const items=new Set(c.items.map(x=>x.id))
     assert.equal(items.size,n)
     assert.deepEqual(items,new Set(e.registrations.map(x=>x.id)))
@@ -35,8 +56,9 @@ function catalog() {
   assert.equal(unique.size,4020)
   for(const [kind,n] of Object.entries(summary))
     assert.equal(new Set(rows.filter(r=>r.kind===kind).map(rowKey)).size,n)
-  return {matrixHash,summary,jars,items:new Set(rows.filter(r=>r.kind==='items').map(r=>r.record.id)),
-    recipes:rows.filter(r=>r.kind==='processes').map(r=>({...r.record,key:rowKey(r)}))}
+  const recipes=rows.filter(r=>r.kind==='processes').map(r=>({...r.record,key:rowKey(r)}))
+  return {matrixHash,summary,jars,provenance,recipes,sourceRecipesSHA256:hash(JSON.stringify(recipes)),
+    items:new Set(rows.filter(r=>r.kind==='items').map(r=>r.record.id))}
 }
 function bag(items) {
   const b=new Map()
@@ -159,12 +181,9 @@ function replay(raw,db,binding) {
   }
   assert(['TICK_LIMIT','ROW_LIMIT','BYTE_LIMIT','DISABLE'].includes(end.data.stopReason))
   assert(Number.isSafeInteger(end.data.stopTick)&&end.data.stopTick>=end.tick)
-  const unattributed=[],energy=[],successfulMachines=new Set(),menuChanges=new Map()
-  for(const e of events) if(e.kind==='STATE'&&e.data.scope?.startsWith('menu/')&&e.data.before.slots) {
-    const key=e.data.scope
-    if(!menuChanges.has(key)) menuChanges.set(key,[])
-    menuChanges.get(key).push(e)
-  }
+  const unattributed=[],energy=[],successfulMachines=new Set()
+  const handled=new Map()
+  let lastUnknown,lastLocated
   for(const e of events) if(e.kind==='EVENT') {
     const d=e.data
     const manual=d.manual||/InventoryClick|InventoryDrag|CraftItem|InventoryCreative/.test(d.event)
@@ -172,9 +191,9 @@ function replay(raw,db,binding) {
     if((manual&&(!d.top||d.top.startsWith('menu/')))||d.identity==='UNATTRIBUTED')
       unattributed.push({seq:e.seq,tick:e.tick,status:'UNATTRIBUTED',manual:!!manual,transfer:unresolvedMove,scope:d.top,identity:d.topIdentity,cancelled:d.cancelled})
     if(d.cancelled||d.manual||d.event==='PlayerInteractEvent'||/Network|Transfer|Cargo|Hopper/i.test(d.event)||['InventoryClickEvent','InventoryDragEvent','CraftItemEvent','InventoryCreativeEvent','InventoryMoveItemEvent'].includes(d.event))
-      for(const side of [d.source,d.destination,d.top,d.actor,d.block].filter(Boolean)) {
+      for(const side of [d.source,d.destination,manual?null:d.top,d.actor,d.block].filter(Boolean)) {
         if(!moved.has(side)) moved.set(side,[])
-        moved.get(side).push(e.tick)
+        moved.get(side).push(e)
       }
   }
   const discovery=[], stochasticKeys=new Set(db.recipes.filter(stochastic).map(r=>r.key))
@@ -201,6 +220,16 @@ function replay(raw,db,binding) {
     }
     if(e.kind==='OMITTED'){assert(Number.isSafeInteger(d.count)&&d.count>0);omitted+=d.count;continue}
     if(e.kind==='EVENT') {
+      if((d.manual||/InventoryClick|InventoryDrag|CraftItem|InventoryCreative/.test(d.event))&&d.topIdentity!=='CRAFTING') {
+        const gen=currentGeneration.get(d.top)
+        const located=d.top && !d.top.startsWith('menu/') && d.identity!=='UNATTRIBUTED' &&
+          (!d.topIdentity||d.topIdentity==='INVENTORY_REFERENCE') &&
+          (gen!==undefined||(!d.topIdentity&&/^\d+\/-?\d+\/-?\d+\/-?\d+$/.test(d.top))) && !closed.has(d.top)
+        if(located) {
+          lastLocated=e
+          handled.set(d.top+'#'+gen,e)
+        } else lastUnknown=e
+      }
       if(d.cancelled){cancelled++;continue}
       if(d.actor) {touch(d.item);touch(d.hand);touch(d.cursor)}
       if(/InventoryMoveItemEvent|Transfer|Network|Cargo|Hopper/i.test(d.event)) transfers.push({seq:e.seq,...d})
@@ -217,7 +246,7 @@ function replay(raw,db,binding) {
     const prev=latest.get(key)
     assert.deepEqual(d.before,prev?.after??{},'broken state chain')
     assert(Number.isSafeInteger(d.from)&&d.from<=e.tick&&d.from>=(prev?.tick??0))
-    latest.set(key,{after:d.after,tick:e.tick,seq:e.seq})
+    latest.set(key,{after:d.after,tick:e.tick,seq:e.seq,baseline:prev?.baseline??e.seq})
     const machine=d.after.machine
     if(machine&&known.has(machine)) machines.add(machine)
     if(machine&&!known.has(machine)) unknownOwners.add(machine)
@@ -256,21 +285,21 @@ function replay(raw,db,binding) {
     const movement=moved.get(d.scope)
     const cutoff=Math.max(barrier,localBarrier.get(d.scope)||0)
     const startTick=windows.get(key)?.from??d.from
-    const uncertain=(inputs.length||outputs.length)&&unattributed.some(x=>{
-      if(!x.manual||!x.scope?.startsWith('menu/')||x.tick<d.from||x.tick>e.tick) return false
-      if(x.identity!=='NO_TRACKED_REFERENCE') return true
-      const views=menuChanges.get(x.scope)?.filter(menu=>
-        menu.seq>x.seq&&menu.data.from<=x.tick&&menu.tick>=x.tick&&menu.data.after.slots)
-      if(!views?.length) return true
-      const {isDeepStrictEqual:equal}=require('node:util')
-      return views.some(menu=>equal(menu.data.before.slots,d.before.slots)&&
-        equal(menu.data.after.slots,d.after.slots))
-    })
-    if(uncertain||rollback.has(e.seq)||exchange.has(e.seq)||!!d.before.slots!==!!d.after.slots||prev.seq<cutoff || movement?.some(t=>t>=startTick&&t<=e.tick)) {
-      if(uncertain) op.identity='UNATTRIBUTED'
+    const material=inputs.length||outputs.length
+    const overlaps=x=>x && x.seq>prev.baseline && x.tick>=d.from-1
+    const same=handled.get(key)
+    const manualRisk=material && same && same.seq>prev.baseline && same.tick>=startTick-1
+    const uncertain=material && overlaps(lastUnknown)
+    if(uncertain||manualRisk||material&&overlaps(lastLocated)) {
+      op.identity=uncertain?'UNKNOWN_IDENTITY':manualRisk?'SAME_MACHINE':'DIFFERENT_MACHINE'
+      op.interactionSeq=(uncertain?lastUnknown:manualRisk?same:lastLocated).seq
+      if(uncertain) op.reason='UNATTRIBUTED_MANUAL'
+    }
+    if(uncertain||manualRisk||rollback.has(e.seq)||exchange.has(e.seq)||!!d.before.slots!==!!d.after.slots||prev.seq<cutoff ||
+        movement?.some(x=>x.seq>prev.baseline&&x.seq<e.seq&&x.tick>=startTick)) {
       op.rollbackRisk=rollback.has(e.seq)
       if(op.rollbackRisk&&outputs.length) op.returnStatus='FULL_RETURN'
-      op.transferRisk=!!movement||exchange.has(e.seq)
+      op.transferRisk=!!manualRisk||!!movement||exchange.has(e.seq)
       op.gapRisk=prev.seq<cutoff
       windows.delete(key)
     } else if((machine||d.scope.startsWith('menu/'))&&!changed) {
@@ -329,7 +358,13 @@ function replay(raw,db,binding) {
   }
   const coverage=(s,n)=>({seen:s.size,total:n})
   assert.equal(end.data.gaps,gaps.length)
-  return {session:first.session,source:first.data,rawSHA256:hash(raw),matrixHash,
+  return {schema:'OB-SF Probe Research Report 3',session:first.session,source:first.data,rawSHA256:hash(raw),matrixHash,
+    governance:{status:'RESEARCH_ONLY',registryEligible:false,approved:false,registryParent:null,
+      scope:'BATCH_01_ADDONS_ONLY',includesP5:false,unknownIsDiscovery:false,
+      inputs:db.provenance,base:research.base,manifestHash,tools,
+      sourceRecipesSHA256:db.sourceRecipesSHA256},
+    unknownBehaviorCandidates:findings.filter(f=>f.identity==='UNKNOWN_IDENTITY').map(f=>
+      ({scope:f.scope,seq:f.seq,interactionSeq:f.interactionSeq,status:'AMBIGUOUS'})),
     energy,unattributed,
     missingRecipeHypotheses:{total:discovery.length,corroborated:discovery.filter(d=>d.reason==='OPERATION_CORROBORATED').length,
       unlinked:discovery.filter(d=>d.reason==='UNLINKED_TICKS').length,entries:discovery},
@@ -345,7 +380,10 @@ function replay(raw,db,binding) {
     unobserved:{status:'UNOBSERVED',keys:db.recipes.filter(r=>!candidateKeys.has(r.key)).map(r=>r.key)},
     executionVerified:0,cancelled,transfers,signals,metrics,findings}
 }
-module.exports={catalog,replay,compare,supported}
+function verifyReport(report,raw,binding) {
+  assert.deepEqual(report,JSON.parse(JSON.stringify(replay(raw,catalog(),binding))),'stale research report')
+}
+module.exports={catalog,replay,compare,supported,checkedInput,verifyReport}
 if(require.main===module) {
   const [file,out,profile,sourcePin,pin]=process.argv.slice(2)
   assert(file&&out&&fs.statSync(file).size<=64*1024*1024)

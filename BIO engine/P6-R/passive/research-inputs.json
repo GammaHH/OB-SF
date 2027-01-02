@@ -1,0 +1,42 @@
+{
+  "schema": "OB-SF Probe Research Inputs 1",
+  "status": "RESEARCH_ONLY",
+  "base": "9a9e0624ca442d29b1931d419741e678c9bf2c88",
+  "sources": {
+    "exoticgarden": {
+      "commit": "ff8233cd7f02f56906387c985664fb558d54c5db",
+      "lfSHA256": {
+        "candidates": "85ec4508db5e40acfaee52cf7842970044de9cefcf93d02c4222da0e84574108",
+        "expected": "33e22410d52b40c28010cf24fceb0a0cd7b3cb4451062de67694855e69d48930"
+      }
+    },
+    "supreme": {
+      "commit": "64e8819cc7f5c5e5b47f27d2acf63825427e33bd",
+      "lfSHA256": {
+        "candidates": "db96ee6b674e941198b26ed6c4e63a7380008245f93477205e4d7c3aa2198b5c",
+        "expected": "6dda2195938e6507ecc2de7b5ac85d22c520a81a135ae0ce583f35e5a831e3b8"
+      }
+    },
+    "networks": {
+      "commit": "79d93f9fb4bf9c7c903ecd6fe818affb53d92bcf",
+      "lfSHA256": {
+        "candidates": "93af3e2f2ed113c14ec017ae8062e472b41854436df1b60670ef11141d6ea792",
+        "expected": "d05b6f8517cdd48aff9ebc342a9971eb93d83eec153338d826a749d53ad3753b"
+      }
+    },
+    "infinityexpansion": {
+      "commit": "e20f4d43c61e43e0eba57b8fcfc0cc4df6ff75f6",
+      "lfSHA256": {
+        "candidates": "c63c17516cd344104d24ea8c8013228b7ab0234253d4f740335e575adc7aea97",
+        "expected": "e8f3202e35b64b6c24ccf6a5846a6ba0a84949759f97e79200844f601083b322"
+      }
+    },
+    "dynatech": {
+      "commit": "834e896564b4338145aa50f3315c96302885e50a",
+      "lfSHA256": {
+        "candidates": "a10928665f9d46f5db2eff08cfaf07846869f949a2e592d7e4e7476afe184e1a",
+        "expected": "d5434d5dfb73311852c745a595e48858ddc3b230619423a58ea3e27a55778af3"
+      }
+    }
+  }
+}
