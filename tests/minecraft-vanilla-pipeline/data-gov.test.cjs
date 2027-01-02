@@ -17,7 +17,7 @@ function fixture(t,files=[]) {
         fs.cpSync(path.join(root,f),at(f),{recursive:true});
     function cli(ok,...args){
         const r=spawnSync(process.execPath,[at('BIO engine/scripts/ob-cli.cjs'),'review',...args],{cwd:dir,encoding:'utf8',windowsHide:true});
-        assert.equal(r.status,ok?0:1,r.stdout+r.stderr);
+        assert.equal(r.status,typeof ok==='number'?ok:ok?0:1,r.stdout+r.stderr);
         return r.stdout+r.stderr;
     }
     return {dir,at,read,put,cli};
@@ -53,6 +53,9 @@ test('Isolated review preserves the entry, backs up legacy state, saves and adva
     const fixed=read(entry),registry=read(decisions);
     const old=JSON.stringify({normalized:'1048.json',fingerprint:'old',current:'minecraft:red_sandstone'});
     put(state,old);put(draft,'manual');
+    fs.mkdirSync(at('@BIO-相關介面'));
+    assert.match(cli(false,'scan','--backup-current'),/@BIO-相關介面 尚未對帳/);
+    fs.rmdirSync(at('@BIO-相關介面'));
     for(const bad of ['--normalized=1048.json','--normalized=ARMOR_FORGE-1237.json','--provider=p6'])
         assert.match(cli(false,'scan',bad),/核定/);
     assert.match(cli(false,'scan'),/backup-current/);
@@ -92,8 +95,37 @@ test('Isolated review preserves the entry, backs up legacy state, saves and adva
     assert.match(cli(false,'reopen',fp,...flags),/BIO CONFLICT/);
     fs.unlinkSync(at('MC-物品資料庫/a.md'));
     fs.unlinkSync(at('MC-物品資料庫/b.md'));
+    const reviewFiles=()=>['BIO-相關介面','開發資料'].flatMap(folder=>
+        fs.readdirSync(at(folder),{recursive:true}).sort().map(name=>{
+            const file=path.join(folder,name),stat=fs.statSync(at(file));
+            return [file,stat.mtimeMs,stat.isFile()?read(file):null];
+        }));
+    const beforeDryRun=reviewFiles();
+    assert.match(cli(true,'reopen',fp,...flags,'--dry-run'),/DRY-RUN/);
+    assert.deepEqual(reviewFiles(),beforeDryRun);
     assert.match(cli(true,'reopen',fp,...flags),/REOPENED/);
     assert.equal(JSON.parse(read(decisions)).normalizedTargets[change.target].reviewed,false);
+    const reopened=read(draft),form=readDraft(reopened);
+    const alternate=form.recipes.find(recipe=>recipe.id!==change.next.recipeId);
+    assert.ok(alternate);
+    put(draft,saveDraft(reopened,form,{name:'紫水晶方塊',folder:'MC-物品資料庫',route:alternate.id,obtainment:''},[{folder:'MC-物品資料庫'}]));
+    assert.match(cli(true,'recalculate'),/READY/);
+    const committed=read(decisions),result=JSON.parse(committed).normalizedTargets;
+    assert.equal(result[change.target].reviewed,true);
+    assert.equal(result[change.target].recipeId,alternate.id);
+    const changes=fs.readdirSync(at(history)).map(file=>JSON.parse(read(history+file)));
+    assert.equal(changes.length,3);
+    const reopen=changes.find(row=>row.action==='reopen');
+    assert.deepEqual(reopen.previous,change.next);
+    const recalculated=changes.find(row=>row.action==='recalculate' && row.next.recipeId===alternate.id);
+    assert.deepEqual(recalculated.previous,reopen.next);
+    assert.deepEqual(recalculated.next,result[change.target]);
+    for(const id of Object.keys(updated)) if(id!==change.target) assert.deepEqual(result[id],updated[id]);
+    const fresh=read(draft);
+    put(draft,saved);
+    assert.match(cli(3,'recalculate'),/決策已變更/);
+    assert.equal(read(decisions),committed);
+    put(draft,fresh);
     const preview=spawnSync(process.execPath,[at('BIO engine/scripts/ob-cli.cjs'),'preview','--normalized=1048.json','--write'],{cwd:dir,encoding:'utf8'});
     assert.equal(preview.status,1);
     assert.match(preview.stderr,/非核定/);

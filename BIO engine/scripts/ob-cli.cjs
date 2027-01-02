@@ -195,13 +195,13 @@ function startNormalizedReview(ctx, { reopen=false, target=option('target') ?? a
     if (JSON.stringify(latest.normalizedTargets?.[target]) !== JSON.stringify(saved))
         throw new Error('決策已變更，請重新載入 Decisions');
     const next={...saved,reviewed:false,sourcePath:ctx.relative};
+    if(official) recordDecisionChange(root,'reopen',target,saved,next);
     const drafts=renderActiveReviews(ctx,item,next);
     for(const [file,content] of Object.entries(drafts)) {
         const keepEdits=alreadyActive && !staleDraft && file===names.recipeReview;
         write(file,keepEdits ? replaceDraftDecisionState(recipeText,decisionState(root,target,next)) : content);
     }
     ctx.registry=latest;
-    if(official) recordDecisionChange(root,'reopen',target,saved,next);
     ctx.registry.normalizedTargets[target]=next;
     writeReviewDecisionStore(ctx.registry,ctx.paths);
     ctx.state.current=target;
